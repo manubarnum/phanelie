@@ -622,7 +622,7 @@
           "libelle": "sur APS-C (×1,5), un 400 mm cadre comme un 600 mm.",
           "prereglage": {
             "capteur": "apscNikon",
-            "focaleEqMm": 400
+            "focaleEqMm": 600
           }
         },
         {

@@ -526,6 +526,20 @@ void main() {
       }
     });
 
+    test('essais Capteurs : focales équivalentes plein format', () {
+      double? focale(FicheSujetId id) =>
+          fiche(id).essais
+              .singleWhere((e) => e.outil == OutilId.capteurs)
+              .prereglage!
+              .focaleEqMm;
+      expect(focale(FicheSujetId.paysage), 24);
+      expect(focale(FicheSujetId.sportAction), 200);
+      // 400 mm réels sur APS-C (×1,5).
+      expect(focale(FicheSujetId.animaux), 600);
+      expect(focale(FicheSujetId.nuitEtoiles), 20);
+      expect(focale(FicheSujetId.architecture), 24);
+    });
+
     test('essais Exposition : mode Équivalence', () {
       for (final f in fiches) {
         final p = f.essais
