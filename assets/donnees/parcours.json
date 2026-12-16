@@ -1,4 +1,5 @@
 {
+  "version": 1,
   "niveaux": [
     {
       "numero": 1,
@@ -19,15 +20,12 @@
       "numero": 1,
       "niveau": 1,
       "titre": "Mon appareil et ses modes",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": null,
-        "consigne": "Fiches « Sur votre boîtier » : associer chaque icône de mode scène à son sujet",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Repérer sur son appareil les modes Auto, scène, A/Av, S/Tv, M",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "fiche": "portrait",
+          "consigne": "Fiches « Sur votre boîtier » : associer chaque icône de mode scène à son sujet"
+        }
+      ],
       "quiz": [
         {
           "enonce": "Quel mode scène choisir pour photographier un coureur ?",
@@ -38,9 +36,7 @@
             "Gros-plan"
           ],
           "bonneReponse": 2,
-          "explication": "Le mode Sport privilégie une vitesse rapide, l'autofocus continu et la rafale.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Le mode Sport privilégie une vitesse rapide, l'autofocus continu et la rafale."
         },
         {
           "enonce": "Que signifie le mode A (Av chez Canon) ?",
@@ -58,24 +54,34 @@
             "Portrait",
             "Pro / Manuel",
             "Panorama"
-          ]
+          ],
+          "bonneReponseTelephone": 2
         }
-      ]
+      ],
+      "mission": "Repérer sur son appareil les modes Auto, scène, A/Av, S/Tv, M"
     },
     {
       "id": "triangleExposition",
       "numero": 2,
       "niveau": 1,
       "titre": "Le triangle de l'exposition",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "exposition",
-        "consigne": "Outil 1, mode Équivalence : passer de f/8 à f/4 sans changer l'exposition",
-        "conditionDeReussite": "expositionEquivalente"
-      },
-      "consigneTelephone": null,
-      "mission": "Même scène, deux couples ouverture/vitesse équivalents",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "exposition",
+          "prereglage": {
+            "ouverture": 15,
+            "vitesse": 15,
+            "iso": 0,
+            "mode": "equivalence",
+            "verrouille": "iso"
+          },
+          "consigne": "Outil 1, mode Équivalence : passer de f/8 à f/4 sans changer l'exposition",
+          "conditionDeReussite": {
+            "type": "expositionEquivalente",
+            "seuil": 9
+          }
+        }
+      ],
       "quiz": [
         {
           "enonce": "Quels sont les trois réglages de l'exposition ?",
@@ -85,9 +91,7 @@
             "Vitesse, balance des blancs, ISO"
           ],
           "bonneReponse": 0,
-          "explication": "La focale et la balance des blancs ne changent pas la quantité de lumière reçue.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "La focale et la balance des blancs ne changent pas la quantité de lumière reçue."
         },
         {
           "enonce": "Je ferme de f/8 à f/11 (−1 IL). À ISO constant, pour garder la même exposition, la vitesse passe de 1/250 à :",
@@ -97,9 +101,7 @@
             "1/250"
           ],
           "bonneReponse": 0,
-          "explication": "Il faut regagner 1 IL : une vitesse deux fois plus lente.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Il faut regagner 1 IL : une vitesse deux fois plus lente."
         },
         {
           "enonce": "Combien de crans de 1/3 d'IL font 1 IL ?",
@@ -109,9 +111,7 @@
             "10"
           ],
           "bonneReponse": 1,
-          "explication": "C'est le cran le plus fin des curseurs d'exposition de l'appli.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "C'est le cran le plus fin des curseurs d'exposition de l'appli."
         },
         {
           "enonce": "Je passe de ISO 100 à ISO 400. Combien d'IL ai-je gagnés ?",
@@ -121,26 +121,40 @@
             "4 IL"
           ],
           "bonneReponse": 1,
-          "explication": "Chaque doublement de l'ISO vaut 1 IL : 100 → 200 → 400.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Chaque doublement de l'ISO vaut 1 IL : 100 → 200 → 400."
         }
-      ]
+      ],
+      "mission": "Même scène, deux couples ouverture/vitesse équivalents"
     },
     {
       "id": "ouvertureEtFlou",
       "numero": 3,
       "niveau": 1,
       "titre": "L'ouverture et le flou",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "profondeurChamp",
-        "consigne": "Outil 2 : obtenir moins de 10 cm de netteté, puis plus de 10 m",
-        "conditionDeReussite": "profondeurInferieureA;profondeurSuperieureA"
-      },
-      "consigneTelephone": null,
-      "mission": "Un objet proche, fond flou puis fond net",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "profondeurChamp",
+          "prereglage": {
+            "capteur": "pleinFormat",
+            "focaleEqMm": 50,
+            "ouverture": 15,
+            "distanceM": 3
+          },
+          "consigne": "Outil 2 : obtenir moins de 10 cm de netteté",
+          "conditionDeReussite": {
+            "type": "profondeurInferieureA",
+            "seuil": 0.1
+          }
+        },
+        {
+          "outil": "profondeurChamp",
+          "consigne": "Puis plus de 10 m",
+          "conditionDeReussite": {
+            "type": "profondeurSuperieureA",
+            "seuil": 10
+          }
+        }
+      ],
       "quiz": [
         {
           "enonce": "Pour flouter l'arrière-plan, je :",
@@ -150,9 +164,7 @@
             "monte l'ISO"
           ],
           "bonneReponse": 0,
-          "explication": "Grande ouverture = faible profondeur de champ.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Grande ouverture = faible profondeur de champ."
         },
         {
           "enonce": "Laquelle de ces ouvertures laisse entrer le plus de lumière ?",
@@ -162,9 +174,7 @@
             "f/16"
           ],
           "bonneReponse": 0,
-          "explication": "Le nombre f est un diviseur : plus il est petit, plus le diaphragme est ouvert.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Le nombre f est un diviseur : plus il est petit, plus le diaphragme est ouvert."
         },
         {
           "enonce": "À ouverture et focale égales, qu'est-ce qui augmente aussi la profondeur de champ ?",
@@ -174,26 +184,39 @@
             "Prendre une focale plus longue"
           ],
           "bonneReponse": 0,
-          "explication": "50 mm, f/8, plein format : point à 3 m → ≈ 1,85 m de netteté (de 2,34 m à 4,19 m) ; point à 10,5 m → net de ≈ 5,2 m à l'infini.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "50 mm, f/8, plein format : point à 3 m → ≈ 1,85 m de netteté (de 2,34 m à 4,19 m) ; point à 10,5 m → net de ≈ 5,2 m à l'infini."
         }
-      ]
+      ],
+      "mission": "Un objet proche, fond flou puis fond net"
     },
     {
       "id": "vitesseEtMouvement",
       "numero": 4,
       "niveau": 1,
       "titre": "La vitesse et le mouvement",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "exposition",
-        "consigne": "Outil 1 (vignette) : figer puis étirer le sujet",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Une même scène en mouvement à 1/1000 et à 1/15",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "exposition",
+          "prereglage": {
+            "ouverture": 15,
+            "vitesse": 15,
+            "iso": 0
+          },
+          "consigne": "Outil 1 (vignette) : figer le sujet",
+          "conditionDeReussite": {
+            "type": "vitesseAuPlus",
+            "seuil": 6
+          }
+        },
+        {
+          "outil": "exposition",
+          "consigne": "Puis étirer le sujet",
+          "conditionDeReussite": {
+            "type": "vitesseAuMoins",
+            "seuil": 24
+          }
+        }
+      ],
       "quiz": [
         {
           "enonce": "Pour figer un cycliste qui passe devant moi, je choisis :",
@@ -203,9 +226,7 @@
             "1 s"
           ],
           "bonneReponse": 0,
-          "explication": "À 40 km/h, il avance d'≈ 1 cm en 1/1000 s, de ≈ 37 cm en 1/30 s.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "À 40 km/h, il avance d'≈ 1 cm en 1/1000 s, de ≈ 37 cm en 1/30 s."
         },
         {
           "enonce": "Appareil sur trépied, une cascade photographiée pendant 1 s apparaît :",
@@ -215,9 +236,7 @@
             "noire"
           ],
           "bonneReponse": 1,
-          "explication": "Une vitesse lente étire ce qui bouge, ce qui est fixe reste net.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Une vitesse lente étire ce qui bouge, ce qui est fixe reste net."
         },
         {
           "enonce": "À main levée avec un 200 mm (plein format), la vitesse minimale conseillée est d'environ :",
@@ -227,26 +246,22 @@
             "1/20"
           ],
           "bonneReponse": 0,
-          "explication": "Règle « 1/focale » : elle évite le flou de bougé du photographe, pas celui du sujet.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Règle « 1/focale » : elle évite le flou de bougé du photographe, pas celui du sujet."
         }
-      ]
+      ],
+      "mission": "Une même scène en mouvement à 1/1000 et à 1/15"
     },
     {
       "id": "isoEtBruit",
       "numero": 5,
       "niveau": 2,
       "titre": "L'ISO et le bruit",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "exposition",
-        "consigne": "Outil 1 : garder 1/250 quand la lumière baisse (ISO qui monte) ; voir le grain",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Photo en intérieur sombre à ISO 400 puis 3 200",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "exposition",
+          "consigne": "Outil 1 : garder 1/250 quand la lumière baisse (ISO qui monte) ; voir le grain"
+        }
+      ],
       "quiz": [
         {
           "enonce": "Monter l'ISO permet surtout :",
@@ -256,9 +271,7 @@
             "de corriger les couleurs"
           ],
           "bonneReponse": 0,
-          "explication": "Un ISO plus élevé rend le capteur plus sensible : la vitesse peut rester rapide quand la lumière baisse.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Un ISO plus élevé rend le capteur plus sensible : la vitesse peut rester rapide quand la lumière baisse."
         },
         {
           "enonce": "Quelle est la contrepartie d'un ISO élevé ?",
@@ -268,9 +281,7 @@
             "Des couleurs plus chaudes"
           ],
           "bonneReponse": 0,
-          "explication": "Le signal est amplifié, et le bruit avec lui : grain et couleurs moins propres.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Le signal est amplifié, et le bruit avec lui : grain et couleurs moins propres."
         },
         {
           "enonce": "En S/Tv à 1/250, l'ouverture est déjà au maximum et la lumière baisse. Pour éviter une photo trop sombre, l'appareil doit :",
@@ -280,26 +291,22 @@
             "fermer le diaphragme"
           ],
           "bonneReponse": 0,
-          "explication": "En S/Tv, la vitesse est votre choix : seul l'ISO peut encore compenser.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "En S/Tv, la vitesse est votre choix : seul l'ISO peut encore compenser."
         }
-      ]
+      ],
+      "mission": "Photo en intérieur sombre à ISO 400 puis 3 200"
     },
     {
       "id": "prioriteOuverture",
       "numero": 6,
       "niveau": 2,
       "titre": "Priorité ouverture (A/Av)",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": null,
-        "consigne": "Fiche Portrait : du mode Portrait à A/Av f/2.8",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Un portrait au fond flou, en A/Av",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "fiche": "portrait",
+          "consigne": "Fiche Portrait : du mode Portrait à A/Av f/2.8"
+        }
+      ],
       "quiz": [
         {
           "enonce": "En A/Av, qui choisit quoi ?",
@@ -309,9 +316,7 @@
             "L'appareil choisit tout"
           ],
           "bonneReponse": 0,
-          "explication": "L'ouverture décide du flou ou de la netteté de l'arrière-plan : c'est le mode des portraits et des paysages.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "L'ouverture décide du flou ou de la netteté de l'arrière-plan : c'est le mode des portraits et des paysages."
         },
         {
           "enonce": "Réglage de départ conseillé pour un portrait au fond flou :",
@@ -321,9 +326,7 @@
             "f/8 et 14 mm"
           ],
           "bonneReponse": 0,
-          "explication": "85 mm à f/2.8, plein format, à 2 m : ≈ 9 cm de netteté.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "85 mm à f/2.8, plein format, à 2 m : ≈ 9 cm de netteté."
         },
         {
           "enonce": "En portrait, où faire la mise au point ?",
@@ -333,26 +336,22 @@
             "Sur l'arrière-plan"
           ],
           "bonneReponse": 0,
-          "explication": "C'est là que le regard du spectateur va en premier.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "C'est là que le regard du spectateur va en premier."
         }
-      ]
+      ],
+      "mission": "Un portrait au fond flou, en A/Av"
     },
     {
       "id": "prioriteVitesse",
       "numero": 7,
       "niveau": 2,
       "titre": "Priorité vitesse (S/Tv)",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": null,
-        "consigne": "Fiche Sport et action : du mode Sport à S/Tv 1/1000",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Un sujet en mouvement figé, en S/Tv",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "fiche": "sportAction",
+          "consigne": "Fiche Sport et action : du mode Sport à S/Tv 1/1000"
+        }
+      ],
       "quiz": [
         {
           "enonce": "En S/Tv, je choisis la vitesse. L'appareil règle alors :",
@@ -362,9 +361,7 @@
             "la balance des blancs"
           ],
           "bonneReponse": 0,
-          "explication": "Il ajuste l'ouverture pour garder la bonne exposition ; en ISO auto, il peut aussi changer l'ISO.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Il ajuste l'ouverture pour garder la bonne exposition ; en ISO auto, il peut aussi changer l'ISO."
         },
         {
           "enonce": "Un sujet court vers moi. Quel autofocus choisir ?",
@@ -374,9 +371,7 @@
             "Manuel"
           ],
           "bonneReponse": 0,
-          "explication": "L'autofocus ponctuel ferait le point là où le sujet était.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "L'autofocus ponctuel ferait le point là où le sujet était."
         },
         {
           "enonce": "En fin de journée, mes photos de sport en S/Tv sont trop sombres. Je :",
@@ -386,26 +381,22 @@
             "ferme à f/11"
           ],
           "bonneReponse": 0,
-          "explication": "Mieux vaut du grain qu'une photo floue ou noire.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Mieux vaut du grain qu'une photo floue ou noire."
         }
-      ]
+      ],
+      "mission": "Un sujet en mouvement figé, en S/Tv"
     },
     {
       "id": "composerImage",
       "numero": 8,
       "niveau": 2,
       "titre": "Composer son image",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "composition",
-        "consigne": "Outil 7 : recadreur (point d'intérêt sur un point fort) et jeu « Où regarde-t-on ? »",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Une photo avec le sujet sur un tiers, une autre avec des lignes qui y mènent",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "composition",
+          "consigne": "Outil 7 : recadreur (point d'intérêt sur un point fort) et jeu « Où regarde-t-on ? »"
+        }
+      ],
       "quiz": [
         {
           "enonce": "Selon la règle des tiers, je place le sujet :",
@@ -415,9 +406,7 @@
             "contre un bord"
           ],
           "bonneReponse": 0,
-          "explication": "Les points forts sont les croisements des lignes qui partagent l'image en trois, en largeur et en hauteur.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Les points forts sont les croisements des lignes qui partagent l'image en trois, en largeur et en hauteur."
         },
         {
           "enonce": "Dans une photo, l'œil va d'abord vers :",
@@ -427,9 +416,7 @@
             "les bords"
           ],
           "bonneReponse": 0,
-          "explication": "D'où l'intérêt de placer le sujet au net, dans la lumière, sur un fond plus sombre ou flou.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "D'où l'intérêt de placer le sujet au net, dans la lumière, sur un fond plus sombre ou flou."
         },
         {
           "enonce": "Un passant marche vers la droite. Je laisse de l'espace :",
@@ -439,26 +426,29 @@
             "au-dessus de lui"
           ],
           "bonneReponse": 0,
-          "explication": "L'espace devant donne une direction au mouvement.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "L'espace devant donne une direction au mouvement."
         }
-      ]
+      ],
+      "mission": "Une photo avec le sujet sur un tiers, une autre avec des lignes qui y mènent"
     },
     {
       "id": "couleurLumiere",
       "numero": 9,
       "niveau": 3,
       "titre": "La couleur de la lumière",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "balanceBlancs",
-        "consigne": "Outil 4 : mode Défi (3 manches) ; outil 6 : trouver la prochaine heure dorée",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Même sujet à midi et à l'heure dorée",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "balanceBlancs",
+          "prereglage": {
+            "modeBalanceBlancs": "defi"
+          },
+          "consigne": "Outil 4 : mode Défi (3 manches)"
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "Outil 6 : trouver la prochaine heure dorée"
+        }
+      ],
       "quiz": [
         {
           "enonce": "Balance des blancs réglée sur « ampoule » (3 200 K) en plein soleil (5 500 K) : la photo devient :",
@@ -468,9 +458,7 @@
             "correcte"
           ],
           "bonneReponse": 0,
-          "explication": "Le réglage compense une lumière orangée qui n'est pas là.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Le réglage compense une lumière orangée qui n'est pas là."
         },
         {
           "enonce": "L'heure dorée, c'est :",
@@ -480,9 +468,7 @@
             "la nuit noire"
           ],
           "bonneReponse": 0,
-          "explication": "Soleil entre +6° et −4° sur l'horizon.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Soleil entre +6° et −4° sur l'horizon."
         },
         {
           "enonce": "Pourquoi la lumière de l'heure dorée est-elle recherchée ?",
@@ -492,26 +478,41 @@
             "Elle supprime toutes les ombres"
           ],
           "bonneReponse": 0,
-          "explication": "Une lumière rasante creuse les volumes ; à midi, le soleil haut écrase le relief.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Une lumière rasante creuse les volumes ; à midi, le soleil haut écrase le relief."
         }
-      ]
+      ],
+      "mission": "Même sujet à midi et à l'heure dorée"
     },
     {
       "id": "modeManuel",
       "numero": 10,
       "niveau": 3,
       "titre": "Le mode manuel (M)",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "exposition",
-        "consigne": "Outil 1, mode Libre : ramener la jauge à 0 ; filtre ND et pose longue (fiche Filé et pose longue)",
-        "conditionDeReussite": "jaugeAZero"
-      },
-      "consigneTelephone": null,
-      "mission": "Une pose longue ou une photo de nuit sur trépied",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "exposition",
+          "prereglage": {
+            "ouverture": 15,
+            "vitesse": 9,
+            "iso": 0,
+            "mode": "libre",
+            "reference": {
+              "ouverture": 15,
+              "vitesse": 15,
+              "iso": 0
+            }
+          },
+          "consigne": "Outil 1, mode Libre : ramener la jauge à 0",
+          "conditionDeReussite": {
+            "type": "jaugeAZero",
+            "seuil": 1
+          }
+        },
+        {
+          "fiche": "filePoseLongue",
+          "consigne": "Filtre ND et pose longue (fiche Filé et pose longue)"
+        }
+      ],
       "quiz": [
         {
           "enonce": "En mode M, l'indicateur d'exposition affiche −1. La photo sera :",
@@ -521,9 +522,7 @@
             "correcte"
           ],
           "bonneReponse": 0,
-          "explication": "L'indicateur compare votre réglage à la mesure de l'appareil : −1 signifie 1 IL de lumière en moins.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "L'indicateur compare votre réglage à la mesure de l'appareil : −1 signifie 1 IL de lumière en moins."
         },
         {
           "enonce": "Pour ramener l'indicateur à 0 sans toucher à l'ouverture ni à l'ISO, je :",
@@ -533,9 +532,7 @@
             "change la balance des blancs"
           ],
           "bonneReponse": 0,
-          "explication": "Une vitesse deux fois plus lente laisse entrer deux fois plus de lumière : +1 IL.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Une vitesse deux fois plus lente laisse entrer deux fois plus de lumière : +1 IL."
         },
         {
           "enonce": "En plein jour (f/11, 1/125, ISO 100), je veux une pose d'environ 8 s pour lisser l'eau. Il me faut :",
@@ -545,9 +542,7 @@
             "un filtre ND1000 (≈ 10 IL)"
           ],
           "bonneReponse": 2,
-          "explication": "10 IL de moins : 1/125 → ≈ 8 s.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "10 IL de moins : 1/125 → ≈ 8 s."
         },
         {
           "enonce": "Pour une pose longue, le matériel indispensable est :",
@@ -557,26 +552,22 @@
             "un pare-soleil"
           ],
           "bonneReponse": 0,
-          "explication": "Tout ce qui est fixe doit le rester pendant plusieurs secondes.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Tout ce qui est fixe doit le rester pendant plusieurs secondes."
         }
-      ]
+      ],
+      "mission": "Une pose longue ou une photo de nuit sur trépied"
     },
     {
       "id": "capteursEtFocales",
       "numero": 11,
       "niveau": 3,
       "titre": "Capteurs et focales",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "capteurs",
-        "consigne": "Outil 3 : trouver la focale équivalente de son propre appareil (choisir son capteur et sa focale ; version téléphone : carte « Votre téléphone »)",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Même cadrage au grand-angle et au téléobjectif (en avançant/reculant)",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "capteurs",
+          "consigne": "Outil 3 : trouver la focale équivalente de son propre appareil (choisir son capteur et sa focale ; version téléphone : carte « Votre téléphone »)"
+        }
+      ],
       "quiz": [
         {
           "enonce": "Un 50 mm sur un capteur APS-C (×1,5) cadre comme :",
@@ -586,9 +577,7 @@
             "75 mm"
           ],
           "bonneReponse": 2,
-          "explication": "50 × 1,5 = 75 : le petit capteur ne garde que le centre de l'image.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "50 × 1,5 = 75 : le petit capteur ne garde que le centre de l'image."
         },
         {
           "enonce": "À cadrage égal, un petit capteur (téléphone) donne :",
@@ -598,9 +587,7 @@
             "la même"
           ],
           "bonneReponse": 0,
-          "explication": "D'où la difficulté à flouter le fond avec un téléphone.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "D'où la difficulté à flouter le fond avec un téléphone."
         },
         {
           "enonce": "Quelle focale a l'angle de champ le plus large ?",
@@ -610,26 +597,33 @@
             "200 mm"
           ],
           "bonneReponse": 0,
-          "explication": "24 mm plein format : ≈ 84° en diagonale.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "24 mm plein format : ≈ 84° en diagonale."
         }
-      ]
+      ],
+      "mission": "Même cadrage au grand-angle et au téléobjectif (en avançant/reculant)"
     },
     {
       "id": "rawImageFinale",
       "numero": 12,
       "niveau": 3,
       "titre": "Du RAW à l'image finale",
-      "dureeMinutes": null,
-      "decouvrir": {
-        "outil": "raw",
-        "consigne": "Outil 5 (étape RAW contre JPEG), puis outil 9 : rattraper un ciel ; outil 10 : une retouche",
-        "conditionDeReussite": null
-      },
-      "consigneTelephone": null,
-      "mission": "Photographier en RAW et développer une photo (darktable, RawTherapee ou DPP)",
-      "missionTelephone": null,
+      "decouvrir": [
+        {
+          "outil": "raw",
+          "prereglage": {
+            "etapeRaw": "rawContreJpeg"
+          },
+          "consigne": "Outil 5 (étape RAW contre JPEG)"
+        },
+        {
+          "outil": "developpement",
+          "consigne": "Puis outil 9 : rattraper un ciel"
+        },
+        {
+          "outil": "retouche",
+          "consigne": "Outil 10 : une retouche"
+        }
+      ],
       "quiz": [
         {
           "enonce": "Quel réglage peut-on encore changer sans perte sur un fichier RAW ?",
@@ -639,9 +633,7 @@
             "La vitesse"
           ],
           "bonneReponse": 0,
-          "explication": "L'ouverture et la vitesse sont fixées au déclenchement.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "L'ouverture et la vitesse sont fixées au déclenchement."
         },
         {
           "enonce": "Un ciel surexposé d'environ 1 IL est rattrapé de −1 IL : avec le RAW plutôt qu'avec le JPEG, on obtient :",
@@ -651,9 +643,7 @@
             "une image plus floue"
           ],
           "bonneReponse": 0,
-          "explication": "Le JPEG a écrêté le ciel au blanc ; le RAW garde encore environ 1 IL de marge au-dessus.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Le JPEG a écrêté le ciel au blanc ; le RAW garde encore environ 1 IL de marge au-dessus."
         },
         {
           "enonce": "Laquelle de ces retouches est en général acceptée dans un concours photo ?",
@@ -663,11 +653,10 @@
             "Assembler deux photos"
           ],
           "bonneReponse": 0,
-          "explication": "Corriger un défaut n'est pas modifier la scène ; vérifier toujours le règlement.",
-          "enonceTelephone": null,
-          "choixTelephone": null
+          "explication": "Corriger un défaut n'est pas modifier la scène ; vérifier toujours le règlement."
         }
-      ]
+      ],
+      "mission": "Photographier en RAW et développer une photo (darktable, RawTherapee ou DPP)"
     }
   ]
 }
