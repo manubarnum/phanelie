@@ -32,7 +32,7 @@ Produite en amont par l'API Claude (script `docs-appli/phanelie/preparation/`), 
 - `impl/code/` : **brouillons** du code de calcul et de ses tests. Les relire, les copier dans `lib/calcul/` et `test/calcul/`, puis `flutter analyze` et `flutter test` ; corriger plutôt que réécrire.
 - `impl/controles/<fichier>/rapport.md` : contrôle croisé de chaque brouillon. **Appliquer ses corrections** (éléments remplaçants complets) au brouillon avant `flutter test`.
 - `impl/plans/fiches-sujets.md` et `impl/plans/parcours-guide.md` : plans de la rubrique « Par sujet » et du parcours.
-- `impl/reprise-spiphoto-app.md` : quoi reprendre du code de `spiphoto_app`, où, et avec quels renommages ; à suivre pour l'étape 2.
+- `impl/reprise-spiphoto-app.md` : à produire plus tard ; servira à l'étape 4 (écrans, natif, Prise de vue).
 - `impl/revue-spiphoto-app.md` : points à corriger lors de la reprise du code Spiphoto.
 - `impl/relecture.md` : remarques de relecture des documents.
 
@@ -115,7 +115,7 @@ assets/
 ## Ordre de travail
 0. Repérage, accès à `../spiphoto-site/docs-appli/phanelie/` et validation de la structure.
 1. Squelette Flutter, thèmes jour/nuit, polices, `LICENSE` MIT.
-2. Reprise de la logique de calcul et de ses tests, par copie.
+2. Intégration du code de calcul à partir des brouillons de `impl/code/` et de leurs rapports de contrôle.
 3. Composants partagés (jauge d'IL, curseur gradué, cartes).
 4. Portage des outils faits (Exposition, Profondeur de champ, Heure dorée, Prise de vue), puis outils 3, 4 et 5.
 5. Rubrique « Par sujet », outil 7 (Cadrage et composition, placé avant la Prise de vue).
