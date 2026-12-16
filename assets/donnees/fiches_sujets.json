@@ -1,0 +1,931 @@
+{
+  "fiches": [
+    {
+      "id": "portrait",
+      "titre": "Portrait",
+      "objectif": "Un visage net, un arrière-plan flou qui ne distrait pas, des proportions flatteuses.",
+      "modeScene": {
+        "icone": "tête",
+        "nom": "Portrait",
+        "ceQuilFait": "il privilégie une grande ouverture pour flouter le fond, adoucit les tons de peau et déclenche en rafale.",
+        "prenezLaMain": "passez en A/Av et choisissez f/2.8 vous-même, point sur l'œil : c'est vous qui dosez le flou.",
+        "partiel": false
+      },
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "A / Av (priorité ouverture)",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "f/2.8",
+          "plage": "f/1.8 – f/4"
+        },
+        {
+          "reglage": "Focale",
+          "valeur": "85 mm éq.",
+          "plage": "50 – 135 mm"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "1/250 (au moins 1/125)",
+          "plage": null
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "100, ISO auto plafonné à 1 600",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "AF ponctuel (ou détection de l'œil) sur l'œil le plus proche",
+          "plage": "AF continu si enfant qui bouge"
+        },
+        {
+          "reglage": "Mesure",
+          "valeur": "évaluative / matricielle",
+          "plage": "spot sur le visage en contre-jour"
+        },
+        {
+          "reglage": "Distance",
+          "valeur": "≈ 2 m (buste)",
+          "plage": "1,5 – 3 m"
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 6,
+        "indexVitesse": 12,
+        "indexIso": 0,
+        "focaleEqMm": 85,
+        "distanceM": 2
+      },
+      "pourquoi": [
+        "**Grande ouverture** → faible profondeur de champ → fond flou. *85 mm à f/2.8, plein format, à 2 m : net sur ≈ 9 cm seulement.*",
+        "**Longue focale** → on se tient plus loin : la perspective est plus douce (pas de nez grossi) et le fond est « rapproché », donc plus flou et moins chargé.",
+        "**Vitesse ≥ 1/125** : un modèle bouge un peu, même immobile ; la règle « 1/focale » ne suffit pas pour un sujet vivant.",
+        "**Point sur l'œil** : c'est là que le regard du spectateur va en premier ; un œil flou rate la photo."
+      ],
+      "pieges": [
+        "**Trop ouvert de près** (f/1.4 à 1 m) : un œil net, l'autre flou → refermer à f/2.8 – f/4.",
+        "**Mise au point sur le nez ou les cils** au lieu de l'œil.",
+        "**Contre-jour** : visage trop sombre → correction d'exposition +2/3 à +1 IL, ou mesure spot sur le visage.",
+        "**Grand-angle de près** : visage déformé.",
+        "**Intérieur sombre** : vitesse qui chute → flou de bougé ; laisser l'ISO auto monter."
+      ],
+      "variantes": [
+        "**Groupe** : f/5.6 – f/8, tout le monde sur le même plan.",
+        "**Portrait environnemental** (la personne dans son décor) : 35 mm, f/4 – f/5.6.",
+        "**Extérieur, lumière douce** : heure dorée ou ciel couvert ; éviter le soleil de midi (ombres dures sous les yeux).",
+        "**Smartphone** : mode « Portrait » (flou simulé par le logiciel), module ×2 ou ×3 plutôt que le grand-angle."
+      ],
+      "essais": [
+        {
+          "outil": "profondeurChamp",
+          "consigne": "85 mm, f/2.8, 2 m → voir les ≈ 9 cm de netteté ; puis f/8 pour comparer."
+        },
+        {
+          "outil": "exposition",
+          "consigne": "f/2.8, 1/250, ISO 100, mode Équivalence, ISO verrouillé → fermer à f/5.6 et voir la vitesse descendre à 1/60."
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "préparer une séance en lumière douce."
+        },
+        {
+          "outil": "priseDeVue",
+          "consigne": "essai avec l'ouverture simulée."
+        }
+      ]
+    },
+    {
+      "id": "paysage",
+      "titre": "Paysage",
+      "objectif": "Une image nette du premier plan à l'horizon, un ciel qui garde ses détails, une lumière qui donne du relief.",
+      "modeScene": {
+        "icone": "montagne",
+        "nom": "Paysage",
+        "ceQuilFait": "il privilégie une petite ouverture pour une grande profondeur de champ, avive les verts et les bleus, et coupe le flash.",
+        "prenezLaMain": "passez en A/Av, f/11, ISO 100, et faites le point à l'hyperfocale.",
+        "partiel": false
+      },
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "A / Av (priorité ouverture)",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "f/11",
+          "plage": "f/8 – f/11"
+        },
+        {
+          "reglage": "Focale",
+          "valeur": "24 mm éq.",
+          "plage": "16 – 35 mm (téléobjectif : voir Variantes)"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "résultat de la mesure ; trépied sous 1/30",
+          "plage": null
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "100",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "hyperfocale (ou au tiers de la scène)",
+          "plage": null
+        },
+        {
+          "reglage": "Mesure",
+          "valeur": "évaluative / matricielle",
+          "plage": null
+        },
+        {
+          "reglage": "Accessoires",
+          "valeur": "trépied, filtre polarisant",
+          "plage": "filtre dégradé gris"
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 18,
+        "indexVitesse": null,
+        "indexIso": 0,
+        "focaleEqMm": 24,
+        "distanceM": null
+      },
+      "pourquoi": [
+        "**f/8 – f/11** : grande profondeur de champ, et c'est là que la plupart des objectifs sont les plus nets.",
+        "**Grand-angle** : il embrasse la scène et accentue le premier plan. *24 mm plein format : ≈ 84° de champ en diagonale.*",
+        "**Point à l'hyperfocale** : tout est net de la moitié de cette distance jusqu'à l'infini. *24 mm à f/11, plein format : hyperfocale ≈ 1,7 m → net de ≈ 0,86 m à l'infini.*",
+        "**ISO 100** : le moins de bruit possible ; le paysage ne bouge pas, on peut poser plus longtemps.",
+        "**Heure dorée** : lumière rasante, ombres longues → relief."
+      ],
+      "pieges": [
+        "**Point à l'infini** : premier plan flou alors qu'il porte la composition.",
+        "**Fermer à f/22** : la diffraction rend l'image moins nette, pas plus.",
+        "**Ciel blanc, « brûlé »** : exposer pour le ciel (correction −1/3 à −1 IL), ou filtre dégradé, ou bracketing.",
+        "**Horizon penché** ou coupé en plein milieu de l'image.",
+        "**Vent** : herbes et feuilles floues si la vitesse est trop lente.",
+        "**Stabilisateur** : sur certains boîtiers, à couper sur trépied (voir la notice)."
+      ],
+      "variantes": [
+        "**Téléobjectif** (100 – 200 mm, f/8) : isole un détail et « tasse » les plans (collines, montagnes).",
+        "**Eau soyeuse** : pose longue de 1 à 30 s avec filtre gris neutre → fiche « Filé et pose longue ».",
+        "**Neige, brume, plage** : la mesure assombrit la scène → correction +1 à +1 2/3 IL.",
+        "**Panoramique** : plusieurs vues à réglages manuels identiques.",
+        "**Smartphone** : HDR automatique, module grand-angle ; toucher l'écran sur le ciel pour baisser l'exposition."
+      ],
+      "essais": [
+        {
+          "outil": "profondeurChamp",
+          "consigne": "24 mm, f/11, puis « Y faire le point » → net de ≈ 0,86 m à l'infini ; comparer avec f/4."
+        },
+        {
+          "outil": "exposition",
+          "consigne": "f/11, 1/125, ISO 100, mode Équivalence, ISO verrouillé → ouvrir à f/5.6 et voir la vitesse monter à 1/500."
+        },
+        {
+          "outil": "capteurs",
+          "consigne": "angle de champ du 24 mm selon le capteur."
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "créneaux et direction du soleil pour le lieu choisi."
+        }
+      ]
+    },
+    {
+      "id": "sportAction",
+      "titre": "Sport et action",
+      "objectif": "Figer un mouvement rapide avec un sujet net, au bon instant.",
+      "modeScene": {
+        "icone": "coureur",
+        "nom": "Sport",
+        "ceQuilFait": "il privilégie une vitesse rapide, suit le sujet avec l'autofocus continu et déclenche en rafale.",
+        "prenezLaMain": "passez en S/Tv à 1/1000, ISO auto plafonné : vous fixez vous-même la vitesse qui fige l'action.",
+        "partiel": false
+      },
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "S / Tv (priorité vitesse)",
+          "plage": "M + ISO auto"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "1/1000",
+          "plage": "1/500 (course à pied) – 1/2000 (balle, oiseau en vol)"
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "la plus grande raisonnable : f/4",
+          "plage": "f/2.8 – f/5.6"
+        },
+        {
+          "reglage": "Focale",
+          "valeur": "200 mm éq.",
+          "plage": "70 – 400 mm"
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "auto, plafonné à 6 400",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "AF continu (AF-C / AI Servo), zone ou suivi",
+          "plage": null
+        },
+        {
+          "reglage": "Déclenchement",
+          "valeur": "rafale",
+          "plage": null
+        },
+        {
+          "reglage": "Mesure",
+          "valeur": "évaluative / matricielle",
+          "plage": null
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 9,
+        "indexVitesse": 6,
+        "indexIso": null,
+        "focaleEqMm": 200,
+        "distanceM": null
+      },
+      "pourquoi": [
+        "**Vitesse rapide** : c'est elle qui fige. *Un cycliste à 40 km/h avance d'environ 1 cm en 1/1000 s, mais d'environ 19 cm en 1/60 s.*",
+        "**Grande ouverture** : elle laisse entrer assez de lumière pour tenir la vitesse sans faire grimper l'ISO, et détache le sujet du public.",
+        "**Longue focale** : on ne peut pas s'approcher du terrain. *Sur APS-C (×1,5), un 200 mm cadre comme un 300 mm.*",
+        "**AF continu** : le sujet change de distance pendant qu'on vise ; l'AF ponctuel ferait le point là où il *était*. *200 mm à f/4, plein format, sujet à 20 m : net sur ≈ 2,4 m seulement.*",
+        "**ISO auto** : en S/Tv, si la lumière baisse, mieux vaut du grain qu'une photo floue."
+      ],
+      "pieges": [
+        "**Confondre deux règles** : « 1/focale » évite le flou de *bougé du photographe*, pas le flou du *sujet*.",
+        "**AF ponctuel** : sujet flou alors que le fond est net.",
+        "**Plafond ISO trop bas** : photos sous-exposées en fin de journée ou en salle.",
+        "**Salle éclairée en LED** : bandes et couleurs qui varient → option anti-scintillement du boîtier si elle existe.",
+        "**Déclencher trop tard** : anticiper l'action, suivre le sujet avant, rafale.",
+        "**Cadrage trop serré** : laisser de l'espace *devant* le sujet, dans le sens du mouvement."
+      ],
+      "variantes": [
+        "**Filé** (fond étiré, sujet net) : 1/30 – 1/60 en suivant le sujet → fiche « Filé et pose longue ».",
+        "**Sport en salle** : f/2.8, 1/500, ISO 3 200 – 6 400.",
+        "**Enfants qui jouent** : 1/500, 50 – 85 mm, AF continu.",
+        "**Oiseaux en vol** : 1/2000 ou plus, 400 mm et au-delà.",
+        "**Smartphone** : bonne lumière indispensable ; mode rafale ou « action » ; éviter le zoom numérique."
+      ],
+      "essais": [
+        {
+          "outil": "exposition",
+          "consigne": "f/8, 1/250, ISO 100, mode Équivalence, ISO verrouillé → passer à 1/1000 : l'ouverture s'ouvre à f/4 (≈ mode S/Tv). Puis verrouiller l'ouverture et passer à 1/2000 : l'ISO monte à 200 (≈ mode M + ISO auto)."
+        },
+        {
+          "outil": "profondeurChamp",
+          "consigne": "200 mm, f/4, 20 m → ≈ 2,4 m de netteté."
+        },
+        {
+          "outil": "capteurs",
+          "consigne": "gain de cadrage d'un 200 mm selon le capteur."
+        },
+        {
+          "outil": "priseDeVue",
+          "consigne": "une vitesse plus rapide que celle du téléphone n'est **pas simulable** en version 1 ; l'écran l'indique (« nécessite le réglage manuel, version 2 »)."
+        }
+      ]
+    },
+    {
+      "id": "animaux",
+      "titre": "Animaux",
+      "objectif": "Un animal net, l'œil en particulier, dans un comportement naturel, sans le déranger.",
+      "modeScene": null,
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "A / Av (priorité ouverture)",
+          "plage": "M + ISO auto"
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "f/5.6 (souvent la pleine ouverture du téléobjectif)",
+          "plage": "f/4 – f/8"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "au moins 1/500",
+          "plage": "1/250 (animal immobile) – 1/2000 (en mouvement)"
+        },
+        {
+          "reglage": "Focale",
+          "valeur": "400 mm éq.",
+          "plage": "300 – 600 mm ; animaux domestiques : 50 – 135 mm"
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "auto, plafonné à 6 400",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "AF continu, détection de l'œil animal si disponible, petite zone",
+          "plage": null
+        },
+        {
+          "reglage": "Déclenchement",
+          "valeur": "rafale, obturateur silencieux",
+          "plage": null
+        },
+        {
+          "reglage": "Position",
+          "valeur": "à hauteur des yeux de l'animal",
+          "plage": null
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 12,
+        "indexVitesse": 9,
+        "indexIso": null,
+        "focaleEqMm": 400,
+        "distanceM": null
+      },
+      "pourquoi": [
+        "**À hauteur des yeux** : on entre dans le monde de l'animal ; vu de haut, il paraît petit et lointain.",
+        "**Longue focale** : elle permet de rester à distance, pour ne pas faire fuir ni stresser l'animal.",
+        "**Point sur l'œil** : même règle que le portrait. *400 mm à f/5.6, plein format, à 15 m : net sur ≈ 46 cm seulement.*",
+        "**Vitesse ≥ 1/500** : à 400 mm, le moindre tremblement se voit (règle « 1/focale » → 1/400 minimum), et l'animal peut bouger à tout instant.",
+        "**Obturateur silencieux** : le bruit du déclencheur suffit à alerter un animal sauvage."
+      ],
+      "pieges": [
+        "**Branches au premier plan** : l'autofocus s'y accroche → petite zone AF, ou mise au point manuelle.",
+        "**Animal sur fond de ciel** : il ressort sombre → correction +1 à +1 2/3 IL.",
+        "**Animal blanc ou noir** : la mesure le rend gris → +2/3 IL pour un animal blanc, −2/3 IL pour un animal noir.",
+        "**Œil dans l'ombre** : attendre que l'animal tourne la tête vers la lumière.",
+        "**Déranger la faune** : garder ses distances, ne pas appâter, respecter les périodes de nidification et les règles des réserves."
+      ],
+      "variantes": [
+        "**Animaux domestiques** : 50 – 85 mm, f/2.8, 1/500 ; une friandise ou un bruit pour attirer le regard.",
+        "**Oiseaux en vol** : réglages de la fiche « Sport et action » (1/2000, AF continu).",
+        "**Affût à l'aube** (heure d'activité des animaux) : f/5.6, 1/250, ISO 3 200 – 6 400.",
+        "**Zoo** : objectif collé au grillage, grande ouverture → le grillage disparaît dans le flou.",
+        "**Insectes** → fiche « Macro ».",
+        "**Smartphone** : s'approcher plutôt que zoomer ; les animaux domestiques s'y prêtent bien, la faune sauvage beaucoup moins."
+      ],
+      "essais": [
+        {
+          "outil": "profondeurChamp",
+          "consigne": "400 mm, f/5.6, 15 m → ≈ 46 cm de netteté."
+        },
+        {
+          "outil": "capteurs",
+          "consigne": "sur APS-C (×1,5), un 400 mm cadre comme un 600 mm."
+        },
+        {
+          "outil": "exposition",
+          "consigne": "f/5.6, 1/500, ISO 400, ouverture verrouillée (pleine ouverture du téléobjectif) → passer à 1/1000 : l'ISO monte à 800."
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "préparer un affût à l'aube ou au crépuscule."
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "titre": "Macro",
+      "objectif": "Révéler les détails d'un tout petit sujet (insecte, fleur, goutte), net exactement là où il faut.",
+      "modeScene": {
+        "icone": "fleur",
+        "nom": "Gros-plan",
+        "ceQuilFait": "il adapte les réglages à la photo rapprochée, mais ne change pas l'objectif : on ne peut pas s'approcher plus que sa distance minimale de mise au point.",
+        "prenezLaMain": "passez en M, f/8, flash diffusé, et faites la mise au point en avançant ou reculant le boîtier.",
+        "partiel": false
+      },
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "M (ou A / Av)",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "f/8",
+          "plage": "f/5.6 – f/11"
+        },
+        {
+          "reglage": "Objectif",
+          "valeur": "macro 100 mm, rapport 1:1",
+          "plage": "60 – 180 mm"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "au moins 1/250 à main levée",
+          "plage": "plus lent sur trépied (sujet immobile)"
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "100 – 800",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "manuelle : on règle la distance en avançant ou reculant le boîtier",
+          "plage": "rail macro sur trépied"
+        },
+        {
+          "reglage": "Éclairage",
+          "valeur": "flash avec diffuseur, ou lumière douce",
+          "plage": "réflecteur"
+        },
+        {
+          "reglage": "Position",
+          "valeur": "plan du sujet **parallèle** au capteur",
+          "plage": null
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 15,
+        "indexVitesse": 12,
+        "indexIso": null,
+        "focaleEqMm": 100,
+        "distanceM": null
+      },
+      "pourquoi": [
+        "**Profondeur de champ minuscule** : *au rapport 1:1, à f/8, plein format : ≈ 1 mm de netteté.* D'où f/8 – f/11 plutôt que la pleine ouverture.",
+        "**Ouverture effective** : au rapport 1:1, l'objectif perd ≈ 2 IL de lumière (f/8 affiché se comporte comme f/16). La vitesse chute → flash ou ISO plus haut.",
+        "**Focale 100 mm** : on garde ≈ 15 cm entre l'objectif et le sujet : l'insecte fuit moins et l'objectif ne lui fait pas d'ombre.",
+        "**Mise au point manuelle** : l'autofocus hésite à si courte distance ; bouger légèrement le corps est plus précis que tourner la bague.",
+        "**Sujet parallèle au capteur** : on place la mince tranche nette sur toute la longueur du sujet (l'aile d'un papillon, par exemple)."
+      ],
+      "pieges": [
+        "**Fermer à f/22** : avec l'ouverture effective, on est vers f/45 → diffraction, image molle.",
+        "**Vent** : à 1:1, une fleur qui bouge d'un millimètre est floue → s'abriter, attendre une accalmie, pince de maintien.",
+        "**Bougé du photographe** : il est grossi autant que le sujet → vitesse rapide ou flash.",
+        "**Ombre du photographe** ou de l'objectif sur le sujet.",
+        "**Fond chargé** : choisir un angle où l'arrière-plan est loin, donc fondu.",
+        "**Flash direct** : reflets durs → diffuseur."
+      ],
+      "variantes": [
+        "**Empilement de mises au point** (*focus stacking*) : série de photos en décalant le point, fusionnées par logiciel → netteté sur tout le sujet.",
+        "**Petit budget** : bonnette (lentille de proximité) ou bagues allonges sur un objectif classique.",
+        "**Insectes au petit matin** : engourdis par le froid, ils bougent peu.",
+        "**Proxi** (rapport 1:4, fleurs entières) : un objectif standard avec une courte distance minimale suffit.",
+        "**Smartphone** : mode macro (souvent le module ultra grand-angle) ou lentille à clipser ; bonne lumière nécessaire."
+      ],
+      "essais": [
+        {
+          "outil": "profondeurChamp",
+          "consigne": "mode macro, f/8, rapport 1:1 → ≈ 1 mm de netteté, ouverture effective f/16 (perte de 2 IL)."
+        },
+        {
+          "outil": "exposition",
+          "consigne": "f/8, 1/250, ISO 100, ISO verrouillé → passer à f/16 : la vitesse tombe à 1/60."
+        },
+        {
+          "outil": "priseDeVue",
+          "consigne": "mode macro du téléphone."
+        }
+      ]
+    },
+    {
+      "id": "nuitEtoiles",
+      "titre": "Nuit et étoiles",
+      "objectif": "Un ciel étoilé avec des étoiles ponctuelles (pas de traînées), et si possible un premier plan net.",
+      "modeScene": {
+        "icone": "personnage et étoile",
+        "nom": "Portrait de nuit",
+        "ceQuilFait": "il éclaire la personne au flash et pose lentement pour garder le fond éclairé (ville, illuminations). Il ne convient pas au ciel étoilé seul : le flash n'y sert à rien.",
+        "prenezLaMain": "pour les étoiles, passez en M : f/2.8, 20 s, ISO 3 200, trépied.",
+        "partiel": true
+      },
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "M",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "f/2.8 (pleine ouverture)",
+          "plage": "f/1.8 – f/4"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "20 s",
+          "plage": "selon la règle des 500 (voir Pourquoi)"
+        },
+        {
+          "reglage": "Focale",
+          "valeur": "20 mm éq.",
+          "plage": "14 – 24 mm"
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "3 200",
+          "plage": "1 600 – 6 400"
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "manuelle, sur une étoile brillante, écran zoomé",
+          "plage": null
+        },
+        {
+          "reglage": "Matériel",
+          "valeur": "trépied, retardateur 2 s ou télécommande, stabilisateur coupé",
+          "plage": "lampe frontale à lumière rouge"
+        },
+        {
+          "reglage": "Format",
+          "valeur": "RAW",
+          "plage": null
+        },
+        {
+          "reglage": "Balance des blancs",
+          "valeur": "≈ 4 000 K",
+          "plage": "3 500 – 4 500 K"
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 6,
+        "indexVitesse": 49,
+        "indexIso": 15,
+        "focaleEqMm": 20,
+        "distanceM": null
+      },
+      "pourquoi": [
+        "**Pleine ouverture et ISO élevé** : il y a très peu de lumière ; on en capte le plus possible.",
+        "**Pose limitée** : la Terre tourne, les étoiles « filent ». *Règle des 500 : pose maximale ≈ 500 / focale équivalente → 20 mm : 25 s ; 14 mm : ≈ 36 s.* Règle approximative, à raccourcir sur les capteurs très définis.",
+        "**Grand-angle** : plus de ciel, et une pose possible plus longue.",
+        "**Mise au point sur une étoile** : la butée « infini » de la bague va souvent *au-delà* de l'infini réel.",
+        "**Hyperfocale pour le premier plan** : *20 mm à f/2.8, plein format : hyperfocale ≈ 4,7 m → net de ≈ 2,4 m à l'infini.*",
+        "**≈ 4 000 K** : le ciel reste bleu nuit et l'orangé de la pollution lumineuse est atténué."
+      ],
+      "pieges": [
+        "**Mise au point en butée** infini → étoiles en petits ronds flous.",
+        "**Pollution lumineuse** : s'éloigner des villes, tourner le dos aux halos.",
+        "**Pleine lune** : elle efface les étoiles faibles → choisir une nuit sans lune.",
+        "**Buée** sur l'objectif en fin de nuit.",
+        "**Écran trop lumineux** : on perd sa vision nocturne → luminosité au minimum.",
+        "**Pose trop longue** → traînées ; **stabilisateur actif** sur trépied → flou.",
+        "**JPEG** : bruit et ciel difficiles à rattraper → RAW.",
+        "**Sécurité** : prévenir quelqu'un, repérer le lieu de jour, lampe frontale."
+      ],
+      "variantes": [
+        "**Ville de nuit, heure bleue** : f/8 – f/11, 2 à 10 s, ISO 100, trépied ; à f/11 les lampadaires dessinent des étoiles.",
+        "**Filé d'étoiles** : série de poses de 30 s cumulées par logiciel (une heure ou plus).",
+        "**Feux d'artifice** : f/8 – f/11, ISO 100, pose de 2 à 5 s.",
+        "**Lune** : elle est éclairée par le soleil ! → f/11, 1/125, ISO 100 environ (règle « f/11, 1/ISO »).",
+        "**Smartphone** : mode nuit ou astro, téléphone posé ou sur trépied."
+      ],
+      "essais": [
+        {
+          "outil": "exposition",
+          "consigne": "f/2.8, 30 s, ISO 1 600, ouverture verrouillée → passer à 15 s pour garder des étoiles ponctuelles : l'ISO monte à 3 200."
+        },
+        {
+          "outil": "profondeurChamp",
+          "consigne": "20 mm, f/2.8, puis « Y faire le point » → net de ≈ 2,4 m à l'infini."
+        },
+        {
+          "outil": "capteurs",
+          "consigne": "la règle des 500 dépend de la focale équivalente, donc du capteur."
+        },
+        {
+          "outil": "balanceBlancs",
+          "consigne": "comparer 4 000 K et « ampoule » sur un ciel nocturne."
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "créneau de l'heure bleue pour la ville de nuit."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "titre": "Architecture",
+      "objectif": "Des lignes droites, des verticales parallèles, une netteté sur tout le bâtiment, une lumière qui fait ressortir les volumes.",
+      "modeScene": null,
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "A / Av (priorité ouverture)",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "f/8",
+          "plage": "f/5.6 – f/11"
+        },
+        {
+          "reglage": "Focale",
+          "valeur": "24 mm éq.",
+          "plage": "16 – 35 mm ; détails : 70 – 200 mm"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "résultat de la mesure ; trépied en intérieur",
+          "plage": null
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "100",
+          "plage": "jusqu'à 3 200 à main levée en intérieur"
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "hyperfocale (ou au tiers du bâtiment)",
+          "plage": null
+        },
+        {
+          "reglage": "Cadrage",
+          "valeur": "grille et niveau électronique ; capteur **vertical**",
+          "plage": null
+        },
+        {
+          "reglage": "Intérieur",
+          "valeur": "bracketing (−2, 0, +2 IL)",
+          "plage": null
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 15,
+        "indexVitesse": null,
+        "indexIso": 0,
+        "focaleEqMm": 24,
+        "distanceM": null
+      },
+      "pourquoi": [
+        "**Capteur vertical** : si on lève l'appareil vers le haut, les verticales convergent et le bâtiment semble basculer en arrière. Mieux vaut reculer, garder l'appareil droit et recadrer.",
+        "**Grand-angle** : on manque souvent de recul en ville.",
+        "**f/8 et hyperfocale** : *24 mm à f/8, plein format : hyperfocale ≈ 2,4 m → net de ≈ 1,2 m à l'infini.*",
+        "**Lumière rasante** (matin, soir) : elle révèle les reliefs et les matières ; une façade se photographie quand le soleil l'éclaire de côté.",
+        "**Bracketing en intérieur** : l'écart entre les fenêtres et la pièce dépasse ce que le capteur enregistre en une seule photo."
+      ],
+      "pieges": [
+        "**Verticales fuyantes** non voulues.",
+        "**Distorsion** des grands-angles (lignes courbées en bord d'image) → correction de profil d'objectif.",
+        "**Lignes penchées** → niveau électronique.",
+        "**Fenêtres blanches** en intérieur → bracketing ou HDR.",
+        "**Lumières mélangées** (lampes et jour) : dominantes de couleur différentes selon les zones.",
+        "**Passants** : attendre, ou pose longue avec filtre gris pour les effacer.",
+        "**Règlements** : trépied souvent interdit dans les monuments et musées ; bâtiments récents : usage commercial des photos à vérifier."
+      ],
+      "variantes": [
+        "**Détails et motifs** : téléobjectif, cadrages serrés, presque abstraits.",
+        "**Intérieur d'église** : trépied, ISO 100, poses de 1 à 4 s, bracketing.",
+        "**De nuit, à l'heure bleue** → fiche « Nuit et étoiles ».",
+        "**Reflets** (flaques, vitrines) et **symétrie** centrée.",
+        "**Objectif à décentrement** : corrige les verticales à la prise de vue (matériel spécialisé).",
+        "**Smartphone** : grille activée, HDR ; éviter de coller les lignes droites aux bords avec l'ultra grand-angle."
+      ],
+      "essais": [
+        {
+          "outil": "profondeurChamp",
+          "consigne": "24 mm, f/8, puis « Y faire le point » → net de ≈ 1,2 m à l'infini."
+        },
+        {
+          "outil": "exposition",
+          "consigne": "f/8, 1/125, ISO 3 200, ouverture verrouillée → descendre à ISO 100 : la vitesse tombe à 1/4 → d'où le trépied en intérieur."
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "la direction du soleil (azimut) indique à quel moment la façade est éclairée de côté."
+        },
+        {
+          "outil": "balanceBlancs",
+          "consigne": "voir l'effet des lumières mélangées."
+        },
+        {
+          "outil": "capteurs",
+          "consigne": "l'angle de champ nécessaire pour faire entrer un bâtiment dans une rue étroite."
+        }
+      ]
+    },
+    {
+      "id": "photoDeRue",
+      "titre": "Photo de rue",
+      "objectif": "Saisir un instant de vie spontané dans l'espace public, sans le provoquer ni le figer en pose.",
+      "modeScene": null,
+      "reglages": [
+        {
+          "reglage": "Mode",
+          "valeur": "M + ISO auto (ou A / Av avec vitesse minimale)",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture",
+          "valeur": "f/8",
+          "plage": "f/5.6 – f/11"
+        },
+        {
+          "reglage": "Vitesse",
+          "valeur": "1/250",
+          "plage": "1/125 – 1/500"
+        },
+        {
+          "reglage": "Focale",
+          "valeur": "35 mm éq.",
+          "plage": "28 – 50 mm"
+        },
+        {
+          "reglage": "ISO",
+          "valeur": "auto, plafonné à 6 400",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point",
+          "valeur": "**mise au point de zone** : manuelle, préréglée à 3 m",
+          "plage": "AF continu si on préfère"
+        },
+        {
+          "reglage": "Déclenchement",
+          "valeur": "obturateur silencieux",
+          "plage": null
+        },
+        {
+          "reglage": "Mesure",
+          "valeur": "évaluative / matricielle",
+          "plage": null
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": 15,
+        "indexVitesse": 12,
+        "indexIso": null,
+        "focaleEqMm": 35,
+        "distanceM": 3
+      },
+      "pourquoi": [
+        "**Mise au point de zone** : on règle la netteté à l'avance et on déclenche sans attendre l'autofocus. *35 mm à f/8, plein format, point à 3 m : net de ≈ 1,9 m à ≈ 7,2 m.*",
+        "**35 mm** : un champ proche de celui du regard ; il oblige à s'approcher, ce qui donne des images plus vivantes.",
+        "**1/250** : fige un passant qui marche, et le geste en cours.",
+        "**ISO auto** : la lumière change d'une rue à l'autre ; ouverture et vitesse restent fixes.",
+        "**Obturateur silencieux** : on reste discret, les gens ne changent pas d'attitude."
+      ],
+      "pieges": [
+        "**Rester trop loin**, au téléobjectif : images plates, attitude de voyeur.",
+        "**Hésiter** : l'instant passe ; anticiper et déclencher.",
+        "**Fond chargé** : choisir le décor avant le sujet.",
+        "**Soleil de midi** : ombres dures sur les visages… ou s'en servir comme motif.",
+        "**Respect** : si une personne refuse, effacer la photo devant elle.",
+        "**Droit à l'image** (France) : pour **publier** une photo où une personne est reconnaissable et isolée, son accord est en général nécessaire ; les foules et l'actualité obéissent à d'autres règles. Information générale, à vérifier selon l'usage."
+      ],
+      "variantes": [
+        "**Jeux d'ombre et de lumière** : exposer pour les hautes lumières (−2/3 à −1 IL), laisser les ombres noires.",
+        "**La pêche** : choisir un décor (affiche, lumière, porche) et attendre le passant qui complète l'image.",
+        "**Rue de nuit** : f/2.8, 1/125, ISO 3 200 – 6 400 ; vitrines et lampadaires comme sources de lumière.",
+        "**Flou de mouvement volontaire** : 1/15 sur des passants, appareil immobile.",
+        "**Noir et blanc** : met l'accent sur la lumière et les formes.",
+        "**Smartphone** : le plus discret ; verrouiller l'exposition et la mise au point, mode rafale."
+      ],
+      "essais": [
+        {
+          "outil": "profondeurChamp",
+          "consigne": "35 mm, f/8, 3 m → zone nette de ≈ 1,9 m à ≈ 7,2 m ; comparer avec f/4."
+        },
+        {
+          "outil": "exposition",
+          "consigne": "f/8, 1/250, ISO 400, vitesse verrouillée (≈ M + ISO auto) → fermer à f/11 pour élargir la zone nette : l'ISO monte à 800."
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "lumière rasante et ombres longues dans les rues."
+        },
+        {
+          "outil": "priseDeVue",
+          "consigne": "le téléphone, outil de rue par excellence."
+        }
+      ]
+    },
+    {
+      "id": "filePoseLongue",
+      "titre": "Filé et pose longue",
+      "objectif": "Montrer le mouvement au lieu de le figer : un sujet net sur un fond étiré (**filé**), ou de l'eau, des nuages, des lumières qui deviennent des traînées (**pose longue**).",
+      "modeScene": null,
+      "reglages": [
+        {
+          "reglage": "Mode (Filé)",
+          "valeur": "S / Tv",
+          "plage": null
+        },
+        {
+          "reglage": "Vitesse (Filé)",
+          "valeur": "1/30 (voiture 1/60, coureur 1/15)",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture (Filé)",
+          "valeur": "résultat de la mesure (f/8 – f/16)",
+          "plage": null
+        },
+        {
+          "reglage": "Focale (Filé)",
+          "valeur": "70 – 200 mm éq.",
+          "plage": null
+        },
+        {
+          "reglage": "ISO (Filé)",
+          "valeur": "100",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point (Filé)",
+          "valeur": "AF continu sur le sujet",
+          "plage": null
+        },
+        {
+          "reglage": "Matériel (Filé)",
+          "valeur": "stabilisateur en mode « filé » s'il existe ; rafale",
+          "plage": null
+        },
+        {
+          "reglage": "Mode (Pose longue)",
+          "valeur": "M",
+          "plage": null
+        },
+        {
+          "reglage": "Vitesse (Pose longue)",
+          "valeur": "2 s (eau) à 30 s (nuages, mer)",
+          "plage": null
+        },
+        {
+          "reglage": "Ouverture (Pose longue)",
+          "valeur": "f/11",
+          "plage": null
+        },
+        {
+          "reglage": "Focale (Pose longue)",
+          "valeur": "selon la scène (souvent grand-angle)",
+          "plage": null
+        },
+        {
+          "reglage": "ISO (Pose longue)",
+          "valeur": "100 (ou le plus bas possible)",
+          "plage": null
+        },
+        {
+          "reglage": "Mise au point (Pose longue)",
+          "valeur": "manuelle, faite **avant** de poser le filtre",
+          "plage": null
+        },
+        {
+          "reglage": "Matériel (Pose longue)",
+          "valeur": "trépied, télécommande, filtre gris neutre (ND), stabilisateur coupé",
+          "plage": null
+        }
+      ],
+      "prereglage": {
+        "indexOuverture": null,
+        "indexVitesse": null,
+        "indexIso": 0,
+        "focaleEqMm": null,
+        "distanceM": null
+      },
+      "pourquoi": [
+        "**Filé** : l'appareil suit le sujet pendant la pose ; le sujet reste à peu près net, le décor défile. *Un cycliste à 40 km/h parcourt ≈ 37 cm en 1/30 s : le fond est fortement étiré.*",
+        "**Geste du filé** : pivoter depuis les hanches, accompagner le sujet avant, pendant et **après** le déclenchement.",
+        "**Pose longue** : tout ce qui est fixe reste net (trépied), tout ce qui bouge se lisse.",
+        "**Filtre gris neutre** : il retire de la lumière, compté en IL. *ND8 = 3 IL, ND64 = 6 IL, ND1000 ≈ 10 IL. En plein jour, f/11, 1/125, ISO 100 : avec un ND1000, la pose passe à ≈ 8 s.*"
+      ],
+      "pieges": [
+        "**Filé trop lent** : le sujet devient flou lui aussi → raccourcir la pose ou mieux suivre.",
+        "**S'arrêter en déclenchant** : le mouvement doit continuer.",
+        "**Fond uniforme** (ciel, mur lisse) : rien à étirer, l'effet ne se voit pas → chercher un fond détaillé.",
+        "**Pose longue sans trépied** : tout est flou.",
+        "**Filtre ND fort** : dominante de couleur → corriger la balance des blancs ; autofocus impossible à travers le filtre.",
+        "**Lumière parasite** entrant par le viseur pendant une pose longue → le masquer.",
+        "**Plus de 30 s** : mode B (pose libre) et télécommande."
+      ],
+      "variantes": [
+        "**Traînées de phares** la nuit : f/8 – f/11, ISO 100, 15 à 30 s, sans filtre → fiche « Nuit et étoiles ».",
+        "**Foule fantôme** : pose de plusieurs minutes avec un ND fort ; les passants disparaissent.",
+        "**Fête foraine, manèges** : 1 à 4 s à l'heure bleue.",
+        "**Zoom pendant la pose** : effet d'explosion vers le centre.",
+        "**Smartphone** : modes « pose longue » ou « filé » sur certains téléphones (assemblage de plusieurs images)."
+      ],
+      "essais": [
+        {
+          "outil": "exposition",
+          "consigne": "f/11, 1/125, ISO 100, ISO verrouillé → passer à 2 s : la compensation dépasse f/22 et l'outil affiche « Limite atteinte » → d'où le filtre ND : revenir à 1/125, ajouter le ND1000, ouverture et ISO verrouillés : la vitesse passe à 8 s."
+        },
+        {
+          "outil": "priseDeVue",
+          "consigne": "la version 1 simule la vitesse lente par une rafale d'images superposées (filé, pose longue)."
+        },
+        {
+          "outil": "balanceBlancs",
+          "consigne": "corriger la dominante d'un filtre ND."
+        },
+        {
+          "outil": "heureDoree",
+          "consigne": "créneau pour les traînées de phares et les manèges."
+        }
+      ]
+    }
+  ]
+}
