@@ -1,0 +1,22 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/identifiants.dart';
+
+void main() {
+  test('chaque outil figure une seule fois dans la liste', () {
+    expect(outils.map((o) => o.id), unorderedEquals(OutilId.values));
+  });
+
+  test('les outils d\'une même rubrique se suivent', () {
+    final rubriques = <RubriqueId>[];
+    for (final outil in outils) {
+      if (rubriques.isEmpty || rubriques.last != outil.rubrique) {
+        rubriques.add(outil.rubrique);
+      }
+    }
+    expect(rubriques, [
+      RubriqueId.comprendre,
+      RubriqueId.surLeTerrain,
+      RubriqueId.postProduction,
+    ]);
+  });
+}
