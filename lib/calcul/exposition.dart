@@ -198,19 +198,37 @@ class Exposition {
       (iso - reference.iso) -
       (filtreNd - reference.filtreNd);
 
-  /// Ramène chaque index (ouverture, vitesse, ISO) au multiple de 3 le plus
-  /// proche (IL entier). Pas d'ex æquo possible ; les bornes des tables sont
-  /// des multiples de 3, donc aucun dépassement. Le filtre ND n'est pas touché
-  /// (ses valeurs sont déjà des IL entiers).
+  /// Ramène l'ouverture, la vitesse et l'ISO à des IL entiers (index multiples
+  /// de 3) en changeant l'exposition le moins possible.
   ///
-  /// L'exposition peut donc changer ; pour la conserver en mode Équivalence,
-  /// voir [arrondiPourPasUnIL].
-  Exposition arrondiAuILEntier() => Exposition(
-    _arrondi(ouverture),
-    _arrondi(vitesse),
-    _arrondi(iso),
-    filtreNd,
-  );
+  /// Chaque index hors IL entier peut aller au multiple de 3 inférieur ou
+  /// supérieur ; on retient la combinaison de plus petit écart d'exposition,
+  /// puis de plus petit déplacement. Arrondir chaque réglage séparément
+  /// pourrait décaler l'exposition de 1 IL. Les bornes des tables sont des
+  /// multiples de 3, donc aucun dépassement. Le filtre ND n'est pas touché (ses
+  /// valeurs sont déjà des IL entiers).
+  Exposition arrondiAuILEntier() {
+    List<int> choix(int i) => i % 3 == 0 ? [i] : [i - i % 3, i - i % 3 + 3];
+    var meilleure = this;
+    (int, int)? cout;
+    for (final o in choix(ouverture)) {
+      for (final v in choix(vitesse)) {
+        for (final s in choix(iso)) {
+          final e = Exposition(o, v, s, filtreNd);
+          final ecart = e.ecartEnTiers(this).abs();
+          final deplacement =
+              (o - ouverture).abs() + (v - vitesse).abs() + (s - iso).abs();
+          if (cout == null ||
+              ecart < cout.$1 ||
+              (ecart == cout.$1 && deplacement < cout.$2)) {
+            meilleure = e;
+            cout = (ecart, deplacement);
+          }
+        }
+      }
+    }
+    return meilleure;
+  }
 
   static int _arrondi(int i) => ((i + 1) ~/ 3) * 3;
 
@@ -271,10 +289,10 @@ Exposition? compenser(
 ///
 /// En Équivalence, si [dernierModifie] est connu et n'est pas verrouillé :
 /// on l'arrondit à l'IL entier et on recompense (l'exposition ne change
-/// pas). Puis, dans tous les cas, chaque index encore hors IL entier est
-/// arrondi (`arrondiAuILEntier`), ce qui peut décaler l'exposition.
-/// En butée de compensation, en mode Libre ou sans réglage modifié :
-/// arrondi simple de [e].
+/// pas). Puis, dans tous les cas, les index encore hors IL entier sont
+/// arrondis ensemble ([Exposition.arrondiAuILEntier]), au plus près de la même
+/// exposition. En butée de compensation, en mode Libre ou sans réglage
+/// modifié : ce seul arrondi, appliqué à [e].
 Exposition arrondiPourPasUnIL(
   Exposition e,
   ModeExposition mode,

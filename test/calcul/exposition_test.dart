@@ -396,7 +396,7 @@ void main() {
   });
 
   group('arrondiAuILEntier', () {
-    test('T28 : chaque index au multiple de 3 le plus proche', () {
+    test('T28 : IL entiers les plus proches', () {
       expect(e(16, 13, 1).arrondiAuILEntier(), e(15, 12, 0));
       expect(e(17, 14, 2).arrondiAuILEntier(), e(18, 15, 3));
       expect(e(15, 49, 0).arrondiAuILEntier(), e(15, 48, 0));
@@ -408,6 +408,34 @@ void main() {
       expect(e(0, 0, 0).arrondiAuILEntier(), e(0, 0, 0));
       expect(e(1, 1, 1).arrondiAuILEntier(), e(0, 0, 0));
       expect(e(24, 51, 24, 30).arrondiAuILEntier(), e(24, 51, 24, 30));
+    });
+
+    test('plusieurs réglages en tiers : exposition conservée', () {
+      // f/9, 1/160, ISO 160 → f/8, 1/250, ISO 200 (et non 1/125 : +1 IL).
+      expect(e(16, 14, 2).arrondiAuILEntier(), e(15, 12, 3));
+      expect(e(15, 12, 3).ecartEnTiers(e(16, 14, 2)), 0);
+      // f/9, 1/200, ISO 100 → f/8, 1/250.
+      expect(e(16, 13, 0).arrondiAuILEntier(), e(15, 12, 0));
+    });
+
+    test('toute la table : IL entiers, exposition à 1/3 IL près au plus', () {
+      for (var o = 0; o < ouvertures.length; o++) {
+        for (var v = 0; v < vitesses.length; v++) {
+          for (var i = 0; i < isos.length; i++) {
+            final depart = e(o, v, i);
+            final r = depart.arrondiAuILEntier();
+            final valide =
+                r.ouverture % 3 == 0 &&
+                r.vitesse % 3 == 0 &&
+                r.iso % 3 == 0 &&
+                r.ouverture < ouvertures.length &&
+                r.vitesse < vitesses.length &&
+                r.iso < isos.length &&
+                r.ecartEnTiers(depart).abs() <= 1;
+            if (!valide) fail('$depart → $r');
+          }
+        }
+      }
     });
 
     test(
