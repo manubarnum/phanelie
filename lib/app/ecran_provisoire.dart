@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+
+import '../theme/couleurs.dart';
+import '../theme/styles.dart';
+
+/// Aperçu du thème, en attendant l'écran d'accueil.
+class EcranProvisoire extends StatelessWidget {
+  const EcranProvisoire({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.extension<CouleursPhanelie>()!;
+    final s = theme.extension<StylesPhanelie>()!;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Phanélie')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text('Révéler l’image', style: s.sousTitre),
+            const SizedBox(height: 8),
+            Text(
+              'Comprendre et maîtriser son reflex : exposition, netteté, '
+              'lumière.',
+              style: s.corps,
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Ouverture', style: s.sousTitre),
+                    Text('f/5.6', style: s.valeurReglageGrande),
+                    const SizedBox(height: 8),
+                    Text('Vitesse et sensibilité', style: s.sousTitre),
+                    Text('1/125 s', style: s.valeurReglage),
+                    Text('ISO 1 600', style: s.valeurReglage),
+                    const SizedBox(height: 8),
+                    Text('−1 IL ici… +1 IL là', style: s.annotation),
+                    Text('Légende : 0 O, 1 l I', style: s.legende),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _Etat(Icons.check_circle, 'Exposition correcte', c.etatCorrecte),
+            _Etat(Icons.arrow_downward, 'Sous-exposée', c.etatSousExposee),
+            _Etat(Icons.arrow_upward, 'Surexposée', c.etatSurexposee),
+            _Etat(Icons.lock, 'Limite atteinte', c.etatLimite),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => showLicensePage(
+                context: context,
+                applicationName: 'Phanélie',
+              ),
+              child: const Text('Licences'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Etat extends StatelessWidget {
+  const _Etat(this.icone, this.libelle, this.couleur);
+
+  final IconData icone;
+  final String libelle;
+  final Color couleur;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(icone, color: couleur),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(libelle, style: TextStyle(color: couleur)),
+          ),
+        ],
+      ),
+    );
+  }
+}

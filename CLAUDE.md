@@ -52,7 +52,7 @@ Règles d'économie :
 ## Git
 - Branches `feat/…` et `fix/…` : une branche = un sujet.
 - Commits conventionnels en français (`feat: …`, `fix: …`, `test: …`, `docs: …`, `refactor: …`).
-- Suivre la skill `workflow-git-collaboratif` : jamais de push sur `main`, jamais de force-push, une branche = un sujet = une personne, PR relue par l'autre collaborateur.
+- Suivre la skill `workflow-git-collaboratif` : jamais de push sur `main`, jamais de force-push, une branche = un sujet, PR validée et fusionnée par Emmanuel (pas de second collaborateur sur ce projet, décision du 16/12/2026).
 
 ## Commandes
 ```bash
