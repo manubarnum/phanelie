@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/theme/theme.dart';
+
+/// Les deux thèmes, pour rendre chaque composant de jour et de nuit.
+final themes = {'jour': themeJour, 'nuit': themeNuit};
+
+/// Place [enfant] dans une appli au thème donné, avec une taille de texte
+/// [echelle] et, si [reduireAnimations], les animations réduites.
+Widget enveloppe(
+  Widget enfant, {
+  ThemeData? theme,
+  double echelle = 1,
+  bool reduireAnimations = false,
+}) {
+  return MaterialApp(
+    theme: theme ?? themeJour,
+    home: Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(echelle),
+          disableAnimations: reduireAnimations,
+        ),
+        child: Scaffold(body: SingleChildScrollView(child: enfant)),
+      ),
+    ),
+  );
+}
+
+/// Simule un petit téléphone (320 × 640 dp) pour le reste du test.
+void petitEcran(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(320, 640)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}

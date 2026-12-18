@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/exposition.dart' show EtatExposition;
 import 'package:phanelie/theme/couleurs.dart';
 import 'package:phanelie/theme/styles.dart';
 import 'package:phanelie/theme/theme.dart';
@@ -96,5 +97,43 @@ void main() {
     expect(j.lerp(n, 0).fond, j.fond);
     expect(j.lerp(n, 1).fond, n.fond);
     expect(j.lerp(n, 1).heureBleue, n.heureBleue);
+  });
+
+  test('couleur de chaque état d\'exposition', () {
+    for (final c in [CouleursPhanelie.jour, CouleursPhanelie.nuit]) {
+      expect(c.couleurEtat(EtatExposition.correcte), c.etatCorrecte);
+      expect(c.couleurEtat(EtatExposition.sousExposee), c.etatSousExposee);
+      expect(c.couleurEtat(EtatExposition.surexposee), c.etatSurexposee);
+    }
+  });
+
+  testWidgets('accès au thème et animations réduites', (tester) async {
+    late CouleursPhanelie couleurs;
+    late StylesPhanelie styles;
+    late Duration normale, reduite;
+    Widget sonde({required bool reduire}) => MaterialApp(
+      theme: themeNuit,
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduire),
+        child: Builder(
+          builder: (context) {
+            couleurs = context.couleurs;
+            styles = context.styles;
+            if (reduire) {
+              reduite = context.dureeAnimation(dureeAnimationJauge);
+            } else {
+              normale = context.dureeAnimation(dureeAnimationJauge);
+            }
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    await tester.pumpWidget(sonde(reduire: false));
+    expect(couleurs, CouleursPhanelie.nuit);
+    expect(styles.valeurReglage.fontFamily, policeValeurs);
+    expect(normale, const Duration(milliseconds: 200));
+    await tester.pumpWidget(sonde(reduire: true));
+    expect(reduite, Duration.zero);
   });
 }
