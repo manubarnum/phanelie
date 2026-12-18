@@ -726,4 +726,281 @@ void main() {
       );
     });
   });
+
+  // Non-régression : tests de l'ancien calculateur, portés tels quels
+  // (renommages et vitesses sans unité mis à part).
+  group('Non-régression', () {
+    int o(double f) => ouvertures.indexOf(f);
+    int v(String libelle) => vitesses.indexOf(libelle);
+    int s(int iso) => isos.indexOf(iso);
+    Exposition expo(double f, String vitesse, int iso) =>
+        Exposition(o(f), v(vitesse), s(iso));
+
+    group('tables', () {
+      test('commencent et finissent sur un IL entier', () {
+        for (final r in Reglage.values) {
+          expect(r.indexMax % 3, 0, reason: '$r');
+        }
+        expect(
+          [for (var i = 0; i < ouvertures.length; i += 3) ouvertures[i]],
+          [1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22],
+        );
+        expect(
+          [for (var i = 0; i < vitesses.length; i += 3) vitesses[i]],
+          [
+            '1/4000', '1/2000', '1/1000', '1/500', '1/250', '1/125', //
+            '1/60', '1/30', '1/15', '1/8', '1/4', '0,5', '1', '2', '4', '8',
+            '15', '30',
+          ],
+        );
+        expect(
+          [for (var i = 0; i < isos.length; i += 3) isos[i]],
+          [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600],
+        );
+      });
+
+      test('valeurs croissantes, sans doublon', () {
+        for (var i = 1; i < ouvertures.length; i++) {
+          expect(ouvertures[i], greaterThan(ouvertures[i - 1]));
+        }
+        for (var i = 1; i < vitesses.length; i++) {
+          expect(dureeExacteS(i), greaterThan(dureeExacteS(i - 1)));
+        }
+        expect(vitesses.toSet(), hasLength(vitesses.length));
+        for (var i = 1; i < isos.length; i++) {
+          expect(isos[i], greaterThan(isos[i - 1]));
+        }
+      });
+
+      test('réglage de départ : f/8, 1/125, ISO 100', () {
+        expect(expositionDeDepart, expo(8, '1/125', 100));
+        expect(expositionDeDepart.estValide, isTrue);
+      });
+    });
+
+    group('compenser (mode Équivalence)', () {
+      final depart = expo(8, '1/250', 100);
+
+      test('f/8 → f/11, ISO verrouillé : 1/250 → 1/125', () {
+        expect(
+          compenser(depart, Reglage.ouverture, o(11), Reglage.iso),
+          expo(11, '1/125', 100),
+        );
+      });
+
+      test('f/8 → f/11, vitesse verrouillée : ISO 100 → 200', () {
+        expect(
+          compenser(depart, Reglage.ouverture, o(11), Reglage.vitesse),
+          expo(11, '1/250', 200),
+        );
+      });
+
+      test('pas en tiers : f/8 → f/9 donne 1/250 → 1/200', () {
+        expect(
+          compenser(depart, Reglage.ouverture, o(9), Reglage.iso),
+          expo(9, '1/200', 100),
+        );
+      });
+
+      test(
+        'vitesse plus lente compensée par l\'ISO, ouverture verrouillée',
+        () {
+          expect(
+            compenser(
+              expo(8, '1/250', 400),
+              Reglage.vitesse,
+              v('1/60'),
+              Reglage.ouverture,
+            ),
+            expo(8, '1/60', 100),
+          );
+        },
+      );
+
+      test('ISO plus haut compensé par la vitesse', () {
+        expect(
+          compenser(depart, Reglage.iso, s(400), Reglage.ouverture),
+          expo(8, '1/1000', 400),
+        );
+      });
+
+      test('l\'exposition est conservée', () {
+        final r = compenser(depart, Reglage.ouverture, o(4), Reglage.iso)!;
+        expect(r.ecartEnTiers(depart), 0);
+      });
+
+      test('butée : compensation impossible → null', () {
+        // Ouvrir de 1 IL demanderait ISO 50.
+        expect(
+          compenser(depart, Reglage.ouverture, o(5.6), Reglage.vitesse),
+          isNull,
+        );
+        // Fermer à f/22 demande 1/30 : possible…
+        expect(
+          compenser(depart, Reglage.ouverture, o(22), Reglage.iso),
+          expo(22, '1/30', 100),
+        );
+        // … mais 1/4000 → 1/8000 n'existe pas.
+        expect(
+          compenser(
+            expo(8, '1/4000', 100),
+            Reglage.ouverture,
+            o(5.6),
+            Reglage.iso,
+          ),
+          isNull,
+        );
+      });
+
+      test('index hors table : ArgumentError', () {
+        expect(
+          () => compenser(depart, Reglage.ouverture, -1, Reglage.iso),
+          throwsArgumentError,
+        );
+        expect(
+          () => compenser(
+            depart,
+            Reglage.ouverture,
+            ouvertures.length,
+            Reglage.iso,
+          ),
+          throwsArgumentError,
+        );
+      });
+
+      test('réglage modifié verrouillé : erreur', () {
+        expect(
+          () => compenser(depart, Reglage.iso, s(200), Reglage.iso),
+          throwsArgumentError,
+        );
+      });
+    });
+
+    group('ecartEnTiers (mode Libre)', () {
+      final reference = expo(8, '1/125', 100);
+
+      test('nul pour la même exposition par un autre réglage', () {
+        expect(expo(5.6, '1/250', 100).ecartEnTiers(reference), 0);
+        expect(reference.ecartEnTiers(reference), 0);
+      });
+
+      test('positif : surexposée', () {
+        expect(expo(5.6, '1/125', 100).ecartEnTiers(reference), 3);
+        expect(expo(8, '1/100', 125).ecartEnTiers(reference), 2);
+      });
+
+      test('négatif : sous-exposée', () {
+        expect(expo(9, '1/125', 100).ecartEnTiers(reference), -1);
+        expect(expo(11, '1/250', 100).ecartEnTiers(reference), -6);
+      });
+    });
+
+    group('arrondiAuILEntier', () {
+      test('IL entiers inchangés', () {
+        final x = expo(8, '1/125', 100);
+        expect(x.arrondiAuILEntier(), x);
+      });
+
+      test('un seul réglage en tiers : IL entier le plus proche', () {
+        expect(
+          expo(9, '1/125', 100).arrondiAuILEntier(),
+          expo(8, '1/125', 100),
+        );
+        expect(
+          expo(10, '1/125', 100).arrondiAuILEntier(),
+          expo(11, '1/125', 100),
+        );
+      });
+
+      test('deux réglages compensés au tiers : exposition conservée', () {
+        final x = expo(9, '1/200', 100);
+        final a = x.arrondiAuILEntier();
+        expect(a, expo(8, '1/250', 100));
+        expect(a.ecartEnTiers(x), 0);
+      });
+
+      test('trois réglages en tiers : exposition conservée', () {
+        // f/9, 1/160, ISO 160 : même exposition que f/8, 1/250, ISO 200.
+        // Arrondir chacun au plus proche donnerait +1 IL.
+        final x = expo(9, '1/160', 160);
+        expect(x.ecartEnTiers(expo(8, '1/250', 200)), 0);
+        final a = x.arrondiAuILEntier();
+        expect(a.ecartEnTiers(x), 0);
+        expect(a.estValide, isTrue);
+        for (final r in Reglage.values) {
+          expect(a.indexDe(r) % 3, 0);
+        }
+      });
+
+      test('bords de table : (23, 50, 1) → (24, 51, 0), écart −1 tiers', () {
+        final x = Exposition(
+          Reglage.ouverture.indexMax - 1,
+          Reglage.vitesse.indexMax - 1,
+          1,
+        );
+        final a = x.arrondiAuILEntier();
+        expect(a.estValide, isTrue);
+        expect(
+          a,
+          Exposition(Reglage.ouverture.indexMax, Reglage.vitesse.indexMax, 0),
+        );
+        expect(a.ecartEnTiers(x), -1);
+      });
+    });
+
+    group('modeReflex', () {
+      ModeReflex? mode(
+        Reglage verrouille,
+        Reglage? modifie, {
+        bool libre = false,
+      }) => modeReflex(
+        libre ? ModeExposition.libre : ModeExposition.equivalence,
+        modifie,
+        verrouille,
+      );
+
+      test('ISO verrouillé + ouverture modifiée : priorité ouverture', () {
+        expect(
+          mode(Reglage.iso, Reglage.ouverture),
+          ModeReflex.prioriteOuverture,
+        );
+      });
+
+      test('ISO verrouillé + vitesse modifiée : priorité vitesse', () {
+        expect(mode(Reglage.iso, Reglage.vitesse), ModeReflex.prioriteVitesse);
+      });
+
+      test('ouverture ou vitesse verrouillée, l\'autre modifiée : '
+          'M + ISO auto', () {
+        expect(
+          mode(Reglage.ouverture, Reglage.vitesse),
+          ModeReflex.manuelIsoAuto,
+        );
+        expect(
+          mode(Reglage.vitesse, Reglage.ouverture),
+          ModeReflex.manuelIsoAuto,
+        );
+      });
+
+      test('ISO modifié : le boîtier choisit le réglage non verrouillé', () {
+        expect(
+          mode(Reglage.ouverture, Reglage.iso),
+          ModeReflex.prioriteOuverture,
+        );
+        expect(mode(Reglage.vitesse, Reglage.iso), ModeReflex.prioriteVitesse);
+      });
+
+      test('mode Libre : M', () {
+        expect(mode(Reglage.iso, null, libre: true), ModeReflex.manuel);
+        expect(
+          mode(Reglage.iso, Reglage.ouverture, libre: true),
+          ModeReflex.manuel,
+        );
+      });
+
+      test('aucun réglage modifié : null', () {
+        expect(mode(Reglage.iso, null), isNull);
+      });
+    });
+  });
 }

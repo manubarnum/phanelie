@@ -263,4 +263,119 @@ void main() {
       );
     });
   });
+
+  // Non-régression : tests de l'ancien outil, portés en mm. Les cas du
+  // téléphone suivent le nouveau module principal (4,8 mm, ×5,4).
+  group('Non-régression', () {
+    int o(double f) => ouvertures.indexOf(f);
+    double n(double f) => nombreOuvertureExact(o(f));
+    double cercle(Capteur x) => cercleConfusionMm(x.coefficient);
+    ZoneNettete zone(Capteur x, double mm, double f, double distanceM) =>
+        zoneNettete(mm, n(f), cercle(x), distanceM * 1000);
+
+    group('ouvertures exactes', () {
+      test('√2 par IL, IL entiers exacts', () {
+        expect(n(1.4), closeTo(1.4142, 1e-4));
+        expect(n(2), closeTo(2, 1e-9));
+        expect(n(8), closeTo(8, 1e-9));
+        expect(n(5.6), closeTo(5.657, 1e-3));
+        expect(n(11), closeTo(11.31, 1e-2));
+      });
+
+      test('proches des valeurs affichées', () {
+        for (var i = 0; i < ouvertures.length; i++) {
+          expect(
+            nombreOuvertureExact(i),
+            closeTo(ouvertures[i], 0.06 * ouvertures[i]),
+            reason: 'f/${ouvertures[i]}',
+          );
+        }
+      });
+    });
+
+    group('formats et focales', () {
+      test('cercle de confusion selon le format', () {
+        expect(cercle(pleinFormat), closeTo(0.030, 1e-9));
+        expect(cercle(apsc), closeTo(0.020, 1e-9));
+        expect(cercle(micro43), closeTo(0.015, 1e-9));
+        expect(cercle(smartphone), closeTo(0.030 / 5.4, 1e-9));
+      });
+
+      test('changement de format à cadrage égal', () {
+        // 50 mm plein format → APS-C : 35 mm (≈ 33 mm).
+        expect(focalePourMemeCadrage(50, pleinFormat, apsc), 35);
+        // 24 mm plein format → téléphone : module principal (≈ 4,4 mm).
+        expect(focalePourMemeCadrage(24, pleinFormat, smartphone), 4.8);
+        // Téléphone principal → plein format : 25,92 mm, plus proche de
+        // 24 mm que de 28 mm.
+        expect(focalePourMemeCadrage(4.8, smartphone, pleinFormat), 24);
+      });
+    });
+
+    group('hyperfocale', () {
+      test('50 mm f/8 plein format : 10,47 m', () {
+        expect(hyperfocaleMm(50, n(8), cercle(pleinFormat)), closeTo(10467, 1));
+      });
+
+      test('téléphone 4,8 mm f/2 : 2,08 m', () {
+        // 4,8² / (2 × 0,030 / 5,4) + 4,8 = 2 078,4 mm
+        expect(hyperfocaleMm(4.8, n(2), cercle(smartphone)), closeTo(2078, 1));
+      });
+
+      test('diminue quand on ferme le diaphragme', () {
+        expect(
+          hyperfocaleMm(35, n(11), cercle(apsc)),
+          lessThan(hyperfocaleMm(35, n(5.6), cercle(apsc))),
+        );
+      });
+    });
+
+    group('zoneNettete', () {
+      test('50 mm f/8 plein format à 3 m : de 2,34 m à 4,19 m', () {
+        final z = zone(pleinFormat, 50, 8, 3);
+        expect(z.procheMm, closeTo(2338, 1));
+        expect(z.lointaineMm, closeTo(4185, 1));
+        expect(z.totaleMm, closeTo(1847, 1));
+        expect(z.devantMm, lessThan(z.derriereMm));
+        expect(z.jusquALInfini, isFalse);
+      });
+
+      test('mise au point à l\'hyperfocale : net de H/2 à l\'infini', () {
+        final h = hyperfocaleMm(50, n(8), cercle(pleinFormat));
+        final z = zoneNettete(50, n(8), cercle(pleinFormat), h);
+        expect(z.procheMm, closeTo(h / 2, 1e-9));
+        expect(z.jusquALInfini, isTrue);
+        expect(z.totaleMm, double.infinity);
+      });
+
+      test('au-delà de l\'hyperfocale : net jusqu\'à l\'infini', () {
+        final z = zone(pleinFormat, 50, 8, 20);
+        expect(z.jusquALInfini, isTrue);
+        expect(z.procheMm, lessThan(20000));
+      });
+
+      test('plus ouvert, plus long, plus près : moins de profondeur', () {
+        final ref = zone(pleinFormat, 50, 8, 3).totaleMm;
+        expect(zone(pleinFormat, 50, 2.8, 3).totaleMm, lessThan(ref));
+        expect(zone(pleinFormat, 85, 8, 3).totaleMm, lessThan(ref));
+        expect(zone(pleinFormat, 50, 8, 2).totaleMm, lessThan(ref));
+      });
+
+      test('à cadrage égal, un petit capteur donne plus de profondeur', () {
+        final ff = zone(pleinFormat, 24, 2, 2);
+        final tel = zone(smartphone, 4.8, 2, 2);
+        expect(tel.totaleMm, greaterThan(ff.totaleMm));
+      });
+
+      test('distance inférieure à la focale : erreur', () {
+        expect(() => zone(pleinFormat, 50, 8, 0.04), throwsArgumentError);
+      });
+    });
+
+    test('distance minimale : 8 fois la focale, au moins 25 cm', () {
+      expect(distanceMinimaleMm(14), 250);
+      expect(distanceMinimaleMm(50), closeTo(400, 1e-9));
+      expect(distanceMinimaleMm(600), closeTo(4800, 1e-9));
+    });
+  });
 }
