@@ -471,6 +471,8 @@ void main() {
         expect(c.heureDoreeMatin!.dureeMinutes, closeTo(80, 2));
         expect(c.lever!.isAfter(c.heureDoreeMatin!.debut), isTrue);
         expect(c.lever!.isBefore(c.heureDoreeMatin!.fin), isTrue);
+        expect(c.midiSolaire.isAfter(c.lever!), isTrue);
+        expect(c.hauteurMidiDeg, closeTo(90 - forgesLat - 23.44, 0.1));
       });
     });
 
@@ -479,6 +481,14 @@ void main() {
       final p = positionSoleil(c.lever!, forgesLat, forgesLon);
       expect(p.hauteurDeg, closeTo(hauteurLeverDeg, 0.05));
       expect(p.azimutDeg, closeTo(c.azimutLeverDeg!, 0.2));
+    });
+
+    test('au plus haut vers le sud à midi solaire', () {
+      final c = creneaux(DateTime(2026, 3, 20), forgesLat, forgesLon);
+      final p = positionSoleil(c.midiSolaire, forgesLat, forgesLon);
+      expect(p.azimutDeg, closeTo(180, 0.5));
+      expect(p.hauteurDeg, closeTo(c.hauteurMidiDeg, 0.05));
+      expect(c.midiSolaire.isUtc, isTrue);
     });
 
     group('régions polaires', () {
@@ -496,6 +506,14 @@ void main() {
           azimutLever: 88.3,
           azimutCoucher: 272.2,
         );
+      });
+
+      test('nuit polaire : midi solaire défini, soleil sous l\'horizon', () {
+        final c = creneaux(DateTime(2026, 12, 21), tromsoLat, tromsoLon);
+        expect(c.lever, isNull);
+        expect(c.hauteurMidiDeg, closeTo(-3.09, 0.1));
+        expect(c.midiSolaire.isAfter(c.heureBleueMatin!.fin), isTrue);
+        expect(c.midiSolaire.isBefore(c.heureBleueSoir!.debut), isTrue);
       });
 
       test('pôle Nord en hiver : rien n\'est atteint', () {

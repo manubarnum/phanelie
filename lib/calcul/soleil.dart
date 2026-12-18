@@ -147,6 +147,8 @@ class CreneauxLumiere {
     this.coucher,
     this.azimutLeverDeg,
     this.azimutCoucherDeg,
+    required this.midiSolaire,
+    required this.hauteurMidiDeg,
   });
 
   /// Heure bleue du matin : soleil de −6° à −4°.
@@ -172,6 +174,14 @@ class CreneauxLumiere {
 
   /// Azimut du soleil au coucher, en degrés (0 = nord, sens horaire).
   final double? azimutCoucherDeg;
+
+  /// Midi solaire (soleil plein sud dans l'hémisphère nord), en UTC.
+  /// Toujours défini, même en région polaire.
+  final DateTime midiSolaire;
+
+  /// Hauteur du soleil au midi solaire, en degrés ; négative en nuit
+  /// polaire (le soleil ne se lève pas).
+  final double hauteurMidiDeg;
 }
 
 /// Créneaux du jour civil (année, mois, jour de [date]) au lieu donné.
@@ -259,7 +269,10 @@ CreneauxLumiere creneaux(
   final basSoir = passage(hauteurDoreeBasDeg, matin: false);
   final bleuSoir = passage(hauteurBleueBasDeg, matin: false);
 
+  final midiSolaire = DateTime.fromMillisecondsSinceEpoch(midi, isUtc: true);
   return CreneauxLumiere(
+    midiSolaire: midiSolaire,
+    hauteurMidiDeg: _position(midi, latitude, longitude).hauteurDeg,
     heureBleueMatin: creneau(bleuMatin, basMatin),
     heureDoreeMatin: creneau(basMatin, hautMatin),
     heureDoreeSoir: creneau(hautSoir, basSoir),

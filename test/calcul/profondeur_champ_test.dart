@@ -377,5 +377,16 @@ void main() {
       expect(distanceMinimaleMm(50), closeTo(400, 1e-9));
       expect(distanceMinimaleMm(600), closeTo(4800, 1e-9));
     });
+
+    test('crans suivant et précédent', () {
+      expect(cranSuivant(3), 4);
+      expect(cranSuivant(10.47), 15);
+      expect(cranSuivant(100), isNull);
+      expect(cranPrecedent(3), 2.5);
+      expect(cranPrecedent(10.47), 10);
+      expect(cranPrecedent(0.25), isNull);
+      expect(cranPrecedent(0.5, minimumM: 0.4), 0.4);
+      expect(cranPrecedent(0.4, minimumM: 0.4), isNull);
+    });
   });
 }

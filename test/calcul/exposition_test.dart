@@ -1002,5 +1002,38 @@ void main() {
         expect(mode(Reglage.iso, null), isNull);
       });
     });
+
+    group('intensités des effets de la vignette', () {
+      test('flou : 1 à f/1.4, 0 à f/22, décroissant', () {
+        expect(intensiteFlouVignette(o(1.4)), 1);
+        expect(intensiteFlouVignette(o(22)), 0);
+        expect(
+          intensiteFlouVignette(o(4)),
+          greaterThan(intensiteFlouVignette(o(8))),
+        );
+      });
+
+      test('traînée : 0 jusqu\'à 1/500, 1 à partir de 0,5 s', () {
+        expect(intensiteFileVignette(v('1/4000')), 0);
+        expect(intensiteFileVignette(v('1/500')), 0);
+        expect(intensiteFileVignette(v('1/400')), greaterThan(0));
+        expect(intensiteFileVignette(v('1/125')), inExclusiveRange(0, 1));
+        expect(intensiteFileVignette(v('0,4')), lessThan(1));
+        expect(intensiteFileVignette(v('0,5')), 1);
+        expect(intensiteFileVignette(v('30')), 1);
+      });
+
+      test('grain : 0 à ISO 100, 1 à ISO 25 600', () {
+        expect(intensiteGrainVignette(s(100)), 0);
+        expect(intensiteGrainVignette(s(25600)), 1);
+        expect(intensiteGrainVignette(s(1600)), 0.5);
+      });
+
+      test('index hors table : RangeError', () {
+        expect(() => intensiteFlouVignette(-1), throwsRangeError);
+        expect(() => intensiteFileVignette(52), throwsRangeError);
+        expect(() => intensiteGrainVignette(25), throwsRangeError);
+      });
+    });
   });
 }

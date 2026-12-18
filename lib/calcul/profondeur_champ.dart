@@ -148,6 +148,27 @@ int indexCranLePlusProche(double valeur, List<double> crans) {
   return meilleur;
 }
 
+/// Cran de [distancesMiseAuPointM] suivant [distanceM] (plus loin), ou
+/// `null` au bout de la table. Une distance hors cran (hyperfocale…) passe
+/// au premier cran au-delà ; la tolérance relative de 1e-4 absorbe les
+/// arrondis.
+double? cranSuivant(double distanceM) {
+  for (final d in distancesMiseAuPointM) {
+    if (d > distanceM * 1.0001) return d;
+  }
+  return null;
+}
+
+/// Cran de [distancesMiseAuPointM] précédant [distanceM] (plus près), ou
+/// `null` au bout de la table ou s'il est sous [minimumM] (distance minimale
+/// de mise au point de la focale, en m).
+double? cranPrecedent(double distanceM, {double minimumM = 0}) {
+  for (final d in distancesMiseAuPointM.reversed) {
+    if (d < distanceM * 0.9999) return d >= minimumM ? d : null;
+  }
+  return null;
+}
+
 /// Focale réelle (mm) qui donne sur le capteur [vers] le même cadrage que
 /// [focaleMm] sur le capteur [de] : f × coefficient(de) / coefficient(vers),
 /// ramenée au cran le plus proche (écart en log) de `focalesPour(vers)`.
