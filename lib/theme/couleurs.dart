@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../calcul/exposition.dart' show EtatExposition;
+
 /// Palette de la charte graphique, dans ses versions jour (« carnet ») et
 /// nuit (« chambre noire »).
 ///
@@ -87,6 +89,14 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
   /// Trop peu contrastée sur le papier : la cerner d'un trait en thème jour.
   final Color heureDoree;
   final Color heureBleue;
+
+  /// Couleur d'un état d'exposition, toujours accompagnée d'une icône et d'un
+  /// libellé.
+  Color couleurEtat(EtatExposition etat) => switch (etat) {
+    EtatExposition.correcte => etatCorrecte,
+    EtatExposition.sousExposee => etatSousExposee,
+    EtatExposition.surexposee => etatSurexposee,
+  };
 
   @override
   CouleursPhanelie copyWith({

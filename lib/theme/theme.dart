@@ -9,6 +9,32 @@ const double epaisseurTrait = 1;
 /// Côté minimal d'une zone tactile, en dp.
 const double zoneTactileMin = 48;
 
+/// Échelle des espacements, en dp.
+const double espace4 = 4;
+const double espace8 = 8;
+const double espace12 = 12;
+const double espace16 = 16;
+const double espace24 = 24;
+const double espace32 = 32;
+
+/// Déplacement de l'aiguille de la jauge d'IL.
+const Duration dureeAnimationJauge = Duration(milliseconds: 200);
+
+/// Accès court aux extensions du thème Phanélie.
+extension ThemePhanelie on BuildContext {
+  CouleursPhanelie get couleurs =>
+      Theme.of(this).extension<CouleursPhanelie>()!;
+
+  StylesPhanelie get styles => Theme.of(this).extension<StylesPhanelie>()!;
+
+  /// [duree], ou zéro si « réduire les animations » est actif sur le
+  /// téléphone.
+  Duration dureeAnimation(Duration duree) =>
+      MediaQuery.maybeDisableAnimationsOf(this) ?? false
+      ? Duration.zero
+      : duree;
+}
+
 /// « Carnet de terrain ».
 final ThemeData themeJour = _construire(
   CouleursPhanelie.jour,
