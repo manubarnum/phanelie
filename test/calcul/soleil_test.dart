@@ -356,4 +356,182 @@ void main() {
       expect(lieuParDefaut.longitude, closeTo(1.544, 1e-9));
     });
   });
+
+  // Non-régression : valeurs de référence de la bibliothèque Python astral
+  // 3.2 (algorithme NOAA), en UTC, ±2 min ; azimuts ±0,5°.
+  group('Non-régression (astral)', () {
+    const forgesLat = 49.6125;
+    const forgesLon = 1.5442;
+    const tromsoLat = 69.6496;
+    const tromsoLon = 18.9560;
+    const tolerance = Duration(minutes: 2);
+
+    void proche(DateTime? reel, String jour, String attendu) {
+      expect(reel, isNotNull, reason: 'attendu $attendu');
+      final ref = DateTime.parse('${jour}T${attendu}Z');
+      final ecart = reel!.toUtc().difference(ref).abs();
+      expect(
+        ecart <= tolerance,
+        isTrue,
+        reason: 'obtenu ${reel.toUtc()}, attendu $ref (écart $ecart)',
+      );
+    }
+
+    void creneauProche(Creneau? c, String jour, List<String> bornes) {
+      expect(c, isNotNull, reason: 'créneau ${bornes.join('-')} attendu');
+      proche(c!.debut, jour, bornes[0]);
+      proche(c.fin, jour, bornes[1]);
+    }
+
+    void journee(
+      String jour, {
+      required String lever,
+      required String coucher,
+      required List<String> bleueMatin,
+      required List<String> doreeMatin,
+      required List<String> doreeSoir,
+      required List<String> bleueSoir,
+      required double azimutLever,
+      required double azimutCoucher,
+      double latitude = forgesLat,
+      double longitude = forgesLon,
+    }) {
+      final c = creneaux(DateTime.parse(jour), latitude, longitude);
+      proche(c.lever, jour, lever);
+      proche(c.coucher, jour, coucher);
+      creneauProche(c.heureBleueMatin, jour, bleueMatin);
+      creneauProche(c.heureDoreeMatin, jour, doreeMatin);
+      creneauProche(c.heureDoreeSoir, jour, doreeSoir);
+      creneauProche(c.heureBleueSoir, jour, bleueSoir);
+      expect(c.azimutLeverDeg, closeTo(azimutLever, 0.5));
+      expect(c.azimutCoucherDeg, closeTo(azimutCoucher, 0.5));
+    }
+
+    group('Forges-les-Eaux', () {
+      test('équinoxe de printemps', () {
+        journee(
+          '2026-03-20',
+          lever: '05:57:07',
+          coucher: '18:06:19',
+          bleueMatin: ['05:24:35', '05:36:48'],
+          doreeMatin: ['05:36:48', '06:38:13'],
+          doreeSoir: ['17:25:08', '18:26:42'],
+          bleueSoir: ['18:26:42', '18:38:57'],
+          azimutLever: 89.3,
+          azimutCoucher: 271.0,
+        );
+      });
+
+      test('solstice d\'été', () {
+        journee(
+          '2026-06-21',
+          lever: '03:46:47',
+          coucher: '20:04:29',
+          bleueMatin: ['03:01:58', '03:19:33'],
+          doreeMatin: ['03:19:33', '04:36:35'],
+          doreeSoir: ['19:14:41', '20:31:44'],
+          bleueSoir: ['20:31:44', '20:49:18'],
+          azimutLever: 50.9,
+          azimutCoucher: 309.1,
+        );
+      });
+
+      test('équinoxe d\'automne', () {
+        journee(
+          '2026-09-23',
+          lever: '05:41:51',
+          coucher: '17:49:38',
+          bleueMatin: ['05:09:13', '05:21:28'],
+          doreeMatin: ['05:21:28', '06:23:02'],
+          doreeSoir: ['17:08:32', '18:09:58'],
+          bleueSoir: ['18:09:58', '18:22:11'],
+          azimutLever: 89.2,
+          azimutCoucher: 270.5,
+        );
+      });
+
+      test('solstice d\'hiver', () {
+        journee(
+          '2026-12-21',
+          lever: '07:48:14',
+          coucher: '15:55:33',
+          bleueMatin: ['07:09:23', '07:23:34'],
+          doreeMatin: ['07:23:34', '08:43:38'],
+          doreeSoir: ['15:00:09', '16:20:12'],
+          bleueSoir: ['16:20:12', '16:34:23'],
+          azimutLever: 126.7,
+          azimutCoucher: 233.3,
+        );
+      });
+
+      test('durées et ordre des créneaux', () {
+        final c = creneaux(DateTime(2026, 12, 21), forgesLat, forgesLon);
+        expect(c.heureBleueMatin!.fin, c.heureDoreeMatin!.debut);
+        expect(c.heureDoreeSoir!.fin, c.heureBleueSoir!.debut);
+        expect(c.heureDoreeMatin!.dureeMinutes, closeTo(80, 2));
+        expect(c.lever!.isAfter(c.heureDoreeMatin!.debut), isTrue);
+        expect(c.lever!.isBefore(c.heureDoreeMatin!.fin), isTrue);
+        expect(c.midiSolaire.isAfter(c.lever!), isTrue);
+        expect(c.hauteurMidiDeg, closeTo(90 - forgesLat - 23.44, 0.1));
+      });
+    });
+
+    test('hauteur au lever et azimut cohérents', () {
+      final c = creneaux(DateTime(2026, 6, 21), forgesLat, forgesLon);
+      final p = positionSoleil(c.lever!, forgesLat, forgesLon);
+      expect(p.hauteurDeg, closeTo(hauteurLeverDeg, 0.05));
+      expect(p.azimutDeg, closeTo(c.azimutLeverDeg!, 0.2));
+    });
+
+    test('au plus haut vers le sud à midi solaire', () {
+      final c = creneaux(DateTime(2026, 3, 20), forgesLat, forgesLon);
+      final p = positionSoleil(c.midiSolaire, forgesLat, forgesLon);
+      expect(p.azimutDeg, closeTo(180, 0.5));
+      expect(p.hauteurDeg, closeTo(c.hauteurMidiDeg, 0.05));
+      expect(c.midiSolaire.isUtc, isTrue);
+    });
+
+    group('régions polaires', () {
+      test('Tromsø, équinoxe : journée complète', () {
+        journee(
+          '2026-03-20',
+          latitude: tromsoLat,
+          longitude: tromsoLon,
+          lever: '04:44:22',
+          coucher: '17:01:02',
+          bleueMatin: ['03:43:06', '04:06:21'],
+          doreeMatin: ['04:06:21', '06:01:35'],
+          doreeSoir: ['15:43:27', '17:39:19'],
+          bleueSoir: ['17:39:19', '18:02:47'],
+          azimutLever: 88.3,
+          azimutCoucher: 272.2,
+        );
+      });
+
+      test('nuit polaire : midi solaire défini, soleil sous l\'horizon', () {
+        final c = creneaux(DateTime(2026, 12, 21), tromsoLat, tromsoLon);
+        expect(c.lever, isNull);
+        expect(c.hauteurMidiDeg, closeTo(-3.09, 0.1));
+        expect(c.midiSolaire.isAfter(c.heureBleueMatin!.fin), isTrue);
+        expect(c.midiSolaire.isBefore(c.heureBleueSoir!.debut), isTrue);
+      });
+
+      test('pôle Nord en hiver : rien n\'est atteint', () {
+        final c = creneaux(DateTime(2026, 12, 21), 89, 0);
+        expect(c.lever, isNull);
+        expect(c.coucher, isNull);
+        expect(c.heureBleueMatin, isNull);
+        expect(c.heureDoreeMatin, isNull);
+        expect(c.heureDoreeSoir, isNull);
+        expect(c.heureBleueSoir, isNull);
+      });
+
+      test('pôle Nord en été : soleil toujours haut, aucun créneau', () {
+        final c = creneaux(DateTime(2026, 6, 21), 89, 0);
+        expect(c.lever, isNull);
+        expect(c.heureDoreeMatin, isNull);
+        expect(c.heureDoreeSoir, isNull);
+      });
+    });
+  });
 }

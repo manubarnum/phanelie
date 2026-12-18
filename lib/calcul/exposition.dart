@@ -467,3 +467,46 @@ double dureeExacteS(int index) {
   RangeError.checkValueInInterval(index, 0, Reglage.vitesse.indexMax, 'index');
   return math.pow(2, (index - 36) / 3).toDouble();
 }
+
+// Intensités des effets de la vignette (0 = aucun effet, 1 = effet maximal).
+
+/// Index de la dernière vitesse qui fige un sujet en mouvement (1/500).
+const int _vitesseFigee = 9;
+
+/// Index de la première vitesse qui file complètement le sujet (0,5 s).
+const int _vitesseFilee = 33;
+
+/// Flou de l'arrière-plan : 1 à f/1.4, 0 à f/22, linéaire en index.
+/// Lève [RangeError] si [ouverture] sort de la table.
+double intensiteFlouVignette(int ouverture) {
+  RangeError.checkValueInInterval(
+    ouverture,
+    0,
+    Reglage.ouverture.indexMax,
+    'ouverture',
+  );
+  return (Reglage.ouverture.indexMax - ouverture) / Reglage.ouverture.indexMax;
+}
+
+/// Traînée d'un sujet en mouvement : 0 jusqu'à 1/500, 1 à partir de 0,5 s,
+/// linéaire en index entre les deux.
+/// Lève [RangeError] si [vitesse] sort de la table.
+double intensiteFileVignette(int vitesse) {
+  RangeError.checkValueInInterval(
+    vitesse,
+    0,
+    Reglage.vitesse.indexMax,
+    'vitesse',
+  );
+  return ((vitesse - _vitesseFigee) / (_vitesseFilee - _vitesseFigee)).clamp(
+    0.0,
+    1.0,
+  );
+}
+
+/// Grain : 0 à ISO 100, 1 à ISO 25 600, linéaire en index.
+/// Lève [RangeError] si [iso] sort de la table.
+double intensiteGrainVignette(int iso) {
+  RangeError.checkValueInInterval(iso, 0, Reglage.iso.indexMax, 'iso');
+  return iso / Reglage.iso.indexMax;
+}
