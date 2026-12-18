@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/couleurs.dart';
 import '../theme/styles.dart';
+import 'demo_composants.dart';
 
 /// Aperçu du thème, en attendant l'écran d'accueil.
 class EcranProvisoire extends StatelessWidget {
@@ -59,6 +61,17 @@ class EcranProvisoire extends StatelessWidget {
               ),
               child: const Text('Licences'),
             ),
+            if (kDebugMode) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DemoComposants(),
+                  ),
+                ),
+                child: const Text('Composants (debug)'),
+              ),
+            ],
           ],
         ),
       ),
