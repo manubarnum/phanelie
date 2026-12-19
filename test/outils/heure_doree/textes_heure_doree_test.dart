@@ -39,11 +39,11 @@ void main() {
     );
     expect(
       libelleDate(DateTime(2026, 12, 20), maintenant),
-      'Demain, dimanche 20 décembre',
+      'Dimanche 20 décembre',
     );
     expect(
       libelleDate(DateTime(2026, 12, 18), maintenant),
-      'Hier, vendredi 18 décembre',
+      'Vendredi 18 décembre',
     );
     expect(
       libelleDate(DateTime(2027, 1, 1), maintenant),

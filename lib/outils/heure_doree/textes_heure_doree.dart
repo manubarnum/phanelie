@@ -45,7 +45,8 @@ String libelleCap(double azimutDeg) =>
     '${(azimutDeg % 360).round() % 360}°$_ins${pointCardinal(azimutDeg)}';
 
 /// « Samedi 13 décembre », avec l'année si elle diffère de celle de
-/// [maintenant] ; « Aujourd'hui, … », « Demain, … », « Hier, … » au besoin.
+/// [maintenant] ; « Aujourd'hui, … » pour le jour même (les autres jours,
+/// le bouton « Revenir à aujourd'hui » sert de repère).
 String libelleDate(DateTime date, DateTime maintenant) {
   final jour = date.day == 1 ? '1er' : '${date.day}';
   var texte = '${_jours[date.weekday - 1]} $jour ${_mois[date.month - 1]}';
@@ -57,8 +58,6 @@ String libelleDate(DateTime date, DateTime maintenant) {
       .inDays;
   return switch (ecart) {
     0 => 'Aujourd’hui, $texte',
-    1 => 'Demain, $texte',
-    -1 => 'Hier, $texte',
     _ => texte[0].toUpperCase() + texte.substring(1),
   };
 }
