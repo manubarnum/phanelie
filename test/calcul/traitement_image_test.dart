@@ -1,0 +1,324 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/raw.dart'
+    show lineaireVersSrgb, srgbVersLineaire;
+import 'package:phanelie/calcul/traitement_image.dart';
+
+/// Image unie [l] × [h] de couleur ([r], [v], [b]).
+ImageRgb unie(int l, int h, int r, int v, int b) => ImageRgb(
+  l,
+  h,
+  Uint8List.fromList([
+    for (var i = 0; i < l * h; i++) ...[r, v, b],
+  ]),
+);
+
+/// Image dont chaque pixel dépend de sa position : aucune symétrie.
+ImageRgb motif(int l, int h) => ImageRgb(
+  l,
+  h,
+  Uint8List.fromList([
+    for (var y = 0; y < h; y++)
+      for (var x = 0; x < l; x++) ...[
+        (x * 255 ~/ (l - 1)),
+        (y * 255 ~/ (h - 1)),
+        (x < l ~/ 3 && y < h ~/ 3) ? 255 : 0,
+      ],
+  ]),
+);
+
+/// Image du viseur unie, plans séparés.
+ImageFlux flux(int l, int h, int y, int u, int v) => ImageFlux(
+  largeur: l,
+  hauteur: h,
+  y: Uint8List(l * h)..fillRange(0, l * h, y),
+  u: Uint8List(l * h ~/ 4)..fillRange(0, l * h ~/ 4, u),
+  v: Uint8List(l * h ~/ 4)..fillRange(0, l * h ~/ 4, v),
+  ligneY: l,
+  ligneUV: l ~/ 2,
+  pasUV: 1,
+);
+
+List<int> pixel(ImageRgb im, int x, int y) {
+  final p = (y * im.largeur + x) * 3;
+  return im.octets.sublist(p, p + 3);
+}
+
+void main() {
+  group('ImageRgb et MasqueSujet', () {
+    test('taille incohérente : ArgumentError', () {
+      expect(() => ImageRgb(2, 2, Uint8List(11)), throwsArgumentError);
+      expect(() => ImageRgb(0, 2, Uint8List(0)), throwsArgumentError);
+      expect(() => MasqueSujet(2, 2, Float32List(3)), throwsArgumentError);
+    });
+
+    test('masque : part du sujet et interpolation', () {
+      final m = MasqueSujet(2, 1, Float32List.fromList([0, 1]));
+      expect(m.partSujet, 0.5);
+      expect(m.a(0, 0.5), 0);
+      expect(m.a(1, 0.5), 1);
+      expect(m.a(0.5, 0.5), closeTo(0.5, 1e-6));
+    });
+  });
+
+  group('moyenneFlux (BT.601 pleine plage, E5)', () {
+    test('Y = 255, U = V = 128 → blanc ; Y = 0 → noir', () {
+      expect(pixel(moyenneFlux([flux(4, 2, 255, 128, 128)]), 0, 0), [
+        255,
+        255,
+        255,
+      ]);
+      expect(pixel(moyenneFlux([flux(4, 2, 0, 128, 128)]), 3, 1), [0, 0, 0]);
+      expect(pixel(moyenneFlux([flux(4, 2, 128, 128, 128)]), 1, 1), [
+        128,
+        128,
+        128,
+      ]);
+    });
+
+    test('plage réduite : Y = 16 → noir, Y = 235 → blanc', () {
+      expect(
+        pixel(
+          moyenneFlux([flux(2, 2, 16, 128, 128)], pleinePlage: false),
+          0,
+          0,
+        ),
+        [0, 0, 0],
+      );
+      expect(
+        pixel(
+          moyenneFlux([flux(2, 2, 235, 128, 128)], pleinePlage: false),
+          0,
+          0,
+        ),
+        [255, 255, 255],
+      );
+    });
+
+    test('chrominance : V > 128 rougit, U > 128 bleuit', () {
+      final rouge = pixel(moyenneFlux([flux(2, 2, 128, 128, 200)]), 0, 0);
+      expect(rouge[0], greaterThan(rouge[2]));
+      final bleu = pixel(moyenneFlux([flux(2, 2, 128, 200, 128)]), 0, 0);
+      expect(bleu[2], greaterThan(bleu[0]));
+    });
+
+    test('N images identiques → image identique', () {
+      final une = moyenneFlux([flux(4, 4, 90, 110, 150)]);
+      final huit = moyenneFlux(List.filled(8, flux(4, 4, 90, 110, 150)));
+      expect(huit.octets, une.octets);
+    });
+
+    test('moyenne arrondie de deux images', () {
+      final m = moyenneFlux([
+        flux(2, 2, 0, 128, 128),
+        flux(2, 2, 255, 128, 128),
+      ]);
+      expect(pixel(m, 0, 0), [128, 128, 128]);
+    });
+
+    test('plans entrelacés (NV21) : pasUV = 2', () {
+      final uv = Uint8List(4)..setAll(0, [200, 100, 200, 100]);
+      final f = ImageFlux(
+        largeur: 4,
+        hauteur: 2,
+        y: Uint8List(8)..fillRange(0, 8, 128),
+        u: Uint8List.sublistView(uv, 1),
+        v: uv,
+        ligneY: 4,
+        ligneUV: 4,
+        pasUV: 2,
+      );
+      final rouge = pixel(moyenneFlux([f]), 3, 1);
+      expect(rouge[0], greaterThan(rouge[2]));
+    });
+
+    test('liste vide ou tailles différentes : ArgumentError', () {
+      expect(() => moyenneFlux([]), throwsArgumentError);
+      expect(
+        () => moyenneFlux([flux(2, 2, 0, 128, 128), flux(4, 2, 0, 128, 128)]),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('rotation', () {
+    final ab = ImageRgb(2, 1, Uint8List.fromList([1, 2, 3, 4, 5, 6]));
+
+    test('0° : même image ; 180° : ordre inversé', () {
+      expect(identical(tourner(ab, 0), ab), isTrue);
+      expect(tourner(ab, 180).octets, [4, 5, 6, 1, 2, 3]);
+    });
+
+    test('90° horaire : A en haut ; 270° : A en bas', () {
+      final r90 = tourner(ab, 90);
+      expect([r90.largeur, r90.hauteur], [1, 2]);
+      expect(r90.octets, [1, 2, 3, 4, 5, 6]);
+      expect(tourner(ab, 270).octets, [4, 5, 6, 1, 2, 3]);
+    });
+
+    test('quatre quarts de tour : image d\'origine', () {
+      final m = motif(5, 3);
+      var r = m;
+      for (var i = 0; i < 4; i++) {
+        r = tourner(r, 90);
+      }
+      expect(r.octets, m.octets);
+      expect(tourner(tourner(m, 90), 270).octets, m.octets);
+    });
+
+    test('angle non géré : ArgumentError', () {
+      expect(() => tourner(ab, 45), throwsArgumentError);
+    });
+
+    test('rotationVers retrouve le quart de tour qui redresse le flux', () {
+      final photo = motif(40, 30);
+      expect(rotationVers(tourner(photo, 270), photo), 90);
+      expect(rotationVers(tourner(photo, 90), photo), 270);
+      expect(rotationVers(tourner(photo, 180), photo), 180);
+      expect(rotationVers(photo, photo), 0);
+    });
+  });
+
+  group('gain en lumière linéaire', () {
+    test('gain 1 : table identité', () {
+      expect(tableGain(1), [for (var i = 0; i < 256; i++) i]);
+    });
+
+    test('gain 2 : valeurs linéaires doublées, écrêtées à 255', () {
+      final t = tableGain(2);
+      expect(t[0], 0);
+      expect(t[255], 255);
+      for (var i = 1; i < 255; i++) {
+        final attendu =
+            (255 * lineaireVersSrgb(math.min(1, srgbVersLineaire(i / 255) * 2)))
+                .round();
+        expect(t[i], attendu, reason: 'niveau $i');
+        expect(t[i], greaterThanOrEqualTo(i));
+      }
+      // Linéaire 0,5 → 1 : écrêté dès le niveau 188.
+      expect(t[188], 255);
+    });
+
+    test('gain 0 : noir ; gain négatif ou infini : ArgumentError', () {
+      expect(tableGain(0).every((v) => v == 0), isTrue);
+      expect(() => tableGain(-1), throwsArgumentError);
+      expect(() => tableGain(double.nan), throwsArgumentError);
+    });
+
+    test('appliquerGain : 1 laisse l\'image inchangée, 2 l\'éclaircit', () {
+      final m = motif(6, 4);
+      final copie = Uint8List.fromList(m.octets);
+      appliquerGain(m, 1);
+      expect(m.octets, copie);
+      appliquerGain(m, 2);
+      for (var i = 0; i < copie.length; i++) {
+        expect(m.octets[i], greaterThanOrEqualTo(copie[i]));
+      }
+    });
+  });
+
+  group('grain', () {
+    test('écart type nul : image inchangée', () {
+      final m = motif(6, 4);
+      final copie = Uint8List.fromList(m.octets);
+      ajouterGrain(m, 0);
+      expect(m.octets, copie);
+    });
+
+    test('même graine, même grain ; autre graine, autre grain', () {
+      final a = unie(16, 16, 128, 128, 128);
+      final b = unie(16, 16, 128, 128, 128);
+      final c = unie(16, 16, 128, 128, 128);
+      ajouterGrain(a, 0.1, graine: 7);
+      ajouterGrain(b, 0.1, graine: 7);
+      ajouterGrain(c, 0.1, graine: 8);
+      expect(a.octets, b.octets);
+      expect(a.octets, isNot(c.octets));
+    });
+
+    test('grain de luminance : même écart sur les trois canaux', () {
+      final m = unie(8, 8, 100, 120, 140);
+      ajouterGrain(m, 0.05);
+      for (var p = 0; p < m.octets.length; p += 3) {
+        final d = m.octets[p] - 100;
+        expect(m.octets[p + 1] - 120, d);
+        expect(m.octets[p + 2] - 140, d);
+      }
+    });
+
+    test('moyenne conservée, écart type proche de 255 × σ', () {
+      final m = unie(64, 64, 128, 128, 128);
+      ajouterGrain(m, 0.05);
+      final valeurs = [
+        for (var p = 0; p < m.octets.length; p += 3) m.octets[p],
+      ];
+      final moyenne = valeurs.reduce((a, b) => a + b) / valeurs.length;
+      final variance =
+          valeurs
+              .map((v) => (v - moyenne) * (v - moyenne))
+              .reduce((a, b) => a + b) /
+          valeurs.length;
+      expect(moyenne, closeTo(128, 1));
+      expect(math.sqrt(variance), closeTo(255 * 0.05, 1));
+    });
+  });
+
+  group('flou', () {
+    test('image unie : inchangée', () {
+      final u = unie(20, 10, 40, 80, 120);
+      expect(flouter(u, 8).octets, u.octets);
+    });
+
+    test('rayon sous 1 pixel : même image', () {
+      final m = motif(10, 10);
+      expect(identical(flouter(m, 0.9), m), isTrue);
+    });
+
+    test('un bord net devient progressif', () {
+      final bord = ImageRgb(
+        20,
+        1,
+        Uint8List.fromList([
+          for (var x = 0; x < 20; x++)
+            ...(x < 10 ? [0, 0, 0] : [255, 255, 255]),
+        ]),
+      );
+      final f = flouter(bord, 6);
+      expect(f.octets[9 * 3], inExclusiveRange(0, 255));
+      expect(f.octets[10 * 3], inExclusiveRange(0, 255));
+      expect(f.octets[0], 0);
+      expect(f.octets[19 * 3], 255);
+    });
+
+    test('arrière-plan : sujet partout → image intacte', () {
+      final m = motif(30, 20);
+      final masque = MasqueSujet(6, 4, Float32List(24)..fillRange(0, 24, 1));
+      expect(flouterArrierePlan(m, masque, 0.2).octets, m.octets);
+    });
+
+    test('arrière-plan : aucun sujet → image entièrement floutée', () {
+      final m = motif(30, 20);
+      final masque = MasqueSujet(6, 4, Float32List(24));
+      expect(
+        flouterArrierePlan(m, masque, 0.2).octets,
+        flouter(m, 0.2 * 30).octets,
+      );
+    });
+
+    test('arrière-plan : rayon sous 1 pixel → même image', () {
+      final m = motif(30, 20);
+      final masque = MasqueSujet(6, 4, Float32List(24));
+      expect(identical(flouterArrierePlan(m, masque, 0.02), m), isTrue);
+    });
+
+    test('composer : tailles différentes → ArgumentError', () {
+      final masque = MasqueSujet(1, 1, Float32List(1));
+      expect(
+        () => composer(motif(4, 4), motif(4, 5), masque),
+        throwsArgumentError,
+      );
+    });
+  });
+}
