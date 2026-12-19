@@ -342,3 +342,18 @@ String legendePhoto(ReglagesPhoto reel, Exposition choisie) {
   }
   return legendePartage(choisie, simulation: true);
 }
+
+/// Outil d'où viennent les réglages de départ de la simulation.
+enum OrigineReglages { calculateur, profondeur }
+
+/// Résultat du détourage du sujet, pour le flou de l'arrière-plan.
+enum EtatDetourage {
+  /// Un sujet a été détouré : le flou est simulé.
+  sujet,
+
+  /// Aucun sujet au premier plan : pas de flou simulé.
+  aucunSujet,
+
+  /// Module de détourage pas encore disponible (téléchargement unique).
+  indisponible,
+}

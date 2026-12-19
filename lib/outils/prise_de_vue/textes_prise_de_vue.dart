@@ -1,0 +1,95 @@
+// Textes de l'outil Prise de vue (fonctions pures, sans import Flutter,
+// testées). Ouvertures notées « f/1.8 » comme sur les objectifs ; virgule
+// décimale ailleurs ; espace fine insécable pour les milliers.
+
+import '../../calcul/exposition.dart';
+import '../../calcul/prise_de_vue.dart';
+import '../../commun/format_nombres.dart';
+import '../exposition/textes_exposition.dart' show ecartIL;
+
+const _ins = espaceInsecable;
+
+/// Ouverture réelle : « f/1.8 », « f/8 ».
+String ouvertureReelle(double n) => formaterOuverture(n);
+
+/// Durée de pose réelle : « 1/125 s » sous 0,3 s, sinon « 0,5 s », « 2 s ».
+String dureeReelle(double t) => t < 0.3
+    ? '1/${formaterEntier((1 / t).round())}${_ins}s'
+    : '${formaterDecimal(t)}${_ins}s';
+
+/// Sensibilité réelle : « ISO 1 250 ».
+String isoReel(num iso) => 'ISO$_ins${formaterEntier(iso.round())}';
+
+/// Réglages réels d'une photo sur une ligne : « f/1.8 · 1/50 s · ISO 1 250 ».
+String libelleReglagesPhoto(ReglagesPhoto r) =>
+    '${ouvertureReelle(r.ouverture)} · ${dureeReelle(r.dureeS)} · '
+    '${isoReel(r.iso)}';
+
+/// Sous la photo quand ses données ne donnent pas les réglages.
+const String reglagesInconnus =
+    'Ce téléphone n’indique pas les réglages de la photo$_ins: les '
+    'simulations ne sont pas possibles.';
+
+/// Écart d'exposition de la simulation avec la photo.
+String libelleEcartPhoto(int tiers) => switch (tiers.sign) {
+  1 => '${ecartIL(tiers)}$_ins: plus claire que la photo',
+  -1 => '${ecartIL(tiers)}$_ins: plus sombre que la photo',
+  _ => 'Même exposition que la photo',
+};
+
+/// Remarques sur ce que la simulation ne peut pas montrer. [images] est le
+/// nombre d'images du viseur réellement moyennées ; [choisie], les réglages
+/// simulés (ISO en butée) ; [detourage], `null` tant qu'il est en cours.
+List<String> remarquesSimulation(
+  ParametresSimulation p, {
+  required ReglagesPhoto reel,
+  required Exposition choisie,
+  required int images,
+  EtatDetourage? detourage,
+}) {
+  return [
+    if (p.ecartEnTiers < 0 && choisie.iso == Reglage.iso.indexMax)
+      'ISO au maximum$_ins: il manque ${quantiteIL(p.ecartEnTiers)} de '
+          'lumière pour ces réglages. Ouvrez davantage ou posez plus '
+          'longtemps.'
+    else if (p.ecartEnTiers > 0 && choisie.iso == 0)
+      'ISO au minimum$_ins: ${quantiteIL(p.ecartEnTiers)} de lumière en trop '
+          'pour ces réglages. Fermez davantage ou posez moins longtemps.',
+    if (p.rayonFlou > 0)
+      switch (detourage) {
+        null => 'Détourage du sujet…',
+        EtatDetourage.sujet =>
+          'Flou de l’arrière-plan simulé comme sur un appareil plein '
+              'format$_ins: le petit capteur du téléphone n’en donne presque '
+              'pas.',
+        EtatDetourage.aucunSujet =>
+          'Aucun sujet au premier plan$_ins: le flou de l’arrière-plan n’est '
+              'pas simulé.',
+        EtatDetourage.indisponible =>
+          'Détourage indisponible pour l’instant (module Google téléchargé à '
+              'la première utilisation, réseau requis)$_ins: le flou de '
+              'l’arrière-plan n’est pas simulé.',
+      },
+    if (p.vitesseNonSimulable)
+      'Plus rapide que la photo (${dureeReelle(reel.dureeS)})$_ins: un '
+          'mouvement déjà flou ne peut pas être figé après coup. Il faut '
+          'régler la vitesse à la prise de vue.',
+    if (p.images > 1 && images < 2)
+      'Ce téléphone ne fournit pas les images du viseur$_ins: la pose longue '
+          'n’est pas simulée.'
+    else if (p.images > images || p.rafalePlafonnee)
+      'Pose longue simulée sur '
+          '${formaterDecimal(images * dureeImageFluxS)}${_ins}s au plus '
+          '($images images du viseur).',
+  ];
+}
+
+/// Rappel, sous les réglages, de leur origine.
+String texteOrigine(OrigineReglages origine) => switch (origine) {
+  OrigineReglages.calculateur =>
+    'Ouverture et vitesse reprises du calculateur, ISO ajusté à '
+        'l’exposition de la photo.',
+  OrigineReglages.profondeur =>
+    'Ouverture reprise de la profondeur de champ, ISO ajusté à l’exposition '
+        'de la photo.',
+};
