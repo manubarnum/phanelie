@@ -61,4 +61,38 @@ void main() {
       expect(aideModeReflex(m), isNotEmpty);
     }
   });
+
+  test('filtre ND : noms et pastilles', () {
+    expect(libelleFiltreNd(0), 'Sans filtre');
+    expect(libelleFiltreNd(9), 'ND8');
+    expect(libelleFiltreNd(30), 'ND1000');
+    expect(libelleFiltreNd(15), 'ND 5${ins}IL');
+    expect(FiltreNd.values.map(nomChoixFiltreNd), [
+      'Aucun', 'ND8', 'ND64', 'ND1000', 'Libre', //
+    ]);
+  });
+
+  test('message du filtre ND (T20 : ND1000 compensé par la vitesse)', () {
+    const avant = Exposition(18, 15, 0);
+    final apres = compenserFiltreNd(avant, 30, Reglage.vitesse)!;
+    expect(
+      messageFiltreNd(avant, apres),
+      'Sans filtre → ND1000$ins: ${moins}10${ins}IL · donc 1/125 → 8$ins: '
+      '+10${ins}IL',
+    );
+    expect(
+      messageFiltreNd(avant, avant.copieAvec(filtreNd: 9)),
+      'Sans filtre → ND8$ins: ${moins}3${ins}IL',
+    );
+  });
+
+  test('référence et pas', () {
+    expect(
+      libelleReference(expositionDeDepart),
+      'Référence$ins: f/8 · 1/125${ins}s · ISO${ins}100',
+    );
+    expect(libelleReference(const Exposition(15, 15, 0, 9)), endsWith('· ND8'));
+    expect(libellePasTiers, 'Pas de 1/3${ins}d’IL');
+    expect(detailPas(Pas.unIL), contains('IL entier'));
+  });
 }

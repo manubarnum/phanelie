@@ -82,3 +82,58 @@ String aideModeReflex(ModeExposition mode) => switch (mode) {
     'L’exposition de départ joue le rôle de la mesure de lumière '
         'du reflex.',
 };
+
+// ── Écran ──────────────────────────────────────────────────────────────────
+
+/// Consigne du mode Équivalence, avant le premier geste.
+const String consigneEquivalence =
+    'Verrouillez un réglage, puis modifiez-en un autre$espaceInsecable: le '
+    'troisième compense, l’exposition reste la même.';
+
+/// Option du pas et son détail.
+const String libellePasTiers = 'Pas de 1/3${espaceInsecable}d’IL';
+String detailPas(Pas pas) => switch (pas) {
+  Pas.tiersIL => 'Réglages au tiers, comme sur la plupart des boîtiers',
+  Pas.unIL =>
+    'Réglages par IL entier (un «${espaceInsecable}diaph'
+        '$espaceInsecable»)',
+};
+
+/// Nom d'un filtre ND d'après sa densité en tiers d'IL : « Sans filtre »,
+/// « ND8 », « ND64 », « ND1000 », sinon « ND 5 IL ».
+String libelleFiltreNd(int tiers) {
+  if (tiers == 0) return 'Sans filtre';
+  for (final f in FiltreNd.values) {
+    if (f.tiers == tiers) return f.name.toUpperCase();
+  }
+  return 'ND ${quantiteIL(tiers)}';
+}
+
+/// Nom d'une pastille du filtre ND.
+String nomChoixFiltreNd(FiltreNd f) => switch (f) {
+  FiltreNd.aucun => 'Aucun',
+  FiltreNd.libre => 'Libre',
+  _ => f.name.toUpperCase(),
+};
+
+/// Message d'un changement de filtre : « Sans filtre → ND8 : −3 IL · donc
+/// 1/125 → 1/15 : +3 IL ». Sans compensation (mode Libre), seulement la
+/// première partie.
+String messageFiltreNd(Exposition avant, Exposition apres) {
+  final effet = avant.filtreNd - apres.filtreNd; // filtre ↑ = − de lumière
+  final debut =
+      '${libelleFiltreNd(avant.filtreNd)} → ${libelleFiltreNd(apres.filtreNd)}'
+      '$espaceInsecable: ${ecartIL(effet)}';
+  final suite = messageCompensation(avant, apres);
+  return suite.isEmpty ? debut : '$debut · donc $suite';
+}
+
+/// « Référence : f/8 · 1/125 s · ISO 100 », filtre ND compris s'il y en a.
+String libelleReference(Exposition r) {
+  final valeurs = [
+    for (final reglage in Reglage.values)
+      libelleReglage(reglage, r.indexDe(reglage)),
+    if (r.filtreNd > 0) libelleFiltreNd(r.filtreNd),
+  ];
+  return 'Référence$espaceInsecable: ${valeurs.join(' · ')}';
+}
