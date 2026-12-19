@@ -254,33 +254,6 @@ Rectangle<double> cadreRelatif(Capteur capteur, Capteur reference) {
   );
 }
 
-/// Un objectif du téléphone de l'utilisateur, avec ses valeurs réelles
-/// lues par le canal natif (carte « Votre téléphone »).
-class ObjectifTelephone {
-  /// Crée un objectif à partir des valeurs lues sur l'appareil.
-  const ObjectifTelephone({
-    required this.focaleMm,
-    required this.largeurMm,
-    required this.hauteurMm,
-  });
-
-  /// Focale réelle, en mm.
-  final double focaleMm;
-
-  /// Largeur réelle du capteur, en mm.
-  final double largeurMm;
-
-  /// Hauteur réelle du capteur, en mm.
-  final double hauteurMm;
-
-  /// Coefficient réel, calculé sur les dimensions
-  /// (voir [coefficientDepuisDimensions]).
-  double get coefficient => coefficientDepuisDimensions(largeurMm, hauteurMm);
-
-  /// Focale équivalente plein format, en mm (ex. 6,9 mm → ≈ 24 mm).
-  double get focaleEqMm => focaleMm * coefficient;
-}
-
 /// Lève une [ArgumentError] si [valeur] n'est pas un nombre fini > 0.
 void _verifierPositif(double valeur, String nom) {
   if (!(valeur > 0) || valeur.isInfinite) {

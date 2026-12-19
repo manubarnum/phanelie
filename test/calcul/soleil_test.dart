@@ -350,10 +350,85 @@ void main() {
       expect(() => Lieu.depuisJson({'nom': 'Test'}), throwsFormatException);
     });
 
-    test('lieu par défaut : Forges-les-Eaux', () {
-      expect(lieuParDefaut.nom, 'Forges-les-Eaux');
-      expect(lieuParDefaut.latitude, closeTo(49.614, 1e-9));
-      expect(lieuParDefaut.longitude, closeTo(1.544, 1e-9));
+    test('lieu par défaut : Gournay-en-Bray', () {
+      expect(lieuParDefaut.nom, 'Gournay-en-Bray');
+      expect(lieuParDefaut.latitude, closeTo(49.482734, 1e-9));
+      expect(lieuParDefaut.longitude, closeTo(1.714086, 1e-9));
+      expect(lieuParDefaut.codePostal, '76220');
+      expect(lieuParDefaut.departement, 'Seine-Maritime');
+      expect(lieuParDefaut.estPosition, isFalse);
+    });
+
+    test('champs facultatifs : aller-retour JSON', () {
+      const lieu = Lieu(
+        'Gournay-en-Bray',
+        49.482734,
+        1.714086,
+        codePostal: '76220',
+        departement: 'Seine-Maritime',
+      );
+      final json = lieu.versJson();
+      expect(json['codePostal'], '76220');
+      expect(json.containsKey('estPosition'), isFalse);
+      final relu = Lieu.depuisJson(
+        jsonDecode(jsonEncode(json)) as Map<String, dynamic>,
+      );
+      expect(relu, lieu);
+      expect(relu.departement, 'Seine-Maritime');
+    });
+
+    test('sans champs facultatifs : JSON minimal', () {
+      const lieu = Lieu('Test', 49, 2);
+      expect(lieu.versJson().keys, ['nom', 'latitude', 'longitude']);
+    });
+
+    test('champ facultatif de mauvais type : ignoré (E7)', () {
+      final lieu = Lieu.depuisJson({
+        'nom': 'Test',
+        'latitude': 49,
+        'longitude': 2,
+        'codePostal': 76220,
+        'departement': null,
+      });
+      expect(lieu.codePostal, isNull);
+      expect(lieu.departement, isNull);
+    });
+
+    test('position du téléphone : arrondie au centième, sans nom', () {
+      final p = Lieu.position(49.48273, 1.71409);
+      expect(p.latitude, 49.48);
+      expect(p.longitude, 1.71);
+      expect(p.nom, '');
+      expect(p.estPosition, isTrue);
+      final relu = Lieu.depuisJson(
+        jsonDecode(jsonEncode(p.versJson())) as Map<String, dynamic>,
+      );
+      expect(relu.estPosition, isTrue);
+      expect(relu, p);
+    });
+
+    test('égalité : coordonnées à 0,001° près, même code postal', () {
+      const a = Lieu('Gournay-en-Bray', 49.4827, 1.7141, codePostal: '76220');
+      expect(
+        a,
+        const Lieu('Gournay-en-Bray', 49.4831, 1.7138, codePostal: '76220'),
+      );
+      expect(
+        a,
+        isNot(
+          const Lieu('Gournay-en-Bray', 49.4850, 1.7141, codePostal: '76220'),
+        ),
+      );
+      expect(a, isNot(const Lieu('Gournay-en-Bray', 49.4827, 1.7141)));
+      expect(
+        a.hashCode,
+        const Lieu(
+          'Gournay-en-Bray',
+          49.4831,
+          1.7138,
+          codePostal: '76220',
+        ).hashCode,
+      );
     });
   });
 

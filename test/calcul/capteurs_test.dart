@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/capteurs.dart';
+import 'package:phanelie/calcul/objectifs.dart';
 
 void main() {
   final pleinFormat = capteurParId(CapteurId.pleinFormat);
