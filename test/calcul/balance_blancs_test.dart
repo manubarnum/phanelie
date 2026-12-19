@@ -352,4 +352,26 @@ void main() {
       ]);
     });
   });
+
+  group('dominante et niveau du Défi', () {
+    test('réglage ampoule en plein soleil : bleue ; l\'inverse : orange', () {
+      expect(dominante(5500, 3200), Dominante.bleue);
+      expect(dominante(3200, 5500), Dominante.orange);
+      expect(dominante(5500, 5500), Dominante.neutre);
+    });
+
+    test('neutre sous 10 mireds d\'écart', () {
+      // 5 500 K = 181,8 mireds ; 5 800 K = 172,4 (9,4) ; 5 900 K = 169,5 (12,3)
+      expect(dominante(5500, 5800), Dominante.neutre);
+      expect(dominante(5500, 5900), Dominante.orange);
+    });
+
+    test('niveaux : seuils 5, 10 et 20 mireds', () {
+      expect(niveauDefi(4.9), NiveauDefi.excellent);
+      expect(niveauDefi(5), NiveauDefi.tresBien);
+      expect(niveauDefi(10), NiveauDefi.bien);
+      expect(niveauDefi(20), NiveauDefi.aTravailler);
+      expect(manchesDefi, 5);
+    });
+  });
 }

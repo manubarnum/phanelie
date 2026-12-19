@@ -416,4 +416,16 @@ void main() {
       }
     });
   });
+
+  group('courbeTonale', () {
+    test('gris moyen 18 % : 46 sans courbe, 118 avec (sur 255)', () {
+      expect((courbeTonale(0.18, 0) * 255).round(), 46);
+      expect((courbeTonale(0.18, 1) * 255).round(), 118);
+      expect(courbeTonale(0.18, 1), closeTo(lineaireVersSrgb(0.18), 1e-12));
+    });
+
+    test('dosage hors de [0, 1] refusé', () {
+      expect(() => courbeTonale(0.5, 1.1), throwsArgumentError);
+    });
+  });
 }
