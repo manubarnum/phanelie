@@ -1,0 +1,432 @@
+import 'package:flutter/material.dart';
+
+import '../../calcul/capteurs.dart';
+import '../../calcul/exposition.dart';
+import '../../calcul/identifiants.dart';
+import '../../calcul/objectifs.dart';
+import '../../calcul/prereglage.dart';
+import '../../calcul/profondeur_champ.dart' show indexCranLePlusProche;
+import '../../commun/barre_outil.dart';
+import '../../commun/curseur_gradue.dart';
+import '../../commun/disposition_outil.dart';
+import '../../commun/format_nombres.dart';
+import '../../natif/canal_objectifs.dart';
+import '../../theme/theme.dart';
+import '../profondeur_champ/ecran_profondeur_champ.dart';
+import 'textes_capteurs.dart';
+import 'visuels_capteurs.dart';
+
+/// Outil 3 : focale équivalente et angle de champ selon la taille du
+/// capteur, cadrage sur une scène, flou équivalent et objectifs du
+/// téléphone.
+class EcranCapteurs extends StatefulWidget {
+  const EcranCapteurs({
+    super.key,
+    this.prereglage,
+    this.objectifs = lireObjectifs,
+  });
+
+  /// Réglages de départ venus d'une fiche ou du parcours : `capteur`,
+  /// `focaleEqMm`, `ouverture`.
+  final Prereglage? prereglage;
+
+  /// Objectifs du téléphone (remplacés dans les tests).
+  final Future<List<ObjectifTelephone>> Function() objectifs;
+
+  @override
+  State<EcranCapteurs> createState() => _EcranCapteursState();
+}
+
+class _EcranCapteursState extends State<EcranCapteurs> {
+  static const CapteurId _capteurDeDepart = CapteurId.apscNikon;
+  static const int _ouvertureDeDepart = 6; // f/2.8
+
+  late Capteur _capteur;
+  late double _focaleMm;
+  late int _ouverture;
+  late final Future<List<ObjectifTelephone>> _objectifs = widget.objectifs();
+
+  @override
+  void initState() {
+    super.initState();
+    _appliquerDepart();
+  }
+
+  void _appliquerDepart() {
+    final p = widget.prereglage;
+    _capteur = capteurParId(p?.capteur ?? _capteurDeDepart);
+    final focaleEq = p?.focaleEqMm;
+    _focaleMm = focaleEq == null
+        ? focaleDeDepartCapteurs(_capteur)
+        : _cran(focaleEq / _capteur.coefficient, _capteur);
+    _ouverture = (p?.ouverture ?? _ouvertureDeDepart)
+        .clamp(0, Reglage.ouverture.indexMax)
+        .toInt();
+  }
+
+  static double _cran(double focaleMm, Capteur c) {
+    final crans = focalesCapteurs(c);
+    return crans[indexCranLePlusProche(focaleMm, crans)];
+  }
+
+  void _changerCapteur(CapteurId id) {
+    if (id == _capteur.id) return;
+    final vers = capteurParId(id);
+    setState(() {
+      // À cadrage égal : la focale du nouveau capteur la plus proche de la
+      // même focale équivalente.
+      _focaleMm = _cran(
+        focaleEquivalente(_focaleMm, _capteur) / vers.coefficient,
+        vers,
+      );
+      _capteur = vers;
+    });
+  }
+
+  void _ouvrirProfondeur() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EcranProfondeurChamp(
+          prereglage: Prereglage(
+            capteur: _capteur.id,
+            focaleEqMm: focaleEquivalente(_focaleMm, _capteur),
+            ouverture: _ouverture,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = outils.firstWhere((o) => o.id == OutilId.capteurs).nom;
+    final s = context.styles;
+    return Scaffold(
+      backgroundColor: context.couleurs.fond,
+      appBar: barreOutil(
+        context,
+        titre: nom,
+        aideReinitialiser: 'Revenir aux réglages de départ',
+        onReinitialiser: () => setState(_appliquerDepart),
+      ),
+      body: SafeArea(
+        top: false,
+        child: DispositionOutil(
+          gauche: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: espace16),
+              child: Wrap(
+                spacing: espace8,
+                runSpacing: espace4,
+                children: [
+                  for (final c in capteurs)
+                    ChoiceChip(
+                      label: Text(libelleCapteur(c.id)),
+                      selected: c.id == _capteur.id,
+                      onSelected: (_) => _changerCapteur(c.id),
+                    ),
+                ],
+              ),
+            ),
+            _Resultats(focaleMm: _focaleMm, capteur: _capteur),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                espace16,
+                espace8,
+                espace16,
+                0,
+              ),
+              child: SchemaAngle(capteur: _capteur, focaleMm: _focaleMm),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                espace16,
+                espace12,
+                espace16,
+                0,
+              ),
+              child: CadragePhoto(capteur: _capteur, focaleMm: _focaleMm),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                espace16,
+                espace8,
+                espace16,
+                espace8,
+              ),
+              child: Text(
+                legendeCadrage(
+                  depasse: CadragePhoto.depasse(_focaleMm, _capteur),
+                ),
+                style: s.legende.copyWith(
+                  color: context.couleurs.texteSecondaire,
+                ),
+              ),
+            ),
+          ],
+          droite: [
+            _ReglageFocale(
+              capteur: _capteur,
+              focaleMm: _focaleMm,
+              onFocale: (f) => setState(() => _focaleMm = f),
+            ),
+            _ReglageOuverture(
+              index: _ouverture,
+              onIndex: (i) => setState(
+                () => _ouverture = i.clamp(0, Reglage.ouverture.indexMax),
+              ),
+            ),
+            _FlouEquivalent(
+              capteur: _capteur,
+              ouverture: _ouverture,
+              onProfondeur: _ouvrirProfondeur,
+            ),
+            _VotreTelephone(objectifs: _objectifs),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Phrase d'équivalence et angles de champ.
+class _Resultats extends StatelessWidget {
+  const _Resultats({required this.focaleMm, required this.capteur});
+
+  final double focaleMm;
+  final Capteur capteur;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final angle = angleDeChamp(focaleMm, capteur);
+    return Card(
+      margin: const EdgeInsets.fromLTRB(espace16, espace12, espace16, 0),
+      child: Padding(
+        padding: const EdgeInsets.all(espace16),
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            children: [
+              Text(
+                phraseEquivalence(focaleMm, capteur),
+                textAlign: TextAlign.center,
+                style: s.sousTitre,
+              ),
+              const SizedBox(height: espace8),
+              Text(
+                'Angle de champ$espaceInsecable: '
+                '${libelleAngle(angle.diagonalDeg)} en diagonale',
+                textAlign: TextAlign.center,
+                style: s.corps.copyWith(
+                  color: c.accentTexte,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                'horizontal ${libelleAngle(angle.horizontalDeg)} · '
+                'vertical ${libelleAngle(angle.verticalDeg)}',
+                textAlign: TextAlign.center,
+                style: s.legende.copyWith(color: c.texteSecondaire),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Curseur des focales réelles du capteur (modules pour le smartphone).
+class _ReglageFocale extends StatelessWidget {
+  const _ReglageFocale({
+    required this.capteur,
+    required this.focaleMm,
+    required this.onFocale,
+  });
+
+  final Capteur capteur;
+  final double focaleMm;
+  final ValueChanged<double> onFocale;
+
+  @override
+  Widget build(BuildContext context) {
+    final crans = focalesCapteurs(capteur);
+    final index = indexCranLePlusProche(focaleMm, crans);
+    final dernier = crans.length - 1;
+    return CurseurGradue(
+      nom: 'Focale',
+      valeur: libelleFocaleMm(focaleMm),
+      detail: libelleEquivalente(focaleMm, capteur),
+      index: index,
+      indexMax: dernier,
+      crans: 1,
+      aideMoins: 'Focale plus courte',
+      aidePlus: 'Focale plus longue',
+      onMoins: index > 0 ? () => onFocale(crans[index - 1]) : null,
+      onPlus: index < dernier ? () => onFocale(crans[index + 1]) : null,
+      onIndex: (i) => onFocale(crans[i]),
+    );
+  }
+}
+
+/// Curseur d'ouverture, orienté comme dans l'outil Exposition : vers la
+/// droite = plus ouvert.
+class _ReglageOuverture extends StatelessWidget {
+  const _ReglageOuverture({required this.index, required this.onIndex});
+
+  final int index;
+  final ValueChanged<int> onIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final dernier = Reglage.ouverture.indexMax;
+    final position = dernier - index;
+    return CurseurGradue(
+      nom: 'Ouverture',
+      valeur: libelleOuverture(index),
+      index: position,
+      indexMax: dernier,
+      aideMoins: 'Fermer le diaphragme',
+      aidePlus: 'Ouvrir le diaphragme',
+      onMoins: index < dernier ? () => onIndex(index + 1) : null,
+      onPlus: index > 0 ? () => onIndex(index - 1) : null,
+      onIndex: (p) => onIndex(dernier - p),
+    );
+  }
+}
+
+/// Flou d'arrière-plan équivalent en plein format, et lien vers l'outil
+/// Profondeur de champ avec les mêmes réglages (D12).
+class _FlouEquivalent extends StatelessWidget {
+  const _FlouEquivalent({
+    required this.capteur,
+    required this.ouverture,
+    required this.onProfondeur,
+  });
+
+  final Capteur capteur;
+  final int ouverture;
+  final VoidCallback onProfondeur;
+
+  @override
+  Widget build(BuildContext context) {
+    final phrase = phraseOuvertureEquivalente(ouverture, capteur);
+    return Card(
+      margin: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace4),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          espace16,
+          espace12,
+          espace16,
+          espace4,
+        ),
+        child: Column(
+          children: [
+            Text(
+              phrase ??
+                  'Le plein format sert de référence$espaceInsecable: à '
+                      'cadrage égal, un plus petit capteur floute moins '
+                      'l’arrière-plan.',
+              textAlign: TextAlign.center,
+              style: context.styles.corps,
+            ),
+            TextButton.icon(
+              onPressed: onProfondeur,
+              icon: const Icon(Icons.center_focus_strong_outlined),
+              label: const Text(libelleLienProfondeur),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Objectifs du téléphone : focale réelle, capteur, focale équivalente.
+/// Masquée si le téléphone ne donne pas l'information.
+class _VotreTelephone extends StatelessWidget {
+  const _VotreTelephone({required this.objectifs});
+
+  final Future<List<ObjectifTelephone>> objectifs;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    return FutureBuilder<List<ObjectifTelephone>>(
+      future: objectifs,
+      builder: (context, instantane) {
+        final liste = instantane.data ?? const <ObjectifTelephone>[];
+        if (liste.isEmpty) return const SizedBox.shrink();
+        return Card(
+          margin: const EdgeInsets.fromLTRB(
+            espace16,
+            espace8,
+            espace16,
+            espace4,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(espace16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text('Votre téléphone', style: s.sousTitre),
+                ),
+                const SizedBox(height: espace4),
+                Text(
+                  'Chaque objectif a son propre capteur$espaceInsecable: sa '
+                  'focale réelle ne dit rien sans lui.',
+                  style: s.legende.copyWith(color: c.texteSecondaire),
+                ),
+                for (final o in liste)
+                  MergeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: espace12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  natureObjectif(o),
+                                  style: s.corps.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  detailObjectif(o),
+                                  style: s.legende.copyWith(
+                                    color: c.texteSecondaire,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: espace8),
+                          Flexible(
+                            child: Text(
+                              equivalentObjectif(o),
+                              textAlign: TextAlign.right,
+                              style: s.corps.copyWith(
+                                color: c.accentTexte,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/couleurs.dart';
 import '../theme/styles.dart';
+import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
 import '../outils/prise_de_vue/ecran_prise_de_vue.dart';
@@ -82,6 +83,13 @@ class EcranProvisoire extends StatelessWidget {
                 ),
               ),
               child: const Text('Profondeur de champ'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EcranCapteurs()),
+              ),
+              child: const Text('Capteurs et focales'),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
