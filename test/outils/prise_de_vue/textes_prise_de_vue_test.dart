@@ -146,4 +146,32 @@ void main() {
       expect(t, isNot(contains('f/1,8')));
     }
   });
+
+  test('états de l’appareil photo', () {
+    expect(messageEtatPriseDeVue(EtatPriseDeVue.prete), isNull);
+    expect(messageEtatPriseDeVue(EtatPriseDeVue.ouverture), isNull);
+    expect(messageEtatPriseDeVue(EtatPriseDeVue.fermee), isNull);
+    expect(
+      messageEtatPriseDeVue(EtatPriseDeVue.refusee),
+      contains('Applications › Phanélie › Autorisations'),
+    );
+    expect(messageEtatPriseDeVue(EtatPriseDeVue.aucuneCamera), isNotNull);
+    expect(messageEtatPriseDeVue(EtatPriseDeVue.erreur), isNotNull);
+  });
+
+  test('enregistrement', () {
+    expect(
+      messageEnregistrement(ResultatEnregistrement.enregistre),
+      contains('Images › Phanelie'),
+    );
+    expect(
+      messageEnregistrement(ResultatEnregistrement.ancienAndroid),
+      contains('Android 10'),
+    );
+    expect(
+      messageEnregistrement(ResultatEnregistrement.echec),
+      contains('Réessayez'),
+    );
+    expect(remarqueCadreRafale, contains('\u00A0:'));
+  });
 }

@@ -1,12 +1,53 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Recherche de commune (outil Heure dorée) et modèle de détourage. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Position approximative seulement (outil Heure dorée). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Appareil photo (outil Prise de vue) ; les photos ne quittent le
+         téléphone que si l'utilisateur les partage. Le greffon camera
+         déclare aussi le micro et l'écriture du stockage : inutiles (pas de
+         vidéo, enregistrement par MediaStore), retirés du manifeste fusionné. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <!-- Ni appareil photo ni position obligatoires : les autres outils
+         s'en passent. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"
+        tools:replace="android:required" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <application
         android:label="phanelie"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Modèle de détourage du sujet (ML Kit, outil Prise de vue),
+             téléchargé une fois par les services Google Play dès
+             l'installation plutôt qu'à la première photo. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="subject_segment" />
+        <!-- Service de localisation de geolocator : inutile (position lue à
+             la demande, au premier plan), retiré du manifeste fusionné. -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:node="remove" />
+        <!-- Image partagée vers WhatsApp (outil Prise de vue), lue depuis
+             le cache de l'appli. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.partage"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/chemins_partage" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -41,6 +82,9 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Bouton « WhatsApp » de l'outil Prise de vue : sans cette
+             déclaration, Android 11 et plus répondent « non installé ». -->
+        <package android:name="com.whatsapp" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

@@ -357,3 +357,39 @@ enum EtatDetourage {
   /// Module de détourage pas encore disponible (téléchargement unique).
   indisponible,
 }
+
+/// État de l'appareil photo de l'outil Prise de vue.
+enum EtatPriseDeVue {
+  /// Appareil libéré (écran masqué, appli en arrière-plan).
+  fermee,
+
+  /// Démarrage en cours, demande d'autorisation comprise.
+  ouverture,
+
+  /// Viseur affiché, prise de vue possible.
+  prete,
+
+  /// L'utilisateur a refusé l'accès à l'appareil photo.
+  refusee,
+
+  /// Aucun appareil photo sur ce téléphone.
+  aucuneCamera,
+
+  /// Échec du démarrage.
+  erreur,
+}
+
+/// Issue d'un enregistrement dans la galerie.
+enum ResultatEnregistrement { enregistre, ancienAndroid, echec }
+
+/// Issue d'un partage vers WhatsApp.
+enum ResultatWhatsapp {
+  /// WhatsApp ouvert avec l'image.
+  partage,
+
+  /// WhatsApp absent : repli sur la feuille de partage.
+  nonInstalle,
+
+  /// Échec.
+  echec,
+}
