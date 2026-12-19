@@ -113,12 +113,12 @@ void main() {
     expect(find.byIcon(Icons.today), findsNothing);
     await tester.tap(find.byTooltip('Jour suivant'));
     await tester.pumpAndSettle();
-    expect(find.text('Lundi 22 juin'), findsOneWidget);
+    expect(find.text('Lundi\n22 juin'), findsOneWidget);
     expect(find.byIcon(Icons.today), findsOneWidget);
     await tester.tap(find.byTooltip('Jour précédent'));
     await tester.tap(find.byTooltip('Jour précédent'));
     await tester.pumpAndSettle();
-    expect(find.text('Samedi 20 juin'), findsOneWidget);
+    expect(find.text('Samedi\n20 juin'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.today));
     await tester.pumpAndSettle();
     expect(find.textContaining('Aujourd’hui'), findsOneWidget);

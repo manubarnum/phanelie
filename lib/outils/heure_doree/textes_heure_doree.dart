@@ -44,22 +44,21 @@ String libelleDuree(Duration d) {
 String libelleCap(double azimutDeg) =>
     '${(azimutDeg % 360).round() % 360}°$_ins${pointCardinal(azimutDeg)}';
 
-/// « Samedi 13 décembre », avec l'année si elle diffère de celle de
-/// [maintenant] ; « Aujourd'hui, … » pour le jour même (les autres jours,
-/// le bouton « Revenir à aujourd'hui » sert de repère).
+/// Date sur deux lignes, toujours : le jour de la semaine, puis la date
+/// (« Samedi\n13 décembre »), avec l'année si elle diffère de celle de
+/// [maintenant] ; « Aujourd'hui\nsamedi 13 décembre » pour le jour même.
 String libelleDate(DateTime date, DateTime maintenant) {
   final jour = date.day == 1 ? '1er' : '${date.day}';
-  var texte = '${_jours[date.weekday - 1]} $jour ${_mois[date.month - 1]}';
+  final semaine = _jours[date.weekday - 1];
+  var texte = '$jour ${_mois[date.month - 1]}';
   if (date.year != maintenant.year) texte += ' ${date.year}';
-  final ecart = DateTime.utc(date.year, date.month, date.day)
-      .difference(
-        DateTime.utc(maintenant.year, maintenant.month, maintenant.day),
-      )
-      .inDays;
-  return switch (ecart) {
-    0 => 'Aujourd’hui, $texte',
-    _ => texte[0].toUpperCase() + texte.substring(1),
-  };
+  final memeJour =
+      date.year == maintenant.year &&
+      date.month == maintenant.month &&
+      date.day == maintenant.day;
+  return memeJour
+      ? 'Aujourd’hui\n$semaine $texte'
+      : '${semaine[0].toUpperCase()}${semaine.substring(1)}\n$texte';
 }
 
 /// Nom affiché d'un lieu.
