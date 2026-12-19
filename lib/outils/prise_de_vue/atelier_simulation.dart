@@ -40,9 +40,10 @@ class AtelierSimulation {
   final Map<int, ImageRgb> _moyennes = {};
   Future<Detourage>? _detourage;
 
-  /// Nombre d'images de rafale réellement utilisables pour [p].
+  /// Nombre d'images réellement utilisables pour [p] : au moins 1, la
+  /// photo elle-même, même sans rafale.
   int imagesUtilisables(ParametresSimulation p) =>
-      math.min(p.images, rafale.length);
+      math.min(p.images, math.max(1, rafale.length));
 
   /// Détourage du sujet, fait une seule fois (sur la photo réduite).
   Future<Detourage> detourage() =>

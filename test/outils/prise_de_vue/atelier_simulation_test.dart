@@ -69,6 +69,12 @@ void main() {
     expect(a.imagesUtilisables(parametres()), 1);
   });
 
+  test('sans rafale : la photo compte pour une image', () {
+    final a = atelier(const []);
+    expect(a.imagesUtilisables(parametres()), 1);
+    expect(a.imagesUtilisables(parametres(images: 8)), 1);
+  });
+
   test('flou demandé : un seul détourage', () async {
     final a = atelier(const []);
     await a.apercu(parametres(rayon: 0.025));
