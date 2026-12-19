@@ -1,0 +1,90 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/soleil.dart';
+import 'package:phanelie/outils/heure_doree/textes_heure_doree.dart';
+
+const ins = '\u00A0';
+
+void main() {
+  test('heures et créneaux', () {
+    expect(libelleHeure(DateTime(2026, 12, 19, 7, 4, 40)), '7${ins}h${ins}05');
+    expect(
+      libelleHeure(DateTime(2026, 12, 19, 21, 58, 10)),
+      '21${ins}h${ins}58',
+    );
+    expect(
+      libelleCreneau(DateTime(2026, 1, 1, 7, 9), DateTime(2026, 1, 1, 7, 23)),
+      '7${ins}h${ins}09 – 7${ins}h${ins}23',
+    );
+  });
+
+  test('durées', () {
+    expect(libelleDuree(const Duration(seconds: 20)), 'moins d’1${ins}min');
+    expect(libelleDuree(const Duration(minutes: 38)), '38${ins}min');
+    expect(libelleDuree(const Duration(minutes: 72)), '1${ins}h${ins}12');
+    expect(libelleDuree(const Duration(hours: 2)), '2${ins}h');
+  });
+
+  test('caps : huit points cardinaux', () {
+    expect(libelleCap(127), '127°${ins}SE');
+    expect(libelleCap(359.7), '0°${ins}N');
+    expect(libelleCapTelephone(212), 'Téléphone orienté à 212°${ins}SO');
+  });
+
+  test('dates', () {
+    final maintenant = DateTime(2026, 12, 19, 10);
+    expect(
+      libelleDate(DateTime(2026, 12, 19), maintenant),
+      'Aujourd’hui, samedi 19 décembre',
+    );
+    expect(
+      libelleDate(DateTime(2026, 12, 20), maintenant),
+      'Demain, dimanche 20 décembre',
+    );
+    expect(
+      libelleDate(DateTime(2026, 12, 18), maintenant),
+      'Hier, vendredi 18 décembre',
+    );
+    expect(
+      libelleDate(DateTime(2027, 1, 1), maintenant),
+      'Vendredi 1er janvier 2027',
+    );
+  });
+
+  test('lieux', () {
+    expect(libelleLieu(lieuParDefaut), 'Gournay-en-Bray');
+    expect(detailLieu(lieuParDefaut), '76220 · Seine-Maritime');
+    final ici = Lieu.position(49.4827, -1.7141);
+    expect(libelleLieu(ici), 'Position du téléphone');
+    expect(detailLieu(ici), '49,48°${ins}N · 1,71°${ins}O');
+  });
+
+  test('régions polaires', () {
+    CreneauxLumiere jour(double hauteur) => CreneauxLumiere(
+      midiSolaire: DateTime.utc(2026, 12, 19, 12),
+      hauteurMidiDeg: hauteur,
+    );
+    expect(soleilSansLeverNiCoucher(jour(-5)), contains('ne se lève pas'));
+    expect(soleilSansLeverNiCoucher(jour(20)), contains('ne se couche pas'));
+  });
+
+  test('boussole', () {
+    expect(
+      guideBoussole(4, lever: true),
+      'Vous faites face au lever du soleil.',
+    );
+    expect(guideBoussole(-5, lever: false), contains('coucher'));
+    expect(
+      guideBoussole(32.4, lever: true),
+      'Tournez-vous de 32° vers la droite.',
+    );
+    expect(
+      guideBoussole(-90, lever: true),
+      'Tournez-vous de 90° vers la gauche.',
+    );
+  });
+
+  test('aide : bornes du calcul (−4° et +6°)', () {
+    expect(aideLumieres, contains('de 6° au-dessus'));
+    expect(aideLumieres, contains('4° au-dessous'));
+  });
+}
