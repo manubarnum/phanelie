@@ -301,3 +301,210 @@ NiveauDefi niveauDefi(double score) {
   if (score < 20) return NiveauDefi.bien;
   return NiveauDefi.aTravailler;
 }
+
+// ── Teinte des lumières ────────────────────────────────────────────────────
+
+/// Teinte verte d'un néon, exprimée comme le réglage qui la compense
+/// (de 0 à +1, vers le magenta).
+const double teinteNeon = 0.5;
+
+/// Teinte propre d'une lumière : seul le néon en a une.
+double teinteDeLumiere(PrereglageLumiere p) =>
+    p == PrereglageLumiere.neon ? teinteNeon : 0;
+
+/// Teinte à donner à [coefficients] : celle du réglage moins celle de la
+/// scène, bornée à [−1 ; +1].
+double teinteAppliquee(double teinteScene, double teinteReglage) =>
+    (teinteReglage - teinteScene).clamp(-1.0, 1.0).toDouble();
+
+// ── Curseur de température ────────────────────────────────────────────────
+
+/// Nombre de pas du curseur de température, régulier en mireds, de
+/// [kelvinMin] (index 0, à gauche) à [kelvinMax].
+const int pasTemperature = 80;
+
+/// Kelvins de l'index [i] du curseur, arrondis à 50 K.
+double kelvinDeIndex(int i) {
+  final debut = kelvinVersMired(kelvinMin);
+  final fin = kelvinVersMired(kelvinMax);
+  final m = debut - i.clamp(0, pasTemperature) / pasTemperature * (debut - fin);
+  return ((miredVersKelvin(m) / 50).round() * 50.0)
+      .clamp(kelvinMin, kelvinMax)
+      .toDouble();
+}
+
+/// Index du curseur le plus proche de [kelvin] (en mireds).
+int indexDeKelvin(double kelvin) {
+  final debut = kelvinVersMired(kelvinMin);
+  final fin = kelvinVersMired(kelvinMax);
+  final k = kelvin.clamp(kelvinMin, kelvinMax).toDouble();
+  return ((debut - kelvinVersMired(k)) / (debut - fin) * pasTemperature)
+      .round()
+      .clamp(0, pasTemperature);
+}
+
+/// Kelvins du cran voisin de [kelvin] dans le sens [sens] (+1 : plus
+/// chaud en kelvins, −1 : moins), en sautant les crans que l'arrondi à
+/// 50 K confond ; `null` en bout de course.
+double? kelvinVoisin(double kelvin, int sens) {
+  for (
+    var i = indexDeKelvin(kelvin) + sens;
+    i >= 0 && i <= pasTemperature;
+    i += sens
+  ) {
+    final k = kelvinDeIndex(i);
+    if (sens > 0 ? k > kelvin : k < kelvin) return k;
+  }
+  return null;
+}
+
+// ── Défi ───────────────────────────────────────────────────────────────────
+
+/// Réglage de l'appareil au début de chaque manche.
+const double departDefi = 5500;
+
+/// Plage des lumières cachées : de l'ampoule chaude au ciel couvert.
+const double defiMinK = 2500;
+const double defiMaxK = 8000;
+
+/// Écart minimal, en mireds, entre la lumière cachée et [departDefi] : sans
+/// dominante visible au départ, la manche n'aurait pas d'intérêt.
+const double ecartMinDefi = 25;
+
+/// Lumière cachée d'une manche, tirée uniformément en mireds entre
+/// [defiMinK] et [defiMaxK], arrondie à 50 K, à [ecartMinDefi] au moins du
+/// départ.
+double lumiereCachee(math.Random hasard) {
+  final bas = kelvinVersMired(defiMaxK);
+  final haut = kelvinVersMired(defiMinK);
+  while (true) {
+    final m = bas + hasard.nextDouble() * (haut - bas);
+    final k = (miredVersKelvin(m) / 50).round() * 50.0;
+    if (ecartDefiMired(k, departDefi) >= ecartMinDefi) return k;
+  }
+}
+
+/// Meilleur score mémorisé : arrondi au mired.
+int scoreMemorise(double score) => score.round();
+
+// ── Pipette ────────────────────────────────────────────────────────────────
+
+/// Valeur sRGB codée (0 à 1) → lumière linéaire (0 à 1).
+double srgbVersLineaire(double v) =>
+    v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+
+/// Lumière linéaire (0 à 1) → valeur sRGB codée (0 à 1), bornée.
+double lineaireVersSrgb(double v) {
+  final l = v.clamp(0.0, 1.0);
+  return l <= 0.0031308
+      ? l * 12.92
+      : 1.055 * math.pow(l, 1 / 2.4).toDouble() - 0.055;
+}
+
+/// Une couleur sRGB codée en lumière linéaire, canal par canal.
+Rvb versLineaire(Rvb c) => (
+  r: srgbVersLineaire(c.r),
+  g: srgbVersLineaire(c.g),
+  b: srgbVersLineaire(c.b),
+);
+
+/// Valeur 8 bits à partir de laquelle un canal est brûlé.
+const int seuilBrule = 250;
+
+/// Luminance (linéaire) en dessous de laquelle une zone est trop sombre
+/// pour mesurer sa couleur.
+const double luminanceMinPipette = 0.01;
+
+/// Écart (logarithmique) au corps noir au-delà duquel la zone est trop
+/// colorée pour être un gris.
+const double ecartMaxPipette = 0.15;
+
+/// Vrai si un canal d'un pixel du carré de [cote] pixels centré sur
+/// ([x], [y]) atteint [seuilBrule] : sa couleur n'est plus fiable.
+bool zoneBrulee(
+  List<int> rgba,
+  int largeur,
+  int hauteur,
+  int x,
+  int y, {
+  int cote = 5,
+}) {
+  final demi = cote ~/ 2;
+  for (
+    var j = math.max(0, y - demi);
+    j <= math.min(hauteur - 1, y + demi);
+    j++
+  ) {
+    for (
+      var i = math.max(0, x - demi);
+      i <= math.min(largeur - 1, x + demi);
+      i++
+    ) {
+      final p = (j * largeur + i) * 4;
+      if (rgba[p] >= seuilBrule ||
+          rgba[p + 1] >= seuilBrule ||
+          rgba[p + 2] >= seuilBrule) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/// Écart (logarithmique, rapports rouge/vert et bleu/vert) entre la couleur
+/// linéaire [gris] et celle d'un gris éclairé à [kelvin], l'appareil étant
+/// réglé sur [reglageK].
+double ecartAuCorpsNoir(Rvb gris, double kelvin, {double reglageK = 5500}) {
+  final l = couleurDeLumiere(kelvin);
+  final ref = couleurDeLumiere(reglageK);
+  final c = (r: l.r / ref.r, g: l.g / ref.g, b: l.b / ref.b);
+  final dr = math.log(c.r / c.g) - math.log(gris.r / gris.g);
+  final db = math.log(c.b / c.g) - math.log(gris.b / gris.g);
+  return math.sqrt(dr * dr + db * db);
+}
+
+/// Résultat d'une mesure à la pipette.
+enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre }
+
+/// Mesure à la pipette au point ([x], [y]) d'une image RVBA 8 bits : la
+/// zone touchée, rendue grise par [correction] (multiplicateurs linéaires),
+/// et la température estimée de la lumière (arrondie à 50 K) si l'appareil
+/// était réglé sur [reglageK]. Zone brûlée ou trop sombre : ni correction
+/// ni température.
+({MesurePipette mesure, Rvb? correction, double? kelvin}) mesurerPipette(
+  List<int> rgba,
+  int largeur,
+  int hauteur,
+  int x,
+  int y, {
+  double reglageK = 5500,
+}) {
+  final zone = versLineaire(moyenneZone(rgba, largeur, hauteur, x, y));
+  if (luminance(zone) < luminanceMinPipette ||
+      math.min(zone.r, math.min(zone.g, zone.b)) <= 0) {
+    return (mesure: MesurePipette.tropSombre, correction: null, kelvin: null);
+  }
+  if (zoneBrulee(rgba, largeur, hauteur, x, y)) {
+    return (mesure: MesurePipette.brulee, correction: null, kelvin: null);
+  }
+  final correction = coefficientsPipette(zone.r, zone.g, zone.b);
+  final k = temperatureEstimeeK(correction, reglageK: reglageK);
+  final ecart = ecartAuCorpsNoir(zone, k, reglageK: reglageK);
+  return (
+    mesure: ecart > ecartMaxPipette
+        ? MesurePipette.tropColoree
+        : MesurePipette.neutralisee,
+    correction: correction,
+    kelvin: (k / 50).round() * 50.0,
+  );
+}
+
+// ── Affichage ──────────────────────────────────────────────────────────────
+
+/// Matrice de couleur pour l'écran : les multiplicateurs linéaires [c],
+/// appliqués à une image codée en sRGB, sont élevés à la puissance 1/2,2 et
+/// bornés à [0 ; 4].
+List<double> matriceAffichage(Rvb c) {
+  double g(double v) => math.pow(v, 1 / 2.2).toDouble().clamp(0.0, 4.0);
+  return matriceCouleur((r: g(c.r), g: g(c.g), b: g(c.b)));
+}
