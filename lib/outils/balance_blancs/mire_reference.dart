@@ -7,6 +7,7 @@
 import 'dart:typed_data';
 
 import '../../calcul/balance_blancs.dart';
+import '../../calcul/raw.dart' show lineaireVersSrgb, srgbVersLineaire;
 
 /// Rapport largeur / hauteur de la mire.
 const double rapportMire = 3 / 2;

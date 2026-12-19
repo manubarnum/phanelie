@@ -10,6 +10,8 @@
 
 import 'dart:math' as math;
 
+import 'raw.dart' show srgbVersLineaire;
+
 /// Triplet rouge, vert, bleu en valeurs linéaires relatives.
 typedef Rvb = ({double r, double g, double b});
 
@@ -388,18 +390,6 @@ double lumiereCachee(math.Random hasard) {
 int scoreMemorise(double score) => score.round();
 
 // ── Pipette ────────────────────────────────────────────────────────────────
-
-/// Valeur sRGB codée (0 à 1) → lumière linéaire (0 à 1).
-double srgbVersLineaire(double v) =>
-    v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-
-/// Lumière linéaire (0 à 1) → valeur sRGB codée (0 à 1), bornée.
-double lineaireVersSrgb(double v) {
-  final l = v.clamp(0.0, 1.0);
-  return l <= 0.0031308
-      ? l * 12.92
-      : 1.055 * math.pow(l, 1 / 2.4).toDouble() - 0.055;
-}
 
 /// Une couleur sRGB codée en lumière linéaire, canal par canal.
 Rvb versLineaire(Rvb c) => (

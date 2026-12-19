@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
+import 'package:phanelie/calcul/raw.dart'
+    show lineaireVersSrgb, srgbVersLineaire;
 
 // Les valeurs de couleur supposent la formule de Kim et al., le plancher
 // à 0,01 et exposantTeinte = 0,5.
