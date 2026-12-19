@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/couleurs.dart';
 import '../theme/styles.dart';
+import '../outils/exposition/ecran_exposition.dart';
 import 'demo_composants.dart';
 
 /// Aperçu du thème, en attendant l'écran d'accueil.
@@ -60,6 +61,15 @@ class EcranProvisoire extends StatelessWidget {
                 applicationName: 'Phanélie',
               ),
               child: const Text('Licences'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EcranExposition(),
+                ),
+              ),
+              child: const Text('Exposition'),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: 8),

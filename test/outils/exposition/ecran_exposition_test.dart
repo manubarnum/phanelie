@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/exposition.dart';
+import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/commun/cles_preferences.dart';
+import 'package:phanelie/commun/message_limite.dart';
+import 'package:phanelie/outils/exposition/ecran_exposition.dart';
+import 'package:phanelie/outils/exposition/preferences_exposition.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../commun/aide_widgets.dart';
+
+const ins = '\u00A0';
+
+Future<void> ouvrir(
+  WidgetTester tester, {
+  Prereglage? prereglage,
+  ThemeData? theme,
+}) async {
+  tester.view
+    ..physicalSize = const Size(800, 2600)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? themes['jour'],
+      home: EcranExposition(prereglage: prereglage),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> toucher(WidgetTester tester, String aide) async {
+  await tester.tap(find.byTooltip(aide));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PreferencesExposition.instance.reinitialiser();
+  });
+
+  for (final MapEntry(key: nom, value: theme) in themes.entries) {
+    testWidgets('départ f/8, 1/125 s, ISO 100 ($nom)', (tester) async {
+      await ouvrir(tester, theme: theme);
+      expect(find.text('f/8'), findsOneWidget);
+      expect(find.text('1/125${ins}s'), findsOneWidget);
+      expect(find.text('ISO${ins}100'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Équivalence : ouvrir d\'1 IL accélère la vitesse', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    await toucher(tester, 'Plus de lumière$ins: Ouverture');
+    expect(find.text('f/5.6'), findsOneWidget);
+    expect(find.text('1/250${ins}s'), findsOneWidget);
+    expect(find.textContaining('f/8 → f/5.6'), findsOneWidget);
+  });
+
+  testWidgets('Équivalence : butée refusée avec le message de limite', (
+    tester,
+  ) async {
+    await ouvrir(tester, prereglage: const Prereglage(ouverture: 24));
+    await toucher(tester, 'Plus de lumière$ins: Vitesse');
+    expect(find.byType(MessageLimite), findsOneWidget);
+    expect(find.text('1/125${ins}s'), findsOneWidget);
+  });
+
+  testWidgets('Libre : la jauge montre l\'écart avec la référence', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    await tester.tap(find.text('Libre').first);
+    await tester.pumpAndSettle();
+    await toucher(tester, 'Plus de lumière$ins: ISO');
+    expect(find.text('ISO${ins}200'), findsOneWidget);
+    expect(find.text('Surexposée de 1${ins}IL'), findsOneWidget);
+    await tester.tap(find.text('Définir comme référence'));
+    await tester.pumpAndSettle();
+    expect(find.text('Exposition correcte'), findsOneWidget);
+  });
+
+  testWidgets('filtre ND8 compensé par la vitesse', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.text('ND8'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/15${ins}s'), findsOneWidget);
+    expect(find.textContaining('Sans filtre → ND8'), findsOneWidget);
+  });
+
+  testWidgets('préréglage au tiers : pas de 1/3 pour la séance seulement', (
+    tester,
+  ) async {
+    await ouvrir(tester, prereglage: const Prereglage(ouverture: 16));
+    expect(find.text('f/9'), findsOneWidget);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isTrue,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(ClesPreferences.expositionPas), isNull);
+    expect(PreferencesExposition.instance.pas.value, Pas.unIL);
+  });
+
+  testWidgets('retour au pas de 1 IL : réglages arrondis, choix mémorisé', (
+    tester,
+  ) async {
+    await ouvrir(tester, prereglage: const Prereglage(ouverture: 16));
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    expect(find.text('f/8'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(ClesPreferences.expositionPas), 'unIL');
+  });
+
+  testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
+    petitEcran(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: themes['jour'],
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: const EcranExposition(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
