@@ -4,6 +4,7 @@
 
 import '../../calcul/capteurs.dart';
 import '../../calcul/profondeur_champ.dart';
+import '../../calcul/exposition.dart' show libelleOuverture, ouvertures;
 import '../../commun/format_nombres.dart';
 
 const _ins = espaceInsecable;
@@ -19,16 +20,21 @@ String? libelleEquivalent(double focaleMm, Capteur c) =>
     ? null
     : '≈$_ins${focaleEquivalente(focaleMm, c).round()}${_ins}mm éq.';
 
-/// Distance : « 85 cm » sous 1 m, « 2,34 m », « 10,5 m », « 120 m »,
-/// « ∞ ». Zéros inutiles retirés (« 3 m », « 2,5 m »).
+/// Distance : « 85 cm » sous 1 m, puis en mètres à deux décimales au plus :
+/// « 2,34 m », « 10,47 m », « 120 m », « ∞ ». Zéros inutiles retirés
+/// (« 3 m », « 2,5 m »).
 String libelleDistance(double distanceMm) {
   if (distanceMm.isInfinite) return '∞';
   final cm = (distanceMm / 10).round();
   if (cm < 100) return '$cm${_ins}cm';
-  final metres = distanceMm / 1000;
-  final decimales = metres < 10 ? 2 : (metres < 100 ? 1 : 0);
-  return '${formaterDecimal(metres, decimales: decimales)}${_ins}m';
+  return '${formaterDecimal(distanceMm / 1000, decimales: 2)}${_ins}m';
 }
+
+/// Longueur en macro : « 0,96 mm » sous 1 cm, puis comme [libelleDistance]
+/// (« 5 cm »).
+String libelleLongueur(double mm) => mm < 10
+    ? '${formaterDecimal(mm, decimales: 2)}${_ins}mm'
+    : libelleDistance(mm);
 
 /// « Net de 2,34 m à 4,19 m », « Net de 5,23 m à l'infini ».
 String libelleZone(ZoneNettete z) => z.jusquALInfini
@@ -52,3 +58,46 @@ String libelleRepartition(ZoneNettete z) => z.jusquALInfini
 const String aideHyperfocale =
     'Mise au point à l’hyperfocale, tout est net de la moitié de cette '
     'distance à l’infini$_ins: le réglage idéal en paysage.';
+
+/// « Hyperfocale : 10,47 m ».
+String libelleHyperfocale(double hyperfocaleMm) =>
+    'Hyperfocale$_ins: ${libelleDistance(hyperfocaleMm)}';
+
+/// « Profondeur de champ : 1,85 m · 66 cm devant · 1,19 m derrière ».
+String libelleProfondeur(ZoneNettete z) =>
+    'Profondeur de champ$_ins: ${libelleTotal(z)} · ${libelleRepartition(z)}';
+
+const String libelleYFaireLePoint = 'Y faire le point';
+
+/// Affiché quand la mise au point est à l'hyperfocale ou au-delà : la zone
+/// nette va jusqu'à l'infini.
+const String libellePointFait = '✓ Point fait';
+
+/// Grossissement en rapport : « 1:10 », « 1:2 », « 1:1 ».
+String libelleGrossissement(double m) => '1:${(1 / m).round()}';
+
+/// Ouverture effective en macro : la valeur de la table la plus proche
+/// (« f/16 », « f/13 ») ; au-delà de f/22, le nombre arrondi (« f/45 »).
+String libelleOuvertureEffective(double n) {
+  if (n > _ouvertureEffectiveMax) return 'f/${n.round()}';
+  return libelleOuverture(indexCranLePlusProche(n, ouvertures));
+}
+
+/// Au-delà, l'ouverture effective sort de la table (f/22, à mi-chemin de
+/// f/25 en tiers d'IL).
+const double _ouvertureEffectiveMax = 23.5;
+
+/// « Perte de lumière : 2 IL », « 1,2 IL ».
+String libellePerteLumiere(double il) =>
+    'Perte de lumière$_ins: ${formaterDecimal(il)}${_ins}IL';
+
+/// Résultats du mode macro.
+String libelleProfondeurMacro(double mm) =>
+    'Profondeur de champ$_ins: ${libelleLongueur(mm)}';
+String libelleOuvertureEffectiveComplete(double n) =>
+    'Ouverture effective$_ins: ${libelleOuvertureEffective(n)}';
+
+const String aideMacro =
+    'En macro, la profondeur de champ ne dépend presque plus de la '
+    'focale$_ins: seulement de l’ouverture et du grossissement. Le tirage de '
+    'l’objectif assombrit aussi l’image.';

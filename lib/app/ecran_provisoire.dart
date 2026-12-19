@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../theme/couleurs.dart';
 import '../theme/styles.dart';
 import '../outils/exposition/ecran_exposition.dart';
+import '../outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'demo_composants.dart';
 
 /// Aperçu du thème, en attendant l'écran d'accueil.
@@ -70,6 +71,15 @@ class EcranProvisoire extends StatelessWidget {
                 ),
               ),
               child: const Text('Exposition'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EcranProfondeurChamp(),
+                ),
+              ),
+              child: const Text('Profondeur de champ'),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: 8),

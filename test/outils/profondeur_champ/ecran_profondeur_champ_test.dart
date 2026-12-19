@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/capteurs.dart';
+import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/commun/cles_preferences.dart';
+import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
+import 'package:phanelie/outils/profondeur_champ/preferences_profondeur_champ.dart';
+import 'package:phanelie/outils/profondeur_champ/schema_profil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../commun/aide_widgets.dart';
+
+const ins = '\u00A0';
+
+Future<void> ouvrir(
+  WidgetTester tester, {
+  Prereglage? prereglage,
+  ThemeData? theme,
+}) async {
+  tester.view
+    ..physicalSize = const Size(800, 2600)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? themes['jour'],
+      home: EcranProfondeurChamp(prereglage: prereglage),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<String?> formatMemorise() async =>
+    (await SharedPreferences.getInstance()).getString(
+      ClesPreferences.profondeurChampCapteur,
+    );
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PreferencesProfondeurChamp.instance.reinitialiser();
+  });
+
+  for (final MapEntry(key: nom, value: theme) in themes.entries) {
+    testWidgets('départ : APS-C, 50 mm, f/8, 3 m ($nom)', (tester) async {
+      await ouvrir(tester, theme: theme);
+      expect(find.text('50${ins}mm'), findsOneWidget);
+      expect(find.text('≈${ins}75${ins}mm éq.'), findsOneWidget);
+      expect(find.text('f/8'), findsOneWidget);
+      expect(find.text('3${ins}m'), findsOneWidget);
+      expect(find.byType(SchemaProfil), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('format mémorisé lu au départ', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      ClesPreferences.profondeurChampCapteur: 'smartphone',
+    });
+    await ouvrir(tester);
+    expect(find.text('4,8${ins}mm'), findsOneWidget);
+  });
+
+  testWidgets('préréglage : plein format, 50 mm, f/8, 3 m (cas 2)', (
+    tester,
+  ) async {
+    await ouvrir(tester, prereglage: const Prereglage());
+    expect(find.text('Net de 2,34${ins}m à 4,19${ins}m'), findsOneWidget);
+    expect(find.text('Hyperfocale$ins: 10,47${ins}m'), findsOneWidget);
+    await tester.tap(find.text('Micro 4/3'));
+    await tester.pumpAndSettle();
+    expect(await formatMemorise(), isNull);
+  });
+
+  testWidgets('« Y faire le point » : 24 mm f/11 en plein format', (
+    tester,
+  ) async {
+    await ouvrir(
+      tester,
+      prereglage: const Prereglage(focaleEqMm: 24, ouverture: 18),
+    );
+    await tester.tap(find.text('Y faire le point'));
+    await tester.pumpAndSettle();
+    expect(find.text('Net de 86${ins}cm à l’infini'), findsOneWidget);
+    expect(find.text('✓ Point fait'), findsOneWidget);
+  });
+
+  testWidgets('E11 : hyperfocale sous la distance minimale, point fait', (
+    tester,
+  ) async {
+    // 2,6 mm à f/8 sur téléphone : H ≈ 15 cm < 25 cm.
+    await ouvrir(
+      tester,
+      prereglage: const Prereglage(
+        capteur: CapteurId.smartphone,
+        focaleEqMm: 14,
+      ),
+    );
+    expect(find.text('2,6${ins}mm'), findsOneWidget);
+    expect(find.text('✓ Point fait'), findsOneWidget);
+  });
+
+  testWidgets('changement de format : même cadrage, choix mémorisé', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    await tester.tap(find.text('Plein format'));
+    await tester.pumpAndSettle();
+    // 50 mm × 1,5 = 75 mm → cran le plus proche : 70 mm.
+    expect(find.text('70${ins}mm'), findsOneWidget);
+    expect(await formatMemorise(), 'pleinFormat');
+  });
+
+  testWidgets('format hors pastilles (D12) : pastille temporaire', (
+    tester,
+  ) async {
+    await ouvrir(
+      tester,
+      prereglage: const Prereglage(capteur: CapteurId.unPouce),
+    );
+    expect(find.text('1 pouce'), findsOneWidget);
+    await tester.tap(find.text('APS-C'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 pouce'), findsOneWidget);
+    expect(await formatMemorise(), isNull);
+  });
+
+  testWidgets('macro 1:1 à f/8 en plein format', (tester) async {
+    await ouvrir(tester, prereglage: const Prereglage(grossissement: 1));
+    expect(find.text('Profondeur de champ$ins: 0,96${ins}mm'), findsOneWidget);
+    expect(find.text('Ouverture effective$ins: f/16'), findsOneWidget);
+    expect(find.text('Perte de lumière$ins: 2${ins}IL'), findsOneWidget);
+    expect(find.byType(SchemaProfil), findsNothing);
+    await tester.tap(find.text('Mode macro'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SchemaProfil), findsOneWidget);
+  });
+
+  testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
+    petitEcran(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: themes['nuit'],
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: const EcranProfondeurChamp(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
