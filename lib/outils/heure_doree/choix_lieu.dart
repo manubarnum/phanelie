@@ -1,0 +1,292 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../calcul/lieux.dart';
+import '../../calcul/soleil.dart';
+import '../../theme/theme.dart';
+import 'service_lieu.dart';
+import 'textes_heure_doree.dart';
+
+/// Ouvre la feuille de choix du lieu ; le lieu choisi devient le lieu
+/// courant de [service].
+Future<void> choisirLieu(BuildContext context, ServiceLieu service) {
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: context.couleurs.surface,
+    builder: (_) => ChoixLieu(service: service),
+  );
+}
+
+/// Position du téléphone, recherche de commune et lieux enregistrés.
+class ChoixLieu extends StatefulWidget {
+  const ChoixLieu({super.key, required this.service});
+
+  final ServiceLieu service;
+
+  @override
+  State<ChoixLieu> createState() => _ChoixLieuState();
+}
+
+class _ChoixLieuState extends State<ChoixLieu> {
+  final TextEditingController _saisie = TextEditingController();
+  Timer? _attente;
+
+  bool _rechercheEnCours = false;
+  List<Lieu> _resultats = const [];
+  String? _messageRecherche;
+  int _numeroRecherche = 0;
+
+  bool _positionEnCours = false;
+  EtatPosition? _etatPosition;
+
+  ServiceLieu get _service => widget.service;
+
+  @override
+  void dispose() {
+    _attente?.cancel();
+    _service.annulerRecherche();
+    _saisie.dispose();
+    super.dispose();
+  }
+
+  /// Pas de requête à chaque frappe : la recherche part après une pause.
+  void _surSaisie(String texte) {
+    _attente?.cancel();
+    if (texte.trim().length < longueurRechercheMin) {
+      _numeroRecherche++;
+      _service.annulerRecherche();
+      setState(() {
+        _resultats = const [];
+        _messageRecherche = null;
+        _rechercheEnCours = false;
+      });
+      return;
+    }
+    _attente = Timer(const Duration(milliseconds: 450), () => _chercher(texte));
+  }
+
+  Future<void> _chercher(String texte) async {
+    final numero = ++_numeroRecherche;
+    setState(() => _rechercheEnCours = true);
+    final r = await _service.rechercher(texte);
+    // Une saisie plus récente a pris le relais.
+    if (!mounted || numero != _numeroRecherche) return;
+    setState(() {
+      _rechercheEnCours = false;
+      _resultats = r.lieux;
+      _messageRecherche = messageRecherche(r);
+    });
+  }
+
+  Future<void> _position() async {
+    setState(() {
+      _positionEnCours = true;
+      _etatPosition = null;
+    });
+    final r = await _service.positionTelephone();
+    if (!mounted) return;
+    final lieu = r.lieu;
+    if (lieu != null) {
+      await _choisir(lieu);
+      return;
+    }
+    setState(() {
+      _positionEnCours = false;
+      _etatPosition = r.etat;
+    });
+  }
+
+  Future<void> _choisir(Lieu lieu) async {
+    await _service.choisir(lieu);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: media.size.height * 0.85),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace24),
+          children: [
+            Text('Choisir le lieu', style: s.sousTitre),
+            const SizedBox(height: espace12),
+            OutlinedButton.icon(
+              onPressed: _positionEnCours ? null : _position,
+              icon: _positionEnCours
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.my_location),
+              label: Text(
+                _positionEnCours
+                    ? 'Recherche de la position…'
+                    : 'Utiliser la position du téléphone',
+              ),
+            ),
+            if (_etatPosition case final etat?)
+              _MessagePosition(etat: etat, service: _service),
+            const SizedBox(height: espace16),
+            TextField(
+              controller: _saisie,
+              onChanged: _surSaisie,
+              onSubmitted: (t) {
+                _attente?.cancel();
+                if (t.trim().length >= longueurRechercheMin) _chercher(t);
+              },
+              textInputAction: TextInputAction.search,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: 'Rechercher une commune',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _rechercheEnCours
+                    ? const Padding(
+                        padding: EdgeInsets.all(espace12),
+                        child: SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : null,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            if (_messageRecherche case final message?)
+              Padding(
+                padding: const EdgeInsets.only(top: espace8),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    message,
+                    style: s.corps.copyWith(color: c.texteSecondaire),
+                  ),
+                ),
+              ),
+            for (final lieu in _resultats)
+              _LigneLieu(lieu: lieu, onChoisir: () => _choisir(lieu)),
+            ValueListenableBuilder<List<Lieu>>(
+              valueListenable: _service.enregistres,
+              builder: (context, lieux, _) {
+                if (lieux.isEmpty) return const SizedBox.shrink();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: espace24),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Lieux enregistrés',
+                        style: s.legende.copyWith(
+                          color: c.accentTexte,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    for (final lieu in lieux)
+                      _LigneLieu(
+                        lieu: lieu,
+                        onChoisir: () => _choisir(lieu),
+                        onRetirer: () => _service.retirer(lieu),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MessagePosition extends StatelessWidget {
+  const _MessagePosition({required this.etat, required this.service});
+
+  final EtatPosition etat;
+  final ServiceLieu service;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final message = messagePosition(etat);
+    if (message == null) return const SizedBox.shrink();
+    final reglages = switch (etat) {
+      EtatPosition.refuseeDefinitivement => service.ouvrirReglagesAppli,
+      EtatPosition.desactivee => service.ouvrirReglagesLocalisation,
+      _ => null,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: espace8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, color: c.accentTexte),
+          const SizedBox(width: espace8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    message,
+                    style: s.corps.copyWith(color: c.texteSecondaire),
+                  ),
+                ),
+                if (reglages != null)
+                  TextButton(
+                    onPressed: reglages,
+                    child: const Text('Ouvrir les réglages'),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LigneLieu extends StatelessWidget {
+  const _LigneLieu({
+    required this.lieu,
+    required this.onChoisir,
+    this.onRetirer,
+  });
+
+  final Lieu lieu;
+  final VoidCallback onChoisir;
+  final VoidCallback? onRetirer;
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = detailLieu(lieu);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        lieu.estPosition ? Icons.my_location : Icons.place_outlined,
+      ),
+      title: Text(libelleLieu(lieu)),
+      subtitle: detail.isEmpty ? null : Text(detail),
+      trailing: onRetirer == null
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: 'Retirer ${libelleLieu(lieu)}',
+              onPressed: onRetirer,
+            ),
+      onTap: onChoisir,
+    );
+  }
+}

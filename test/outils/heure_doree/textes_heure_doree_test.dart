@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
 import 'package:phanelie/outils/heure_doree/textes_heure_doree.dart';
 
@@ -34,19 +35,19 @@ void main() {
     final maintenant = DateTime(2026, 12, 19, 10);
     expect(
       libelleDate(DateTime(2026, 12, 19), maintenant),
-      'Aujourd’hui, samedi 19 décembre',
+      'Aujourd’hui\nsamedi 19 décembre',
     );
     expect(
       libelleDate(DateTime(2026, 12, 20), maintenant),
-      'Demain, dimanche 20 décembre',
+      'Dimanche\n20 décembre',
     );
     expect(
       libelleDate(DateTime(2026, 12, 18), maintenant),
-      'Hier, vendredi 18 décembre',
+      'Vendredi\n18 décembre',
     );
     expect(
       libelleDate(DateTime(2027, 1, 1), maintenant),
-      'Vendredi 1er janvier 2027',
+      'Vendredi\n1er janvier 2027',
     );
   });
 
@@ -86,5 +87,38 @@ void main() {
   test('aide : bornes du calcul (−4° et +6°)', () {
     expect(aideLumieres, contains('de 6° au-dessus'));
     expect(aideLumieres, contains('4° au-dessous'));
+  });
+
+  test('messages de position : Phanélie, réglages', () {
+    expect(messagePosition(EtatPosition.obtenue), isNull);
+    expect(
+      messagePosition(EtatPosition.refuseeDefinitivement),
+      contains('refusé pour Phanélie'),
+    );
+    for (final e in EtatPosition.values.skip(1)) {
+      expect(messagePosition(e), isNotEmpty);
+    }
+  });
+
+  test('messages de recherche', () {
+    expect(
+      messageRecherche((etat: EtatRecherche.trouve, lieux: [lieuParDefaut])),
+      isNull,
+    );
+    expect(
+      messageRecherche((etat: EtatRecherche.trouve, lieux: const [])),
+      'Aucune commune trouvée.',
+    );
+    expect(
+      messageRecherche((etat: EtatRecherche.horsLigne, lieux: const [])),
+      startsWith('Pas de connexion$ins:'),
+    );
+  });
+
+  test('créneau absent', () {
+    expect(
+      creneauAbsent('heure dorée'),
+      'Pas d’heure dorée complète ce jour-là',
+    );
   });
 }

@@ -78,3 +78,30 @@ List<Lieu> lieuxDepuisJson(String? texte) {
 /// Texte JSON d'une liste de lieux, relu par [lieuxDepuisJson].
 String lieuxVersJson(List<Lieu> lieux) =>
     jsonEncode([for (final lieu in lieux) lieu.versJson()]);
+
+/// Issue d'une recherche de commune.
+enum EtatRecherche { trouve, horsLigne, erreur }
+
+/// Résultat d'une recherche de commune : [lieux] vide hors de [trouve].
+typedef ResultatRecherche = ({EtatRecherche etat, List<Lieu> lieux});
+
+/// Issue d'une demande de position du téléphone.
+enum EtatPosition {
+  obtenue,
+
+  /// Permission refusée : elle peut être redemandée.
+  refusee,
+
+  /// Permission refusée définitivement : seuls les réglages d'Android
+  /// peuvent la rendre.
+  refuseeDefinitivement,
+
+  /// Localisation désactivée sur le téléphone.
+  desactivee,
+
+  /// Aucune position obtenue à temps.
+  indisponible,
+}
+
+/// Résultat d'une demande de position : [lieu] seulement si [obtenue].
+typedef ResultatPosition = ({EtatPosition etat, Lieu? lieu});

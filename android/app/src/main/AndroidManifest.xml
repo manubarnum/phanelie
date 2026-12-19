@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Recherche de commune (outil Heure dorée) et modèle de détourage. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Position approximative seulement (outil Heure dorée). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
         android:label="phanelie"
         android:name="${applicationName}"
