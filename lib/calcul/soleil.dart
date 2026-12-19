@@ -309,13 +309,33 @@ String pointCardinal(double azimutDeg) {
 bool autreFuseauProbable(double longitude, Duration decalageUtc) =>
     (longitude / 15 - decalageUtc.inMinutes / 60).abs() > 1.5;
 
-/// Lieu choisi ou enregistré (coordonnées en degrés, nord et est positifs).
+/// Lieu choisi ou enregistré (coordonnées en degrés, nord et est positifs) :
+/// une commune trouvée par la recherche, ou la position du téléphone
+/// ([estPosition], sans nom : l'écran l'intitule).
 class Lieu {
   /// Crée un lieu.
-  const Lieu(this.nom, this.latitude, this.longitude);
+  const Lieu(
+    this.nom,
+    this.latitude,
+    this.longitude, {
+    this.codePostal,
+    this.departement,
+    this.estPosition = false,
+  });
+
+  /// Position du téléphone, arrondie au centième de degré (environ 1 km) :
+  /// assez pour le soleil (quelques secondes d'écart), sans garder la
+  /// position exacte.
+  factory Lieu.position(double latitude, double longitude) => Lieu(
+    '',
+    (latitude * 100).round() / 100,
+    (longitude * 100).round() / 100,
+    estPosition: true,
+  );
 
   /// Relit un lieu produit par [versJson].
-  /// Lève une [FormatException] si un champ manque ou a un mauvais type.
+  /// Lève une [FormatException] si un champ obligatoire manque ou a un
+  /// mauvais type ; un champ facultatif de mauvais type est ignoré.
   factory Lieu.depuisJson(Map<String, dynamic> json) {
     final nom = json['nom'];
     final latitude = json['latitude'];
@@ -323,10 +343,19 @@ class Lieu {
     if (nom is! String || latitude is! num || longitude is! num) {
       throw const FormatException('Lieu : JSON invalide');
     }
-    return Lieu(nom, latitude.toDouble(), longitude.toDouble());
+    final codePostal = json['codePostal'];
+    final departement = json['departement'];
+    return Lieu(
+      nom,
+      latitude.toDouble(),
+      longitude.toDouble(),
+      codePostal: codePostal is String ? codePostal : null,
+      departement: departement is String ? departement : null,
+      estPosition: json['estPosition'] == true,
+    );
   }
 
-  /// Nom affiché (commune).
+  /// Nom affiché (commune) ; vide pour la position du téléphone.
   final String nom;
 
   /// Latitude en degrés, positive au nord.
@@ -335,23 +364,50 @@ class Lieu {
   /// Longitude en degrés, positive à l'est.
   final double longitude;
 
-  /// Forme JSON : `{ nom, latitude, longitude }`.
+  /// Code postal de la commune, s'il est connu.
+  final String? codePostal;
+
+  /// Département de la commune (ex. « Seine-Maritime »), s'il est connu.
+  final String? departement;
+
+  /// Vrai pour la position du téléphone.
+  final bool estPosition;
+
+  /// Forme JSON : `{ nom, latitude, longitude }`, plus `codePostal`,
+  /// `departement` et `estPosition` quand ils sont renseignés.
   Map<String, dynamic> versJson() => {
     'nom': nom,
     'latitude': latitude,
     'longitude': longitude,
+    'codePostal': ?codePostal,
+    'departement': ?departement,
+    if (estPosition) 'estPosition': true,
   };
 
+  /// Même lieu : même nom, même code postal, même nature, coordonnées à
+  /// 0,001° près (environ 100 m).
   @override
   bool operator ==(Object other) =>
       other is Lieu &&
       other.nom == nom &&
-      other.latitude == latitude &&
-      other.longitude == longitude;
+      other.codePostal == codePostal &&
+      other.estPosition == estPosition &&
+      (other.latitude - latitude).abs() < 0.001 &&
+      (other.longitude - longitude).abs() < 0.001;
 
   @override
-  int get hashCode => Object.hash(nom, latitude, longitude);
+  int get hashCode => Object.hash(nom, codePostal, estPosition);
+
+  @override
+  String toString() => 'Lieu($nom, $latitude, $longitude)';
 }
 
-/// Lieu du premier lancement (pas de dernier lieu, GPS refusé, pas de réseau).
-const Lieu lieuParDefaut = Lieu('Forges-les-Eaux', 49.614, 1.544);
+/// Lieu du premier lancement (pas de dernier lieu, GPS refusé, pas de
+/// réseau) : Gournay-en-Bray, coordonnées de la Géoplateforme.
+const Lieu lieuParDefaut = Lieu(
+  'Gournay-en-Bray',
+  49.482734,
+  1.714086,
+  codePostal: '76220',
+  departement: 'Seine-Maritime',
+);
