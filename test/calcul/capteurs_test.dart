@@ -81,6 +81,43 @@ void main() {
     });
   });
 
+  group('outil Capteurs : crans et champ relatif', () {
+    final plein = capteurParId(CapteurId.pleinFormat);
+    final apsc = capteurParId(CapteurId.apscNikon);
+    final tel = capteurParId(CapteurId.smartphone);
+
+    test('crans : 8 à 600 mm, modules du smartphone', () {
+      expect(focalesCapteurs(apsc).first, 8);
+      expect(focalesCapteurs(apsc).last, 600);
+      expect(focalesCapteurs(apsc).length, 24);
+      expect(focalesCapteurs(tel), [2.6, 4.8, 13]);
+    });
+
+    test('focale de départ', () {
+      expect(focaleDeDepartCapteurs(apsc), 50);
+      expect(focaleDeDepartCapteurs(tel), 4.8);
+    });
+
+    test('champ relatif', () {
+      final (l, h) = champRelatif(24, plein, focaleReferenceMm: 24);
+      expect(l, closeTo(1, 1e-12));
+      expect(h, closeTo(1, 1e-12));
+      // 50 mm plein format : champ 24/50 de celui du 24 mm.
+      expect(champRelatif(50, plein, focaleReferenceMm: 24).$1, 0.48);
+      // APS-C derrière le même 24 mm : 23,5/36 de la largeur.
+      expect(
+        champRelatif(24, apsc, focaleReferenceMm: 24).$1,
+        closeTo(apsc.largeurMm / 36, 1e-12),
+      );
+      // 12 mm plein format : deux fois plus large que la photo.
+      expect(champRelatif(12, plein, focaleReferenceMm: 24).$1, 2);
+      expect(
+        () => champRelatif(0, plein, focaleReferenceMm: 24),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('focaleEquivalente', () {
     test('50 mm APS-C Nikon → 75 mm (document)', () {
       expect(focaleEquivalente(50, apscNikon), closeTo(75, 1e-9));
