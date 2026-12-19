@@ -11,7 +11,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'balance_blancs.dart' show Rvb;
+import 'balance_blancs.dart' show Rvb, coefficients;
 import 'image_lineaire.dart';
 
 /// Les 6 pages de l'outil, dans l'ordre d'affichage.
@@ -350,4 +350,123 @@ double courbeTonale(double l, double dosage) {
     throw ArgumentError('Dosage hors de [0, 1] : $dosage');
   }
   return (1 - dosage) * l + dosage * lineaireVersSrgb(l);
+}
+
+// ── Pages de l'écran ───────────────────────────────────────────────────────
+
+double _luminancePixel(Float32List d, int p) =>
+    0.2126 * d[p * 3] + 0.7152 * d[p * 3 + 1] + 0.0722 * d[p * 3 + 2];
+
+/// Page 1 : ce que comptent des photosites sans filtre — la luminance de
+/// la scène exposée de [tiers] tiers d'IL, écrêtée à 1 (saturation), en
+/// gris. Si [marquer], les photosites saturés sont hachurés de rouge et de
+/// blanc (pas seulement colorés).
+ImageLineaire photositesGris(
+  ImageLineaire scene,
+  int tiers, {
+  bool marquer = true,
+}) {
+  final gain = gainTiers(tiers);
+  final l = scene.largeur;
+  final sortie = Float32List(scene.donnees.length);
+  for (var p = 0; p < l * scene.hauteur; p++) {
+    final v = _luminancePixel(scene.donnees, p) * gain;
+    if (marquer && v >= 1) {
+      final rayure = ((p % l) + (p ~/ l)) % 4 < 2;
+      sortie[p * 3] = 1;
+      sortie[p * 3 + 1] = rayure ? 0 : 1;
+      sortie[p * 3 + 2] = rayure ? 0 : 1;
+    } else {
+      sortie.fillRange(p * 3, p * 3 + 3, math.min(v, 1.0));
+    }
+  }
+  return ImageLineaire(largeur: l, hauteur: scene.hauteur, donnees: sortie);
+}
+
+/// Part (de 0 à 1) des photosites sans filtre saturés à [tiers] tiers d'IL.
+double partSatureeGris(ImageLineaire scene, int tiers) {
+  final gain = gainTiers(tiers);
+  final n = scene.largeur * scene.hauteur;
+  var satures = 0;
+  for (var p = 0; p < n; p++) {
+    if (_luminancePixel(scene.donnees, p) * gain >= 1) satures++;
+  }
+  return satures / n;
+}
+
+/// Page 1 : dégradé des ombres codé sur [bits] bits linéaires — de 0 au
+/// 1/64 de la plage, quantifié, puis éclairci 64 fois pour l'écran. Une
+/// ligne de [largeur] pixels.
+ImageLineaire degradeOmbres(int bits, {int largeur = 256}) {
+  final rampe = imageDegrade(largeur, 1);
+  final ombres = _transformer(rampe, (v) => v / 64);
+  return _transformer(quantifier(ombres, bits), (v) => v * 64);
+}
+
+/// Sensibilité relative des photosites rouges, verts et bleus à la lumière
+/// du jour (valeurs typiques) : les données brutes d'un RAW sont verdâtres.
+const Rvb sensibiliteCapteur = (r: 0.5, g: 1, b: 0.65);
+
+/// Lumière supposée des extraits, en kelvins.
+const double lumiereExtraitsK = 5500;
+
+/// Page 4 : ce que mesure un vrai capteur — la scène vue à travers sa
+/// sensibilité, puis la mosaïque de Bayer.
+Mosaique capterBrut(ImageLineaire scene) =>
+    mosaique(appliquerMultiplicateurs(scene, sensibiliteCapteur));
+
+/// Multiplicateurs de la balance des blancs d'un appareil réglé sur
+/// [reglageK] : compenser la sensibilité du capteur, puis l'écart entre la
+/// lumière des extraits et le réglage. Réglage = lumière : la scène
+/// d'origine.
+Rvb multiplicateursBalance(double reglageK) {
+  final c = coefficients(lumiereExtraitsK, reglageK, 0);
+  return (
+    r: c.r / sensibiliteCapteur.r,
+    g: c.g / sensibiliteCapteur.g,
+    b: c.b / sensibiliteCapteur.b,
+  );
+}
+
+/// Page 6 : exposition de la prise de chaque cas, en tiers d'IL.
+int tiersPrise(CasRawJpeg cas) => switch (cas) {
+  CasRawJpeg.hautesLumieres => 4,
+  CasRawJpeg.ombres => -6,
+};
+
+/// Bruit de la prise (écart-type, linéaire).
+const double bruitPrise = 0.002;
+
+/// Page 6 : le fichier [format] de la prise du cas [cas], développé avec
+/// une correction de [correctionTiers] tiers d'IL. Résultat linéaire.
+ImageLineaire developperPrise(
+  ImageLineaire scene,
+  CasRawJpeg cas,
+  FormatFichier format,
+  int correctionTiers,
+) {
+  final tiers = tiersPrise(cas);
+  final fichier = format == FormatFichier.raw
+      ? simulerRaw(scene, tiers, bruit: bruitPrise)
+      : simulerJpeg(scene, tiers, bruit: bruitPrise);
+  return exposer(fichier, correctionTiers);
+}
+
+/// Page 6 : part (de 0 à 1) des pixels dont un canal au moins est écrêté
+/// dans le fichier [format] de la prise du cas [cas] (sans bruit) : au
+/// blanc du RAW ([margeRawTiers] au-dessus de 1) ou à celui du JPEG (1).
+double partEcretee(ImageLineaire scene, CasRawJpeg cas, FormatFichier format) {
+  final gain = gainTiers(tiersPrise(cas));
+  final seuil = format == FormatFichier.raw ? gainTiers(margeRawTiers) : 1.0;
+  final d = scene.donnees;
+  final n = scene.largeur * scene.hauteur;
+  var ecretes = 0;
+  for (var p = 0; p < n; p++) {
+    if (d[p * 3] * gain >= seuil ||
+        d[p * 3 + 1] * gain >= seuil ||
+        d[p * 3 + 2] * gain >= seuil) {
+      ecretes++;
+    }
+  }
+  return ecretes / n;
 }

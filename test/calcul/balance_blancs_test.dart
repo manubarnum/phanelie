@@ -1,5 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
+import 'package:phanelie/calcul/raw.dart'
+    show lineaireVersSrgb, srgbVersLineaire;
 
 // Les valeurs de couleur supposent la formule de Kim et al., le plancher
 // à 0,01 et exposantTeinte = 0,5.
@@ -372,6 +376,173 @@ void main() {
       expect(niveauDefi(10), NiveauDefi.bien);
       expect(niveauDefi(20), NiveauDefi.aTravailler);
       expect(manchesDefi, 5);
+    });
+  });
+
+  group('teinte des lumières', () {
+    test('seul le néon a une teinte', () {
+      for (final p in PrereglageLumiere.values) {
+        expect(
+          teinteDeLumiere(p),
+          p == PrereglageLumiere.neon ? teinteNeon : 0,
+        );
+      }
+    });
+
+    test('teinte appliquée : réglage moins scène, bornée', () {
+      expect(teinteAppliquee(0.5, 0.5), 0);
+      expect(teinteAppliquee(0.5, 0), -0.5);
+      expect(teinteAppliquee(0.5, -1), -1);
+      expect(teinteAppliquee(0, 1), 1);
+    });
+  });
+
+  group('curseur de température', () {
+    test('bornes et milieu', () {
+      expect(kelvinDeIndex(0), kelvinMin);
+      expect(kelvinDeIndex(pasTemperature), kelvinMax);
+      // Milieu en mireds ≈ 3 193 K, arrondi à 50 K.
+      expect(kelvinDeIndex(pasTemperature ~/ 2), 3200);
+    });
+
+    test('croissant, arrondi à 50 K', () {
+      for (var i = 0; i < pasTemperature; i++) {
+        expect(kelvinDeIndex(i + 1), greaterThanOrEqualTo(kelvinDeIndex(i)));
+        expect(kelvinDeIndex(i) % 50, 0);
+      }
+    });
+
+    test('index d’un préréglage', () {
+      for (final p in PrereglageLumiere.values) {
+        expect(
+          (kelvinDeIndex(indexDeKelvin(p.kelvin)) - p.kelvin).abs(),
+          lessThan(250),
+        );
+      }
+      expect(indexDeKelvin(kelvinMin), 0);
+      expect(indexDeKelvin(kelvinMax), pasTemperature);
+    });
+
+    test('cran voisin : toujours un changement, null en bout de course', () {
+      expect(kelvinVoisin(kelvinMin, -1), isNull);
+      expect(kelvinVoisin(kelvinMax, 1), isNull);
+      var k = kelvinMin;
+      var n = 0;
+      while (true) {
+        final suivant = kelvinVoisin(k, 1);
+        if (suivant == null) break;
+        expect(suivant, greaterThan(k));
+        k = suivant;
+        n++;
+      }
+      expect(k, kelvinMax);
+      expect(n, lessThanOrEqualTo(pasTemperature));
+      expect(kelvinVoisin(5500, -1), lessThan(5500));
+      expect(kelvinVoisin(3200, 1), greaterThan(3200));
+    });
+  });
+
+  group('Défi : lumière cachée', () {
+    test('dans la plage, arrondie, loin du départ', () {
+      final hasard = Random(7);
+      for (var i = 0; i < 500; i++) {
+        final k = lumiereCachee(hasard);
+        expect(k, inInclusiveRange(defiMinK, defiMaxK));
+        expect(k % 50, 0);
+        expect(
+          ecartDefiMired(k, departDefi),
+          greaterThanOrEqualTo(ecartMinDefi),
+        );
+      }
+    });
+
+    test('même graine, même tirage', () {
+      expect(lumiereCachee(Random(3)), lumiereCachee(Random(3)));
+    });
+
+    test('score mémorisé arrondi au mired', () {
+      expect(scoreMemorise(128.00), 128);
+      expect(scoreMemorise(12.5), 13);
+      expect(scoreMemorise(12.49), 12);
+    });
+  });
+
+  group('pipette', () {
+    List<int> uniforme(int l, int h, int r, int g, int b) => [
+      for (var i = 0; i < l * h; i++) ...[r, g, b, 255],
+    ];
+
+    test('sRGB ↔ linéaire', () {
+      expect(srgbVersLineaire(0), 0);
+      expect(srgbVersLineaire(1), closeTo(1, 1e-9));
+      expect(srgbVersLineaire(0.5), closeTo(0.2140, 1e-4));
+      for (final v in [0.01, 0.2, 0.5, 0.9]) {
+        expect(lineaireVersSrgb(srgbVersLineaire(v)), closeTo(v, 1e-9));
+      }
+      expect(lineaireVersSrgb(1.5), closeTo(1, 1e-9));
+    });
+
+    test('zone brûlée dès un canal à 250', () {
+      expect(zoneBrulee(uniforme(8, 8, 200, 200, 200), 8, 8, 4, 4), isFalse);
+      expect(zoneBrulee(uniforme(8, 8, 250, 100, 100), 8, 8, 4, 4), isTrue);
+    });
+
+    test('gris neutre : neutralisé, 5 500 K', () {
+      final m = mesurerPipette(uniforme(8, 8, 128, 128, 128), 8, 8, 4, 4);
+      expect(m.mesure, MesurePipette.neutralisee);
+      attendreRvb(m.correction!, 1, 1, 1, 1e-9);
+      expect(m.kelvin, closeTo(5500, 100));
+    });
+
+    test('gris sous une ampoule : environ 3 200 K', () {
+      final c = coefficients(3200, 5500, 0);
+      final lin = srgbVersLineaire(0.45);
+      int canal(double k) =>
+          (lineaireVersSrgb(lin * k) * 255).round().clamp(0, 255);
+      final m = mesurerPipette(
+        uniforme(8, 8, canal(c.r), canal(c.g), canal(c.b)),
+        8,
+        8,
+        2,
+        2,
+      );
+      expect(m.mesure, MesurePipette.neutralisee);
+      expect(m.kelvin, closeTo(3200, 100));
+    });
+
+    test('zone trop colorée, brûlée ou trop sombre', () {
+      expect(
+        mesurerPipette(uniforme(8, 8, 40, 160, 40), 8, 8, 4, 4).mesure,
+        MesurePipette.tropColoree,
+      );
+      final brulee = mesurerPipette(uniforme(8, 8, 255, 255, 255), 8, 8, 4, 4);
+      expect(brulee.mesure, MesurePipette.brulee);
+      expect(brulee.correction, isNull);
+      expect(
+        mesurerPipette(uniforme(8, 8, 3, 3, 3), 8, 8, 4, 4).mesure,
+        MesurePipette.tropSombre,
+      );
+      expect(
+        mesurerPipette(uniforme(8, 8, 0, 80, 80), 8, 8, 4, 4).mesure,
+        MesurePipette.tropSombre,
+      );
+    });
+
+    test('écart au corps noir nul pour un gris éclairé à k', () {
+      final l = couleurDeLumiere(4000);
+      final ref = couleurDeLumiere(5500);
+      final gris = (r: l.r / ref.r, g: l.g / ref.g, b: l.b / ref.b);
+      expect(ecartAuCorpsNoir(gris, 4000), closeTo(0, 1e-9));
+    });
+  });
+
+  group('matrice d’affichage', () {
+    test('puissance 1/2,2, bornée à 4', () {
+      final m = matriceAffichage((r: 2, g: 1, b: 100));
+      expect(m[0], closeTo(1.3703, 1e-4));
+      expect(m[6], 1);
+      expect(m[12], 4);
+      expect(m[18], 1);
     });
   });
 }

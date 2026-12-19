@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/capteurs.dart';
+import 'package:phanelie/calcul/objectifs.dart';
+import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/outils/capteurs/ecran_capteurs.dart';
+import 'package:phanelie/outils/capteurs/visuels_capteurs.dart';
+import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../commun/aide_widgets.dart';
+
+const ins = '\u00A0';
+
+Future<List<ObjectifTelephone>> aucunObjectif() async => const [];
+
+Future<List<ObjectifTelephone>> deuxObjectifs() async => const [
+  ObjectifTelephone(
+    focaleMm: 6.9,
+    largeurMm: 9.8,
+    hauteurMm: 7.4,
+    principal: true,
+  ),
+  ObjectifTelephone(
+    focaleMm: 2.2,
+    largeurMm: 3.6,
+    hauteurMm: 2.7,
+    sens: SensObjectif.avant,
+  ),
+];
+
+Future<void> ouvrir(
+  WidgetTester tester, {
+  Prereglage? prereglage,
+  ThemeData? theme,
+  Future<List<ObjectifTelephone>> Function() objectifs = aucunObjectif,
+  bool grand = true,
+}) async {
+  if (grand) {
+    tester.view
+      ..physicalSize = const Size(800, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? themes['jour'],
+      home: EcranCapteurs(prereglage: prereglage, objectifs: objectifs),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final MapEntry(key: nom, value: theme) in themes.entries) {
+    testWidgets('départ : APS-C, 50 mm, f/2.8 ($nom)', (tester) async {
+      await ouvrir(tester, theme: theme);
+      expect(
+        find.text(
+          'Un 50${ins}mm sur APS-C cadre comme un 75${ins}mm en plein '
+          'format.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('≈${ins}75${ins}mm éq.'), findsOneWidget);
+      expect(find.text('f/2.8'), findsOneWidget);
+      expect(find.byType(SchemaAngle), findsOneWidget);
+      expect(find.byType(CadragePhoto), findsOneWidget);
+      expect(
+        find.textContaining('floute l’arrière-plan comme f/4'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('petit écran, sans débordement ($nom)', (tester) async {
+      petitEcran(tester);
+      await ouvrir(
+        tester,
+        theme: theme,
+        grand: false,
+        objectifs: deuxObjectifs,
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('changer de capteur garde le cadrage', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Plein format'));
+    await tester.pumpAndSettle();
+    // 50 mm sur APS-C ≈ 75 mm éq. : le cran le plus proche est 70 mm.
+    expect(find.text('70${ins}mm'), findsWidgets);
+    expect(
+      find.textContaining('Le plein format sert de référence'),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('smartphone : les modules du téléphone', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Smartphone'));
+    await tester.pumpAndSettle();
+    // 75 mm éq. → le module 13 mm (70 mm éq.) est le plus proche.
+    expect(find.text('13${ins}mm'), findsOneWidget);
+    await tester.tap(find.byTooltip('Focale plus courte'));
+    await tester.pumpAndSettle();
+    expect(find.text('4,8${ins}mm'), findsOneWidget);
+  });
+
+  testWidgets('préréglage : capteur, focale équivalente, ouverture', (
+    tester,
+  ) async {
+    await ouvrir(
+      tester,
+      prereglage: const Prereglage(
+        capteur: CapteurId.micro43,
+        focaleEqMm: 50,
+        ouverture: 15,
+      ),
+    );
+    expect(find.text('24${ins}mm'), findsWidgets);
+    expect(find.text('f/8'), findsOneWidget);
+  });
+
+  testWidgets('le lien ouvre la profondeur de champ avec ces réglages', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    await tester.ensureVisible(find.text('Voir la profondeur de champ'));
+    await tester.tap(find.text('Voir la profondeur de champ'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EcranProfondeurChamp), findsOneWidget);
+    expect(find.text('50${ins}mm'), findsOneWidget);
+    expect(find.text('f/2.8'), findsOneWidget);
+  });
+
+  testWidgets('carte du téléphone masquée sans objectif', (tester) async {
+    await ouvrir(tester);
+    expect(find.text('Votre téléphone'), findsNothing);
+  });
+
+  testWidgets('carte du téléphone avec ses objectifs', (tester) async {
+    await ouvrir(tester, objectifs: deuxObjectifs);
+    expect(find.text('Votre téléphone'), findsOneWidget);
+    expect(find.text('Principal'), findsOneWidget);
+    expect(find.text('Caméra avant'), findsOneWidget);
+  });
+
+  testWidgets('réinitialiser revient au départ', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Micro 4/3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Revenir aux réglages de départ'));
+    await tester.pumpAndSettle();
+    expect(find.text('≈${ins}75${ins}mm éq.'), findsOneWidget);
+  });
+
+  test('le cadre dépasse la scène sous 24 mm éq.', () {
+    final pf = capteurParId(CapteurId.pleinFormat);
+    expect(CadragePhoto.depasse(24, pf), isFalse);
+    expect(CadragePhoto.depasse(20, pf), isTrue);
+  });
+}

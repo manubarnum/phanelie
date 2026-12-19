@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/couleurs.dart';
 import '../theme/styles.dart';
+import '../outils/balance_blancs/ecran_balance_blancs.dart';
+import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
 import '../outils/prise_de_vue/ecran_prise_de_vue.dart';
+import '../outils/raw/ecran_raw.dart';
 import '../outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'demo_composants.dart';
 
@@ -82,6 +85,29 @@ class EcranProvisoire extends StatelessWidget {
                 ),
               ),
               child: const Text('Profondeur de champ'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EcranCapteurs()),
+              ),
+              child: const Text('Capteurs et focales'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EcranBalanceBlancs(),
+                ),
+              ),
+              child: const Text('Balance des blancs'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => const EcranRaw())),
+              child: const Text('Du capteur à l’image'),
             ),
             const SizedBox(height: 8),
             OutlinedButton(

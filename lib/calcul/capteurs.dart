@@ -254,6 +254,39 @@ Rectangle<double> cadreRelatif(Capteur capteur, Capteur reference) {
   );
 }
 
+/// Focales réelles du curseur de l'outil Capteurs (boîtiers), en mm, de 8 à
+/// 600 mm : du fish-eye APS-C au super-téléobjectif.
+const List<double> focalesCapteursMm = [
+  8, 10, 12, 14, 16, 18, 20, 24, 28, 35, 40, 50, //
+  55, 70, 85, 100, 105, 135, 150, 200, 300, 400, 500, 600,
+];
+
+/// Crans de focale de l'outil Capteurs pour [capteur] : les trois modules
+/// du smartphone type, sinon [focalesCapteursMm].
+List<double> focalesCapteurs(Capteur capteur) =>
+    capteur.id == CapteurId.smartphone
+    ? [for (final m in modulesTelephone) m.focaleMm]
+    : focalesCapteursMm;
+
+/// Focale de départ de l'outil Capteurs : 50 mm, ou le module principal
+/// (4,8 mm) du smartphone.
+double focaleDeDepartCapteurs(Capteur capteur) =>
+    capteur.id == CapteurId.smartphone ? modulesTelephone[1].focaleMm : 50;
+
+/// Champ de [capteur] derrière la focale réelle [focaleMm], en part de celui
+/// du plein format derrière [focaleReferenceMm] : (largeur, hauteur).
+/// Au-delà de 1, le champ est plus large que la référence.
+(double, double) champRelatif(
+  double focaleMm,
+  Capteur capteur, {
+  required double focaleReferenceMm,
+}) {
+  _verifierPositif(focaleMm, 'focaleMm');
+  _verifierPositif(focaleReferenceMm, 'focaleReferenceMm');
+  final k = focaleReferenceMm / focaleMm;
+  return (capteur.largeurMm / 36 * k, capteur.hauteurMm / 24 * k);
+}
+
 /// Lève une [ArgumentError] si [valeur] n'est pas un nombre fini > 0.
 void _verifierPositif(double valeur, String nom) {
   if (!(valeur > 0) || valeur.isInfinite) {

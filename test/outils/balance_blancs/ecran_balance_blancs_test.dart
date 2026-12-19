@@ -1,0 +1,259 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/balance_blancs.dart';
+import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
+import 'package:phanelie/outils/balance_blancs/preferences_balance_blancs.dart';
+import 'package:phanelie/outils/balance_blancs/visuels_balance_blancs.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../commun/aide_widgets.dart';
+
+const ins = '\u00A0';
+const fine = '\u202F';
+
+Future<void> ouvrir(
+  WidgetTester tester, {
+  Prereglage? prereglage,
+  ThemeData? theme,
+  int manches = manchesDefi,
+  ValueChanged<double>? onDefiTermine,
+  bool grand = true,
+}) async {
+  if (grand) {
+    tester.view
+      ..physicalSize = const Size(800, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? themes['jour'],
+      home: EcranBalanceBlancs(
+        prereglage: prereglage,
+        manches: manches,
+        hasard: Random(1),
+        onDefiTermine: onDefiTermine,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> toucher(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Finder pastille(String nom) => find.widgetWithText(ChoiceChip, nom);
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PreferencesBalanceBlancs.instance.reinitialiser();
+  });
+
+  for (final MapEntry(key: nom, value: theme) in themes.entries) {
+    for (final mode in ModeBalanceBlancs.values) {
+      testWidgets('petit écran, mode ${mode.name} ($nom)', (tester) async {
+        petitEcran(tester);
+        await ouvrir(
+          tester,
+          theme: theme,
+          grand: false,
+          prereglage: Prereglage(modeBalanceBlancs: mode),
+        );
+        await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('départ : soleil sous le soleil, blancs neutres', (tester) async {
+    await ouvrir(tester);
+    expect(
+      find.text('Réglage accordé à la lumière$ins: les blancs restent blancs.'),
+      findsOneWidget,
+    );
+    expect(find.text('5${fine}500${ins}K'), findsOneWidget);
+    final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));
+    expect(photo.correction.r, closeTo(1, 1e-9));
+    expect(photo.correction.b, closeTo(1, 1e-9));
+  });
+
+  testWidgets('réglage ampoule en plein soleil : la photo bleuit', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    await toucher(tester, pastille('Ampoule').last);
+    expect(
+      find.text(
+        'Réglage ampoule (3${fine}200${ins}K) en plein soleil '
+        '(5${fine}500${ins}K)$ins: la photo bleuit.',
+      ),
+      findsOneWidget,
+    );
+    final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));
+    expect(photo.correction.b, greaterThan(photo.correction.r));
+  });
+
+  testWidgets('scène au néon : la teinte se déplie', (tester) async {
+    await ouvrir(tester);
+    expect(find.text('Teinte'), findsNothing);
+    await toucher(tester, pastille('Néon').first);
+    expect(find.text('Teinte'), findsOneWidget);
+    expect(find.textContaining('Dominante verte'), findsOneWidget);
+  });
+
+  testWidgets('curseur : − baisse la température, réglage libre', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    // Un cran ≈ 5 mireds, sous le seuil de dominante (10 mireds).
+    for (var i = 0; i < 4; i++) {
+      await toucher(tester, find.byTooltip('Température plus basse'));
+    }
+    expect(find.text('Réglage libre'), findsOneWidget);
+    expect(find.textContaining('la photo bleuit'), findsOneWidget);
+  });
+
+  testWidgets('préréglage : scène et réglage en kelvins', (tester) async {
+    await ouvrir(
+      tester,
+      prereglage: const Prereglage(sceneK: 3200, reglageK: 5500),
+    );
+    expect(find.textContaining('sous une ampoule'), findsOneWidget);
+    expect(find.textContaining('vire à l’orange'), findsOneWidget);
+  });
+
+  testWidgets('appui long : la photo sans dominante', (tester) async {
+    await ouvrir(tester);
+    await toucher(tester, pastille('Bougie').last);
+    final geste = await tester.startGesture(
+      tester.getCenter(find.byType(PhotoBalance)),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Sans dominante'), findsOneWidget);
+    await geste.up();
+    await tester.pump();
+    expect(find.text('Sans dominante'), findsNothing);
+  });
+
+  group('Défi', () {
+    Future<void> jouer(WidgetTester tester, int manches) async {
+      for (var i = 1; i <= manches; i++) {
+        expect(find.text('MANCHE $i SUR $manches'), findsOneWidget);
+        await toucher(tester, find.text('Valider'));
+        expect(find.textContaining('Votre réglage$ins:'), findsOneWidget);
+        if (i < manches) await toucher(tester, find.text('Manche suivante'));
+      }
+    }
+
+    testWidgets('partie complète : score, record mémorisé', (tester) async {
+      double? score;
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(modeBalanceBlancs: ModeBalanceBlancs.defi),
+        onDefiTermine: (s) => score = s,
+      );
+      await jouer(tester, manchesDefi);
+      expect(score, isNotNull);
+      expect(find.textContaining('Écart moyen$ins:'), findsOneWidget);
+      expect(find.text('Nouveau record$ins!'), findsOneWidget);
+      expect(
+        PreferencesBalanceBlancs.instance.meilleurScore.value,
+        scoreMemorise(score!),
+      );
+      await toucher(tester, find.text('Rejouer'));
+      expect(find.text('MANCHE 1 SUR 5'), findsOneWidget);
+    });
+
+    testWidgets('3 manches (parcours) : pas de record', (tester) async {
+      double? score;
+      await ouvrir(
+        tester,
+        manches: 3,
+        prereglage: const Prereglage(modeBalanceBlancs: ModeBalanceBlancs.defi),
+        onDefiTermine: (s) => score = s,
+      );
+      await jouer(tester, 3);
+      expect(score, isNotNull);
+      expect(find.text('Nouveau record$ins!'), findsNothing);
+      expect(PreferencesBalanceBlancs.instance.meilleurScore.value, isNull);
+    });
+
+    testWidgets('curseur figé après validation', (tester) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(modeBalanceBlancs: ModeBalanceBlancs.defi),
+      );
+      await toucher(tester, find.text('Valider'));
+      final moins = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.remove),
+      );
+      expect(moins.onPressed, isNull);
+    });
+  });
+
+  group('Pipette', () {
+    Future<void> toucherPhoto(WidgetTester tester, double x, double y) async {
+      final zone = tester.getRect(find.byType(PhotoBalance));
+      await tester.tapAt(
+        Offset(zone.left + zone.width * x, zone.top + zone.height * y),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('gris moyen : neutralisé, lumière estimée', (tester) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      expect(find.textContaining('Touchez une zone'), findsOneWidget);
+      await toucherPhoto(tester, 0.39, 0.42);
+      expect(
+        find.textContaining('Lumière estimée$ins: environ'),
+        findsOneWidget,
+      );
+      final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));
+      expect(photo.point, isNotNull);
+      expect(photo.correction.b, greaterThan(photo.correction.r));
+    });
+
+    testWidgets('E13 : une nouvelle mesure efface la précédente', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      await toucherPhoto(tester, 0.39, 0.42);
+      await toucherPhoto(tester, 0.58, 0.6); // tomate
+      expect(find.textContaining('Lumière estimée'), findsNothing);
+      expect(find.textContaining('trop colorée'), findsOneWidget);
+    });
+
+    testWidgets('changer de photo efface la mesure', (tester) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      await toucherPhoto(tester, 0.39, 0.42);
+      await toucher(tester, pastille('À l’ombre'));
+      expect(find.textContaining('Lumière estimée'), findsNothing);
+      final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));
+      expect(photo.point, isNull);
+    });
+  });
+}
