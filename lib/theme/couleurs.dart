@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../calcul/exposition.dart' show EtatExposition;
 
 /// Palette de la charte graphique, dans ses versions jour (« carnet ») et
-/// nuit (« chambre noire »).
+/// nuit (« chambre noire »), aux couleurs de Spiphoto depuis le 19/12/2026 :
+/// olive pour les boutons principaux, mauve pour l'accent. Les couleurs
+/// d'état et de domaine (heures dorée et bleue) ne changent pas.
 ///
 /// Un état n'est jamais signalé par la couleur seule : toujours l'accompagner
 /// d'une icône et d'un libellé.
@@ -28,15 +30,15 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
   });
 
   static const jour = CouleursPhanelie(
-    fond: Color(0xFFF6F1E6),
-    surface: Color(0xFFFFFCF5),
-    textePrincipal: Color(0xFF1F3A5F),
-    texteSecondaire: Color(0xFF56657A),
-    trait: Color(0xFF7D8A99),
-    accent: Color(0xFFA87A24),
-    accentTexte: Color(0xFF8A6118),
-    boutonFond: Color(0xFF1F3A5F),
-    boutonTexte: Color(0xFFF6F1E6),
+    fond: Color(0xFFF7F3EC),
+    surface: Color(0xFFFFFFFF),
+    textePrincipal: Color(0xFF1C1E0F),
+    texteSecondaire: Color(0xFF3E4028),
+    trait: Color(0xFF7A7660),
+    accent: Color(0xFF7A5579),
+    accentTexte: Color(0xFF7A5579),
+    boutonFond: Color(0xFF4B5A22),
+    boutonTexte: Color(0xFFF2EFE8),
     etatCorrecte: Color(0xFF2E7046),
     etatSousExposee: Color(0xFF2F5FA8),
     etatSurexposee: Color(0xFFB4501A),
@@ -46,15 +48,15 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
   );
 
   static const nuit = CouleursPhanelie(
-    fond: Color(0xFF100D0C),
-    surface: Color(0xFF1C1715),
-    textePrincipal: Color(0xFFEDE6DA),
-    texteSecondaire: Color(0xFFA89E92),
-    trait: Color(0xFF7A706A),
-    accent: Color(0xFFD9483B),
-    accentTexte: Color(0xFFE8685C),
-    boutonFond: Color(0xFFD9483B),
-    boutonTexte: Color(0xFF100D0C),
+    fond: Color(0xFF0D0E09),
+    surface: Color(0xFF161A0E),
+    textePrincipal: Color(0xFFF2EFE8),
+    texteSecondaire: Color(0xFF9E9A8E),
+    trait: Color(0xFF7C7870),
+    accent: Color(0xFFB08AB0),
+    accentTexte: Color(0xFFB08AB0),
+    boutonFond: Color(0xFF4B5A22),
+    boutonTexte: Color(0xFFF2EFE8),
     etatCorrecte: Color(0xFF6DBA88),
     etatSousExposee: Color(0xFF8FA8E0),
     etatSurexposee: Color(0xFFE8925A),
@@ -83,7 +85,7 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
   final Color etatSousExposee;
   final Color etatSurexposee;
 
-  /// Limite atteinte : icône cadenas obligatoire (proche de l'accent la nuit).
+  /// Limite atteinte : icône cadenas obligatoire.
   final Color etatLimite;
 
   /// Trop peu contrastée sur le papier : la cerner d'un trait en thème jour.

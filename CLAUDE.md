@@ -99,7 +99,7 @@ assets/
 - Permissions au strict minimum : localisation approximative (outil 6), appareil photo (outil 8, Prise de vue), `INTERNET` (recherche de commune, modèle ML Kit).
 
 ## Charte graphique (résumé)
-- Thème jour « carnet » (papier `#F6F1E6`, encre `#1F3A5F`, accent doré `#A87A24`) ; thème nuit « chambre noire » (fond `#100D0C`, texte `#EDE6DA`, accent rouge `#D9483B`). Bascule selon le réglage du téléphone.
+- Couleurs de Spiphoto (19/12/2026) : thème jour « carnet » (papier `#F7F3EC`, encre `#1C1E0F`, accent mauve `#7A5579`) ; thème nuit « chambre noire » (fond `#0D0E09`, texte `#F2EFE8`, accent mauve clair `#B08AB0`) ; boutons principaux olive `#4B5A22`, texte crème. Bascule selon le réglage du téléphone.
 - Polices intégrées en assets (pas de téléchargement au lancement) : Fraunces (titres), Atkinson Hyperlegible Next (textes), Atkinson Hyperlegible Mono (valeurs), Caveat (annotations).
 - Un état n'est jamais signalé par la couleur seule ; zones tactiles ≥ 48 dp ; libellés pour TalkBack ; respecter la taille de texte du système.
 
