@@ -1,0 +1,149 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/exposition.dart';
+import 'package:phanelie/calcul/prise_de_vue.dart';
+import 'package:phanelie/outils/prise_de_vue/textes_prise_de_vue.dart';
+
+const ins = '\u00A0';
+const fine = '\u202F';
+const moins = '\u2212';
+
+ParametresSimulation parametres({
+  int ecart = 0,
+  int images = 1,
+  bool plafonnee = false,
+  bool nonSimulable = false,
+  double flou = 0,
+}) => ParametresSimulation(
+  ecartEnTiers: ecart,
+  images: images,
+  rafalePlafonnee: plafonnee,
+  vitesseNonSimulable: nonSimulable,
+  rayonFlou: flou,
+  grain: 0,
+);
+
+void main() {
+  final reel = ReglagesPhoto(ouverture: 1.8, dureeS: 1 / 50, iso: 1250);
+  const choisie = Exposition(15, 15, 6);
+
+  test('réglages réels : « f/1.8 », milliers, virgule', () {
+    expect(ouvertureReelle(1.8), 'f/1.8');
+    expect(ouvertureReelle(8), 'f/8');
+    expect(dureeReelle(1 / 4000), '1/4${fine}000${ins}s');
+    expect(dureeReelle(0.5), '0,5${ins}s');
+    expect(dureeReelle(2), '2${ins}s');
+    expect(isoReel(1250), 'ISO${ins}1${fine}250');
+    expect(
+      libelleReglagesPhoto(reel),
+      'f/1.8 · 1/50${ins}s · ISO${ins}1${fine}250',
+    );
+  });
+
+  test('écart avec la photo', () {
+    expect(libelleEcartPhoto(3), '+1${ins}IL$ins: plus claire que la photo');
+    expect(
+      libelleEcartPhoto(-2),
+      '${moins}2/3${ins}IL$ins: plus sombre que la photo',
+    );
+    expect(libelleEcartPhoto(0), 'Même exposition que la photo');
+  });
+
+  test('aucune remarque pour une simulation sans effet', () {
+    expect(
+      remarquesSimulation(
+        parametres(),
+        reel: reel,
+        choisie: choisie,
+        images: 1,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('ISO en butée', () {
+    final haut = remarquesSimulation(
+      parametres(ecart: -4),
+      reel: reel,
+      choisie: Exposition(15, 15, Reglage.iso.indexMax),
+      images: 1,
+    );
+    expect(haut.single, startsWith('ISO au maximum$ins: il manque 1${ins}IL'));
+    final bas = remarquesSimulation(
+      parametres(ecart: 3),
+      reel: reel,
+      choisie: const Exposition(15, 15, 0),
+      images: 1,
+    );
+    expect(bas.single, startsWith('ISO au minimum$ins: 1${ins}IL de lumière'));
+  });
+
+  test('détourage', () {
+    List<String> avec(EtatDetourage? e) => remarquesSimulation(
+      parametres(flou: 0.01),
+      reel: reel,
+      choisie: choisie,
+      images: 1,
+      detourage: e,
+    );
+    expect(avec(null).single, 'Détourage du sujet…');
+    expect(avec(EtatDetourage.sujet).single, contains('plein format'));
+    expect(avec(EtatDetourage.aucunSujet).single, startsWith('Aucun sujet'));
+    expect(avec(EtatDetourage.indisponible).single, contains('réseau requis'));
+  });
+
+  test('vitesse et pose longue', () {
+    expect(
+      remarquesSimulation(
+        parametres(nonSimulable: true),
+        reel: reel,
+        choisie: choisie,
+        images: 1,
+      ).single,
+      startsWith('Plus rapide que la photo (1/50${ins}s)'),
+    );
+    expect(
+      remarquesSimulation(
+        parametres(images: 16),
+        reel: reel,
+        choisie: choisie,
+        images: 1,
+      ).single,
+      contains('ne fournit pas les images du viseur'),
+    );
+    expect(
+      remarquesSimulation(
+        parametres(images: 16, plafonnee: true),
+        reel: reel,
+        choisie: choisie,
+        images: 16,
+      ).single,
+      'Pose longue simulée sur 0,5${ins}s au plus (16 images du viseur).',
+    );
+  });
+
+  test('origine des réglages', () {
+    expect(texteOrigine(OrigineReglages.calculateur), contains('calculateur'));
+    expect(
+      texteOrigine(OrigineReglages.profondeur),
+      contains('profondeur de champ'),
+    );
+  });
+
+  test('aucun « SPIPHOTO » ni « f/1,8 » dans les textes', () {
+    final textes = [
+      reglagesInconnus,
+      ...remarquesSimulation(
+        parametres(ecart: -4, nonSimulable: true, flou: 0.01, images: 16),
+        reel: reel,
+        choisie: Exposition(15, 15, Reglage.iso.indexMax),
+        images: 4,
+        detourage: EtatDetourage.indisponible,
+      ),
+      for (final o in OrigineReglages.values) texteOrigine(o),
+    ];
+    for (final t in textes) {
+      expect(t, isNot(contains('SPIPHOTO')));
+      expect(t, isNot(contains('f/1,8')));
+    }
+  });
+}

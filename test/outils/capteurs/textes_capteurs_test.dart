@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/capteurs.dart';
+import 'package:phanelie/calcul/objectifs.dart';
+import 'package:phanelie/outils/capteurs/textes_capteurs.dart';
+
+const ins = '\u00A0';
+
+void main() {
+  final pleinFormat = capteurParId(CapteurId.pleinFormat);
+  final apsc = capteurParId(CapteurId.apscNikon);
+  final micro43 = capteurParId(CapteurId.micro43);
+
+  test('noms courts et « sur … »', () {
+    expect(libelleCapteur(CapteurId.apscNikon), 'APS-C');
+    expect(CapteurId.values.map(libelleCapteur).toSet(), hasLength(6));
+    expect(surCapteur(CapteurId.pleinFormat), 'en plein format');
+    expect(surCapteur(CapteurId.micro43), 'sur Micro 4/3');
+    expect(surCapteur(CapteurId.smartphone), 'sur un téléphone');
+  });
+
+  test('focales, équivalences et angles', () {
+    expect(libelleFocaleMm(50), '50${ins}mm');
+    expect(libelleFocaleMm(2.6), '2,6${ins}mm');
+    expect(libelleFocaleMm(13.4), '13${ins}mm');
+    expect(libelleEquivalente(50, apsc), '≈${ins}75${ins}mm éq.');
+    expect(libelleEquivalente(50, pleinFormat), isNull);
+    expect(libelleAngle(46.83), '46,8°');
+    expect(libelleAngle(114.2), '114°');
+  });
+
+  test('légende du schéma de l\'angle', () {
+    expect(
+      legendeSchemaAngle(50, apsc),
+      'Capteur 23,5$ins×${ins}15,6${ins}mm · 50${ins}mm · 26,4° en largeur',
+    );
+  });
+
+  test('phrase d\'équivalence', () {
+    expect(
+      phraseEquivalence(50, apsc),
+      'Un 50${ins}mm sur APS-C cadre comme un 75${ins}mm en plein format.',
+    );
+    expect(phraseEquivalence(50, pleinFormat), contains('sert de référence'));
+  });
+
+  test('ouverture équivalente arrondie à la table', () {
+    expect(
+      phraseOuvertureEquivalente(6, micro43),
+      'f/2.8 sur Micro 4/3 floute l’arrière-plan comme f/5.6 en plein '
+      'format, à cadrage égal.',
+    );
+    // f/2.8 × 1,5 = 4,2 → f/4
+    expect(phraseOuvertureEquivalente(6, apsc), contains('comme f/4 en'));
+    // f/16 × 2 = 32 : au-delà de la table
+    expect(
+      phraseOuvertureEquivalente(21, micro43),
+      contains('comme au-delà de f/22 en'),
+    );
+    expect(phraseOuvertureEquivalente(6, pleinFormat), isNull);
+  });
+
+  test('légende du cadrage', () {
+    expect(legendeCadrage(depasse: false), isNot(contains('dépasse')));
+    expect(legendeCadrage(depasse: true), contains('dépasse la photo'));
+    expect(legendeCadrage(depasse: true), contains('$ins;'));
+  });
+
+  test('objectifs du téléphone', () {
+    const o = ObjectifTelephone(focaleMm: 6.9, largeurMm: 9.8, hauteurMm: 7.4);
+    expect(
+      detailObjectif(o),
+      '6,9${ins}mm réels · capteur 9,8$ins×${ins}7,4'
+      '${ins}mm · ×3,5',
+    );
+    expect(equivalentObjectif(o), '≈${ins}24${ins}mm éq.');
+    expect(natureObjectif(o), 'Grand-angle');
+    ObjectifTelephone de(
+      double mm, {
+      SensObjectif sens = SensObjectif.arriere,
+      bool principal = false,
+    }) => ObjectifTelephone(
+      focaleMm: mm,
+      largeurMm: 6.4,
+      hauteurMm: 4.8,
+      sens: sens,
+      principal: principal,
+    );
+    expect(natureObjectif(de(2.6)), 'Ultra grand-angle'); // ≈ 14 mm
+    expect(natureObjectif(de(8)), 'Standard'); // ≈ 43 mm
+    expect(natureObjectif(de(13)), 'Téléobjectif'); // ≈ 70 mm
+    expect(natureObjectif(de(4.8, principal: true)), 'Principal');
+    expect(natureObjectif(de(3, sens: SensObjectif.avant)), 'Caméra avant');
+  });
+}

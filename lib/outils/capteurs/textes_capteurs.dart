@@ -1,0 +1,110 @@
+// Textes de l'outil Capteurs et focales (fonctions pures, sans import
+// Flutter, testées). Virgule décimale ; espace insécable entre le nombre et
+// l'unité ; ouvertures notées « f/5.6 » comme sur les objectifs.
+
+import '../../calcul/capteurs.dart';
+import '../../calcul/exposition.dart';
+import '../../calcul/objectifs.dart';
+import '../../commun/format_nombres.dart';
+
+const _ins = espaceInsecable;
+
+/// Nom court d'un capteur, pour les pastilles : « Plein format »,
+/// « APS-C », « Micro 4/3 »…
+String libelleCapteur(CapteurId id) => switch (id) {
+  CapteurId.pleinFormat => 'Plein format',
+  CapteurId.apscNikon => 'APS-C',
+  CapteurId.apscCanon => 'APS-C Canon',
+  CapteurId.micro43 => 'Micro 4/3',
+  CapteurId.unPouce => '1 pouce',
+  CapteurId.smartphone => 'Smartphone',
+};
+
+/// « en plein format », « sur APS-C », « sur un téléphone »…
+String surCapteur(CapteurId id) => switch (id) {
+  CapteurId.pleinFormat => 'en plein format',
+  CapteurId.unPouce => 'sur un capteur 1 pouce',
+  CapteurId.smartphone => 'sur un téléphone',
+  _ => 'sur ${libelleCapteur(id)}',
+};
+
+/// Focale : « 50 mm », « 2,6 mm » ; arrondie au mm à partir de 10 mm.
+String libelleFocaleMm(double mm) =>
+    '${formaterDecimal(mm, decimales: mm < 10 ? 1 : 0)}${_ins}mm';
+
+/// Focale équivalente : « ≈ 75 mm éq. » ; `null` en plein format, où elle
+/// ne dit rien de plus.
+String? libelleEquivalente(double focaleMm, Capteur c) =>
+    c.id == CapteurId.pleinFormat
+    ? null
+    : '≈$_ins${focaleEquivalente(focaleMm, c).round()}${_ins}mm éq.';
+
+/// Angle : « 46,8° », « 114° » à partir de 100°.
+String libelleAngle(double degres) =>
+    '${formaterDecimal(degres, decimales: degres < 100 ? 1 : 0)}°';
+
+/// Sous le schéma de l'angle :
+/// « Capteur 23,5 × 15,6 mm · 50 mm · 26,4° en largeur ».
+String legendeSchemaAngle(double focaleMm, Capteur c) =>
+    'Capteur ${formaterDecimal(c.largeurMm)}$_ins×$_ins'
+    '${formaterDecimal(c.hauteurMm)}${_ins}mm'
+    ' · ${libelleFocaleMm(focaleMm)} · '
+    '${libelleAngle(angleDeChamp(focaleMm, c).horizontalDeg)} en largeur';
+
+/// « Un 50 mm sur APS-C cadre comme un 75 mm en plein format. »
+String phraseEquivalence(double focaleMm, Capteur c) {
+  final f = libelleFocaleMm(focaleMm);
+  if (c.id == CapteurId.pleinFormat) {
+    return 'Le plein format (24$_ins×${_ins}36) sert de référence$_ins: '
+        'un $f y cadre comme un $f.';
+  }
+  final eq = libelleFocaleMm(focaleEquivalente(focaleMm, c));
+  return 'Un $f ${surCapteur(c.id)} cadre comme un $eq en plein format.';
+}
+
+/// « f/2.8 sur Micro 4/3 floute l'arrière-plan comme f/5.6 en plein
+/// format, à cadrage égal. » L'ouverture équivalente est arrondie à la
+/// table ; au-delà de f/22, la phrase le dit. `null` en plein format.
+/// [ouverture] est un index de la table des ouvertures.
+String? phraseOuvertureEquivalente(int ouverture, Capteur c) {
+  if (c.id == CapteurId.pleinFormat) return null;
+  final equivalente = ouvertureEquivalente(ouverture, c);
+  final libelle = equivalente == null
+      ? 'au-delà de ${libelleOuverture(Reglage.ouverture.indexMax)}'
+      : libelleOuverture(equivalente);
+  return '${libelleOuverture(ouverture)} ${surCapteur(c.id)} floute '
+      'l’arrière-plan comme $libelle en plein format, à cadrage égal.';
+}
+
+/// Bouton vers l'outil Profondeur de champ, ouvert avec le capteur choisi
+/// ici.
+const String libelleLienProfondeur = 'Voir la profondeur de champ';
+
+/// Sous le cadrage : ce que montre la photo, et si le champ la dépasse.
+String legendeCadrage({required bool depasse}) =>
+    'La photo entière est le champ d’un 24${_ins}mm en plein format$_ins; '
+    'avec le même objectif, plus le capteur est petit, plus il recadre.'
+    '${depasse ? ' À cette focale, le champ choisi dépasse la photo.' : ''}';
+
+/// Nature d'un objectif du téléphone : caméra avant, principal, sinon
+/// d'après sa focale équivalente.
+String natureObjectif(ObjectifTelephone o) {
+  if (o.sens == SensObjectif.avant) return 'Caméra avant';
+  if (o.principal) return 'Principal';
+  final eq = o.focaleEqMm;
+  if (eq < 20) return 'Ultra grand-angle';
+  if (eq < 35) return 'Grand-angle';
+  if (eq < 60) return 'Standard';
+  return 'Téléobjectif';
+}
+
+/// « 6,9 mm réels · capteur 9,8 × 7,4 mm · ×3,5 ».
+String detailObjectif(ObjectifTelephone o) =>
+    '${formaterDecimal(o.focaleMm, decimales: 2)}${_ins}mm réels · capteur '
+    '${formaterDecimal(o.largeurMm)}$_ins×$_ins'
+    '${formaterDecimal(o.hauteurMm)}${_ins}mm'
+    ' · ×${formaterDecimal(o.coefficient)}';
+
+/// « ≈ 24 mm éq. ».
+String equivalentObjectif(ObjectifTelephone o) =>
+    '≈$_ins${o.focaleEqMm.round()}${_ins}mm éq.';

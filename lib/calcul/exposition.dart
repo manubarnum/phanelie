@@ -372,11 +372,12 @@ EtatExposition etatExposition(int tiers) => tiers == 0
     ? EtatExposition.correcte
     : (tiers < 0 ? EtatExposition.sousExposee : EtatExposition.surexposee);
 
-/// Quantité d'IL pour un nombre positif de tiers : « 2/3 IL », « 1 IL »,
-/// « 1 IL 1/3 » (espaces insécables).
-String _quantiteIL(int tiers) {
-  final entiers = tiers ~/ 3;
-  final reste = tiers % 3;
+/// Quantité d'IL, sans signe, pour un nombre de tiers : « 0 IL »,
+/// « 2/3 IL », « 1 IL », « 1 IL 1/3 » (espaces insécables). Le signe de
+/// [tiers] est ignoré.
+String quantiteIL(int tiers) {
+  final entiers = tiers.abs() ~/ 3;
+  final reste = tiers.abs() % 3;
   if (reste == 0) return '$entiers${espaceInsecable}IL';
   if (entiers == 0) return '$reste/3${espaceInsecable}IL';
   return '$entiers${espaceInsecable}IL$espaceInsecable$reste/3';
@@ -388,7 +389,7 @@ String _quantiteIL(int tiers) {
 String libelleEcart(int tiers) {
   if (tiers == 0) return 'Exposition correcte';
   final debut = tiers < 0 ? 'Sous-exposée' : 'Surexposée';
-  return '$debut de ${_quantiteIL(tiers.abs())}';
+  return '$debut de ${quantiteIL(tiers.abs())}';
 }
 
 /// Libellé d'une ouverture : « f/8 », « f/5.6 » (point décimal, notation des
@@ -442,7 +443,7 @@ String messageCompensation(
         final effet = r.sensLumiere * (apres.indexDe(r) - avant.indexDe(r));
         final signe = effet < 0 ? signeMoins : '+';
         return '${_libelleCourt(r, avant)} → ${_libelleCourt(r, apres)}'
-            '$espaceInsecable: $signe${_quantiteIL(effet.abs())}';
+            '$espaceInsecable: $signe${quantiteIL(effet.abs())}';
       })
       .join(' · donc ');
 }

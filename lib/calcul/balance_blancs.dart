@@ -271,3 +271,33 @@ double scoreDefi(List<double> ecarts) {
   }
   return ecarts.reduce((a, b) => a + b) / ecarts.length;
 }
+
+/// Dominante de la photo.
+enum Dominante { neutre, bleue, orange }
+
+/// Écart, en mireds, en dessous duquel la dominante ne se voit pas.
+const double seuilDominanteMired = 10;
+
+/// Dominante d'une photo prise sous [sceneK] avec un réglage [reglageK] :
+/// réglage plus bas que la scène (en K) → bleue ; plus haut → orange ;
+/// neutre sous [seuilDominanteMired] d'écart.
+Dominante dominante(double sceneK, double reglageK) {
+  final e = kelvinVersMired(reglageK) - kelvinVersMired(sceneK);
+  if (e.abs() < seuilDominanteMired) return Dominante.neutre;
+  return e > 0 ? Dominante.bleue : Dominante.orange;
+}
+
+/// Nombre de manches d'une partie complète du Défi.
+const int manchesDefi = 5;
+
+/// Niveau d'une partie du Défi, d'après son score en mireds.
+enum NiveauDefi { excellent, tresBien, bien, aTravailler }
+
+/// Niveau du score [score] (mireds) : sous 5 excellent, sous 10 très bien,
+/// sous 20 bien, sinon à travailler.
+NiveauDefi niveauDefi(double score) {
+  if (score < 5) return NiveauDefi.excellent;
+  if (score < 10) return NiveauDefi.tresBien;
+  if (score < 20) return NiveauDefi.bien;
+  return NiveauDefi.aTravailler;
+}

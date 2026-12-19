@@ -336,3 +336,18 @@ ImageLineaire simulerJpeg(
   final ecretee = _transformer(bruitee, (v) => v.clamp(0.0, 1.0).toDouble());
   return lineariser(quantifier(appliquerGamma(ecretee), 8));
 }
+
+/// Fichier enregistré, page « RAW contre JPEG ».
+enum FormatFichier { raw, jpeg }
+
+/// Cas de la page « RAW contre JPEG » : photo trop claire ou trop sombre.
+enum CasRawJpeg { hautesLumieres, ombres }
+
+/// Valeur affichée (0 à 1) d'une valeur linéaire [l] après la courbe sRGB
+/// dosée par [dosage], comme [appliquerGamma] pour un seul pixel.
+double courbeTonale(double l, double dosage) {
+  if (dosage < 0 || dosage > 1) {
+    throw ArgumentError('Dosage hors de [0, 1] : $dosage');
+  }
+  return (1 - dosage) * l + dosage * lineaireVersSrgb(l);
+}
