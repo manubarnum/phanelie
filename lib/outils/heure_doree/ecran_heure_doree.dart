@@ -325,46 +325,20 @@ class _CarteLieuDate extends StatelessWidget {
                 onPressed: onVeille,
               ),
               Expanded(
-                child: Column(
-                  children: [
-                    // Avec « Revenir à aujourd'hui », les deux textes se
-                    // rapprochent : la date au bas de son bouton, le lien en
-                    // haut du sien ; chaque zone tactile garde 48 dp.
-                    TextButton.icon(
-                      onPressed: onDate,
-                      style: estAujourdhui
-                          ? null
-                          : TextButton.styleFrom(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              alignment: Alignment.bottomCenter,
-                              padding: const EdgeInsets.fromLTRB(
-                                espace12,
-                                0,
-                                espace12,
-                                2,
-                              ),
-                            ),
-                      icon: const Icon(Icons.calendar_today_outlined),
-                      label: Text(libelleJour, textAlign: TextAlign.center),
-                    ),
-                    if (!estAujourdhui)
-                      TextButton(
-                        onPressed: onAujourdhui,
-                        style: TextButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          alignment: Alignment.topCenter,
-                          padding: const EdgeInsets.fromLTRB(
-                            espace12,
-                            2,
-                            espace12,
-                            0,
-                          ),
-                        ),
-                        child: const Text('Revenir à aujourd’hui'),
-                      ),
-                  ],
+                child: TextButton.icon(
+                  onPressed: onDate,
+                  icon: const Icon(Icons.calendar_today_outlined),
+                  label: Text(libelleJour, textAlign: TextAlign.center),
                 ),
               ),
+              // Une icône plutôt qu'un lien sous la date : la carte garde
+              // la même hauteur quel que soit le jour.
+              if (!estAujourdhui)
+                IconButton(
+                  icon: const Icon(Icons.today),
+                  tooltip: 'Revenir à aujourd’hui',
+                  onPressed: onAujourdhui,
+                ),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
                 tooltip: 'Jour suivant',

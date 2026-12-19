@@ -110,16 +110,16 @@ void main() {
 
   testWidgets('veille, lendemain et retour à aujourd’hui', (tester) async {
     await ouvrir(tester);
-    expect(find.text('Revenir à aujourd’hui'), findsNothing);
+    expect(find.byIcon(Icons.today), findsNothing);
     await tester.tap(find.byTooltip('Jour suivant'));
     await tester.pumpAndSettle();
     expect(find.text('Lundi 22 juin'), findsOneWidget);
-    expect(find.text('Revenir à aujourd’hui'), findsOneWidget);
+    expect(find.byIcon(Icons.today), findsOneWidget);
     await tester.tap(find.byTooltip('Jour précédent'));
     await tester.tap(find.byTooltip('Jour précédent'));
     await tester.pumpAndSettle();
     expect(find.text('Samedi 20 juin'), findsOneWidget);
-    await tester.tap(find.text('Revenir à aujourd’hui'));
+    await tester.tap(find.byIcon(Icons.today));
     await tester.pumpAndSettle();
     expect(find.textContaining('Aujourd’hui'), findsOneWidget);
   });
