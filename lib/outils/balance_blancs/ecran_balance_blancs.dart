@@ -1,0 +1,773 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../../calcul/balance_blancs.dart';
+import '../../calcul/identifiants.dart';
+import '../../calcul/prereglage.dart';
+import '../../commun/barre_outil.dart';
+import '../../commun/curseur_gradue.dart';
+import '../../commun/disposition_outil.dart';
+import '../../commun/format_nombres.dart';
+import '../../theme/theme.dart';
+import 'mire_reference.dart';
+import 'preferences_balance_blancs.dart';
+import 'textes_balance_blancs.dart';
+import 'visuels_balance_blancs.dart';
+
+const Rvb _neutre = (r: 1, g: 1, b: 1);
+
+/// Outil 4 : la lumière de la scène, compensée (ou non) par le réglage de
+/// balance des blancs de l'appareil. Trois modes : Découverte, Défi,
+/// Pipette.
+class EcranBalanceBlancs extends StatefulWidget {
+  const EcranBalanceBlancs({
+    super.key,
+    this.prereglage,
+    this.manches = manchesDefi,
+    this.hasard,
+    this.onDefiTermine,
+  });
+
+  /// Réglages de départ : `sceneK`, `reglageK`, `modeBalanceBlancs`.
+  final Prereglage? prereglage;
+
+  /// Manches d'une partie du Défi : 5, ou 3 depuis le parcours. Seules les
+  /// parties complètes (5 manches) comptent pour le meilleur score.
+  final int manches;
+
+  /// Tirage des lumières cachées (graine fixe dans les tests).
+  final Random? hasard;
+
+  /// Appelé à la fin d'une partie du Défi, avec son score en mireds.
+  final ValueChanged<double>? onDefiTermine;
+
+  @override
+  State<EcranBalanceBlancs> createState() => _EcranBalanceBlancsState();
+}
+
+class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
+  late final Random _hasard = widget.hasard ?? Random();
+  final _prefs = PreferencesBalanceBlancs.instance;
+
+  late ModeBalanceBlancs _mode;
+
+  // ── Découverte ──
+  PrereglageLumiere? _scene;
+  late double _sceneK;
+  PrereglageLumiere? _prereglage;
+  late double _reglageK;
+  double _teinte = 0;
+
+  /// Teinte dépliée à la main ; elle l'est d'office quand elle sert.
+  bool _teinteOuverte = false;
+
+  double get _teinteScene => _scene == null ? 0 : teinteDeLumiere(_scene!);
+  bool get _teinteUtile => _teinteScene != 0 || _teinte != 0;
+
+  // ── Défi ──
+  int _manche = 1;
+  late double _sceneDefi = lumiereCachee(_hasard);
+  double _reglageDefi = departDefi;
+  final List<double> _ecarts = [];
+  bool _record = false;
+
+  bool get _valide => _ecarts.length == _manche;
+  bool get _fini => _ecarts.length == widget.manches;
+  bool get _partieComplete => widget.manches == manchesDefi;
+
+  // ── Pipette ──
+  PhotoPipette _photoPipette = PhotoPipette.interieur;
+  static final Map<PhotoPipette, PixelsImage> _pixels = {};
+  Offset? _point;
+  MesurePipette? _mesure;
+  Rvb? _correction;
+  double? _estimeK;
+
+  @override
+  void initState() {
+    super.initState();
+    _mode =
+        widget.prereglage?.modeBalanceBlancs ?? ModeBalanceBlancs.decouverte;
+    _departDecouverte();
+    _prefs.charger();
+  }
+
+  // Un préréglage aux mêmes kelvins (soleil et flash) n'est pas deviné :
+  // on garde le premier.
+  static PrereglageLumiere? _prereglageDe(double k) {
+    for (final p in PrereglageLumiere.values) {
+      if (p.kelvin == k) return p;
+    }
+    return null;
+  }
+
+  static double _borner(num k) =>
+      k.toDouble().clamp(kelvinMin, kelvinMax).toDouble();
+
+  void _departDecouverte() {
+    final p = widget.prereglage;
+    _sceneK = _borner(p?.sceneK ?? PrereglageLumiere.soleil.kelvin);
+    _scene = _prereglageDe(_sceneK);
+    _reglageK = _borner(p?.reglageK ?? PrereglageLumiere.soleil.kelvin);
+    _prereglage = _prereglageDe(_reglageK);
+    _teinte = _prereglage == null ? 0 : teinteDeLumiere(_prereglage!);
+    _teinteOuverte = false;
+  }
+
+  void _choisirScene(PrereglageLumiere p) => setState(() {
+    _scene = p;
+    _sceneK = p.kelvin;
+  });
+
+  void _choisirPrereglage(PrereglageLumiere p) => setState(() {
+    _prereglage = p;
+    _reglageK = p.kelvin;
+    _teinte = teinteDeLumiere(p);
+  });
+
+  void _changerKelvin(double k) => setState(() {
+    _reglageK = _borner(k);
+    _prereglage = null;
+  });
+
+  void _changerTeinte(double t) =>
+      setState(() => _teinte = (t * 10).round().clamp(-10, 10) / 10);
+
+  // ── Défi ──
+
+  Future<void> _valider() async {
+    setState(() => _ecarts.add(ecartDefiMired(_sceneDefi, _reglageDefi)));
+    if (!_fini) return;
+    final score = scoreDefi(_ecarts);
+    widget.onDefiTermine?.call(score);
+    if (!_partieComplete) return;
+    final record = await _prefs.proposerScore(score);
+    if (mounted) setState(() => _record = record);
+  }
+
+  void _mancheSuivante() => setState(() {
+    _manche++;
+    _sceneDefi = lumiereCachee(_hasard);
+    _reglageDefi = departDefi;
+  });
+
+  void _nouvellePartie() => setState(() {
+    _manche = 1;
+    _ecarts.clear();
+    _record = false;
+    _sceneDefi = lumiereCachee(_hasard);
+    _reglageDefi = departDefi;
+  });
+
+  // ── Pipette ──
+
+  PixelsImage _pixelsDe(PhotoPipette p) =>
+      _pixels[p] ??= rasteriserMire(dominante: p.dominante);
+
+  void _effacerMesure() {
+    _point = null;
+    _mesure = null;
+    _correction = null;
+    _estimeK = null;
+  }
+
+  void _choisirPhotoPipette(PhotoPipette p) => setState(() {
+    _photoPipette = p;
+    _effacerMesure();
+  });
+
+  void _mesurer(Offset point) {
+    final pixels = _pixelsDe(_photoPipette);
+    final x = (point.dx * (pixels.largeur - 1)).round();
+    final y = (point.dy * (pixels.hauteur - 1)).round();
+    setState(() {
+      // E13 : rien de la mesure précédente ne survit à la nouvelle.
+      _effacerMesure();
+      _point = point;
+      final m = mesurerPipette(
+        pixels.rgba,
+        pixels.largeur,
+        pixels.hauteur,
+        x,
+        y,
+        reglageK: PrereglageLumiere.soleil.kelvin,
+      );
+      _mesure = m.mesure;
+      _correction = m.correction;
+      _estimeK = m.kelvin;
+    });
+  }
+
+  void _reinitialiser() {
+    switch (_mode) {
+      case ModeBalanceBlancs.decouverte:
+        setState(_departDecouverte);
+      case ModeBalanceBlancs.defi:
+        _nouvellePartie();
+      case ModeBalanceBlancs.pipette:
+        setState(_effacerMesure);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = outils.firstWhere((o) => o.id == OutilId.balanceBlancs).nom;
+    return Scaffold(
+      backgroundColor: context.couleurs.fond,
+      appBar: barreOutil(
+        context,
+        titre: nom,
+        aideReinitialiser: switch (_mode) {
+          ModeBalanceBlancs.decouverte => 'Revenir aux réglages de départ',
+          ModeBalanceBlancs.defi => 'Nouvelle partie',
+          ModeBalanceBlancs.pipette => 'Annuler la correction',
+        },
+        onReinitialiser: _reinitialiser,
+      ),
+      body: SafeArea(
+        top: false,
+        child: DispositionOutil(
+          gauche: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                espace16,
+                0,
+                espace16,
+                espace8,
+              ),
+              child: SegmentedButton<ModeBalanceBlancs>(
+                segments: const [
+                  ButtonSegment(
+                    value: ModeBalanceBlancs.decouverte,
+                    label: Text('Découverte'),
+                  ),
+                  ButtonSegment(
+                    value: ModeBalanceBlancs.defi,
+                    label: Text('Défi'),
+                  ),
+                  ButtonSegment(
+                    value: ModeBalanceBlancs.pipette,
+                    label: Text('Pipette'),
+                  ),
+                ],
+                selected: {_mode},
+                showSelectedIcon: false,
+                onSelectionChanged: (choix) =>
+                    setState(() => _mode = choix.first),
+              ),
+            ),
+            ...switch (_mode) {
+              ModeBalanceBlancs.decouverte => _apercuDecouverte(),
+              ModeBalanceBlancs.defi => _apercuDefi(),
+              ModeBalanceBlancs.pipette => _apercuPipette(),
+            },
+          ],
+          droite: switch (_mode) {
+            ModeBalanceBlancs.decouverte => _reglagesDecouverte(),
+            ModeBalanceBlancs.defi => _reglagesDefi(),
+            ModeBalanceBlancs.pipette => _reglagesPipette(),
+          },
+        ),
+      ),
+    );
+  }
+
+  // ── Découverte ──
+
+  List<Widget> _apercuDecouverte() {
+    final message = messageBalance(
+      sceneK: _sceneK,
+      scene: _scene,
+      teinteScene: _teinteScene,
+      reglageK: _reglageK,
+      prereglage: _prereglage,
+      teinteReglage: _teinte,
+    );
+    return [
+      _CadrePhoto(
+        child: PhotoBalance(
+          correction: coefficients(
+            _sceneK,
+            _reglageK,
+            teinteAppliquee(_teinteScene, _teinte),
+          ),
+          badge: 'Sans dominante',
+          semantique: 'Photo de la scène. $message',
+        ),
+      ),
+      const _Aide(
+        'Appui long sur la photo$espaceInsecable: la photo sans '
+        'dominante.',
+      ),
+      _Message(
+        message: message,
+        dominante: dominante(_sceneK, _reglageK),
+        details: [
+          explicationBalance(_sceneK, _reglageK),
+          messageTeinte(_teinteScene, _teinte),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _reglagesDecouverte() => [
+    const _Titre('Lumière de la scène'),
+    _Pastilles(
+      choisie: _scene,
+      semantique: (p) =>
+          'Lumière de la scène$espaceInsecable: '
+          '${libelleKelvin(p.kelvin)}, ${p.nom}',
+      onChoix: _choisirScene,
+    ),
+    const _Titre('Réglage de l’appareil'),
+    _Pastilles(
+      choisie: _prereglage,
+      semantique: (p) => semantiqueReglage(p.kelvin, p),
+      onChoix: _choisirPrereglage,
+    ),
+    const SizedBox(height: espace4),
+    _CurseurTemperature(
+      kelvin: _reglageK,
+      detail: _prereglage == null
+          ? 'Réglage libre'
+          : 'Préréglage ${_prereglage!.nom}',
+      onKelvin: _changerKelvin,
+    ),
+    if (!_teinteUtile)
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(left: espace8),
+          child: TextButton.icon(
+            onPressed: () => setState(() => _teinteOuverte = !_teinteOuverte),
+            icon: Icon(_teinteOuverte ? Icons.expand_less : Icons.expand_more),
+            label: const Text('Teinte (néons)'),
+          ),
+        ),
+      ),
+    if (_teinteOuverte || _teinteUtile)
+      CurseurGradue(
+        nom: 'Teinte',
+        valeur: libelleTeinte(_teinte),
+        detail: 'Vert ↔ magenta (néons)',
+        index: (_teinte * 10).round() + 10,
+        indexMax: 20,
+        crans: 10,
+        aideMoins: 'Vers le vert',
+        aidePlus: 'Vers le magenta',
+        onMoins: _teinte > -1 ? () => _changerTeinte(_teinte - 0.1) : null,
+        onPlus: _teinte < 1 ? () => _changerTeinte(_teinte + 0.1) : null,
+        onIndex: (i) => _changerTeinte((i - 10) / 10),
+      ),
+  ];
+
+  // ── Défi ──
+
+  List<Widget> _apercuDefi() {
+    final s = context.styles;
+    final c = context.couleurs;
+    final principal = s.corps.copyWith(fontWeight: FontWeight.w600);
+    final secondaire = s.legende.copyWith(color: c.texteSecondaire);
+    final meilleur = _prefs.meilleurScore.value;
+    final score = _fini ? scoreDefi(_ecarts) : null;
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
+        child: Semantics(
+          header: true,
+          child: Text(
+            libelleManche(_manche, widget.manches).toUpperCase(),
+            style: s.legende.copyWith(
+              color: c.accentTexte,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+            ),
+          ),
+        ),
+      ),
+      _CadrePhoto(
+        child: PhotoBalance(
+          correction: coefficients(_sceneDefi, _reglageDefi, 0),
+          badge: 'Sans dominante',
+          semantique: 'Photo sous une lumière inconnue',
+        ),
+      ),
+      const _Aide(
+        'Appui long sur la photo$espaceInsecable: la photo sans '
+        'dominante.',
+      ),
+      Card(
+        margin: const EdgeInsets.fromLTRB(
+          espace16,
+          espace12,
+          espace16,
+          espace8,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(espace16),
+          child: Semantics(
+            liveRegion: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!_valide)
+                  Text(
+                    'Une lumière inconnue éclaire la scène. Réglez la '
+                    'température pour que les blancs redeviennent blancs, '
+                    'puis validez.',
+                    style: principal,
+                  )
+                else ...[
+                  Text(
+                    resultatManche(_sceneDefi, _reglageDefi),
+                    style: principal,
+                  ),
+                  if (score != null) ...[
+                    const SizedBox(height: espace8),
+                    Text(
+                      '${libelleScore(score)} · ${nomNiveau(niveauDefi(score))}',
+                      style: s.sousTitre,
+                    ),
+                    if (_partieComplete && meilleur != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: espace4),
+                        child: Text(
+                          _record
+                              ? 'Nouveau record$espaceInsecable!'
+                              : 'Record$espaceInsecable: '
+                                    '${libelleMireds(meilleur.toDouble())}',
+                          style: secondaire,
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: espace8),
+                      child: Text(explicationMireds, style: secondaire),
+                    ),
+                  ],
+                ],
+                const SizedBox(height: espace12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: !_valide
+                      ? FilledButton.icon(
+                          onPressed: _valider,
+                          icon: const Icon(Icons.check),
+                          label: const Text('Valider'),
+                        )
+                      : _fini
+                      ? FilledButton.icon(
+                          onPressed: _nouvellePartie,
+                          icon: const Icon(Icons.replay),
+                          label: const Text('Rejouer'),
+                        )
+                      : FilledButton.icon(
+                          onPressed: _mancheSuivante,
+                          icon: const Icon(Icons.arrow_forward),
+                          label: const Text('Manche suivante'),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _reglagesDefi() => [
+    const _Titre('Réglage de l’appareil'),
+    _CurseurTemperature(
+      kelvin: _reglageDefi,
+      actif: !_valide,
+      onKelvin: (k) => setState(() => _reglageDefi = _borner(k)),
+    ),
+  ];
+
+  // ── Pipette ──
+
+  List<Widget> _apercuPipette() {
+    final s = context.styles;
+    final c = context.couleurs;
+    final secondaire = s.legende.copyWith(color: c.texteSecondaire);
+    final alerte = switch (_mesure) {
+      MesurePipette.tropColoree => pipetteTropColoree,
+      MesurePipette.brulee => pipetteBrulee,
+      MesurePipette.tropSombre => pipetteTropSombre,
+      _ => null,
+    };
+    return [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: espace16),
+        child: Wrap(
+          spacing: espace8,
+          children: [
+            for (final p in PhotoPipette.values)
+              ChoiceChip(
+                label: Text(p.nom),
+                selected: p == _photoPipette,
+                onSelected: (_) => _choisirPhotoPipette(p),
+              ),
+          ],
+        ),
+      ),
+      _CadrePhoto(
+        child: PhotoBalance(
+          dominante: _photoPipette.dominante,
+          correction: _correction ?? _neutre,
+          badge: 'Sans correction',
+          semantique:
+              'Photo à corriger$espaceInsecable: touchez une zone blanche '
+              'ou grise',
+          onToucher: _mesurer,
+          point: _point,
+        ),
+      ),
+      _Aide(
+        _correction == null
+            ? aidePipette
+            : 'Appui long sur la photo$espaceInsecable: la photo sans '
+                  'correction.',
+      ),
+      if (_mesure != null)
+        Card(
+          margin: const EdgeInsets.fromLTRB(
+            espace16,
+            espace12,
+            espace16,
+            espace8,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(espace16),
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_mesure == MesurePipette.neutralisee) ...[
+                    Text(
+                      messagePipette(_estimeK!),
+                      style: s.corps.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: espace4),
+                      child: Text(pipetteNeutralisee, style: secondaire),
+                    ),
+                  ],
+                  if (alerte != null)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 20,
+                          color: c.accent,
+                        ),
+                        const SizedBox(width: espace8),
+                        Expanded(child: Text(alerte, style: s.corps)),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _reglagesPipette() => [
+    const _Titre('Balance personnalisée'),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
+      child: Text(
+        explicationPipette,
+        style: context.styles.corps.copyWith(
+          color: context.couleurs.texteSecondaire,
+        ),
+      ),
+    ),
+  ];
+}
+
+/// Marges de la photo.
+class _CadrePhoto extends StatelessWidget {
+  const _CadrePhoto({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace4, espace16, 0),
+    child: child,
+  );
+}
+
+class _Aide extends StatelessWidget {
+  const _Aide(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
+    child: Text(
+      texte,
+      style: context.styles.legende.copyWith(
+        color: context.couleurs.texteSecondaire,
+      ),
+    ),
+  );
+}
+
+class _Titre extends StatelessWidget {
+  const _Titre(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace12, espace16, espace4),
+    child: Semantics(
+      header: true,
+      child: Text(
+        texte.toUpperCase(),
+        style: context.styles.legende.copyWith(
+          color: context.couleurs.texteSecondaire,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 2,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Message sous la photo : une icône par dominante (pas seulement une
+/// couleur), le message, puis le pourquoi et la teinte restante.
+class _Message extends StatelessWidget {
+  const _Message({
+    required this.message,
+    required this.dominante,
+    required this.details,
+  });
+
+  final String message;
+  final Dominante dominante;
+  final List<String?> details;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final icone = switch (dominante) {
+      Dominante.neutre => Icons.check_circle_outline,
+      Dominante.bleue => Icons.ac_unit,
+      Dominante.orange => Icons.local_fire_department_outlined,
+    };
+    return Card(
+      margin: const EdgeInsets.fromLTRB(espace16, espace12, espace16, espace8),
+      child: Padding(
+        padding: const EdgeInsets.all(espace16),
+        child: Semantics(
+          liveRegion: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(child: Icon(icone, size: 20, color: c.accent)),
+              const SizedBox(width: espace12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      message,
+                      style: s.corps.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    for (final d in details)
+                      if (d != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: espace4),
+                          child: Text(
+                            d,
+                            style: s.legende.copyWith(color: c.texteSecondaire),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pastilles des sept préréglages, avec icône ; [choisie] `null` : aucune.
+class _Pastilles extends StatelessWidget {
+  const _Pastilles({
+    required this.choisie,
+    required this.semantique,
+    required this.onChoix,
+  });
+
+  final PrereglageLumiere? choisie;
+  final String Function(PrereglageLumiere) semantique;
+  final ValueChanged<PrereglageLumiere> onChoix;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: espace16),
+      child: Wrap(
+        spacing: espace8,
+        children: [
+          for (final p in PrereglageLumiere.values)
+            ChoiceChip(
+              avatar: Icon(iconeLumiere(p), size: 18),
+              label: Text(nomPrereglage(p), semanticsLabel: semantique(p)),
+              selected: p == choisie,
+              showCheckmark: false,
+              onSelected: (_) => onChoix(p),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Température de l'appareil : curseur régulier en mireds, kelvins
+/// croissants vers la droite.
+class _CurseurTemperature extends StatelessWidget {
+  const _CurseurTemperature({
+    required this.kelvin,
+    required this.onKelvin,
+    this.detail,
+    this.actif = true,
+  });
+
+  final double kelvin;
+  final String? detail;
+  final bool actif;
+  final ValueChanged<double> onKelvin;
+
+  @override
+  Widget build(BuildContext context) {
+    final plusBas = actif ? kelvinVoisin(kelvin, -1) : null;
+    final plusHaut = actif ? kelvinVoisin(kelvin, 1) : null;
+    return CurseurGradue(
+      nom: 'Température',
+      valeur: libelleKelvin(kelvin),
+      detail: detail,
+      index: indexDeKelvin(kelvin),
+      indexMax: pasTemperature,
+      crans: 10,
+      aideMoins: 'Température plus basse',
+      aidePlus: 'Température plus haute',
+      onMoins: plusBas == null ? null : () => onKelvin(plusBas),
+      onPlus: plusHaut == null ? null : () => onKelvin(plusHaut),
+      onIndex: (i) {
+        if (actif) onKelvin(kelvinDeIndex(i));
+      },
+    );
+  }
+}
