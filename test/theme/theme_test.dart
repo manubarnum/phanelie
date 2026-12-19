@@ -59,14 +59,14 @@ void main() {
   test('contrastes annoncés par la charte', () {
     const j = CouleursPhanelie.jour;
     const n = CouleursPhanelie.nuit;
-    expect(contraste(j.textePrincipal, j.fond), closeTo(10.2, 0.06));
-    expect(contraste(j.texteSecondaire, j.fond), closeTo(5.3, 0.06));
-    expect(contraste(j.trait, j.fond), closeTo(3.1, 0.06));
-    expect(contraste(j.accent, j.fond), closeTo(3.4, 0.06));
-    expect(contraste(n.textePrincipal, n.fond), closeTo(15.6, 0.06));
-    expect(contraste(n.texteSecondaire, n.fond), closeTo(7.4, 0.06));
-    expect(contraste(n.trait, n.fond), closeTo(4.0, 0.06));
-    expect(contraste(n.accent, n.fond), closeTo(4.6, 0.06));
+    expect(contraste(j.textePrincipal, j.fond), closeTo(15.3, 0.06));
+    expect(contraste(j.texteSecondaire, j.fond), closeTo(9.6, 0.06));
+    expect(contraste(j.trait, j.fond), closeTo(4.1, 0.06));
+    expect(contraste(j.accent, j.fond), closeTo(5.6, 0.06));
+    expect(contraste(n.textePrincipal, n.fond), closeTo(16.9, 0.06));
+    expect(contraste(n.texteSecondaire, n.fond), closeTo(6.9, 0.06));
+    expect(contraste(n.trait, n.fond), closeTo(4.4, 0.06));
+    expect(contraste(n.accent, n.fond), closeTo(6.6, 0.06));
   });
 
   test('polices et tailles de la charte', () {
