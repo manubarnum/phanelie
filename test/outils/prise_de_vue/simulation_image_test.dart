@@ -43,9 +43,10 @@ void main() {
   });
 
   test('même cadre à 2 % près (E12)', () {
-    expect(memeCadre(unie(400, 300, 0), unie(800, 600, 0)), isTrue);
-    expect(memeCadre(unie(404, 300, 0), unie(400, 300, 0)), isTrue);
-    expect(memeCadre(unie(1920, 1080, 0), unie(400, 300, 0)), isFalse);
+    expect(memeCadre(400, 300, 800, 600), isTrue);
+    expect(memeCadre(404, 300, 400, 300), isTrue);
+    expect(memeCadre(1920, 1080, 4000, 3000), isFalse);
+    expect(memeCadre(1080, 1440, 3000, 4000), isTrue);
   });
 
   group('rendu', () {

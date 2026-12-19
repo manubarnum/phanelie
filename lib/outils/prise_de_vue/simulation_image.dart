@@ -63,12 +63,10 @@ ImageRgb decoderPhoto(Uint8List jpeg, {int? cote}) {
   return cote == null ? rgb : reduire(rgb, cote);
 }
 
-/// Vrai si [a] et [b] ont le même rapport largeur/hauteur à
-/// [ecartCadreMax] près (E12).
-bool memeCadre(ImageRgb a, ImageRgb b) {
-  final ra = a.largeur / a.hauteur, rb = b.largeur / b.hauteur;
-  return (ra / rb - 1).abs() <= ecartCadreMax;
-}
+/// Vrai si une image [l1] × [h1] et une image [l2] × [h2] ont le même
+/// rapport largeur/hauteur à [ecartCadreMax] près (E12).
+bool memeCadre(int l1, int h1, int l2, int h2) =>
+    ((l1 / h1) / (l2 / h2) - 1).abs() <= ecartCadreMax;
 
 /// Simulation dans l'ordre d'un appareil : flou de l'arrière-plan
 /// (optique, si [masque]), gain (exposition), grain (ISO), sur une copie de
