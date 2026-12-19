@@ -8,6 +8,8 @@ import 'package:phanelie/theme/couleurs.dart';
 Future<void> ouvrirDemo(WidgetTester tester) async {
   await tester.pumpWidget(const AppliPhanelie());
   await tester.scrollUntilVisible(find.text('Composants (debug)'), 100);
+  await tester.ensureVisible(find.text('Composants (debug)'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Composants (debug)'));
   await tester.pumpAndSettle();
 }
