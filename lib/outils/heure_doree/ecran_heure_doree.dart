@@ -1,0 +1,630 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../calcul/boussole.dart';
+import '../../calcul/identifiants.dart';
+import '../../calcul/soleil.dart';
+import '../../commun/barre_outil.dart';
+import '../../commun/disposition_outil.dart';
+import '../../natif/boussole.dart';
+import '../../theme/theme.dart';
+import 'choix_lieu.dart';
+import 'direction_soleil.dart';
+import 'frise_journee.dart';
+import 'service_lieu.dart';
+import 'textes_heure_doree.dart';
+
+/// Outil 6 : pour un lieu et une date, créneaux d'heure bleue et d'heure
+/// dorée, lever, coucher et direction du soleil. Heures affichées dans le
+/// fuseau du téléphone.
+class EcranHeureDoree extends StatefulWidget {
+  EcranHeureDoree({
+    super.key,
+    ServiceLieu? service,
+    this.horloge = DateTime.now,
+    this.lectures = lecturesBoussole,
+  }) : service = service ?? ServiceLieu.instance;
+
+  final ServiceLieu service;
+
+  /// Heure du téléphone (remplacée dans les tests).
+  final DateTime Function() horloge;
+
+  /// Lectures de la boussole (remplacées dans les tests).
+  final Stream<LectureBoussole> Function() lectures;
+
+  @override
+  State<EcranHeureDoree> createState() => _EcranHeureDoreeState();
+}
+
+class _EcranHeureDoreeState extends State<EcranHeureDoree> {
+  late DateTime _maintenant = widget.horloge();
+  late DateTime _jour = _aujourdhui();
+  Timer? _horloge;
+
+  ServiceLieu get _service => widget.service;
+
+  DateTime _aujourdhui() {
+    final n = widget.horloge();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  bool get _estAujourdhui => _jour == _aujourdhui();
+
+  @override
+  void initState() {
+    super.initState();
+    _service.charger();
+    // Repère de l'heure actuelle sur la frise.
+    _horloge = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() => _maintenant = widget.horloge());
+    });
+  }
+
+  @override
+  void dispose() {
+    _horloge?.cancel();
+    super.dispose();
+  }
+
+  void _changerJour(int ecart) => setState(
+    () => _jour = DateTime(_jour.year, _jour.month, _jour.day + ecart),
+  );
+
+  void _revenirAujourdhui() => setState(() {
+    _maintenant = widget.horloge();
+    _jour = _aujourdhui();
+  });
+
+  /// D15 : choix d'une date quelconque.
+  Future<void> _choisirDate() async {
+    final choisi = await showDatePicker(
+      context: context,
+      initialDate: _jour,
+      firstDate: DateTime(_jour.year - 5),
+      lastDate: DateTime(_aujourdhui().year + 5, 12, 31),
+      helpText: 'Choisir la date',
+    );
+    if (choisi != null && mounted) {
+      setState(() => _jour = DateTime(choisi.year, choisi.month, choisi.day));
+    }
+  }
+
+  /// Décalage du téléphone hors heure d'été, pour la règle du fuseau : le
+  /// plus petit de ceux du 1er janvier et du 1er juillet.
+  Duration _decalageHorsEte() {
+    final hiver = DateTime(_jour.year).timeZoneOffset;
+    final ete = DateTime(_jour.year, 7).timeZoneOffset;
+    return hiver < ete ? hiver : ete;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = outils.firstWhere((o) => o.id == OutilId.heureDoree).nom;
+    final c = context.couleurs;
+    return Scaffold(
+      backgroundColor: c.fond,
+      appBar: barreOutil(
+        context,
+        titre: nom,
+        aideReinitialiser: 'Revenir à aujourd’hui',
+        onReinitialiser: _revenirAujourdhui,
+      ),
+      body: SafeArea(
+        top: false,
+        child: ValueListenableBuilder<Lieu>(
+          valueListenable: _service.courant,
+          builder: (context, lieu, _) {
+            final cr = creneaux(
+              _jour,
+              lieu.latitude,
+              lieu.longitude,
+              decalageLieu: DateTime(
+                _jour.year,
+                _jour.month,
+                _jour.day,
+                12,
+              ).timeZoneOffset,
+            );
+            final absent = soleilSansLeverNiCoucher(cr);
+            return DispositionOutil(
+              gauche: [
+                _CarteLieuDate(
+                  lieu: lieu,
+                  service: _service,
+                  libelleJour: libelleDate(_jour, _maintenant),
+                  estAujourdhui: _estAujourdhui,
+                  onLieu: () => choisirLieu(context, _service),
+                  onDate: _choisirDate,
+                  onVeille: () => _changerJour(-1),
+                  onLendemain: () => _changerJour(1),
+                  onAujourdhui: _revenirAujourdhui,
+                ),
+                const SizedBox(height: espace8),
+                _CarteFrise(
+                  jour: _jour,
+                  lieu: lieu,
+                  creneaux: cr,
+                  maintenant: _estAujourdhui ? _maintenant : null,
+                  autreFuseau: autreFuseauProbable(
+                    lieu.longitude,
+                    _decalageHorsEte(),
+                  ),
+                ),
+              ],
+              droite: [
+                _CarteMoment(
+                  titre: 'Matin',
+                  lignes: [
+                    _LigneCreneau(
+                      nom: 'Heure bleue',
+                      bleue: true,
+                      creneau: cr.heureBleueMatin,
+                    ),
+                    _LigneCreneau(
+                      nom: 'Heure dorée',
+                      bleue: false,
+                      creneau: cr.heureDoreeMatin,
+                    ),
+                    _LigneSoleil(
+                      nom: 'Lever',
+                      instant: cr.lever,
+                      azimutDeg: cr.azimutLeverDeg,
+                      absent: absent,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: espace8),
+                _CarteMoment(
+                  titre: 'Soir',
+                  lignes: [
+                    _LigneCreneau(
+                      nom: 'Heure dorée',
+                      bleue: false,
+                      creneau: cr.heureDoreeSoir,
+                    ),
+                    _LigneSoleil(
+                      nom: 'Coucher',
+                      instant: cr.coucher,
+                      azimutDeg: cr.azimutCoucherDeg,
+                      absent: absent,
+                    ),
+                    _LigneCreneau(
+                      nom: 'Heure bleue',
+                      bleue: true,
+                      creneau: cr.heureBleueSoir,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: espace8),
+                // En bas : les horaires d'abord, la boussole ensuite.
+                BoussoleDirecte(
+                  azimutLeverDeg: cr.azimutLeverDeg,
+                  azimutCoucherDeg: cr.azimutCoucherDeg,
+                  // L'après-midi, le coucher ; un autre jour, le lever.
+                  coucherAuDepart:
+                      _estAujourdhui && _maintenant.isAfter(cr.midiSolaire),
+                  lectures: widget.lectures,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Lieu (avec enregistrement) et date (veille, lendemain, calendrier).
+class _CarteLieuDate extends StatelessWidget {
+  const _CarteLieuDate({
+    required this.lieu,
+    required this.service,
+    required this.libelleJour,
+    required this.estAujourdhui,
+    required this.onLieu,
+    required this.onDate,
+    required this.onVeille,
+    required this.onLendemain,
+    required this.onAujourdhui,
+  });
+
+  final Lieu lieu;
+  final ServiceLieu service;
+  final String libelleJour;
+  final bool estAujourdhui;
+  final VoidCallback onLieu;
+  final VoidCallback onDate;
+  final VoidCallback onVeille;
+  final VoidCallback onLendemain;
+  final VoidCallback onAujourdhui;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final detail = detailLieu(lieu);
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: espace16),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: onLieu,
+                  child: Semantics(
+                    button: true,
+                    hint: 'Changer de lieu',
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        espace16,
+                        espace12,
+                        espace8,
+                        espace12,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            lieu.estPosition
+                                ? Icons.my_location
+                                : Icons.place_outlined,
+                            color: c.accentTexte,
+                          ),
+                          const SizedBox(width: espace12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(libelleLieu(lieu), style: s.sousTitre),
+                                if (detail.isNotEmpty)
+                                  Text(
+                                    detail,
+                                    style: s.legende.copyWith(
+                                      color: c.texteSecondaire,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right, color: c.accentTexte),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (!lieu.estPosition)
+                ValueListenableBuilder<List<Lieu>>(
+                  valueListenable: service.enregistres,
+                  builder: (context, lieux, _) {
+                    final enregistre = lieux.contains(lieu);
+                    return IconButton(
+                      icon: Icon(enregistre ? Icons.star : Icons.star_border),
+                      color: enregistre ? c.accentTexte : c.texteSecondaire,
+                      isSelected: enregistre,
+                      tooltip: enregistre
+                          ? 'Retirer des lieux enregistrés'
+                          : 'Enregistrer ce lieu',
+                      onPressed: () => enregistre
+                          ? service.retirer(lieu)
+                          : service.enregistrer(lieu),
+                    );
+                  },
+                ),
+            ],
+          ),
+          Divider(height: 1, color: c.trait.withValues(alpha: 0.4)),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                tooltip: 'Jour précédent',
+                onPressed: onVeille,
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    TextButton.icon(
+                      onPressed: onDate,
+                      icon: const Icon(Icons.calendar_today_outlined),
+                      label: Text(libelleJour, textAlign: TextAlign.center),
+                    ),
+                    if (!estAujourdhui)
+                      TextButton(
+                        onPressed: onAujourdhui,
+                        child: const Text('Revenir à aujourd’hui'),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                tooltip: 'Jour suivant',
+                onPressed: onLendemain,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Frise de la journée, légende et, au besoin, avertissement de fuseau.
+class _CarteFrise extends StatelessWidget {
+  const _CarteFrise({
+    required this.jour,
+    required this.lieu,
+    required this.creneaux,
+    required this.maintenant,
+    required this.autreFuseau,
+  });
+
+  final DateTime jour;
+  final Lieu lieu;
+  final CreneauxLumiere creneaux;
+  final DateTime? maintenant;
+  final bool autreFuseau;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final petit = s.legende.copyWith(color: c.texteSecondaire);
+    Widget pastille(Color couleur, String texte) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: couleur,
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: c.textePrincipal, width: 0.5),
+          ),
+        ),
+        const SizedBox(width: espace4),
+        Flexible(child: Text(texte, style: petit)),
+      ],
+    );
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: espace16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          espace12,
+          espace12,
+          espace12,
+          espace8,
+        ),
+        child: Column(
+          children: [
+            FriseJournee(
+              jour: jour,
+              latitude: lieu.latitude,
+              longitude: lieu.longitude,
+              creneaux: creneaux,
+              maintenant: maintenant,
+            ),
+            const SizedBox(height: espace4),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: espace12,
+              children: [
+                pastille(c.heureBleue, 'Heure bleue'),
+                pastille(c.heureDoree, 'Heure dorée'),
+                Tooltip(
+                  message: aideLumieres,
+                  triggerMode: TooltipTriggerMode.tap,
+                  showDuration: const Duration(seconds: 8),
+                  child: SizedBox.square(
+                    dimension: zoneTactileMin,
+                    child: Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: c.accentTexte,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (autreFuseau)
+              Padding(
+                padding: const EdgeInsets.only(top: espace8),
+                child: Row(
+                  children: [
+                    Icon(Icons.schedule, color: c.accentTexte),
+                    const SizedBox(width: espace8),
+                    Expanded(child: Text(avertissementFuseau, style: s.corps)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Carte du matin ou du soir.
+class _CarteMoment extends StatelessWidget {
+  const _CarteMoment({required this.titre, required this.lignes});
+
+  final String titre;
+  final List<Widget> lignes;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: espace16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          espace16,
+          espace12,
+          espace16,
+          espace8,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(header: true, child: Text(titre, style: s.sousTitre)),
+            const SizedBox(height: espace4),
+            ...lignes,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// « Heure dorée  7 h 23 – 8 h 43  1 h 20 », ou créneau absent.
+class _LigneCreneau extends StatelessWidget {
+  const _LigneCreneau({
+    required this.nom,
+    required this.bleue,
+    required this.creneau,
+  });
+
+  final String nom;
+  final bool bleue;
+  final Creneau? creneau;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final cr = creneau;
+    final heures = cr == null
+        ? null
+        : libelleCreneau(cr.debut.toLocal(), cr.fin.toLocal());
+    final duree = cr == null
+        ? null
+        : libelleDuree(Duration(minutes: cr.dureeMinutes));
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: espace8),
+        child: Row(
+          children: [
+            Container(
+              width: 6,
+              height: 36,
+              decoration: BoxDecoration(
+                color: bleue ? c.heureBleue : c.heureDoree,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            const SizedBox(width: espace12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nom,
+                    style: s.legende.copyWith(color: c.texteSecondaire),
+                  ),
+                  Text(
+                    heures ?? creneauAbsent(nom.toLowerCase()),
+                    style: heures == null
+                        ? s.corps.copyWith(color: c.texteSecondaire)
+                        : s.valeurReglage,
+                  ),
+                ],
+              ),
+            ),
+            if (duree != null)
+              Text(duree, style: s.corps.copyWith(color: c.texteSecondaire)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// « Lever  8 h 48  ↗ 127° SE », ou message des régions polaires.
+class _LigneSoleil extends StatelessWidget {
+  const _LigneSoleil({
+    required this.nom,
+    required this.instant,
+    required this.azimutDeg,
+    required this.absent,
+  });
+
+  final String nom;
+  final DateTime? instant;
+  final double? azimutDeg;
+  final String absent;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final t = instant;
+    final a = azimutDeg;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: espace8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 6,
+              child: Icon(Icons.circle, size: 6, color: c.textePrincipal),
+            ),
+            const SizedBox(width: espace12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nom,
+                    style: s.legende.copyWith(color: c.texteSecondaire),
+                  ),
+                  if (t == null)
+                    Text(
+                      absent,
+                      style: s.corps.copyWith(color: c.texteSecondaire),
+                    )
+                  else
+                    // L'heure, puis la direction ; passe à la ligne si le
+                    // texte est grand.
+                    Wrap(
+                      spacing: espace16,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(libelleHeure(t.toLocal()), style: s.valeurReglage),
+                        if (a != null)
+                          Semantics(
+                            label: semantiqueDirection(a),
+                            child: ExcludeSemantics(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  FlecheDirection(azimutDeg: a, taille: 40),
+                                  const SizedBox(width: espace8),
+                                  Flexible(
+                                    child: Text(
+                                      libelleCap(a),
+                                      style: s.corps.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

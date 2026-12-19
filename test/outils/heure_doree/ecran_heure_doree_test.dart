@@ -1,0 +1,347 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/boussole.dart';
+import 'package:phanelie/calcul/lieux.dart';
+import 'package:phanelie/calcul/soleil.dart';
+import 'package:phanelie/outils/heure_doree/direction_soleil.dart';
+import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
+import 'package:phanelie/outils/heure_doree/frise_journee.dart';
+import 'package:phanelie/outils/heure_doree/service_lieu.dart';
+import 'package:phanelie/outils/heure_doree/textes_heure_doree.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../commun/aide_widgets.dart';
+
+/// Le 21 juin 2026 à 10 h, heure du téléphone : avant le midi solaire.
+DateTime matin() => DateTime(2026, 6, 21, 10);
+
+const forges = Lieu(
+  'Forges-les-Eaux',
+  49.613,
+  1.544,
+  codePostal: '76440',
+  departement: 'Seine-Maritime',
+);
+
+const tromso = Lieu('Tromsø', 69.65, 18.96);
+
+Stream<LectureBoussole> sansBoussole() =>
+    Stream.value(LectureBoussole.indisponible);
+
+Future<ServiceLieu> ouvrir(
+  WidgetTester tester, {
+  ThemeData? theme,
+  ServiceLieu? service,
+  DateTime Function() horloge = matin,
+  Stream<LectureBoussole> Function() lectures = sansBoussole,
+  double echelle = 1,
+  bool petit = false,
+}) async {
+  if (petit) {
+    petitEcran(tester);
+  } else {
+    tester.view
+      ..physicalSize = const Size(800, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+  final s = service ?? ServiceLieu();
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? themes['jour'],
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(echelle)),
+          child: EcranHeureDoree(
+            service: s,
+            horloge: horloge,
+            lectures: lectures,
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return s;
+}
+
+/// Un événement du flux arrive dans une microtâche : une image pour le
+/// recevoir, une autre pour l'afficher.
+Future<void> lire(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final MapEntry(key: nom, value: theme) in themes.entries) {
+    testWidgets('lieu par défaut, créneaux et frise ($nom)', (tester) async {
+      await ouvrir(tester, theme: theme);
+      final cr = creneaux(
+        DateTime(2026, 6, 21),
+        lieuParDefaut.latitude,
+        lieuParDefaut.longitude,
+        decalageLieu: DateTime(2026, 6, 21, 12).timeZoneOffset,
+      );
+      expect(find.text('Gournay-en-Bray'), findsOneWidget);
+      expect(
+        find.text(libelleDate(DateTime(2026, 6, 21), matin())),
+        findsOneWidget,
+      );
+      expect(find.byType(FriseJournee), findsOneWidget);
+      expect(find.text('Matin'), findsOneWidget);
+      expect(find.text('Soir'), findsOneWidget);
+      expect(find.text(libelleHeure(cr.lever!.toLocal())), findsOneWidget);
+      expect(find.text(libelleHeure(cr.coucher!.toLocal())), findsOneWidget);
+      expect(find.text(libelleCap(cr.azimutLeverDeg!)), findsOneWidget);
+      final doree = cr.heureDoreeSoir!;
+      expect(
+        find.text(libelleCreneau(doree.debut.toLocal(), doree.fin.toLocal())),
+        findsOneWidget,
+      );
+      expect(find.byType(FlecheDirection), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('veille, lendemain et retour à aujourd’hui', (tester) async {
+    await ouvrir(tester);
+    expect(find.text('Revenir à aujourd’hui'), findsNothing);
+    await tester.tap(find.byTooltip('Jour suivant'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Demain'), findsOneWidget);
+    expect(find.text('Revenir à aujourd’hui'), findsOneWidget);
+    await tester.tap(find.byTooltip('Jour précédent'));
+    await tester.tap(find.byTooltip('Jour précédent'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hier'), findsOneWidget);
+    await tester.tap(find.text('Revenir à aujourd’hui'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aujourd’hui'), findsOneWidget);
+  });
+
+  testWidgets('date choisie au calendrier (D15)', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('25'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(libelleDate(DateTime(2026, 6, 25), matin())),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('régions polaires : soleil absent en décembre', (tester) async {
+    final service = ServiceLieu();
+    await service.choisir(tromso);
+    await ouvrir(
+      tester,
+      service: service,
+      horloge: () => DateTime(2026, 12, 21, 10),
+    );
+    expect(find.text('Le soleil ne se lève pas ce jour-là.'), findsNWidgets(2));
+    expect(find.byType(FlecheDirection), findsNothing);
+    expect(find.byType(BoussoleDirecte), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('créneau absent : message du créneau', (tester) async {
+    final service = ServiceLieu();
+    await service.choisir(tromso);
+    await ouvrir(tester, service: service);
+    expect(find.textContaining('Pas d’heure'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  group('boussole', () {
+    testWidgets('sans boussole : carte masquée', (tester) async {
+      await ouvrir(tester);
+      expect(find.text('Boussole'), findsNothing);
+    });
+
+    testWidgets('cap lu : consigne vers le lever le matin', (tester) async {
+      final cr = creneaux(
+        DateTime(2026, 6, 21),
+        lieuParDefaut.latitude,
+        lieuParDefaut.longitude,
+        decalageLieu: DateTime(2026, 6, 21, 12).timeZoneOffset,
+      );
+      final controleur = StreamController<LectureBoussole>();
+      addTearDown(controleur.close);
+      await ouvrir(tester, lectures: () => controleur.stream);
+      expect(find.text('Boussole'), findsOneWidget);
+      controleur.add(
+        LectureBoussole(disponible: true, cap: cr.azimutLeverDeg, precision: 3),
+      );
+      await lire(tester);
+      expect(find.text('Vous faites face au lever du soleil.'), findsOneWidget);
+      controleur.add(
+        LectureBoussole(
+          disponible: true,
+          cap: cr.azimutLeverDeg! - 30,
+          precision: 3,
+        ),
+      );
+      await lire(tester);
+      expect(find.text('Tournez-vous de 30° vers la droite.'), findsOneWidget);
+      expect(find.text(messageEtalonnage), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Coucher'));
+      await tester.pump();
+      expect(find.textContaining('coucher à'), findsOneWidget);
+    });
+
+    testWidgets('précision faible : message d’étalonnage', (tester) async {
+      await ouvrir(
+        tester,
+        lectures: () =>
+            Stream.value(const LectureBoussole(disponible: true, cap: 90)),
+      );
+      expect(find.text(messageEtalonnage), findsOneWidget);
+    });
+
+    testWidgets('l’après-midi, le coucher est choisi au départ', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        horloge: () => DateTime(2026, 6, 21, 17),
+        lectures: () => Stream.value(
+          const LectureBoussole(disponible: true, cap: 0, precision: 3),
+        ),
+      );
+      final coucher = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Coucher'),
+      );
+      expect(coucher.selected, isTrue);
+    });
+  });
+
+  group('choix du lieu', () {
+    testWidgets('recherche d’une commune puis choix', (tester) async {
+      final cherches = <String>[];
+      final service = ServiceLieu(
+        chercher: (texte) async {
+          cherches.add(texte);
+          return (etat: EtatRecherche.trouve, lieux: [forges]);
+        },
+      );
+      await ouvrir(tester, service: service);
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choisir le lieu'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Fo');
+      await tester.pump(const Duration(seconds: 1));
+      expect(cherches, isEmpty);
+      await tester.enterText(find.byType(TextField), 'Forg');
+      await tester.enterText(find.byType(TextField), 'Forges');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      // Une seule requête pour la saisie, après la pause.
+      expect(cherches, ['Forges']);
+      await tester.tap(find.text('Forges-les-Eaux'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choisir le lieu'), findsNothing);
+      expect(service.courant.value, forges);
+      expect(find.text('Forges-les-Eaux'), findsOneWidget);
+    });
+
+    testWidgets('hors ligne : message', (tester) async {
+      final service = ServiceLieu(
+        chercher: (_) async => (etat: EtatRecherche.horsLigne, lieux: <Lieu>[]),
+      );
+      await ouvrir(tester, service: service);
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Forges');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          messageRecherche((etat: EtatRecherche.horsLigne, lieux: []))!,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('position refusée définitivement : réglages', (tester) async {
+      final service = ServiceLieu(
+        localiser: () async =>
+            (etat: EtatPosition.refuseeDefinitivement, lieu: null),
+      );
+      await ouvrir(tester, service: service);
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Utiliser la position du téléphone'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(messagePosition(EtatPosition.refuseeDefinitivement)!),
+        findsOneWidget,
+      );
+      expect(find.text('Ouvrir les réglages'), findsOneWidget);
+    });
+
+    testWidgets('position obtenue : lieu choisi', (tester) async {
+      final service = ServiceLieu(
+        localiser: () async =>
+            (etat: EtatPosition.obtenue, lieu: Lieu.position(49.5, 1.7)),
+      );
+      await ouvrir(tester, service: service);
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Utiliser la position du téléphone'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choisir le lieu'), findsNothing);
+      expect(service.courant.value.estPosition, isTrue);
+      // La position ne s'enregistre pas : pas d'étoile.
+      expect(find.byTooltip('Enregistrer ce lieu'), findsNothing);
+    });
+
+    testWidgets('enregistrer, retrouver puis retirer un lieu', (tester) async {
+      final service = await ouvrir(tester);
+      await tester.tap(find.byTooltip('Enregistrer ce lieu'));
+      await tester.pumpAndSettle();
+      expect(service.estEnregistre(lieuParDefaut), isTrue);
+      expect(find.byTooltip('Retirer des lieux enregistrés'), findsOneWidget);
+
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lieux enregistrés'), findsOneWidget);
+      await tester.tap(find.byTooltip('Retirer Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lieux enregistrés'), findsNothing);
+      expect(service.estEnregistre(lieuParDefaut), isFalse);
+    });
+  });
+
+  for (final MapEntry(key: nom, value: theme) in themes.entries) {
+    testWidgets('petit écran, texte ×2 : pas de débordement ($nom)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        theme: theme,
+        petit: true,
+        echelle: 2,
+        lectures: () =>
+            Stream.value(const LectureBoussole(disponible: true, cap: 200)),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.text('Boussole'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

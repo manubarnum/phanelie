@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../theme/couleurs.dart';
 import '../theme/styles.dart';
 import '../outils/exposition/ecran_exposition.dart';
+import '../outils/heure_doree/ecran_heure_doree.dart';
 import '../outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'demo_composants.dart';
 
@@ -80,6 +81,13 @@ class EcranProvisoire extends StatelessWidget {
                 ),
               ),
               child: const Text('Profondeur de champ'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => EcranHeureDoree()),
+              ),
+              child: const Text('Heure dorée'),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: 8),
