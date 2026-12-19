@@ -63,6 +63,61 @@ void main() {
     });
   });
 
+  group('copierFlux (E2)', () {
+    // Plans NV21 entrelacés (pasUV = 2) avec des lignes plus longues que
+    // l'image, comme ceux d'un téléphone.
+    ImageFlux copie(int l, int h, {int coteMax = coteFluxMax}) {
+      final ligneY = l + 8, ligneUV = l + 8;
+      final y = Uint8List(ligneY * h);
+      for (var r = 0; r < h; r++) {
+        for (var c = 0; c < l; c++) {
+          y[r * ligneY + c] = (r * 7 + c) % 251;
+        }
+      }
+      final uv = Uint8List(ligneUV * ((h + 1) >> 1));
+      for (var i = 0; i < uv.length; i++) {
+        uv[i] = i % 253;
+      }
+      return copierFlux(
+        largeur: l,
+        hauteur: h,
+        y: y,
+        u: uv,
+        v: Uint8List.sublistView(uv, 1),
+        ligneY: ligneY,
+        ligneUV: ligneUV,
+        pasUV: 2,
+        coteMax: coteMax,
+      );
+    }
+
+    test('4 000 × 3 000 → 1 333 × 1 000 (pas de 3)', () {
+      final f = copie(4000, 3000);
+      expect((f.largeur, f.hauteur), (1333, 1000));
+      expect((f.ligneY, f.ligneUV, f.pasUV), (1333, 667, 1));
+      expect(f.y.length, 1333 * 1000);
+      expect(f.u.length, 667 * 500);
+      // Pixel (10, 4) de la copie = pixel (30, 12) de l'original.
+      expect(f.y[4 * 1333 + 10], (12 * 7 + 30) % 251);
+      // Chrominance (5, 2) = échantillon source (15, 6), entrelacé.
+      final s = 6 * 4008 + 15 * 2;
+      expect(f.u[2 * 667 + 5], s % 253);
+      expect(f.v[2 * 667 + 5], (s + 1) % 253);
+    });
+
+    test('1 920 × 1 080 : copie compacte, sans sous-échantillonnage', () {
+      final f = copie(1920, 1080);
+      expect((f.largeur, f.hauteur), (1920, 1080));
+      expect(f.y[5 * 1920 + 3], (5 * 7 + 3) % 251);
+    });
+
+    test('la moyenne d\'une copie garde ses couleurs', () {
+      final f = copie(64, 48, coteMax: 32);
+      expect((f.largeur, f.hauteur), (32, 24));
+      expect(moyenneFlux([f]).largeur, 32);
+    });
+  });
+
   group('moyenneFlux (BT.601 pleine plage, E5)', () {
     test('Y = 255, U = V = 128 → blanc ; Y = 0 → noir', () {
       expect(pixel(moyenneFlux([flux(4, 2, 255, 128, 128)]), 0, 0), [

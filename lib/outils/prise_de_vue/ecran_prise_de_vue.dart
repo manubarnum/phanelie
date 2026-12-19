@@ -1,0 +1,337 @@
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+
+import '../../calcul/identifiants.dart';
+import '../../calcul/prise_de_vue.dart';
+import '../../commun/barre_outil.dart';
+import '../../commun/grille_composition.dart';
+import '../../theme/theme.dart';
+import 'atelier_simulation.dart';
+import 'examen_photo.dart';
+import 'service_prise_de_vue.dart';
+import 'textes_prise_de_vue.dart';
+
+/// Outil 8 : viseur, prise de la photo, puis simulation des réglages
+/// choisis sur la photo. L'appareil photo n'est ouvert que si l'écran est
+/// visible (aucune page par-dessus : [TickerMode]), l'appli au premier plan
+/// et aucune photo en cours d'examen.
+class EcranPriseDeVue extends StatefulWidget {
+  EcranPriseDeVue({
+    super.key,
+    this.origine,
+    this.ouverture,
+    this.vitesse,
+    this.ecartEnTiers = 0,
+    ServicePriseDeVue? service,
+    this.atelier,
+  }) : service = service ?? PriseDeVueCamera();
+
+  /// Outil qui a ouvert la Prise de vue ; `null` depuis la liste des outils
+  /// (départ aux réglages de la photo).
+  final OrigineReglages? origine;
+
+  /// Index des tables d'exposition repris de l'outil d'origine.
+  final int? ouverture;
+  final int? vitesse;
+
+  /// Écart voulu avec l'exposition de la photo (mode Libre de l'outil
+  /// Exposition).
+  final int ecartEnTiers;
+
+  /// Appareil photo (remplacé dans les tests).
+  final ServicePriseDeVue service;
+
+  /// Atelier de rendu d'une photo (remplacé dans les tests).
+  final AtelierSimulation Function(PhotoPrise photo)? atelier;
+
+  @override
+  State<EcranPriseDeVue> createState() => _EcranPriseDeVueState();
+}
+
+class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
+  late final AppLifecycleListener _cycle;
+  bool _visible = false;
+  bool _premierPlan = true;
+  bool _priseEnCours = false;
+  bool _grille = false;
+  PhotoPrise? _photo;
+
+  ServicePriseDeVue get _service => widget.service;
+
+  @override
+  void initState() {
+    super.initState();
+    _cycle = AppLifecycleListener(
+      onShow: () => _changer(premierPlan: true),
+      onHide: () => _changer(premierPlan: false),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _changer(visible: TickerMode.valuesOf(context).enabled);
+  }
+
+  void _changer({bool? visible, bool? premierPlan}) {
+    _visible = visible ?? _visible;
+    _premierPlan = premierPlan ?? _premierPlan;
+    if (_visible && _premierPlan && _photo == null) {
+      _service.ouvrir();
+    } else {
+      _service.fermer();
+    }
+  }
+
+  Future<void> _prendre() async {
+    if (_priseEnCours) return;
+    setState(() => _priseEnCours = true);
+    try {
+      final photo = await _service.prendre();
+      if (!mounted) return;
+      setState(() => _photo = photo);
+      _changer();
+    } catch (e) {
+      debugPrint('Prise de vue : $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(messagePriseEchec)));
+      }
+    } finally {
+      if (mounted) setState(() => _priseEnCours = false);
+    }
+  }
+
+  void _reprendre() {
+    setState(() => _photo = null);
+    _changer();
+  }
+
+  @override
+  void dispose() {
+    _cycle.dispose();
+    _service.fermer();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = outils.firstWhere((o) => o.id == OutilId.priseDeVue).nom;
+    final photo = _photo;
+    return Scaffold(
+      backgroundColor: context.couleurs.fond,
+      appBar: barreOutil(
+        context,
+        titre: nom,
+        aideReinitialiser: 'Reprendre une photo',
+        onReinitialiser: _reprendre,
+      ),
+      body: SafeArea(
+        top: false,
+        child: photo == null ? _viseur() : _examen(photo),
+      ),
+    );
+  }
+
+  // ── Viseur ────────────────────────────────────────────────────────────
+
+  Widget _viseur() {
+    return ValueListenableBuilder<EtatPriseDeVue>(
+      valueListenable: _service.etat,
+      builder: (context, etat, _) {
+        final message = messageEtatPriseDeVue(etat);
+        if (message != null) return _messageEtat(message, etat);
+        final service = _service;
+        final controleur = service is PriseDeVueCamera
+            ? service.controleur
+            : null;
+        final pret = etat == EtatPriseDeVue.prete;
+        return _avecCommandes(
+          image: !pret
+              ? const Center(child: CircularProgressIndicator())
+              : Center(
+                  child: controleur == null
+                      ? const SizedBox.expand()
+                      : CameraPreview(
+                          controleur,
+                          child: _grille ? const GrilleComposition() : null,
+                        ),
+                ),
+          commandes: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox.square(dimension: zoneTactileMin),
+                const SizedBox(width: espace24),
+                _Declencheur(
+                  actif: pret && !_priseEnCours,
+                  onPrendre: _prendre,
+                ),
+                const SizedBox(width: espace24),
+                IconButton(
+                  icon: Icon(_grille ? Icons.grid_on : Icons.grid_off),
+                  isSelected: _grille,
+                  tooltip: _grille
+                      ? 'Masquer la grille des tiers'
+                      : 'Afficher la grille des tiers',
+                  onPressed: () => setState(() => _grille = !_grille),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _messageEtat(String message, EtatPriseDeVue etat) {
+    final c = context.couleurs;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(espace24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.no_photography_outlined,
+              size: 48,
+              color: c.texteSecondaire,
+            ),
+            const SizedBox(height: espace16),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: context.styles.corps,
+              ),
+            ),
+            if (etat != EtatPriseDeVue.aucuneCamera) ...[
+              const SizedBox(height: espace24),
+              OutlinedButton(
+                onPressed: () {
+                  _service.fermer();
+                  _changer();
+                },
+                child: const Text('Réessayer'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Photo prise ───────────────────────────────────────────────────────
+
+  Widget _examen(PhotoPrise photo) {
+    final reel = photo.reglages;
+    if (reel != null) {
+      return ExamenPhoto(
+        photo: photo,
+        reel: reel,
+        depart: departSouhaite(
+          reel,
+          ouverture: widget.ouverture,
+          vitesse: widget.vitesse,
+          ecartEnTiers: widget.ecartEnTiers,
+        ),
+        origine: widget.origine,
+        onReprendre: _reprendre,
+        atelier: widget.atelier?.call(photo),
+      );
+    }
+    // Sans réglages réels, pas de simulation : la photo seule.
+    return _avecCommandes(
+      image: Center(
+        child: Image.memory(
+          photo.jpeg,
+          fit: BoxFit.contain,
+          cacheWidth: AtelierSimulation.coteApercu,
+        ),
+      ),
+      commandes: [
+        Text(
+          reglagesInconnus,
+          textAlign: TextAlign.center,
+          style: context.styles.corps.copyWith(
+            color: context.couleurs.texteSecondaire,
+          ),
+        ),
+        const SizedBox(height: espace12),
+        OutlinedButton.icon(
+          onPressed: _reprendre,
+          icon: const Icon(Icons.photo_camera_outlined),
+          label: const Text('Reprendre une photo'),
+        ),
+      ],
+    );
+  }
+
+  // Image en haut et commandes en bas ; en paysage, commandes à droite.
+  Widget _avecCommandes({
+    required Widget image,
+    required List<Widget> commandes,
+  }) {
+    final paysage = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final panneau = Padding(
+      padding: const EdgeInsets.all(espace16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: commandes,
+      ),
+    );
+    return Flex(
+      direction: paysage ? Axis.horizontal : Axis.vertical,
+      children: [
+        Expanded(
+          child: ColoredBox(color: Colors.black, child: image),
+        ),
+        paysage
+            ? SizedBox(width: 240, child: SingleChildScrollView(child: panneau))
+            : panneau,
+      ],
+    );
+  }
+}
+
+/// Déclencheur rond ; désactivé (et annoncé comme tel) tant que
+/// l'appareil n'est pas prêt.
+class _Declencheur extends StatelessWidget {
+  const _Declencheur({required this.actif, required this.onPrendre});
+
+  final bool actif;
+  final VoidCallback onPrendre;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    return Semantics(
+      button: true,
+      enabled: actif,
+      label: 'Prendre la photo',
+      child: InkResponse(
+        onTap: actif ? onPrendre : null,
+        radius: 40,
+        child: Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: c.textePrincipal, width: 4),
+          ),
+          padding: const EdgeInsets.all(5),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: actif
+                  ? c.textePrincipal
+                  : c.textePrincipal.withValues(alpha: 0.3),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -4,8 +4,8 @@
 // Les images de travail sont en RGB 8 bits (3 octets par pixel, ligne après
 // ligne). Les effets suivent l'ordre de la chaîne d'un appareil : durée de
 // pose (rafale moyennée), puis gain (exposition), puis grain (bruit amplifié
-// par l'ISO). Le décodage JPEG et la réduction de taille viendront avec
-// l'écran de la Prise de vue.
+// par l'ISO). Le décodage JPEG et la réduction de taille, qui demandent le
+// paquet image, sont dans outils/prise_de_vue/simulation_image.dart.
 
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -57,6 +57,58 @@ class ImageFlux {
   /// Octets entre deux échantillons U (ou V) d'une même ligne : 1 pour des
   /// plans séparés, 2 pour des plans entrelacés (NV21).
   final int pasUV;
+}
+
+/// Plus grand côté des images du viseur gardées pour la rafale (E2) : 16
+/// images en pleine définition satureraient la mémoire d'un téléphone
+/// d'entrée de gamme ; l'aperçu n'en montre que 1 280 pixels.
+const int coteFluxMax = 1920;
+
+/// Copie d'une image du viseur YUV 4:2:0 (plans du greffon, réutilisés
+/// ensuite par celui-ci), sous-échantillonnée d'un pixel sur `pas` pour que
+/// son grand côté reste au plus [coteMax] (E2). Les plans copiés sont
+/// séparés et compacts (`pasUV` = 1).
+ImageFlux copierFlux({
+  required int largeur,
+  required int hauteur,
+  required Uint8List y,
+  required Uint8List u,
+  required Uint8List v,
+  required int ligneY,
+  required int ligneUV,
+  required int pasUV,
+  int coteMax = coteFluxMax,
+}) {
+  final pas = math.max(1, (math.max(largeur, hauteur) / coteMax).ceil());
+  final l = largeur ~/ pas, h = hauteur ~/ pas;
+  final lc = (l + 1) >> 1, hc = (h + 1) >> 1;
+  final ny = Uint8List(l * h);
+  for (var py = 0; py < h; py++) {
+    final source = py * pas * ligneY;
+    for (var px = 0; px < l; px++) {
+      ny[py * l + px] = y[source + px * pas];
+    }
+  }
+  final nu = Uint8List(lc * hc), nv = Uint8List(lc * hc);
+  for (var cy = 0; cy < hc; cy++) {
+    // Échantillon de chrominance du pixel source (2·cx·pas, 2·cy·pas).
+    final source = cy * pas * ligneUV;
+    for (var cx = 0; cx < lc; cx++) {
+      final c = source + cx * pas * pasUV;
+      nu[cy * lc + cx] = u[c];
+      nv[cy * lc + cx] = v[c];
+    }
+  }
+  return ImageFlux(
+    largeur: l,
+    hauteur: h,
+    y: ny,
+    u: nu,
+    v: nv,
+    ligneY: l,
+    ligneUV: lc,
+    pasUV: 1,
+  );
 }
 
 /// Image RGB 8 bits de travail.

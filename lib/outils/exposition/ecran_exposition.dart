@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/prereglage.dart';
+import '../../calcul/prise_de_vue.dart' show OrigineReglages;
 import '../../commun/barre_outil.dart';
+import '../../commun/bouton_essayer_photo.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/jauge_il.dart';
 import '../../commun/message_limite.dart';
 import '../../theme/theme.dart';
+import '../prise_de_vue/ecran_prise_de_vue.dart';
 import 'preferences_exposition.dart';
 import 'textes_exposition.dart';
 import 'vignette_exposition.dart';
@@ -211,6 +214,24 @@ class _EcranExpositionState extends State<EcranExposition> {
     return texte.isEmpty ? consigneEquivalence : texte;
   }
 
+  /// Ouvre la Prise de vue avec l'ouverture et la vitesse choisies ; en
+  /// mode Libre, l'écart avec la référence est gardé sur la photo.
+  void _essayerPhoto() {
+    final ecart = _mode == ModeExposition.libre
+        ? _expo.ecartEnTiers(_reference)
+        : 0;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EcranPriseDeVue(
+          origine: OrigineReglages.calculateur,
+          ouverture: _expo.ouverture,
+          vitesse: _expo.vitesse,
+          ecartEnTiers: ecart,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
@@ -284,6 +305,7 @@ class _EcranExpositionState extends State<EcranExposition> {
               value: _pas == Pas.tiersIL,
               onChanged: _changerPas,
             ),
+            BoutonEssayerPhoto(onEssayer: _essayerPhoto),
           ],
         ),
       ),

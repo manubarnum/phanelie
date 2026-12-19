@@ -5,6 +5,7 @@ import '../theme/couleurs.dart';
 import '../theme/styles.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
+import '../outils/prise_de_vue/ecran_prise_de_vue.dart';
 import '../outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'demo_composants.dart';
 
@@ -88,6 +89,13 @@ class EcranProvisoire extends StatelessWidget {
                 MaterialPageRoute<void>(builder: (_) => EcranHeureDoree()),
               ),
               child: const Text('Heure dorée'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => EcranPriseDeVue()),
+              ),
+              child: const Text('Prise de vue'),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: 8),

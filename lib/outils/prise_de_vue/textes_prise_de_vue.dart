@@ -93,3 +93,41 @@ String texteOrigine(OrigineReglages origine) => switch (origine) {
     'Ouverture reprise de la profondeur de champ, ISO ajusté à l’exposition '
         'de la photo.',
 };
+
+/// Message à la place du viseur ; `null` quand le viseur s'affiche.
+String? messageEtatPriseDeVue(EtatPriseDeVue etat) => switch (etat) {
+  EtatPriseDeVue.refusee =>
+    'Phanélie n’a pas accès à l’appareil photo. Autorisez-le dans les '
+        'réglages du téléphone (Applications › Phanélie › Autorisations), '
+        'puis réessayez.',
+  EtatPriseDeVue.aucuneCamera =>
+    'Ce téléphone n’a pas d’appareil photo utilisable.',
+  EtatPriseDeVue.erreur =>
+    'L’appareil photo n’a pas pu démarrer. Fermez les autres applis qui '
+        'l’utilisent, puis réessayez.',
+  EtatPriseDeVue.fermee ||
+  EtatPriseDeVue.ouverture ||
+  EtatPriseDeVue.prete => null,
+};
+
+/// Message après « Enregistrer ».
+String messageEnregistrement(ResultatEnregistrement r) => switch (r) {
+  ResultatEnregistrement.enregistre =>
+    'Simulation enregistrée dans la galerie (Images › Phanelie).',
+  ResultatEnregistrement.ancienAndroid =>
+    'L’enregistrement demande Android 10 ou plus. Utilisez Partager.',
+  ResultatEnregistrement.echec =>
+    'L’enregistrement n’a pas pu se faire. Réessayez.',
+};
+
+/// Message après un partage qui n'a pas abouti.
+const String messagePartageEchec = 'Le partage n’a pas pu se faire. Réessayez.';
+
+/// Message quand la photo n'a pas pu être prise.
+const String messagePriseEchec = 'La photo n’a pas pu être prise. Réessayez.';
+
+/// Remarque quand la rafale n'a pas le cadre de la photo (E12) : le
+/// détourage, fait sur la photo, ne tomberait pas au bon endroit.
+const String remarqueCadreRafale =
+    'Le viseur n’a pas le même cadre que la photo$_ins: le flou de '
+    'l’arrière-plan n’est pas simulé en pose longue.';
