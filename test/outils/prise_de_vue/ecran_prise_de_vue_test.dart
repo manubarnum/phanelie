@@ -86,7 +86,6 @@ Future<FauxService> ouvrir(
   WidgetTester tester, {
   EtatPriseDeVue etat = EtatPriseDeVue.prete,
   PhotoPrise? photo,
-  bool whatsapp = false,
   OrigineReglages? origine,
   int? ouverture,
   ThemeData? theme,
@@ -110,7 +109,6 @@ Future<FauxService> ouvrir(
         origine: origine,
         ouverture: ouverture,
         atelier: FauxAtelier.new,
-        whatsapp: () async => whatsapp,
       ),
     ),
   );
@@ -193,7 +191,6 @@ void main() {
         expect(find.text('f/1.8'), findsOneWidget);
         expect(find.text('Même exposition que la photo'), findsOneWidget);
         expect(find.textContaining('Pose longue'), findsNothing);
-        expect(find.text('WhatsApp'), findsNothing);
         expect(tester.takeException(), isNull);
       });
     }
@@ -218,16 +215,6 @@ void main() {
       await tester.tap(find.text('Photo'));
       await tester.pumpAndSettle();
       expect(find.text('PHOTO'), findsOneWidget);
-    });
-
-    testWidgets('WhatsApp installé : bouton visible', (tester) async {
-      await ouvrir(
-        tester,
-        whatsapp: true,
-        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
-      );
-      await prendre(tester);
-      expect(find.text('WhatsApp'), findsOneWidget);
     });
 
     testWidgets('origine : ouverture reprise, texte d’origine', (tester) async {
@@ -271,7 +258,6 @@ void main() {
           tester,
           theme: theme,
           petit: true,
-          whatsapp: true,
           photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
         );
         await prendre(tester);

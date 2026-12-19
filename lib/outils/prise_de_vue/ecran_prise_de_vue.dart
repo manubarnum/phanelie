@@ -24,7 +24,6 @@ class EcranPriseDeVue extends StatefulWidget {
     this.ecartEnTiers = 0,
     ServicePriseDeVue? service,
     this.atelier,
-    this.whatsapp,
   }) : service = service ?? PriseDeVueCamera();
 
   /// Outil qui a ouvert la Prise de vue ; `null` depuis la liste des outils
@@ -44,9 +43,6 @@ class EcranPriseDeVue extends StatefulWidget {
 
   /// Atelier de rendu d'une photo (remplacé dans les tests).
   final AtelierSimulation Function(PhotoPrise photo)? atelier;
-
-  /// Présence de WhatsApp (remplacée dans les tests).
-  final Future<bool> Function()? whatsapp;
 
   @override
   State<EcranPriseDeVue> createState() => _EcranPriseDeVueState();
@@ -243,7 +239,6 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
         origine: widget.origine,
         onReprendre: _reprendre,
         atelier: widget.atelier?.call(photo),
-        whatsapp: widget.whatsapp ?? ExamenPhoto.whatsappParDefaut,
       );
     }
     // Sans réglages réels, pas de simulation : la photo seule.

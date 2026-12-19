@@ -22,8 +22,6 @@ class MainActivity : FlutterActivity() {
         val messager = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messager, Galerie.CANAL)
             .setMethodCallHandler(Galerie(applicationContext))
-        MethodChannel(messager, Partage.CANAL)
-            .setMethodCallHandler(Partage { this })
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

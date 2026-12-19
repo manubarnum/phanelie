@@ -381,15 +381,3 @@ enum EtatPriseDeVue {
 
 /// Issue d'un enregistrement dans la galerie.
 enum ResultatEnregistrement { enregistre, ancienAndroid, echec }
-
-/// Issue d'un partage vers WhatsApp.
-enum ResultatWhatsapp {
-  /// WhatsApp ouvert avec l'image.
-  partage,
-
-  /// WhatsApp absent : repli sur la feuille de partage.
-  nonInstalle,
-
-  /// Échec.
-  echec,
-}

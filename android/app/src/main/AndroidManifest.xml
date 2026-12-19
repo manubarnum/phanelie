@@ -37,17 +37,6 @@
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             tools:node="remove" />
-        <!-- Image partagée vers WhatsApp (outil Prise de vue), lue depuis
-             le cache de l'appli. -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.partage"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/chemins_partage" />
-        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -82,9 +71,6 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
-        <!-- Bouton « WhatsApp » de l'outil Prise de vue : sans cette
-             déclaration, Android 11 et plus répondent « non installé ». -->
-        <package android:name="com.whatsapp" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

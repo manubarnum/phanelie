@@ -9,7 +9,6 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../natif/canal_galerie.dart';
-import '../../natif/canal_partage.dart';
 import '../../theme/theme.dart';
 import '../exposition/textes_exposition.dart';
 import 'atelier_simulation.dart';
@@ -29,11 +28,7 @@ class ExamenPhoto extends StatefulWidget {
     required this.onReprendre,
     this.origine,
     this.atelier,
-    this.whatsapp = whatsappParDefaut,
   });
-
-  /// Présence de WhatsApp, demandée au code natif.
-  static Future<bool> whatsappParDefaut() => whatsappInstalle();
 
   final PhotoPrise photo;
   final ReglagesPhoto reel;
@@ -45,9 +40,6 @@ class ExamenPhoto extends StatefulWidget {
 
   /// Atelier de rendu (remplacé dans les tests).
   final AtelierSimulation? atelier;
-
-  /// Présence de WhatsApp (remplacée dans les tests).
-  final Future<bool> Function() whatsapp;
 
   @override
   State<ExamenPhoto> createState() => _ExamenPhotoState();
@@ -65,7 +57,6 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
   bool _aRefaire = false;
   bool _export = false;
   bool _erreurRendu = false;
-  bool _whatsapp = false;
   bool _cadreDifferent = false;
   EtatDetourage? _detourage;
 
@@ -81,9 +72,6 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     _atelier.cadreRafaleDifferent().then((d) {
       if (mounted) setState(() => _cadreDifferent = d);
     }, onError: (Object _) {});
-    widget.whatsapp().then((w) {
-      if (mounted) setState(() => _whatsapp = w);
-    });
     _rendre();
   }
 
@@ -147,18 +135,13 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     _message(messager, messageEnregistrement(resultat));
   }
 
-  Future<void> _partager({required bool whatsapp}) async {
+  Future<void> _partager() async {
     final messager = ScaffoldMessenger.of(context);
     final jpeg = await _pleineDefinition();
     try {
       if (jpeg == null) throw StateError('Simulation impossible');
       final nom = nomFichierSimulation(DateTime.now());
-      if (whatsapp) {
-        final r = await partagerImageWhatsapp(jpeg, nom, legende: _legende);
-        if (r == ResultatWhatsapp.echec) throw StateError('WhatsApp');
-      } else {
-        await partagerImage(jpeg, nom, legende: _legende);
-      }
+      await partagerImage(jpeg, nom, legende: _legende);
     } catch (e) {
       debugPrint('Partage de la simulation : $e');
       _message(messager, messagePartageEchec);
@@ -362,16 +345,10 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
             label: const Text('Enregistrer'),
           ),
           OutlinedButton.icon(
-            onPressed: _export ? null : () => _partager(whatsapp: false),
+            onPressed: _export ? null : _partager,
             icon: const Icon(Icons.share_outlined),
             label: const Text('Partager'),
           ),
-          if (_whatsapp)
-            OutlinedButton.icon(
-              onPressed: _export ? null : () => _partager(whatsapp: true),
-              icon: const Icon(Icons.chat_outlined),
-              label: const Text('WhatsApp'),
-            ),
           OutlinedButton.icon(
             onPressed: widget.onReprendre,
             icon: const Icon(Icons.photo_camera_outlined),
