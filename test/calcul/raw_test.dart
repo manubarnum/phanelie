@@ -428,4 +428,87 @@ void main() {
       expect(() => courbeTonale(0.5, 1.1), throwsArgumentError);
     });
   });
+
+  group('pages de l’écran', () {
+    test('photosites : gris écrêté, saturés hachurés', () {
+      final scene = imageUniforme(4, 4, 0.4, 0.4, 0.4);
+      final ok = photositesGris(scene, 0);
+      expect(ok.donnees[0], closeTo(0.4, 1e-6));
+      expect(partSatureeGris(scene, 0), 0);
+      // +3 tiers : 0,8 ; +6 tiers : 1,6 → saturé.
+      expect(partSatureeGris(scene, 3), 0);
+      expect(partSatureeGris(scene, 6), 1);
+      final sature = photositesGris(scene, 6);
+      // (0,0) rayure rouge, (2,0) rayure blanche.
+      expect(sature.donnees.sublist(0, 3), [1, 0, 0]);
+      expect(sature.donnees.sublist(6, 9), [1, 1, 1]);
+      final brut = photositesGris(scene, 6, marquer: false);
+      expect(brut.donnees.sublist(0, 3), [1, 1, 1]);
+    });
+
+    test('dégradé des ombres : paliers selon les bits', () {
+      int paliers(int bits) => degradeOmbres(bits).donnees.toSet().length;
+      expect(paliers(8), lessThanOrEqualTo(5));
+      expect(paliers(12), greaterThan(50));
+      expect(paliers(14), greaterThan(200));
+      final d = degradeOmbres(14).donnees;
+      expect(d.first, 0);
+      expect(d.last, closeTo(1, 1e-3));
+    });
+
+    test('capteur brut verdâtre, balance qui le compense', () {
+      final scene = imageUniforme(4, 4, 0.5, 0.5, 0.5);
+      final brut = dematricer(capterBrut(scene), Dematricage.bilineaire);
+      expect(brut.donnees[1], greaterThan(brut.donnees[0]));
+      expect(brut.donnees[1], greaterThan(brut.donnees[2]));
+      final corrige = appliquerMultiplicateurs(
+        brut,
+        multiplicateursBalance(lumiereExtraitsK),
+      );
+      for (final v in corrige.donnees) {
+        expect(v, closeTo(0.5, 1e-6));
+      }
+      // Réglage plus bas que la lumière : bleuit.
+      final m = multiplicateursBalance(3200);
+      expect(
+        m.b * sensibiliteCapteur.b,
+        greaterThan(m.r * sensibiliteCapteur.r),
+      );
+    });
+
+    test('prises de la page 6', () {
+      expect(tiersPrise(CasRawJpeg.hautesLumieres), 4);
+      expect(tiersPrise(CasRawJpeg.ombres), -6);
+      // Nuage à 0,6 : récupéré en RAW, aplat en JPEG.
+      final nuage = imageUniforme(2, 2, 0.6, 0.6, 0.6);
+      final raw = developperPrise(
+        nuage,
+        CasRawJpeg.hautesLumieres,
+        FormatFichier.raw,
+        -4,
+      );
+      final jpeg = developperPrise(
+        nuage,
+        CasRawJpeg.hautesLumieres,
+        FormatFichier.jpeg,
+        -4,
+      );
+      expect(raw.donnees[0], closeTo(0.6, 0.01));
+      expect(jpeg.donnees[0], closeTo(0.39685, 0.01));
+    });
+
+    test('part écrêtée : RAW au-delà de 2, JPEG au-delà de 1', () {
+      final scene = imageDegrade(100, 1); // 0 à 1
+      // +4 tiers (× 2,52) : JPEG écrête au-dessus de 0,397, RAW de 0,794.
+      expect(
+        partEcretee(scene, CasRawJpeg.hautesLumieres, FormatFichier.jpeg),
+        closeTo(0.6, 0.02),
+      );
+      expect(
+        partEcretee(scene, CasRawJpeg.hautesLumieres, FormatFichier.raw),
+        closeTo(0.2, 0.02),
+      );
+      expect(partEcretee(scene, CasRawJpeg.ombres, FormatFichier.jpeg), 0);
+    });
+  });
 }
