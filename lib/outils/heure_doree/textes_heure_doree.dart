@@ -2,6 +2,7 @@
 // import Flutter, testées). Les heures reçues sont déjà à afficher :
 // l'écran convertit les instants UTC du calcul (`toLocal`).
 
+import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/format_nombres.dart';
 
@@ -126,3 +127,38 @@ const String aideBoussole =
     'Tenez le téléphone à plat, haut de l’écran vers l’horizon, ou debout, '
     'objectif vers l’horizon. Éloignez-le des objets métalliques et des '
     'aimants.';
+
+/// Message d'une demande de position qui n'a pas abouti.
+String? messagePosition(EtatPosition etat) => switch (etat) {
+  EtatPosition.obtenue => null,
+  EtatPosition.refusee =>
+    'Sans l’accès à la position, choisissez une commune ou un lieu '
+        'enregistré.',
+  EtatPosition.refuseeDefinitivement =>
+    'L’accès à la position est refusé pour Phanélie. Vous pouvez '
+        'l’autoriser dans les réglages, ou choisir une commune.',
+  EtatPosition.desactivee => 'La localisation du téléphone est désactivée.',
+  EtatPosition.indisponible =>
+    'Position introuvable pour le moment. Réessayez, ou choisissez une '
+        'commune.',
+};
+
+/// Message d'une recherche de commune ; `null` si des communes sont
+/// trouvées.
+String? messageRecherche(ResultatRecherche r) => switch (r.etat) {
+  EtatRecherche.trouve => r.lieux.isEmpty ? 'Aucune commune trouvée.' : null,
+  EtatRecherche.horsLigne =>
+    'Pas de connexion$_ins: la recherche d’une commune a besoin du réseau. '
+        'Les lieux enregistrés restent disponibles.',
+  EtatRecherche.erreur =>
+    'La recherche n’a pas abouti. Réessayez dans un instant.',
+};
+
+/// Info-bulle de la direction du soleil : le cap n'est pas corrigé de la
+/// déclinaison magnétique.
+const String aideCapMagnetique =
+    'Cap magnétique, sans correction$_ins: en France, le nord magnétique '
+    's’écarte de moins de 2° du nord géographique.';
+
+/// « Pas d'heure dorée complète ce jour-là » (régions polaires).
+String creneauAbsent(String nom) => 'Pas d’$nom complète ce jour-là';
