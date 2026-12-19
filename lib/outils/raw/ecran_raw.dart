@@ -1,0 +1,771 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../../calcul/balance_blancs.dart';
+import '../../calcul/identifiants.dart';
+import '../../calcul/image_lineaire.dart';
+import '../../calcul/prereglage.dart';
+import '../../calcul/raw.dart';
+import '../../commun/barre_outil.dart';
+import '../../commun/curseur_gradue.dart';
+import '../../commun/disposition_outil.dart';
+import '../../commun/format_nombres.dart';
+import '../../theme/theme.dart';
+import '../balance_blancs/ecran_balance_blancs.dart';
+import '../balance_blancs/textes_balance_blancs.dart' show libelleKelvin;
+import '../exposition/textes_exposition.dart' show ecartIL;
+import 'extraits_raw.dart';
+import 'textes_raw.dart';
+import 'traitement_raw.dart';
+
+/// Outil 5 : du photosite au fichier, en six pages, sur un extrait agrandi.
+class EcranRaw extends StatefulWidget {
+  const EcranRaw({super.key, this.prereglage, this.calculer});
+
+  /// Page de départ : `etapeRaw`.
+  final Prereglage? prereglage;
+
+  /// Calcul d'une vue (dans un isolate par défaut ; direct dans les tests).
+  final Future<Uint8List> Function(DemandeVue)? calculer;
+
+  @override
+  State<EcranRaw> createState() => _EcranRawState();
+}
+
+class _EcranRawState extends State<EcranRaw> {
+  static const List<int> _bits = [8, 12, 14];
+
+  late EtapeRaw _etape = widget.prereglage?.etapeRaw ?? EtapeRaw.photosites;
+  ExtraitRaw _extrait = ExtraitRaw.paysage;
+
+  // Page 1 : exposition, en tiers d'IL.
+  int _tiers = 0;
+  // Page 2 : filtres colorés visibles, sinon valeurs brutes en gris.
+  bool _filtres = false;
+  // Page 3 : méthode (null : mosaïque) ; appui long : scène d'origine.
+  Dematricage? _methode = Dematricage.bilineaire;
+  bool _avant = false;
+  // Page 4 : balance appliquée, et son réglage.
+  bool _balance = false;
+  double _reglageK = lumiereExtraitsK;
+  // Page 5 : dosage de la courbe, de 0 (linéaire) à 1 (sRGB).
+  double _dosage = 0;
+  // Page 6 : cas, fichier, correction au développement (par défaut, celle
+  // qui compense la prise).
+  CasRawJpeg _cas = CasRawJpeg.hautesLumieres;
+  FormatFichier _format = FormatFichier.raw;
+  late int _correction = -tiersPrise(_cas);
+
+  final Map<ExtraitRaw, ImageLineaire> _scenes = {};
+  ImageLineaire get _scene => _scenes[_extrait] ??= _extrait.scene();
+
+  /// Vues déjà calculées : revenir sur une page est instantané.
+  final Map<DemandeVue, ui.Image> _cache = {};
+  final Map<int, ui.Image> _degrades = {};
+  ui.Image? _image;
+  DemandeVue? _attendue;
+
+  final TransformationController _zoom = TransformationController();
+  double _cote = 0;
+
+  Future<Uint8List> Function(DemandeVue) get _calculer =>
+      widget.calculer ?? calculerEnIsolate;
+
+  @override
+  void initState() {
+    super.initState();
+    _afficher();
+    for (final b in _bits) {
+      _versImage(pixelsDegrade(b), 256, 1).then((im) {
+        if (!mounted) return im.dispose();
+        setState(() => _degrades[b] = im);
+      });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _zoomer());
+  }
+
+  @override
+  void dispose() {
+    for (final im in _cache.values) {
+      im.dispose();
+    }
+    for (final im in _degrades.values) {
+      im.dispose();
+    }
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  static Future<ui.Image> _versImage(Uint8List rgba, int l, int h) {
+    final fini = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      rgba,
+      l,
+      h,
+      ui.PixelFormat.rgba8888,
+      fini.complete,
+    );
+    return fini.future;
+  }
+
+  DemandeVue get _demande => demandeVue(
+    etape: _etape,
+    extrait: _extrait,
+    tiers: _tiers,
+    filtres: _filtres,
+    methode: _methode,
+    avant: _avant,
+    balance: _balance,
+    reglageK: _reglageK,
+    dosage: _dosage,
+    cas: _cas,
+    format: _format,
+    correction: _correction,
+  );
+
+  Future<void> _afficher() async {
+    final d = _demande;
+    _attendue = d;
+    final deja = _cache[d];
+    if (deja != null) {
+      setState(() => _image = deja);
+      return;
+    }
+    final rgba = await _calculer(d);
+    final im = await _versImage(rgba, coteExtrait, coteExtrait);
+    if (!mounted) return im.dispose();
+    final ancienne = _cache[d];
+    _cache[d] = im;
+    ancienne?.dispose();
+    // Un résultat plus ancien reste en cache mais ne s'affiche pas.
+    if (_attendue == d) setState(() => _image = im);
+  }
+
+  void _changer(VoidCallback modification) {
+    setState(modification);
+    _afficher();
+  }
+
+  void _choisirExtrait(ExtraitRaw e) {
+    if (e == _extrait) return;
+    _changer(() => _extrait = e);
+    _zoomer();
+  }
+
+  void _allerA(EtapeRaw e) {
+    _changer(() {
+      _etape = e;
+      _avant = false;
+    });
+    _zoomer();
+  }
+
+  void _choisirCas(CasRawJpeg c) {
+    _changer(() {
+      _cas = c;
+      _correction = -tiersPrise(c);
+    });
+    _zoomer();
+  }
+
+  /// Zoom d'ouverture : la mosaïque ne se voit qu'agrandie (page 2, au
+  /// centre) ; le dématriçage et les ombres, sur leur zone la plus
+  /// parlante.
+  void _zoomer() {
+    final centre = switch (_etape) {
+      EtapeRaw.matriceBayer => (128.0, 128.0),
+      EtapeRaw.dematricage => _extrait.zoneDetails,
+      EtapeRaw.rawContreJpeg when _cas == CasRawJpeg.ombres =>
+        _extrait.zoneOmbres,
+      _ => null,
+    };
+    if (centre == null || _cote <= 0) {
+      _zoom.value = Matrix4.identity();
+      return;
+    }
+    const echelle = 4.0;
+    double decalage(double c) => (_cote / 2 - echelle * c * _cote / coteExtrait)
+        .clamp(-(echelle - 1) * _cote, 0.0);
+    _zoom.value = Matrix4.identity()
+      ..translateByDouble(decalage(centre.$1), decalage(centre.$2), 0, 1)
+      ..scaleByDouble(echelle, echelle, 1, 1);
+  }
+
+  void _reinitialiser() {
+    _changer(() {
+      _tiers = 0;
+      _filtres = false;
+      _methode = Dematricage.bilineaire;
+      _avant = false;
+      _balance = false;
+      _reglageK = lumiereExtraitsK;
+      _dosage = 0;
+      _cas = CasRawJpeg.hautesLumieres;
+      _format = FormatFichier.raw;
+      _correction = -tiersPrise(_cas);
+    });
+    _zoomer();
+  }
+
+  String get _legende => switch (_etape) {
+    EtapeRaw.photosites =>
+      '${libelleSaturation(partSatureeGris(_scene, _tiers))} (hachurés). '
+          '$aideZoom',
+    EtapeRaw.dematricage => '${legendeMethode(_methode)} $aideAvantApres',
+    EtapeRaw.rawContreJpeg =>
+      '${legendeCas(_cas)} '
+          '${libelleEcretes(partEcretee(_scene, _cas, _format), _format)}.',
+    _ => aideZoom,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = outils.firstWhere((o) => o.id == OutilId.raw).nom;
+    final c = context.couleurs;
+    final s = context.styles;
+    final i = _etape.index;
+    final n = EtapeRaw.values.length;
+    return Scaffold(
+      backgroundColor: c.fond,
+      appBar: barreOutil(
+        context,
+        titre: nom,
+        aideReinitialiser: 'Revenir aux réglages de départ',
+        onReinitialiser: _reinitialiser,
+      ),
+      body: DispositionOutil(
+        gauche: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
+            child: Semantics(
+              header: true,
+              child: Text(
+                '${i + 1}. ${titreEtape(_etape)}'.toUpperCase(),
+                style: s.legende.copyWith(
+                  color: c.accentTexte,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: espace16),
+            child: Wrap(
+              spacing: espace8,
+              children: [
+                for (final e in ExtraitRaw.values)
+                  ChoiceChip(
+                    label: Text(e.nom),
+                    selected: e == _extrait,
+                    onSelected: (_) => _choisirExtrait(e),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
+            child: LayoutBuilder(
+              builder: (context, contraintes) {
+                _cote = contraintes.maxWidth;
+                return VueExtrait(
+                  image: _image,
+                  zoom: _zoom,
+                  semantique:
+                      '${titreEtape(_etape)}$espaceInsecable: '
+                      '${_extrait.nom.toLowerCase()} agrandi',
+                  onAvant: _etape == EtapeRaw.dematricage
+                      ? (v) => _changer(() => _avant = v)
+                      : null,
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
+            child: Text(
+              _legende,
+              style: s.legende.copyWith(color: c.texteSecondaire),
+            ),
+          ),
+        ],
+        droite: [
+          Card(
+            margin: const EdgeInsets.fromLTRB(
+              espace16,
+              espace8,
+              espace16,
+              espace8,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(espace16),
+              child: Text(explicationEtape(_etape), style: s.corps),
+            ),
+          ),
+          ...switch (_etape) {
+            EtapeRaw.photosites => _reglagesPhotosites(),
+            EtapeRaw.matriceBayer => _reglagesBayer(),
+            EtapeRaw.dematricage => _reglagesDematricage(),
+            EtapeRaw.balanceEtCouleurs => _reglagesBalance(),
+            EtapeRaw.courbeGamma => _reglagesCourbe(),
+            EtapeRaw.rawContreJpeg => _reglagesRawJpeg(),
+          },
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            espace16,
+            espace4,
+            espace16,
+            espace4,
+          ),
+          child: LayoutBuilder(
+            builder: (context, contraintes) {
+              final etroit = contraintes.maxWidth < 400;
+              final precedent = i > 0
+                  ? () => _allerA(EtapeRaw.values[i - 1])
+                  : null;
+              final suivant = i < n - 1
+                  ? () => _allerA(EtapeRaw.values[i + 1])
+                  : null;
+              return Row(
+                children: [
+                  if (etroit)
+                    IconButton.outlined(
+                      onPressed: precedent,
+                      tooltip: 'Précédent',
+                      icon: const Icon(Icons.arrow_back),
+                    )
+                  else
+                    OutlinedButton.icon(
+                      onPressed: precedent,
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Précédent'),
+                    ),
+                  Expanded(
+                    child: Text(
+                      '${i + 1} / $n',
+                      textAlign: TextAlign.center,
+                      semanticsLabel: 'Page ${i + 1} sur $n',
+                      style: s.corps.copyWith(color: c.texteSecondaire),
+                    ),
+                  ),
+                  if (etroit)
+                    IconButton.filled(
+                      onPressed: suivant,
+                      tooltip: 'Suivant',
+                      icon: const Icon(Icons.arrow_forward),
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: suivant,
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text('Suivant'),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _segments<T>(
+    List<(T, String)> valeurs,
+    T choisie,
+    ValueChanged<T> onChoix,
+  ) => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
+    child: SegmentedButton<T>(
+      segments: [
+        for (final (v, libelle) in valeurs)
+          ButtonSegment(value: v, label: Text(libelle)),
+      ],
+      selected: {choisie},
+      showSelectedIcon: false,
+      onSelectionChanged: (choix) => onChoix(choix.first),
+    ),
+  );
+
+  List<Widget> _reglagesPhotosites() {
+    final s = context.styles;
+    final c = context.couleurs;
+    return [
+      CurseurGradue(
+        nom: 'Exposition',
+        valeur: ecartIL(_tiers),
+        index: _tiers + 9,
+        indexMax: 18,
+        aideMoins: 'Moins de lumière',
+        aidePlus: 'Plus de lumière',
+        onMoins: _tiers > -9 ? () => _changer(() => _tiers--) : null,
+        onPlus: _tiers < 9 ? () => _changer(() => _tiers++) : null,
+        onIndex: (v) {
+          if (v - 9 != _tiers) _changer(() => _tiers = v - 9);
+        },
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(espace16, espace16, espace16, 0),
+        child: Semantics(
+          header: true,
+          child: Text(
+            'NIVEAUX DES OMBRES',
+            style: s.legende.copyWith(
+              color: c.texteSecondaire,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+            ),
+          ),
+        ),
+      ),
+      for (final b in _bits)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(libelleNiveaux(b), style: s.legende),
+              const SizedBox(height: espace4),
+              ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: SizedBox(
+                    height: 22,
+                    width: double.infinity,
+                    child: RawImage(
+                      image: _degrades[b],
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          espace16,
+          espace8,
+          espace16,
+          espace8,
+        ),
+        child: Text(
+          legendeNiveaux,
+          style: s.legende.copyWith(color: c.texteSecondaire),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _reglagesBayer() => [
+    _segments(
+      const [(false, 'Valeurs brutes'), (true, 'Filtres colorés')],
+      _filtres,
+      (v) => _changer(() => _filtres = v),
+    ),
+    const SizedBox(height: espace8),
+    Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const SchemaBayer(),
+        const SizedBox(width: espace16),
+        Flexible(child: Text(repartitionBayer, style: context.styles.corps)),
+      ],
+    ),
+    const SizedBox(height: espace12),
+  ];
+
+  List<Widget> _reglagesDematricage() => [
+    _segments<Dematricage?>(
+      [
+        for (final m in [null, ...Dematricage.values]) (m, nomMethode(m)),
+      ],
+      _methode,
+      (v) => _changer(() => _methode = v),
+    ),
+  ];
+
+  List<Widget> _reglagesBalance() {
+    final plusBas = _balance ? kelvinVoisin(_reglageK, -1) : null;
+    final plusHaut = _balance ? kelvinVoisin(_reglageK, 1) : null;
+    return [
+      _segments(
+        const [(false, 'Brut'), (true, 'Balance appliquée')],
+        _balance,
+        (v) => _changer(() => _balance = v),
+      ),
+      CurseurGradue(
+        nom: 'Réglage de l’appareil',
+        valeur: libelleKelvin(_reglageK),
+        detail:
+            'Lumière de la scène$espaceInsecable: '
+            '${libelleKelvin(lumiereExtraitsK)}',
+        index: indexDeKelvin(_reglageK),
+        indexMax: pasTemperature,
+        crans: 10,
+        aideMoins: 'Température plus basse',
+        aidePlus: 'Température plus haute',
+        onMoins: plusBas == null
+            ? null
+            : () => _changer(() => _reglageK = plusBas),
+        onPlus: plusHaut == null
+            ? null
+            : () => _changer(() => _reglageK = plusHaut),
+        onIndex: (i) {
+          if (_balance) _changer(() => _reglageK = kelvinDeIndex(i));
+        },
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          espace16,
+          espace8,
+          espace16,
+          espace8,
+        ),
+        child: OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const EcranBalanceBlancs()),
+          ),
+          icon: const Icon(Icons.wb_auto_outlined),
+          label: const Text(lienBalance),
+        ),
+      ),
+    ];
+  }
+
+  void _doser(double d) =>
+      _changer(() => _dosage = (d * 20).round().clamp(0, 20) / 20);
+
+  List<Widget> _reglagesCourbe() => [
+    CurseurGradue(
+      nom: 'Courbe',
+      valeur: libelleCourbe(_dosage),
+      detail: libelleGrisMoyen(_dosage),
+      index: (_dosage * 20).round(),
+      indexMax: 20,
+      crans: 5,
+      aideMoins: 'Moins de courbe',
+      aidePlus: 'Plus de courbe',
+      onMoins: _dosage > 0 ? () => _doser(_dosage - 0.05) : null,
+      onPlus: _dosage < 1 ? () => _doser(_dosage + 0.05) : null,
+      onIndex: (i) => _doser(i / 20),
+    ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace12),
+      child: Center(child: GraphiqueCourbe(dosage: _dosage)),
+    ),
+  ];
+
+  List<Widget> _reglagesRawJpeg() {
+    // Correction possible : de 0 jusqu'à compenser la prise.
+    final bout = -tiersPrise(_cas);
+    final bas = bout < 0 ? bout : 0;
+    final haut = bout < 0 ? 0 : bout;
+    return [
+      _segments(
+        [for (final c in CasRawJpeg.values) (c, nomCas(c))],
+        _cas,
+        _choisirCas,
+      ),
+      _segments(
+        [for (final f in FormatFichier.values) (f, nomFormat(f))],
+        _format,
+        (v) => _changer(() => _format = v),
+      ),
+      CurseurGradue(
+        nom: 'Correction au développement',
+        valeur: ecartIL(_correction),
+        detail: detailPrise(tiersPrise(_cas)),
+        index: _correction - bas,
+        indexMax: haut - bas,
+        aideMoins: 'Assombrir',
+        aidePlus: 'Éclaircir',
+        onMoins: _correction > bas ? () => _changer(() => _correction--) : null,
+        onPlus: _correction < haut ? () => _changer(() => _correction++) : null,
+        onIndex: (v) {
+          if (v + bas != _correction) _changer(() => _correction = v + bas);
+        },
+      ),
+      const SizedBox(height: espace12),
+    ];
+  }
+}
+
+/// L'extrait agrandi, pixels nets (sans lissage), zoom par pincement.
+class VueExtrait extends StatelessWidget {
+  const VueExtrait({
+    super.key,
+    required this.image,
+    required this.zoom,
+    required this.semantique,
+    this.onAvant,
+  });
+
+  final ui.Image? image;
+  final TransformationController zoom;
+  final String semantique;
+
+  /// Appui long (vrai) puis relâché (faux), si non null.
+  final ValueChanged<bool>? onAvant;
+
+  @override
+  Widget build(BuildContext context) {
+    final avant = onAvant;
+    return Semantics(
+      image: true,
+      label: semantique,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(rayonCarte),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: ColoredBox(
+            color: context.couleurs.surface,
+            child: image == null
+                ? const Center(child: CircularProgressIndicator())
+                : GestureDetector(
+                    onLongPressStart: avant == null ? null : (_) => avant(true),
+                    onLongPressEnd: avant == null ? null : (_) => avant(false),
+                    onLongPressCancel: avant == null
+                        ? null
+                        : () => avant(false),
+                    child: InteractiveViewer(
+                      transformationController: zoom,
+                      maxScale: 16,
+                      child: RawImage(
+                        image: image,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none,
+                      ),
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La courbe tonale : valeur linéaire (abscisse) → valeur affichée
+/// (ordonnée), avec la diagonale (aucune courbe) et le gris moyen.
+class GraphiqueCourbe extends StatelessWidget {
+  const GraphiqueCourbe({super.key, required this.dosage});
+
+  final double dosage;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: 160,
+        child: CustomPaint(
+          painter: _PeintreCourbe(
+            dosage: dosage,
+            trait: c.accent,
+            grille: c.trait,
+            fond: c.surface,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PeintreCourbe extends CustomPainter {
+  _PeintreCourbe({
+    required this.dosage,
+    required this.trait,
+    required this.grille,
+    required this.fond,
+  });
+
+  final double dosage;
+  final Color trait, grille, fond;
+
+  @override
+  void paint(Canvas canvas, Size taille) {
+    Offset point(double x, double y) =>
+        Offset(x * taille.width, (1 - y) * taille.height);
+    canvas.drawRect(Offset.zero & taille, Paint()..color = fond);
+    final fin = Paint()
+      ..color = grille
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    canvas.drawRect(Offset.zero & taille, fin);
+    canvas.drawLine(point(0, 0), point(1, 1), fin);
+    final g = courbeTonale(0.18, dosage);
+    canvas.drawLine(point(0.18, 0), point(0.18, g), fin);
+    canvas.drawLine(point(0, g), point(0.18, g), fin);
+    final chemin = Path()..moveTo(0, taille.height);
+    for (var i = 1; i <= 100; i++) {
+      final x = i / 100;
+      final p = point(x, courbeTonale(x, dosage));
+      chemin.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(
+      chemin,
+      Paint()
+        ..color = trait
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawCircle(point(0.18, g), 4, Paint()..color = trait);
+  }
+
+  @override
+  bool shouldRepaint(_PeintreCourbe ancien) =>
+      ancien.dosage != dosage ||
+      ancien.trait != trait ||
+      ancien.grille != grille ||
+      ancien.fond != fond;
+}
+
+/// Motif RGGB sur 4 × 4 photosites, avec la lettre de chaque filtre (pas
+/// seulement sa couleur).
+class SchemaBayer extends StatelessWidget {
+  const SchemaBayer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const filtres = {
+      CouleurBayer.rouge: ('R', Color(0xFFB8322E)),
+      CouleurBayer.vert: ('V', Color(0xFF2E7D3E)),
+      CouleurBayer.bleu: ('B', Color(0xFF2F5CB8)),
+    };
+    return ExcludeSemantics(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var y = 0; y < 4; y++)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var x = 0; x < 4; x++)
+                  Container(
+                    width: 24,
+                    height: 24,
+                    margin: const EdgeInsets.all(1),
+                    alignment: Alignment.center,
+                    color: filtres[couleurBayer(x, y)]!.$2,
+                    child: Text(
+                      filtres[couleurBayer(x, y)]!.$1,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
