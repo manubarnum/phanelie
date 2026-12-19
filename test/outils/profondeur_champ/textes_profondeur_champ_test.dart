@@ -19,11 +19,12 @@ void main() {
     expect(libelleEquivalent(50, pleinFormat), isNull);
   });
 
-  test('distances : cm sous 1 m, puis 2, 1 ou 0 décimale', () {
+  test('distances : cm sous 1 m, puis deux décimales au plus', () {
     expect(libelleDistance(850), '85${ins}cm');
     expect(libelleDistance(999), '1${ins}m');
     expect(libelleDistance(2338), '2,34${ins}m');
     expect(libelleDistance(3000), '3${ins}m');
+    expect(libelleDistance(10466.7), '10,47${ins}m');
     expect(libelleDistance(10500), '10,5${ins}m');
     expect(libelleDistance(120000), '120${ins}m');
     expect(libelleDistance(double.infinity), '∞');
@@ -45,5 +46,36 @@ void main() {
 
   test('aide : espace insécable avant les deux-points', () {
     expect(aideHyperfocale, contains('l’infini$ins: le réglage'));
+  });
+
+  test('hyperfocale et profondeur', () {
+    expect(libelleHyperfocale(h), 'Hyperfocale$ins: 10,47${ins}m');
+    expect(
+      libelleProfondeur(zoneNettete(50, n8, 0.030, 3000)),
+      'Profondeur de champ$ins: 1,85${ins}m · 66${ins}cm devant · '
+      '1,19${ins}m derrière',
+    );
+  });
+
+  test('macro : longueurs, grossissement, ouverture effective, perte', () {
+    expect(libelleLongueur(0.96), '0,96${ins}mm');
+    expect(libelleLongueur(52.8), '5${ins}cm');
+    expect(grossissements.map(libelleGrossissement), [
+      '1:10', '1:8', '1:5', '1:4', '1:3', '1:2', '1:1', //
+    ]);
+    expect(libelleOuvertureEffective(16), 'f/16');
+    expect(libelleOuvertureEffective(8.8), 'f/9');
+    expect(libelleOuvertureEffective(12), 'f/13');
+    expect(libelleOuvertureEffective(45.25), 'f/45');
+    expect(libellePerteLumiere(2), 'Perte de lumière$ins: 2${ins}IL');
+    expect(libellePerteLumiere(1.17), 'Perte de lumière$ins: 1,2${ins}IL');
+    expect(
+      libelleProfondeurMacro(0.96),
+      'Profondeur de champ$ins: 0,96${ins}mm',
+    );
+    expect(
+      libelleOuvertureEffectiveComplete(16),
+      'Ouverture effective$ins: f/16',
+    );
   });
 }
