@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
 import '../commun/logo_phanelie.dart';
 import '../theme/theme.dart';
@@ -23,7 +24,10 @@ class EcranAPropos extends StatelessWidget {
     final s = context.styles;
     final prefs = PreferencesAppli.instance;
     return Scaffold(
-      appBar: AppBar(title: const Text('À propos')),
+      appBar: AppBar(
+        toolbarHeight: hauteurBarre(context),
+        title: const Text('À propos'),
+      ),
       body: SafeArea(
         top: false,
         child: ListView(

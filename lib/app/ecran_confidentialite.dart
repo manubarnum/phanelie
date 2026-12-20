@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../commun/barre_outil.dart';
 import '../theme/theme.dart';
 import 'textes_accueil.dart';
 
@@ -11,7 +12,10 @@ class EcranConfidentialite extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.styles;
     return Scaffold(
-      appBar: AppBar(title: const Text('Confidentialité')),
+      appBar: AppBar(
+        toolbarHeight: hauteurBarre(context),
+        title: const Text('Confidentialité'),
+      ),
       body: SafeArea(
         top: false,
         child: ListView(
