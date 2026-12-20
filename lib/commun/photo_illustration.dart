@@ -86,7 +86,9 @@ class VuePhotoIllustration extends StatelessWidget {
                       height: hauteur,
                       fit: BoxFit.cover,
                       // Décode à la taille affichée : moins de mémoire.
-                      cacheWidth: (largeur * ratioPixels).round(),
+                      // Au moins 1 px : la largeur peut valoir 0 au premier
+                      // layout ou pendant une animation de taille.
+                      cacheWidth: max(1, (largeur * ratioPixels).round()),
                     ),
                   ),
                 ),
