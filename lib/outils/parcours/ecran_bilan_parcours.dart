@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+
+import '../../calcul/parcours.dart';
+import '../../fiches/ecran_liste_fiches.dart';
+import '../../commun/format_nombres.dart';
+import '../../theme/theme.dart';
+import 'depot_progression.dart';
+import 'donnees_parcours.dart';
+import 'ecran_parcours.dart';
+import 'textes_parcours.dart';
+
+/// Fin du parcours : ce qui a été fait (étapes, quiz, missions), puis les
+/// fiches Par sujet restant à explorer.
+class EcranBilanParcours extends StatelessWidget {
+  const EcranBilanParcours({super.key, required this.donnees, this.depot});
+
+  final DonneesParcours donnees;
+  final DepotProgression? depot;
+
+  DepotProgression get _depot => depot ?? DepotProgression.instance;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    final etapes = donnees.etapes;
+    final n = etapes.length;
+    return Scaffold(
+      appBar: AppBar(title: const Text(titreBilan)),
+      body: ValueListenableBuilder<ProgressionParcours>(
+        valueListenable: _depot.progression,
+        builder: (context, p, _) => ListView(
+          padding: const EdgeInsets.all(espace16),
+          children: [
+            Semantics(
+              header: true,
+              child: Text(titreBilan, style: s.titreEcran),
+            ),
+            const SizedBox(height: espace8),
+            Text(texteBilan, style: s.corps),
+            const SizedBox(height: espace16),
+            _Ligne(
+              Icons.flag_outlined,
+              'Étapes faites$espaceInsecable: ${p.nombreFaites(etapes)} sur $n',
+            ),
+            _Ligne(
+              Icons.quiz_outlined,
+              'Quiz réussis$espaceInsecable: ${p.quizReussis.length} sur $n',
+            ),
+            _Ligne(
+              Icons.photo_camera_outlined,
+              'Missions faites$espaceInsecable: ${p.missionsDeclarees.length} sur $n',
+            ),
+            const SizedBox(height: espace24),
+            Semantics(
+              header: true,
+              child: Text('À explorer ensuite', style: s.sousTitre),
+            ),
+            for (final id in fichesAExplorer)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                  ),
+                  onPressed: () =>
+                      ouvrirFiche(context, donnees.fiche(id), donnees.fiches),
+                  icon: const Icon(Icons.arrow_forward),
+                  label: Text('Fiche ${donnees.fiche(id).titre}'),
+                ),
+              ),
+            const SizedBox(height: espace24),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                ),
+                onPressed: () async {
+                  if (await confirmerRecommencer(context)) {
+                    await _depot.modifier((p) => p.recommencer());
+                    if (context.mounted) Navigator.of(context).pop();
+                  }
+                },
+                icon: const Icon(Icons.restart_alt),
+                label: const Text('Recommencer le parcours'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Ligne extends StatelessWidget {
+  const _Ligne(this.icone, this.texte);
+
+  final IconData icone;
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: espace8),
+    child: Row(
+      children: [
+        ExcludeSemantics(child: Icon(icone, color: context.couleurs.accent)),
+        const SizedBox(width: espace12),
+        Expanded(child: Text(texte, style: context.styles.corps)),
+      ],
+    ),
+  );
+}

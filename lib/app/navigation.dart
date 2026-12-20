@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../calcul/identifiants.dart';
+import '../calcul/parcours.dart' show EtatOutil;
 import '../calcul/prereglage.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
@@ -14,10 +15,21 @@ import '../outils/raw/ecran_raw.dart';
 import '../outils/retouche/ecran_retouche.dart';
 
 /// Écran de l'outil [outil], dans l'état donné par [prereglage] ; `null` si
-/// l'outil n'est pas encore disponible.
-Widget? ecranOutil(OutilId outil, {Prereglage? prereglage}) => switch (outil) {
-  OutilId.exposition => EcranExposition(prereglage: prereglage),
-  OutilId.profondeurChamp => EcranProfondeurChamp(prereglage: prereglage),
+/// l'outil n'est pas encore disponible. [surEtat] reçoit l'état des outils
+/// observés par le parcours (Exposition, Profondeur de champ).
+Widget? ecranOutil(
+  OutilId outil, {
+  Prereglage? prereglage,
+  ValueChanged<EtatOutil>? surEtat,
+}) => switch (outil) {
+  OutilId.exposition => EcranExposition(
+    prereglage: prereglage,
+    surEtat: surEtat,
+  ),
+  OutilId.profondeurChamp => EcranProfondeurChamp(
+    prereglage: prereglage,
+    surEtat: surEtat,
+  ),
   OutilId.capteurs => EcranCapteurs(prereglage: prereglage),
   OutilId.balanceBlancs => EcranBalanceBlancs(prereglage: prereglage),
   OutilId.raw => EcranRaw(prereglage: prereglage),
