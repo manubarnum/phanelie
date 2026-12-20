@@ -184,7 +184,10 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
-          appBar: AppBar(title: const Text('En grand')),
+          appBar: AppBar(
+            toolbarHeight: hauteurBarre(context),
+            title: const Text('En grand'),
+          ),
           body: InteractiveViewer(
             maxScale: 6,
             child: Center(child: RawImage(image: im)),

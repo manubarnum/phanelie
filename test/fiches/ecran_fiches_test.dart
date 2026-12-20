@@ -161,7 +161,30 @@ void main() {
       for (final f in fiches) {
         await afficherFiche(tester, f, echelle: 2);
         expect(tester.takeException(), isNull, reason: f.id.name);
+        // Titre en Fraunces 24 à ×2 : la barre grandit au lieu de le couper.
+        expect(
+          tester.getSize(find.byType(AppBar)).height,
+          greaterThanOrEqualTo(60),
+          reason: f.id.name,
+        );
       }
+    });
+
+    testWidgets('liste, texte ×2 : barre à la taille du titre', (tester) async {
+      petitEcran(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: EcranListeFiches(fiches: fiches),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(AppBar).last).height,
+        greaterThanOrEqualTo(60),
+      );
     });
 
     testWidgets('fiche 9 : deux jeux de réglages titrés', (tester) async {

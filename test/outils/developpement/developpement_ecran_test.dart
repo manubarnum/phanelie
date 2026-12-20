@@ -45,13 +45,14 @@ Future<void> ouvrir(
     await tester.pumpWidget(
       MaterialApp(
         theme: theme ?? themes['jour'],
-        home: Builder(
-          builder: (context) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(echelle)),
-            child: const EcranDeveloppement(calculer: calculer),
-          ),
+        // Taille du texte appliquée à toutes les routes, comme le réglage
+        // système (« En grand » est poussé).
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(echelle)),
+          child: child!,
         ),
+        home: const EcranDeveloppement(calculer: calculer),
       ),
     );
   });
@@ -330,6 +331,25 @@ void main() {
         await toucher(tester, find.text('Suivant'));
         expect(tester.takeException(), isNull, reason: reperePage(i + 1));
       }
+    });
+
+    testWidgets('« En grand », texte ×2 : barre à la taille du titre', (
+      tester,
+    ) async {
+      await ouvrir(tester, echelle: 2);
+      for (var i = 0; i < nombrePages - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      await toucher(tester, find.text('Voir en grand'));
+      await attendreQue(
+        tester,
+        () => find.text('En grand').evaluate().isNotEmpty,
+        'écran « En grand » ouvert',
+      );
+      expect(
+        tester.getSize(find.byType(AppBar).last).height,
+        greaterThanOrEqualTo(60),
+      );
     });
 
     testWidgets('page Recadrage : avant / après des verticales, crédits', (

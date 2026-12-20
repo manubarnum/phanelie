@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
+import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
@@ -71,6 +72,7 @@ class _EcranParcoursState extends State<EcranParcours> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: hauteurBarre(context),
         title: const Text(titreParcours),
         actions: [
           IconButton(
