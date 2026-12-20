@@ -173,6 +173,49 @@ void main() {
       expect(find.text('Ombres bouchées'), findsNothing);
       expect(find.text('Hautes lumières écrêtées'), findsNothing);
     });
+
+    // 10 000 pixels, tous au milieu sauf 1 % sur un canal.
+    List<int> milieu() => List<int>.filled(256, 0)..[128] = 10000;
+    List<int> unPourCent(int classe) => milieu()
+      ..[128] = 9900
+      ..[classe] = 100;
+
+    testWidgets('bleu seul à 255 sur 1 % : hautes lumières signalées', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        enveloppe(
+          VueHistogramme(
+            Histogramme(milieu(), milieu(), milieu(), unPourCent(255)),
+          ),
+        ),
+      );
+      expect(find.text('Hautes lumières écrêtées'), findsOneWidget);
+      expect(find.text('Ombres bouchées'), findsNothing);
+    });
+
+    testWidgets('bleu seul à 0 sur 1 % : ombres non signalées', (tester) async {
+      await tester.pumpWidget(
+        enveloppe(
+          VueHistogramme(
+            Histogramme(milieu(), milieu(), milieu(), unPourCent(0)),
+          ),
+        ),
+      );
+      expect(find.text('Ombres bouchées'), findsNothing);
+      expect(find.text('Hautes lumières écrêtées'), findsNothing);
+    });
+
+    test('moins de 2 classes : assertion', () {
+      expect(
+        () => PeintreHistogramme(
+          const [5],
+          trait: const Color(0xFF000000),
+          fond: const Color(0xFFFFFFFF),
+        ),
+        throwsAssertionError,
+      );
+    });
   });
 
   group('EditeurCourbe', () {
