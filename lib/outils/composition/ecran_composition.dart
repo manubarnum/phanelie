@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../app/navigation.dart';
 import '../../calcul/identifiants.dart';
 import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
+import '../../commun/photo_illustration.dart';
 import '../../theme/theme.dart';
 import 'jeu_regard.dart';
 import 'recadreur.dart';
@@ -42,32 +45,30 @@ class _EcranCompositionState extends State<EcranComposition> {
           children: [
             const _Titre(titrePointInteret),
             for (final p in textesPointInteret) _Paragraphe(p),
-            const AvantApres(
-              description:
-                  'le même personnage devant un fond chargé, avec un poteau '
-                  'derrière la tête, puis devant un fond uni.',
-              avant: CustomPaint(painter: PeintrePortraitFond(charge: true)),
-              apres: CustomPaint(painter: PeintrePortraitFond(charge: false)),
-            ),
             const _Titre(titrePlacer),
             for (final p in textesPlacer) _Paragraphe(p),
-            const AvantApres(
+            _Comparaison(
+              photo: sceneRecadreur.photo,
               description:
-                  'un arbre au centre et l’horizon au milieu, puis l’arbre '
-                  'sur un point fort et l’horizon sur la ligne du bas.',
-              avant: CustomPaint(painter: PeintreArbre()),
-              apres: CustomPaint(
-                painter: PeintreArbre(horizon: 2000 * 2 / 3, arbreX: 1000),
-              ),
+                  'l’îlot au centre de la photo, puis sur un point fort, '
+                  'l’horizon près de la ligne du haut.',
+              avant: cadreIlotCentre,
+              apres: cadreIlotTiers,
+            ),
+            const SizedBox(height: espace16),
+            _Comparaison(
+              photo: photoSymetrie,
+              description:
+                  'la rive du lac sur la ligne du haut, avec beaucoup de '
+                  'cailloux devant, puis au milieu : les montagnes et leur '
+                  'reflet se répondent.',
+              avant: cadreSymetrieTiers,
+              apres: cadreSymetrieCentre,
             ),
             const SizedBox(height: espace16),
             Text(consigneRecadreur, style: context.styles.corps),
             const SizedBox(height: espace8),
-            const Recadreur(
-              scene: sceneRecadreur,
-              peintre: PeintreArbre(),
-              description: descriptionArbre,
-            ),
+            const Recadreur(scene: sceneRecadreur),
             const _Titre(titreMettreEnValeur),
             for (final p in textesMettreEnValeur) _Paragraphe(p),
             Wrap(
@@ -82,11 +83,7 @@ class _EcranCompositionState extends State<EcranComposition> {
               ],
             ),
             const SizedBox(height: espace16),
-            const JeuRegard(
-              scene: sceneJeu,
-              peintre: PeintreRue(),
-              description: descriptionParapluie,
-            ),
+            const JeuRegard(manches: manchesJeu),
             const _Titre(titrePieges),
             for (final p in textesPieges)
               Padding(
@@ -106,6 +103,34 @@ class _EcranCompositionState extends State<EcranComposition> {
       ),
     );
   }
+}
+
+/// Avant / après sur deux cadrages 3:2 d'une même photo, avec son crédit.
+class _Comparaison extends StatelessWidget {
+  const _Comparaison({
+    required this.photo,
+    required this.description,
+    required this.avant,
+    required this.apres,
+  });
+
+  final PhotoIllustration photo;
+  final String description;
+  final Rectangle<double> avant, apres;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AvantApres(
+        description: description,
+        avant: PhotoRecadree(photo, cadre: avant),
+        apres: PhotoRecadree(photo, cadre: apres),
+      ),
+      const SizedBox(height: espace4),
+      Text(photo.credit, style: context.styles.legende),
+    ],
+  );
 }
 
 class _Titre extends StatelessWidget {

@@ -15,3 +15,8 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 | fiche-rue | fiche-rue-wp-77668d4732.jpg | Michelle Frechette | https://wordpress.org/photos/photo/77668d4732/ |
 | fiche-sport | fiche-sport-wp-948679a7ac.jpg | Pablo Moratinos | https://wordpress.org/photos/photo/948679a7ac/ |
 | outil10-ciel-clair | outil10-ciel-clair-wp-3496b228c1.jpg | Rashed Hossain | https://wordpress.org/photos/photo/3496b228c1/ |
+| outil7-cadre | outil7-cadre-wp-3036b1e9b2.jpg | CHiSA | https://wordpress.org/photos/photo/3036b1e9b2/ |
+| outil7-lignes | outil7-lignes-wp-7386ada62e.jpg | chrismurillo06 | https://wordpress.org/photos/photo/7386ada62e/ |
+| outil7-net-flou | outil7-net-flou-wp-33669cdca1.jpg | Marden Moraga | https://wordpress.org/photos/photo/33669cdca1/ |
+| outil7-symetrie | outil7-symetrie-wp-5846af0fb9.jpg | Clickflame Rank Any Site | https://wordpress.org/photos/photo/5846af0fb9/ |
+| outil7-tiers | outil7-tiers-wp-2446b145bd.jpg | andresper07 | https://wordpress.org/photos/photo/2446b145bd/ |

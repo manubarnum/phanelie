@@ -5,28 +5,18 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
 import '../../theme/theme.dart';
+import 'scenes_composition.dart';
 import 'textes_composition.dart';
 
 /// Recadreur : un cadre au format choisi, déplaçable (un doigt) et
-/// redimensionnable (deux doigts ou boutons), posé sur une scène. La grille
+/// redimensionnable (deux doigts ou boutons), posé sur une photo. La grille
 /// des tiers suit le cadre ; le point fort proche du point d'intérêt
 /// s'allume (couleur, forme et libellé).
 class Recadreur extends StatefulWidget {
-  const Recadreur({
-    super.key,
-    required this.scene,
-    required this.peintre,
-    required this.description,
-    this.onPointFort,
-  });
+  const Recadreur({super.key, required this.scene, this.onPointFort});
 
-  final SceneComposition scene;
-
-  /// Dessin de la scène.
-  final CustomPainter peintre;
-
-  /// Description de la scène, pour TalkBack.
-  final String description;
+  /// Photo et point d'intérêt.
+  final PhotoComposition scene;
 
   /// Appelé quand le point fort allumé change (parcours guidé).
   final ValueChanged<int?>? onPointFort;
@@ -43,14 +33,15 @@ class _RecadreurState extends State<Recadreur> {
   /// Pointeurs posés sur l'image, en px écran.
   final Map<int, Offset> _doigts = {};
 
-  Rectangle<double> get _image => widget.scene.image;
-  double get _largeurMin => largeurMinRelative * widget.scene.largeur;
+  SceneComposition get _scene => widget.scene.scene;
+  Rectangle<double> get _image => _scene.image;
+  double get _largeurMin => largeurMinRelative * _scene.largeur;
 
   @override
   void initState() {
     super.initState();
     _cadre = contraindreCadre(_image, _image, _format);
-    _allume = pointFortAllume(widget.scene.pointInteret, _cadre);
+    _allume = pointFortAllume(_scene.pointInteret, _cadre);
   }
 
   void _appliquer(Rectangle<double> cadre, {FormatCadre? format}) {
@@ -61,7 +52,7 @@ class _RecadreurState extends State<Recadreur> {
       f,
       largeurMin: _largeurMin,
     );
-    final allume = pointFortAllume(widget.scene.pointInteret, contraint);
+    final allume = pointFortAllume(_scene.pointInteret, contraint);
     setState(() {
       _format = f;
       _cadre = contraint;
@@ -108,7 +99,7 @@ class _RecadreurState extends State<Recadreur> {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
-    final pas = 0.05 * widget.scene.largeur;
+    final pas = 0.05 * _scene.largeur;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -129,12 +120,13 @@ class _RecadreurState extends State<Recadreur> {
           container: true,
           image: true,
           label:
-              '${widget.description} Cadre au format ${libelleFormat(_format)}.',
+              '${widget.scene.photo.description} '
+              'Cadre au format ${libelleFormat(_format)}.',
           child: AspectRatio(
-            aspectRatio: widget.scene.largeur / widget.scene.hauteur,
+            aspectRatio: _scene.largeur / _scene.hauteur,
             child: LayoutBuilder(
               builder: (context, contraintes) {
-                final echelle = contraintes.maxWidth / widget.scene.largeur;
+                final echelle = contraintes.maxWidth / _scene.largeur;
                 return RawGestureDetector(
                   // Le recadreur garde ses gestes : la page ne défile pas
                   // pendant qu'on déplace le cadre.
@@ -155,7 +147,10 @@ class _RecadreurState extends State<Recadreur> {
                         fit: StackFit.expand,
                         children: [
                           RepaintBoundary(
-                            child: CustomPaint(painter: widget.peintre),
+                            child: Image.asset(
+                              widget.scene.photo.chemin,
+                              fit: BoxFit.fill,
+                            ),
                           ),
                           CustomPaint(
                             painter: PeintreCadre(
@@ -174,6 +169,8 @@ class _RecadreurState extends State<Recadreur> {
             ),
           ),
         ),
+        const SizedBox(height: espace4),
+        Text(widget.scene.photo.credit, style: s.legende),
         const SizedBox(height: espace8),
         Semantics(
           liveRegion: true,

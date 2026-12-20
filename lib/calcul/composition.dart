@@ -33,7 +33,7 @@ enum FormatCadre {
 }
 
 /// Ce qui attire l'œil vers le point d'intérêt (explication du jeu).
-enum AttraitRegard { nettete, lumiere, couleur, lignes }
+enum AttraitRegard { nettete, lumiere, couleur, lignes, cadre }
 
 /// Seuil d'allumage d'un point fort, en fraction de la diagonale du CADRE
 /// (et non de l'image) : 5 %. Comparaison stricte (« à moins de »).
