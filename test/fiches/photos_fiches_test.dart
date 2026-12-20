@@ -40,7 +40,8 @@ final fiches = fichesDepuisJson(
 }
 
 void main() {
-  final toutes = [for (final l in photosFiches.values) ...l];
+  // Fiches et outils : toutes les photos intégrées.
+  final toutes = photosIntegrees;
 
   test('chaque fiche a sa photo, sauf le portrait (à venir)', () {
     for (final id in FicheSujetId.values) {

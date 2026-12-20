@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
+import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
 
 const _licencesPolices = {
@@ -28,6 +29,7 @@ void declarerLicencesPolices() {
 /// Toutes les photos d'illustration intégrées.
 List<PhotoIllustration> get photosIntegrees => [
   for (final photos in photosFiches.values) ...photos,
+  photoRetouche,
 ];
 
 /// Ajoute les crédits des photos d'illustration (CC0) à la page « Licences ».

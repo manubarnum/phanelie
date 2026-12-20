@@ -30,10 +30,6 @@ String explicationMode(ModeRetouche m) => switch (m) {
   ModeRetouche.limites => titreLimites,
 };
 
-/// Ce que montre la zone de retouche, pour TalkBack.
-const String descriptionPhoto =
-    'Paysage$_ins: un ciel bleu au-dessus d’une colline et d’une prairie.';
-
 /// Consigne du geste dans la zone, pour TalkBack.
 String consigneZone(ModeRetouche m) => switch (m) {
   ModeRetouche.taches => 'Touchez une poussière pour l’effacer.',

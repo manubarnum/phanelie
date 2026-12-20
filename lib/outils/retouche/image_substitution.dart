@@ -1,6 +1,6 @@
-// Photo de substitution de l'outil 10, générée par le code (Dart pur) en
-// attendant les photos définitives : un ciel en dégradé avec trois
-// poussières du capteur à des places connues, une colline et un sol.
+// Scène de l'outil 10 (Dart pur) : horizon et poussières du capteur à des
+// places connues, communs à la photo intégrée et à l'image de substitution
+// générée par le code (ciel en dégradé, colline, sol), qui sert aux tests.
 
 import 'dart:math';
 import 'dart:typed_data';
@@ -10,10 +10,11 @@ import '../../calcul/image_lineaire.dart';
 /// Taille de l'aperçu : côté long de 1 024 px, 3:2.
 const int largeurApercu = 1024, hauteurApercu = 683;
 
-/// Hauteur relative de l'horizon (0 en haut, 1 en bas).
-const double horizonRelatif = 0.58;
+/// Hauteur relative de l'horizon (0 en haut, 1 en bas), relevée sur la photo.
+const double horizonRelatif = 0.45;
 
-/// Centres des poussières, en coordonnées relatives (0 à 1).
+/// Centres des poussières, en coordonnées relatives (0 à 1) : dans le ciel
+/// uni de la photo, où elles se voient le mieux.
 const List<Point<double>> poussieresRelatives = [
   Point(0.22, 0.17),
   Point(0.57, 0.31),
@@ -70,8 +71,17 @@ ImageLineaire imageSubstitutionRetouche({
       }
     }
   }
-  // Poussières : taches sombres et floues (ombre sur le capteur), dans le
-  // ciel ; au-delà de 3 rayons, l'effet est négligeable.
+  final image = ImageLineaire(largeur: largeur, hauteur: hauteur, donnees: d);
+  ajouterPoussieres(image);
+  return image;
+}
+
+/// Ajoute les poussières du capteur à [image] (modifiée sur place) : taches
+/// sombres et floues, l'ombre d'une poussière sur le capteur. Au-delà de
+/// 3 rayons, l'effet est négligeable.
+void ajouterPoussieres(ImageLineaire image) {
+  final largeur = image.largeur, hauteur = image.hauteur;
+  final d = image.donnees;
   final rayonP = rayonPoussiereRelatif * min(largeur, hauteur);
   for (final c in poussieres(largeur: largeur, hauteur: hauteur)) {
     final x0 = max(0, (c.x - 3 * rayonP).floor());
@@ -89,5 +99,4 @@ ImageLineaire imageSubstitutionRetouche({
       }
     }
   }
-  return ImageLineaire(largeur: largeur, hauteur: hauteur, donnees: d);
 }
