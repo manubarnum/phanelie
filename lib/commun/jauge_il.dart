@@ -40,11 +40,13 @@ class JaugeIL extends StatelessWidget {
       color: c.texteSecondaire,
     );
     final echelle = MediaQuery.textScalerOf(context);
-    final hauteurChiffres = (TextPainter(
+    final mesure = TextPainter(
       text: TextSpan(text: '0', style: styleChiffres),
       textDirection: TextDirection.ltr,
       textScaler: echelle,
-    )..layout()).height;
+    )..layout();
+    final hauteurChiffres = mesure.height;
+    mesure.dispose();
     final butee = ecartTiers.abs() > demiEtendueJaugeTiers
         ? ecartTiers.sign
         : 0;
@@ -167,6 +169,7 @@ class PeintreJaugeIL extends CustomPainter {
           canvas,
           Offset(x(t) - chiffres.width / 2, hauteurRegle + espace8),
         );
+        chiffres.dispose();
       }
     }
 
