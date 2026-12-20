@@ -85,6 +85,11 @@ ImageFlux copierFlux({
   final ny = Uint8List(l * h);
   for (var py = 0; py < h; py++) {
     final source = py * pas * ligneY;
+    if (pas == 1) {
+      // Pleine définition : une copie par ligne plutôt qu'octet par octet.
+      ny.setRange(py * l, py * l + l, y, source);
+      continue;
+    }
     for (var px = 0; px < l; px++) {
       ny[py * l + px] = y[source + px * pas];
     }
@@ -249,14 +254,16 @@ ImageRgb tourner(ImageRgb image, int degres) {
   }
 }
 
-/// Luminances d'une miniature [l] × [h] de [image] (moyenne par bloc, un
-/// pixel sur deux dans chaque sens).
+/// Luminances d'une miniature [l] × [h] de [image] (moyenne par bloc). Un
+/// pixel sur deux dans chaque sens, sauf pour une petite image : chaque bloc
+/// doit recevoir au moins un pixel, quelle que soit l'orientation.
 Float64List miniature(ImageRgb image, int l, int h) {
   final m = Float64List(l * h);
   final n = Uint32List(l * h);
-  for (var y = 0; y < image.hauteur; y += 2) {
+  final pas = image.largeur >= 4 * l && image.hauteur >= 4 * h ? 2 : 1;
+  for (var y = 0; y < image.hauteur; y += pas) {
     final my = y * h ~/ image.hauteur;
-    for (var x = 0; x < image.largeur; x += 2) {
+    for (var x = 0; x < image.largeur; x += pas) {
       final p = (y * image.largeur + x) * 3;
       final i = my * l + x * l ~/ image.largeur;
       m[i] +=
@@ -286,10 +293,15 @@ int rotationVers(ImageRgb flux, ImageRgb photo) {
   final l = photoPortrait ? cote * 3 ~/ 4 : cote;
   final h = photoPortrait ? cote : cote * 3 ~/ 4;
   final cible = _normaliser(miniature(photo, l, h));
+  // Miniature du flux dans son orientation, tournée ensuite pour chaque
+  // candidat : tourner l'image entière coûterait une copie de plusieurs Mo.
+  final quart = candidats.first == 90;
+  final ml = quart ? h : l, mh = quart ? l : h;
+  final mini = miniature(flux, ml, mh);
   var meilleure = candidats.first;
   var ecartMin = double.infinity;
   for (final r in candidats) {
-    final m = _normaliser(miniature(tourner(flux, r), l, h));
+    final m = _normaliser(_tournerGrille(mini, ml, mh, r));
     var ecart = 0.0;
     for (var i = 0; i < m.length; i++) {
       ecart += (m[i] - cible[i]) * (m[i] - cible[i]);
@@ -304,6 +316,24 @@ int rotationVers(ImageRgb flux, ImageRgb photo) {
 
 // Centrée réduite : les écarts de luminosité entre flux et photo comptent
 // moins que les formes.
+/// Grille [m] de [l] × [h] valeurs tournée de [degres] (0, 90, 180 ou 270)
+/// dans le sens des aiguilles d'une montre, comme [tourner].
+Float64List _tournerGrille(Float64List m, int l, int h, int degres) {
+  final r = Float64List(m.length);
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < l; x++) {
+      final q = switch (degres) {
+        90 => x * h + (h - 1 - y),
+        180 => (h - 1 - y) * l + (l - 1 - x),
+        270 => (l - 1 - x) * h + y,
+        _ => y * l + x,
+      };
+      r[q] = m[y * l + x];
+    }
+  }
+  return r;
+}
+
 Float64List _normaliser(Float64List m) {
   final moyenne = m.reduce((a, b) => a + b) / m.length;
   var variance = 0.0;
