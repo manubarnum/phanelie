@@ -214,7 +214,13 @@ class _EcranExpositionState extends State<EcranExposition> {
     setState(() {
       _pasSeance = null;
       if (nouveau == Pas.unIL) {
-        _expo = arrondiPourPasUnIL(_expo, _mode, _modifie, _verrou);
+        _expo = arrondiPourPasUnIL(
+          _expo,
+          _mode,
+          _modifie,
+          _verrou,
+          reference: _reference,
+        );
         _reference = _reference.arrondiAuILEntier();
       }
       _oublierGeste();

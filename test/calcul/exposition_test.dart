@@ -418,6 +418,13 @@ void main() {
       expect(e(16, 13, 0).arrondiAuILEntier(), e(15, 12, 0));
     });
 
+    test('décalage : changement d\'exposition au plus près', () {
+      // f/9 : vers f/8 (+1 tiers) sans décalage, vers f/11 (−2 tiers) pour
+      // suivre une référence qui perd 1 tiers.
+      expect(e(16, 15, 0).arrondiAuILEntier(), e(15, 15, 0));
+      expect(e(16, 15, 0).arrondiAuILEntier(decalage: -1), e(18, 15, 0));
+    });
+
     test('toute la table : IL entiers, exposition à 1/3 IL près au plus', () {
       for (var o = 0; o < ouvertures.length; o++) {
         for (var v = 0; v < vitesses.length; v++) {
@@ -685,6 +692,61 @@ void main() {
         ),
         e(15, 12, 0),
       );
+    });
+
+    test('arrondiPourPasUnIL : mode Libre, écart de la jauge gardé (E7)', () {
+      // Exposition f/9 (16), référence 17 : écart +1 tiers. La référence va
+      // à f/11 (18), l'exposition aussi : écart 0, et non +1 IL avec f/8.
+      const reference = Exposition(17, 15, 0);
+      final referenceArrondie = reference.arrondiAuILEntier();
+      expect(referenceArrondie, e(18, 15, 0));
+      final r = arrondiPourPasUnIL(
+        e(16, 15, 0),
+        ModeExposition.libre,
+        null,
+        Reglage.iso,
+        reference: reference,
+      );
+      expect(r, e(18, 15, 0));
+      expect(r.ecartEnTiers(referenceArrondie), 0);
+      // Référence en IL entier : arrondi habituel.
+      expect(
+        arrondiPourPasUnIL(
+          e(16, 15, 0),
+          ModeExposition.libre,
+          null,
+          Reglage.iso,
+          reference: e(15, 15, 0),
+        ),
+        e(15, 15, 0),
+      );
+    });
+
+    test('mode Libre : l\'écart de la jauge bouge de 1/3 d\'IL au plus', () {
+      for (var o = 0; o < ouvertures.length; o++) {
+        for (final v in [13, 14, 15]) {
+          for (final i in [0, 1, 2]) {
+            for (var ro = 0; ro < ouvertures.length; ro++) {
+              for (final rv in [14, 16]) {
+                final expo = e(o, v, i);
+                final reference = e(ro, rv, 1);
+                final r = arrondiPourPasUnIL(
+                  expo,
+                  ModeExposition.libre,
+                  null,
+                  Reglage.iso,
+                  reference: reference,
+                );
+                final ecart = r.ecartEnTiers(reference.arrondiAuILEntier());
+                final avant = expo.ecartEnTiers(reference);
+                if ((ecart - avant).abs() > 1) {
+                  fail('$expo / $reference : $avant → $ecart');
+                }
+              }
+            }
+          }
+        }
+      }
     });
 
     test('reglageCompensantFiltreNd', () {

@@ -181,6 +181,29 @@ void main() {
     expect(PreferencesExposition.instance.pas.value, Pas.unIL);
   });
 
+  // Retour au pas de 1 IL en mode Libre : l'écart de la jauge reste au plus
+  // près (E7). Référence en IL entier (cas de la revue), puis hors IL entier.
+  for (final (reference, avant) in [
+    (const Exposition(15, 15, 0), 'Sous-exposée de 1/3${ins}IL'),
+    (const Exposition(17, 15, 0), 'Surexposée de 1/3${ins}IL'),
+  ]) {
+    testWidgets('Libre, retour au pas de 1 IL : jauge au plus près '
+        '(référence $reference)', (tester) async {
+      await ouvrir(
+        tester,
+        prereglage: Prereglage(
+          mode: ModeExposition.libre,
+          ouverture: 16,
+          reference: reference,
+        ),
+      );
+      expect(find.text(avant), findsOneWidget);
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      expect(find.text('Exposition correcte'), findsOneWidget);
+    });
+  }
+
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     petitEcran(tester);
     await tester.pumpWidget(

@@ -199,15 +199,18 @@ class Exposition {
       (filtreNd - reference.filtreNd);
 
   /// Ramène l'ouverture, la vitesse et l'ISO à des IL entiers (index multiples
-  /// de 3) en changeant l'exposition le moins possible.
+  /// de 3) en changeant l'exposition le moins possible, ou au plus près de
+  /// [decalage] tiers d'IL.
   ///
   /// Chaque index hors IL entier peut aller au multiple de 3 inférieur ou
-  /// supérieur ; on retient la combinaison de plus petit écart d'exposition,
-  /// puis de plus petit déplacement. Arrondir chaque réglage séparément
-  /// pourrait décaler l'exposition de 1 IL. Les bornes des tables sont des
-  /// multiples de 3, donc aucun dépassement. Le filtre ND n'est pas touché (ses
-  /// valeurs sont déjà des IL entiers).
-  Exposition arrondiAuILEntier() {
+  /// supérieur ; on retient la combinaison dont le changement d'exposition
+  /// est le plus proche de [decalage], puis de plus petit déplacement.
+  /// Arrondir chaque réglage séparément pourrait décaler l'exposition de
+  /// 1 IL. Les bornes des tables sont des multiples de 3, donc aucun
+  /// dépassement. Le filtre ND n'est pas touché (ses valeurs sont déjà des IL
+  /// entiers). [decalage] sert au mode Libre : l'exposition suit l'arrondi de
+  /// la référence (voir [arrondiPourPasUnIL]).
+  Exposition arrondiAuILEntier({int decalage = 0}) {
     List<int> choix(int i) => i % 3 == 0 ? [i] : [i - i % 3, i - i % 3 + 3];
     var meilleure = this;
     (int, int)? cout;
@@ -215,7 +218,7 @@ class Exposition {
       for (final v in choix(vitesse)) {
         for (final s in choix(iso)) {
           final e = Exposition(o, v, s, filtreNd);
-          final ecart = e.ecartEnTiers(this).abs();
+          final ecart = (e.ecartEnTiers(this) - decalage).abs();
           final deplacement =
               (o - ouverture).abs() + (v - vitesse).abs() + (s - iso).abs();
           if (cout == null ||
@@ -291,14 +294,23 @@ Exposition? compenser(
 /// on l'arrondit à l'IL entier et on recompense (l'exposition ne change
 /// pas). Puis, dans tous les cas, les index encore hors IL entier sont
 /// arrondis ensemble ([Exposition.arrondiAuILEntier]), au plus près de la même
-/// exposition. En butée de compensation, en mode Libre ou sans réglage
-/// modifié : ce seul arrondi, appliqué à [e].
+/// exposition. En butée de compensation, en mode Libre sans [reference] ou
+/// sans réglage modifié : ce seul arrondi, appliqué à [e].
+///
+/// En mode Libre avec [reference] (arrondie à part par l'écran) : l'arrondi
+/// de [e] suit celui de la référence, pour que l'écart de la jauge change le
+/// moins possible (1/3 d'IL au plus).
 Exposition arrondiPourPasUnIL(
   Exposition e,
   ModeExposition mode,
   Reglage? dernierModifie,
-  Reglage verrouille,
-) {
+  Reglage verrouille, {
+  Exposition? reference,
+}) {
+  if (mode == ModeExposition.libre && reference != null) {
+    final decalage = reference.arrondiAuILEntier().ecartEnTiers(reference);
+    return e.arrondiAuILEntier(decalage: decalage);
+  }
   Exposition? r;
   if (mode == ModeExposition.equivalence &&
       dernierModifie != null &&
