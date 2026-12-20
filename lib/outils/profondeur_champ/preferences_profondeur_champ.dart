@@ -24,6 +24,7 @@ class PreferencesProfondeurChamp {
     CapteurId.apscNikon,
   );
 
+  /// Vrai dès que le format est connu : lu, ou choisi par l'utilisateur.
   bool _charge = false;
 
   bool get charge => _charge;
@@ -31,6 +32,8 @@ class PreferencesProfondeurChamp {
   Future<void> charger() async {
     if (_charge) return;
     final prefs = await SharedPreferences.getInstance();
+    // Un choix fait pendant la lecture l'emporte sur la valeur lue.
+    if (_charge) return;
     final nom = prefs.getString(ClesPreferences.profondeurChampCapteur);
     capteur.value = formatsProfondeurChamp.firstWhere(
       (id) => id.name == nom,
@@ -40,6 +43,7 @@ class PreferencesProfondeurChamp {
   }
 
   Future<void> choisirCapteur(CapteurId id) async {
+    _charge = true;
     capteur.value = id;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(ClesPreferences.profondeurChampCapteur, id.name);
