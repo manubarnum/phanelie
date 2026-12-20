@@ -32,4 +32,18 @@ void main() {
     await prefs.charger();
     expect(prefs.pas.value, Pas.unIL);
   });
+
+  test('un choix fait pendant la lecture n\'est pas écrasé', () async {
+    SharedPreferences.setMockInitialValues({
+      ClesPreferences.expositionPas: 'unIL',
+    });
+    // Instance déjà chargée, comme dans l'appli : la lecture reprend avant
+    // l'écriture du choix.
+    final lu = await SharedPreferences.getInstance();
+    final lecture = prefs.charger();
+    await prefs.choisirPas(Pas.tiersIL);
+    await lecture;
+    expect(prefs.pas.value, Pas.tiersIL);
+    expect(lu.getString(ClesPreferences.expositionPas), 'tiersIL');
+  });
 }
