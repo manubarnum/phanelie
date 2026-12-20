@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
+import '../outils/balance_blancs/photo_balance_blancs.dart';
 import '../outils/capteurs/photo_capteurs.dart';
 import '../outils/composition/scenes_composition.dart';
 import '../outils/developpement/photos_developpement.dart';
@@ -33,6 +34,7 @@ void declarerLicencesPolices() {
 List<PhotoIllustration> get photosIntegrees => [
   for (final photos in photosFiches.values) ...photos,
   photoCapteurs,
+  photoBalanceBlancs,
   ...photosComposition,
   photoDeveloppement,
   photoVerticales,

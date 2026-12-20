@@ -10,7 +10,7 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../theme/theme.dart';
-import 'mire_reference.dart';
+import 'photo_balance_blancs.dart';
 import 'preferences_balance_blancs.dart';
 import 'textes_balance_blancs.dart';
 import 'visuels_balance_blancs.dart';
@@ -78,7 +78,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
 
   // ── Pipette ──
   PhotoPipette _photoPipette = PhotoPipette.interieur;
-  static final Map<PhotoPipette, PixelsImage> _pixels = {};
+  static final Map<PhotoPipette, PixelsPhoto> _pixels = {};
   Offset? _point;
   MesurePipette? _mesure;
   Rvb? _correction;
@@ -162,9 +162,6 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
 
   // ── Pipette ──
 
-  PixelsImage _pixelsDe(PhotoPipette p) =>
-      _pixels[p] ??= rasteriserMire(dominante: p.dominante);
-
   void _effacerMesure() {
     _point = null;
     _mesure = null;
@@ -177,8 +174,15 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
     _effacerMesure();
   });
 
-  void _mesurer(Offset point) {
-    final pixels = _pixelsDe(_photoPipette);
+  Future<void> _mesurer(Offset point) async {
+    final photoPipette = _photoPipette;
+    // Photo décodée une seule fois, puis ses pixels sous chaque dominante.
+    final photo = await chargerPhotoBalanceBlancs();
+    if (!mounted || photoPipette != _photoPipette) return;
+    final pixels = _pixels[photoPipette] ??= pixelsSousDominante(
+      photo,
+      photoPipette.dominante,
+    );
     final x = (point.dx * (pixels.largeur - 1)).round();
     final y = (point.dy * (pixels.hauteur - 1)).round();
     setState(() {
