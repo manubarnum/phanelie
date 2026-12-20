@@ -155,6 +155,54 @@ void main() {
         expect(relu.enregistres.value, isEmpty);
       },
     );
+
+    // Choix ou ajout pendant la lecture. L'ordre des opérations dépend de
+    // l'instance de SharedPreferences : déjà chargée (comme dans l'appli),
+    // la lecture reprend avant l'écriture ; à charger, c'est l'inverse.
+    const dieppe = Lieu('Dieppe', 49.922, 1.078, codePostal: '76200');
+    for (final dejaChargee in [true, false]) {
+      final cas = dejaChargee ? 'instance chargée' : 'instance à charger';
+
+      test(
+        'un lieu choisi pendant la lecture n\'est pas écrasé ($cas)',
+        () async {
+          SharedPreferences.setMockInitialValues({
+            ClesPreferences.heureDoreeDernierLieu: jsonEncode(
+              forges.versJson(),
+            ),
+          });
+          if (dejaChargee) await SharedPreferences.getInstance();
+          final service = ServiceLieu();
+          final lecture = service.charger();
+          await service.choisir(dieppe);
+          await lecture;
+          expect(service.courant.value, dieppe);
+          final lu = await SharedPreferences.getInstance();
+          expect(
+            lu.getString(ClesPreferences.heureDoreeDernierLieu),
+            jsonEncode(dieppe.versJson()),
+          );
+        },
+      );
+
+      test('un lieu enregistré pendant la lecture s\'ajoute aux autres '
+          '($cas)', () async {
+        SharedPreferences.setMockInitialValues({
+          ClesPreferences.heureDoreeLieux: lieuxVersJson([forges]),
+        });
+        if (dejaChargee) await SharedPreferences.getInstance();
+        final service = ServiceLieu();
+        final lecture = service.charger();
+        await service.enregistrer(dieppe);
+        await lecture;
+        expect(service.enregistres.value, [forges, dieppe]);
+        final lu = await SharedPreferences.getInstance();
+        expect(
+          lu.getString(ClesPreferences.heureDoreeLieux),
+          lieuxVersJson([forges, dieppe]),
+        );
+      });
+    }
   });
 
   test('version de l\'appli égale à celle de pubspec.yaml', () {

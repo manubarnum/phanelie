@@ -63,6 +63,9 @@ class ServiceLieu {
   Future<void> charger() async {
     if (_charge) return;
     final prefs = await SharedPreferences.getInstance();
+    // Une autre lecture a fini pendant l'attente : ne pas écraser ce qui a
+    // été choisi ou enregistré depuis.
+    if (_charge) return;
     _enregistres.value = List.unmodifiable(
       lieuxDepuisJson(prefs.getString(ClesPreferences.heureDoreeLieux)),
     );
@@ -80,8 +83,10 @@ class ServiceLieu {
     _charge = true;
   }
 
-  /// [lieu] devient le lieu courant, gardé pour la prochaine ouverture.
+  /// [lieu] devient le lieu courant, gardé pour la prochaine ouverture. Les
+  /// modifications attendent la fin de la lecture, qui les écraserait.
   Future<void> choisir(Lieu lieu) async {
+    await charger();
     _courant.value = lieu;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
@@ -92,13 +97,18 @@ class ServiceLieu {
 
   bool estEnregistre(Lieu lieu) => _enregistres.value.contains(lieu);
 
+  /// La liste est lue avant d'être modifiée : partir d'une liste pas encore
+  /// lue effacerait les lieux déjà enregistrés.
   Future<void> enregistrer(Lieu lieu) async {
+    await charger();
     if (estEnregistre(lieu)) return;
     await _sauver([..._enregistres.value, lieu]);
   }
 
-  Future<void> retirer(Lieu lieu) =>
-      _sauver(_enregistres.value.where((l) => l != lieu).toList());
+  Future<void> retirer(Lieu lieu) async {
+    await charger();
+    await _sauver(_enregistres.value.where((l) => l != lieu).toList());
+  }
 
   Future<void> _sauver(List<Lieu> lieux) async {
     _enregistres.value = List.unmodifiable(lieux);

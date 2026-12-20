@@ -32,4 +32,18 @@ void main() {
     await prefs.charger();
     expect(prefs.capteur.value, CapteurId.apscNikon);
   });
+
+  test('un choix fait pendant la lecture n\'est pas écrasé', () async {
+    SharedPreferences.setMockInitialValues({
+      ClesPreferences.profondeurChampCapteur: 'micro43',
+    });
+    // Instance déjà chargée, comme dans l'appli : la lecture reprend avant
+    // l'écriture du choix.
+    final lu = await SharedPreferences.getInstance();
+    final lecture = prefs.charger();
+    await prefs.choisirCapteur(CapteurId.smartphone);
+    await lecture;
+    expect(prefs.capteur.value, CapteurId.smartphone);
+    expect(lu.getString(ClesPreferences.profondeurChampCapteur), 'smartphone');
+  });
 }
