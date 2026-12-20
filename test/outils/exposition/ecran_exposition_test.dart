@@ -111,6 +111,34 @@ void main() {
     expect(find.textContaining('Sans filtre → ND8'), findsOneWidget);
   });
 
+  testWidgets('filtre libre en butée : « Aucun » reste choisi', (tester) async {
+    // 30 s, ISO verrouillé : la vitesse ne peut pas compenser le filtre.
+    await ouvrir(tester, prereglage: const Prereglage(vitesse: 51));
+    // Les pastilles du filtre suivent celles du mode : « Libre » est la
+    // dernière.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Libre').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(MessageLimite), findsOneWidget);
+    bool choisie(String nom) => tester
+        .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nom).last)
+        .selected;
+    expect(choisie('Aucun'), isTrue);
+    expect(choisie('Libre'), isFalse);
+  });
+
+  testWidgets('filtre libre : pastille choisie, 1 IL compensé', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Libre').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Libre').last)
+          .selected,
+      isTrue,
+    );
+    expect(find.text('1/60${ins}s'), findsOneWidget);
+  });
+
   testWidgets('préréglage au tiers : pas de 1/3 pour la séance seulement', (
     tester,
   ) async {
