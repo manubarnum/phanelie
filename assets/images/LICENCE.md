@@ -2,7 +2,7 @@
 
 Photos du répertoire Photos de WordPress.org, publiées par leurs auteurs sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
-Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10 et le contre-jour de l'outil 9 sont recadrées en 3:2.
+Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10 et le contre-jour de l'outil 9 sont recadrées en 3:2 ; celles de l'outil 5 sont des extraits carrés de 256 px.
 
 | Usage | Fichier (`photos/`) | Auteur | Page d'origine |
 |---|---|---|---|
@@ -16,6 +16,9 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 | fiche-sport | fiche-sport-wp-948679a7ac.jpg | Pablo Moratinos | https://wordpress.org/photos/photo/948679a7ac/ |
 | outil3-capteurs | outil3-capteurs-wp-5436a15ca3.jpg | Tilak Bahadur Karki | https://wordpress.org/photos/photo/5436a15ca3/ |
 | outil4-neutres | outil4-neutres-wp-7276b2105d.jpg | Rashed Hossain | https://wordpress.org/photos/photo/7276b2105d/ |
+| outil5-ciel | outil5-ciel-wp-4366b22a9a.jpg | CHiSA | https://wordpress.org/photos/photo/4366b22a9a/ |
+| outil5-motifs-1 | outil5-motifs-1-wp-246ae2cd0e.jpg | Indira Rodríguez Guzmán | https://wordpress.org/photos/photo/246ae2cd0e/ |
+| outil5-motifs-2 | outil5-motifs-2-wp-26069de9ae.jpg | Elena Zheng (zleena) | https://wordpress.org/photos/photo/26069de9ae/ |
 | outil10-ciel-clair | outil10-ciel-clair-wp-3496b228c1.jpg | Rashed Hossain | https://wordpress.org/photos/photo/3496b228c1/ |
 | outil7-cadre | outil7-cadre-wp-3036b1e9b2.jpg | CHiSA | https://wordpress.org/photos/photo/3036b1e9b2/ |
 | outil7-lignes | outil7-lignes-wp-7386ada62e.jpg | chrismurillo06 | https://wordpress.org/photos/photo/7386ada62e/ |

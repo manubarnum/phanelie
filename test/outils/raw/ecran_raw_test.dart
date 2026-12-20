@@ -2,10 +2,12 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
+import 'package:phanelie/outils/raw/extraits_raw.dart';
 import 'package:phanelie/outils/raw/traitement_raw.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,9 +18,9 @@ const ins = '\u00A0';
 /// Vues demandées (dans l'ordre) ; calcul direct, sans isolate.
 final List<DemandeVue> demandes = [];
 
-Future<Uint8List> calculer(DemandeVue d) async {
+Future<Uint8List> calculer(DemandeVue d, ImageLineaire scene) async {
   demandes.add(d);
-  return calculerVue(d);
+  return calculerVue(d, scene);
 }
 
 /// Laisse le décodage des pixels se faire (hors du temps simulé).
@@ -42,6 +44,7 @@ Future<void> ouvrir(
     addTearDown(tester.view.reset);
   }
   await tester.runAsync(() async {
+    await chargerScenes();
     await tester.pumpWidget(
       MaterialApp(
         theme: theme ?? themes['jour'],
@@ -143,5 +146,16 @@ void main() {
     expect(demandes.last.cas, CasRawJpeg.ombres);
     expect(demandes.last.correction, 6);
     expect(find.text('Prise sous-exposée de 2${ins}IL'), findsOneWidget);
+  });
+
+  testWidgets('extraits photographiques : crédit de l’extrait choisi', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    expect(find.text(ExtraitRaw.paysage.photo.credit), findsOneWidget);
+    await toucher(tester, find.widgetWithText(ChoiceChip, 'Tissu'));
+    expect(find.text(ExtraitRaw.tissu.photo.credit), findsOneWidget);
+    expect(find.text(ExtraitRaw.paysage.photo.credit), findsNothing);
+    expect(demandes.last.extrait, ExtraitRaw.tissu);
   });
 }

@@ -9,6 +9,7 @@ import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/commun/photo_illustration.dart';
 import 'package:phanelie/fiches/ecran_fiche_sujet.dart';
 import 'package:phanelie/fiches/photos_fiches.dart';
+import 'package:phanelie/outils/raw/extraits_raw.dart';
 
 import '../commun/aide_widgets.dart';
 
@@ -55,12 +56,14 @@ void main() {
   });
 
   test('fichiers : dimensions déclarées, ≤ 1 440 px, sans EXIF, légers', () {
+    // Les extraits de l'outil 5 sont de petits carrés, montrés agrandis.
+    final extraits = {for (final e in ExtraitRaw.values) e.photo};
     for (final p in toutes) {
       final j = lireJpeg(p.chemin);
       expect((j.largeur, j.hauteur), (p.largeur, p.hauteur), reason: p.chemin);
       expect(
         j.largeur > j.hauteur ? j.largeur : j.hauteur,
-        1440,
+        extraits.contains(p) ? coteExtrait : 1440,
         reason: p.chemin,
       );
       expect(j.exif, isFalse, reason: '${p.chemin} contient des EXIF');

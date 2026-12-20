@@ -55,10 +55,9 @@ DemandeVue demandeVue({
   );
 }
 
-/// Calcule les pixels RVBA (côté [coteExtrait]) d'une vue. Fonction de
-/// premier niveau, pour `compute`.
-Uint8List calculerVue(DemandeVue d) {
-  final scene = d.extrait.scene();
+/// Calcule les pixels RVBA (côté [coteExtrait]) d'une vue de [scene],
+/// l'extrait de la demande.
+Uint8List calculerVue(DemandeVue d, ImageLineaire scene) {
   ImageLineaire brut() => dematricer(capterBrut(scene), Dematricage.bilineaire);
   final vue = switch (d.etape) {
     EtapeRaw.photosites => photositesGris(scene, d.tiers),
@@ -90,7 +89,11 @@ Uint8List calculerVue(DemandeVue d) {
 }
 
 /// [calculerVue] dans un isolate.
-Future<Uint8List> calculerEnIsolate(DemandeVue d) => compute(calculerVue, d);
+Future<Uint8List> calculerEnIsolate(DemandeVue d, ImageLineaire scene) =>
+    compute(_calculerVue, (d, scene));
+
+Uint8List _calculerVue((DemandeVue, ImageLineaire) entree) =>
+    calculerVue(entree.$1, entree.$2);
 
 /// Pixels RVBA d'un dégradé des ombres sur [bits] bits (une ligne).
 Uint8List pixelsDegrade(int bits) =>

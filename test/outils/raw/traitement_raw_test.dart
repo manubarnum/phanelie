@@ -1,25 +1,71 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
 import 'package:phanelie/outils/raw/traitement_raw.dart';
 
+/// Erreur de couleur moyenne du dématriçage [m] dans le carré de 32 px
+/// centré sur [centre] : écart à la scène, une fois retiré l'écart de
+/// luminosité commun aux trois canaux.
+double faussesCouleurs(
+  ImageLineaire scene,
+  Dematricage m,
+  (double, double) centre,
+) {
+  final d = dematricer(mosaique(scene), m);
+  final x0 = (centre.$1.round() - 16).clamp(0, coteExtrait - 32);
+  final y0 = (centre.$2.round() - 16).clamp(0, coteExtrait - 32);
+  var somme = 0.0;
+  for (var y = y0; y < y0 + 32; y++) {
+    for (var x = x0; x < x0 + 32; x++) {
+      final i = (y * coteExtrait + x) * 3;
+      final e = [
+        for (var c = 0; c < 3; c++) d.donnees[i + c] - scene.donnees[i + c],
+      ];
+      final moyenne = (e[0] + e[1] + e[2]) / 3;
+      somme += e.map((v) => (v - moyenne).abs()).reduce((a, b) => a + b);
+    }
+  }
+  return somme / (32 * 32 * 3);
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Map<ExtraitRaw, ImageLineaire> scenes;
+  setUpAll(() async => scenes = await chargerScenes());
+
   group('extraits', () {
     for (final e in ExtraitRaw.values) {
-      test('${e.nom} : 256 px, valeurs de 0 à 1 exclu', () {
-        final s = e.scene();
+      test('${e.nom} : 256 px, valeurs de 0 à 0,75', () {
+        final s = scenes[e]!;
         expect(s.largeur, coteExtrait);
         expect(s.hauteur, coteExtrait);
         for (final v in s.donnees) {
-          expect(v, inInclusiveRange(0, 0.96));
+          expect(v, inInclusiveRange(0, expositionExtraits));
         }
         // Bien exposé : aucun photosite saturé.
         expect(partSatureeGris(s, 0), 0);
       });
+
+      test('${e.nom} : fausses couleurs dans la zone de détails', () {
+        final s = scenes[e]!;
+        final voisin = faussesCouleurs(
+          s,
+          Dematricage.plusProcheVoisin,
+          e.zoneDetails,
+        );
+        final bilineaire = faussesCouleurs(
+          s,
+          Dematricage.bilineaire,
+          e.zoneDetails,
+        );
+        expect(bilineaire, greaterThan(0.005));
+        expect(voisin, greaterThan(bilineaire));
+      });
     }
 
     test('paysage : des nuages récupérables en RAW seulement', () {
-      final s = ExtraitRaw.paysage.scene();
+      final s = scenes[ExtraitRaw.paysage]!;
       final jpeg = partEcretee(
         s,
         CasRawJpeg.hautesLumieres,
@@ -31,7 +77,7 @@ void main() {
     });
 
     test('paysage : une zone d’ombre très sombre', () {
-      final s = ExtraitRaw.paysage.scene();
+      final s = scenes[ExtraitRaw.paysage]!;
       final (x, y) = ExtraitRaw.paysage.zoneOmbres!;
       final i = (y.round() * coteExtrait + x.round()) * 3;
       expect(s.donnees[i + 1], lessThan(0.04));
@@ -81,6 +127,7 @@ void main() {
       test('${etape.name} : 256 × 256 pixels RVBA', () {
         final rgba = calculerVue(
           demandeVue(etape: etape, extrait: ExtraitRaw.paysage),
+          scenes[ExtraitRaw.paysage]!,
         );
         expect(rgba.length, coteExtrait * coteExtrait * 4);
       });
@@ -93,6 +140,7 @@ void main() {
           extrait: ExtraitRaw.paysage,
           tiers: 9,
         ),
+        scenes[ExtraitRaw.paysage]!,
       );
       // Haut du ciel : saturé à +3 IL.
       final p0 = 0, p2 = 2 * 4;
