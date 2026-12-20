@@ -62,7 +62,7 @@ const String descriptionParSujet =
 const String questionPortes = 'Par où commencer$_ins?';
 const String jeDebute = 'Je débute';
 const String detailJeDebute =
-    'Un parcours en douze étapes, de la lumière au mode manuel.';
+    'Un parcours en douze étapes, de la lumière au développement.';
 const String jExplore = 'J’explore';
 const String detailJExplore = 'Tous les outils et les fiches, en accès libre.';
 
@@ -72,7 +72,8 @@ const List<String> paragraphesAPropos = [
   'Phanélie aide à comprendre et à maîtriser son appareil photo$_ins: '
       'chaque notion s’explore avec un outil interactif.',
   'Elle est développée bénévolement pour l’association Spiphoto. Elle est '
-      'gratuite, sans publicité et sans compte, et fonctionne hors ligne.',
+      'gratuite, sans publicité et sans compte, et fonctionne hors ligne, '
+      'sauf la recherche de commune.',
   'Son code source est libre (licence MIT).',
 ];
 
@@ -87,9 +88,10 @@ const List<(String, List<String>)> sectionsConfidentialite = [
   (
     'En bref',
     [
-      'Phanélie ne collecte aucune donnée personnelle. Il n’y a ni compte, '
-          'ni publicité, ni mesure d’audience. Vos réglages et votre '
-          'progression restent sur votre téléphone.',
+      'Phanélie ne collecte aucune donnée personnelle, sauf les données de '
+          'diagnostic envoyées par ML Kit (voir «${_ins}Appareil photo$_ins»). '
+          'Il n’y a ni compte, ni publicité, ni mesure d’audience. Vos '
+          'réglages et votre progression restent sur votre téléphone.',
     ],
   ),
   (
@@ -97,7 +99,8 @@ const List<(String, List<String>)> sectionsConfidentialite = [
     [
       'L’appli enregistre seulement vos préférences (pas d’exposition, '
           'format de capteur, thème), vos lieux enregistrés pour l’heure '
-          'dorée et votre progression dans le parcours. Elles sont effacées '
+          'dorée, votre progression dans le parcours et le meilleur score du '
+          'Défi de la balance des blancs. Elles sont effacées '
           'quand vous désinstallez l’appli ou effacez ses données.',
     ],
   ),
@@ -114,7 +117,8 @@ const List<(String, List<String>)> sectionsConfidentialite = [
     [
       'Quand vous cherchez une commune, le nom tapé est envoyé au service '
           'de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui '
-          'renvoie les communes correspondantes. Rien d’autre n’est envoyé.',
+          'renvoie les communes correspondantes. Comme pour toute connexion, '
+          'le service reçoit aussi l’adresse IP du téléphone.',
     ],
   ),
   (
@@ -134,8 +138,11 @@ const List<(String, List<String>)> sectionsConfidentialite = [
     'Autorisations',
     [
       'Position approximative (Heure dorée), appareil photo (Prise de vue) '
-          'et accès à Internet (recherche de commune, modèle ML Kit). '
-          'Chacune peut être refusée$_ins: seul l’outil concerné est limité.',
+          'et accès à Internet (recherche de commune, modèle ML Kit). La '
+          'position et l’appareil photo peuvent être refusés$_ins: seul '
+          'l’outil concerné est limité. L’accès à Internet, accordé à '
+          'l’installation, ne sert qu’à la recherche de commune et au '
+          'modèle ML Kit.',
     ],
   ),
   ('Contact', ['Association Spiphoto$_ins: $adresseContact.']),

@@ -202,6 +202,14 @@ void main() {
       }
     });
 
+    test('confidentialité : adresse IP, Internet non refusable', () {
+      final texte = [
+        for (final (titre, ps) in sectionsConfidentialite) ...[titre, ...ps],
+      ].join(' ');
+      expect(texte, contains('adresse IP'));
+      expect(texte, isNot(contains('Chacune peut être refusée')));
+    });
+
     test('confidentialité : pas de sauvegarde automatique des données', () {
       // Sinon Android copie les préférences sur le Google Drive de
       // l'utilisateur, contrairement à ce que dit la politique.
