@@ -131,6 +131,22 @@ void main() {
     expect(taille.width, closeTo(320 * p.rapport, 0.01));
   });
 
+  testWidgets('largeur nulle (premier layout, animation) : sans exception', (
+    tester,
+  ) async {
+    final p = photosFiches[FicheSujetId.photoDeRue]!.single;
+    await tester.pumpWidget(
+      enveloppe(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 0, child: VuePhotoIllustration(p)),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(Image)).width, 0);
+  });
+
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     petitEcran(tester);
     for (final id in photosFiches.keys) {
