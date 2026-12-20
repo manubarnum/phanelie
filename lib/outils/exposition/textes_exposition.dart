@@ -106,7 +106,7 @@ String libelleFiltreNd(int tiers) {
   for (final f in FiltreNd.values) {
     if (f.tiers == tiers) return f.name.toUpperCase();
   }
-  return 'ND ${quantiteIL(tiers)}';
+  return 'ND$espaceInsecable${quantiteIL(tiers)}';
 }
 
 /// Nom d'une pastille du filtre ND.
