@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
+import 'package:phanelie/outils/balance_blancs/photo_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/preferences_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/visuels_balance_blancs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -202,22 +203,31 @@ void main() {
 
   group('Pipette', () {
     Future<void> toucherPhoto(WidgetTester tester, double x, double y) async {
-      final zone = tester.getRect(find.byType(PhotoBalance));
+      final zone = tester.getRect(
+        find.descendant(
+          of: find.byType(PhotoBalance),
+          matching: find.byType(AspectRatio),
+        ),
+      );
       await tester.tapAt(
         Offset(zone.left + zone.width * x, zone.top + zone.height * y),
       );
+      // La photo, décodée hors de l'horloge du test, arrive au tour suivant.
+      await tester.runAsync(() async {});
       await tester.pumpAndSettle();
     }
 
-    testWidgets('gris moyen : neutralisé, lumière estimée', (tester) async {
+    testWidgets('mur blanc : neutralisé, lumière estimée', (tester) async {
       await ouvrir(
         tester,
         prereglage: const Prereglage(
           modeBalanceBlancs: ModeBalanceBlancs.pipette,
         ),
       );
+      await tester.runAsync(chargerPhotoBalanceBlancs);
       expect(find.textContaining('Touchez une zone'), findsOneWidget);
-      await toucherPhoto(tester, 0.39, 0.42);
+      expect(find.text(photoBalanceBlancs.credit), findsOneWidget);
+      await toucherPhoto(tester, 0.2, 0.75);
       expect(
         find.textContaining('Lumière estimée$ins: environ'),
         findsOneWidget,
@@ -236,8 +246,9 @@ void main() {
           modeBalanceBlancs: ModeBalanceBlancs.pipette,
         ),
       );
-      await toucherPhoto(tester, 0.39, 0.42);
-      await toucherPhoto(tester, 0.58, 0.6); // tomate
+      await tester.runAsync(chargerPhotoBalanceBlancs);
+      await toucherPhoto(tester, 0.2, 0.75);
+      await toucherPhoto(tester, 0.53, 0.82); // gazon
       expect(find.textContaining('Lumière estimée'), findsNothing);
       expect(find.textContaining('trop colorée'), findsOneWidget);
     });
@@ -249,7 +260,8 @@ void main() {
           modeBalanceBlancs: ModeBalanceBlancs.pipette,
         ),
       );
-      await toucherPhoto(tester, 0.39, 0.42);
+      await tester.runAsync(chargerPhotoBalanceBlancs);
+      await toucherPhoto(tester, 0.2, 0.75);
       await toucher(tester, pastille('À l’ombre'));
       expect(find.textContaining('Lumière estimée'), findsNothing);
       final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));

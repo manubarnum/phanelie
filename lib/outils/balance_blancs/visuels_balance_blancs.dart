@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/balance_blancs.dart';
 import '../../theme/theme.dart';
-import 'mire_reference.dart';
+import 'photo_balance_blancs.dart';
 
 /// Icône d'un préréglage, comme sur un boîtier.
 IconData iconeLumiere(PrereglageLumiere p) => switch (p) {
@@ -15,36 +15,11 @@ IconData iconeLumiere(PrereglageLumiere p) => switch (p) {
   PrereglageLumiere.ombre => Icons.wb_shade,
 };
 
-/// Dessin de la mire, sous les multiplicateurs [dominante].
-class PeintreMire extends CustomPainter {
-  PeintreMire({this.dominante = (r: 1, g: 1, b: 1)});
-
-  final Rvb dominante;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (final z in zonesMire) {
-      final c = couleurAvecDominante(z.couleur, dominante);
-      canvas.drawRect(
-        Rect.fromLTWH(
-          z.gauche * size.width,
-          z.haut * size.height,
-          z.largeur * size.width,
-          z.hauteur * size.height,
-        ),
-        Paint()..color = Color.from(alpha: 1, red: c.r, green: c.g, blue: c.b),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(PeintreMire ancien) => ancien.dominante != dominante;
-}
-
-/// La mire vue à travers les multiplicateurs [correction] (matrice
+/// La photo vue à travers les multiplicateurs [correction] (matrice
 /// d'affichage), avec la dominante [dominante] déjà dans l'image. Appui
 /// long : la photo sans [correction], annoncée par [badge]. Un toucher
-/// renvoie le point (de 0 à 1) à [onToucher] ; [point] est marqué.
+/// renvoie le point (de 0 à 1) à [onToucher] ; [point] est marqué. Le
+/// crédit de la photo suit l'image.
 class PhotoBalance extends StatefulWidget {
   const PhotoBalance({
     super.key,
@@ -75,13 +50,13 @@ class _PhotoBalanceState extends State<PhotoBalance> {
   @override
   Widget build(BuildContext context) {
     final neutre = (r: 1.0, g: 1.0, b: 1.0);
-    return Semantics(
+    final image = Semantics(
       image: true,
-      label: widget.semantique,
+      label: '${widget.semantique}\n${photoBalanceBlancs.description}',
       child: ClipRRect(
         borderRadius: BorderRadius.circular(rayonCarte),
         child: AspectRatio(
-          aspectRatio: rapportMire,
+          aspectRatio: photoBalanceBlancs.rapport,
           child: LayoutBuilder(
             builder: (context, contraintes) {
               final taille = contraintes.biggest;
@@ -104,8 +79,14 @@ class _PhotoBalanceState extends State<PhotoBalance> {
                       colorFilter: ColorFilter.matrix(
                         matriceAffichage(_avant ? neutre : widget.correction),
                       ),
-                      child: CustomPaint(
-                        painter: PeintreMire(dominante: widget.dominante),
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.matrix(
+                          matriceAffichage(widget.dominante),
+                        ),
+                        child: Image.asset(
+                          photoBalanceBlancs.chemin,
+                          fit: BoxFit.fill,
+                        ),
                       ),
                     ),
                     if (widget.point case final p?)
@@ -139,6 +120,14 @@ class _PhotoBalanceState extends State<PhotoBalance> {
           ),
         ),
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        image,
+        const SizedBox(height: espace4),
+        Text(photoBalanceBlancs.credit, style: context.styles.legende),
+      ],
     );
   }
 }

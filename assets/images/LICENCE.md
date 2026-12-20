@@ -2,7 +2,7 @@
 
 Photos du répertoire Photos de WordPress.org, publiées par leurs auteurs sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
-Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3 et 10 et le contre-jour de l'outil 9 sont recadrées en 3:2.
+Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10 et le contre-jour de l'outil 9 sont recadrées en 3:2.
 
 | Usage | Fichier (`photos/`) | Auteur | Page d'origine |
 |---|---|---|---|
@@ -15,6 +15,7 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 | fiche-rue | fiche-rue-wp-77668d4732.jpg | Michelle Frechette | https://wordpress.org/photos/photo/77668d4732/ |
 | fiche-sport | fiche-sport-wp-948679a7ac.jpg | Pablo Moratinos | https://wordpress.org/photos/photo/948679a7ac/ |
 | outil3-capteurs | outil3-capteurs-wp-5436a15ca3.jpg | Tilak Bahadur Karki | https://wordpress.org/photos/photo/5436a15ca3/ |
+| outil4-neutres | outil4-neutres-wp-7276b2105d.jpg | Rashed Hossain | https://wordpress.org/photos/photo/7276b2105d/ |
 | outil10-ciel-clair | outil10-ciel-clair-wp-3496b228c1.jpg | Rashed Hossain | https://wordpress.org/photos/photo/3496b228c1/ |
 | outil7-cadre | outil7-cadre-wp-3036b1e9b2.jpg | CHiSA | https://wordpress.org/photos/photo/3036b1e9b2/ |
 | outil7-lignes | outil7-lignes-wp-7386ada62e.jpg | chrismurillo06 | https://wordpress.org/photos/photo/7386ada62e/ |
