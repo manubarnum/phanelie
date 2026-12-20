@@ -6,6 +6,10 @@ import 'package:phanelie/outils/prise_de_vue/textes_prise_de_vue.dart';
 const ins = '\u00A0';
 const fine = '\u202F';
 const moins = '\u2212';
+const traineesVives =
+    'Une vraie pose longue garde des traînées de lumière plus vives '
+    '(phares, lampadaires)$ins: les images du viseur écrêtent les lumières '
+    'fortes.';
 
 ParametresSimulation parametres({
   int ecart = 0,
@@ -116,8 +120,31 @@ void main() {
         reel: reel,
         choisie: choisie,
         images: 16,
+      ),
+      [
+        'Pose longue simulée sur 0,5${ins}s au plus (16 images du viseur).',
+        traineesVives,
+      ],
+    );
+    // Pose longue simulée sans plafond : seule la remarque des traînées.
+    expect(
+      remarquesSimulation(
+        parametres(images: 8),
+        reel: reel,
+        choisie: choisie,
+        images: 8,
       ).single,
-      'Pose longue simulée sur 0,5${ins}s au plus (16 images du viseur).',
+      traineesVives,
+    );
+    // Pas de pose longue : pas de remarque sur les traînées.
+    expect(
+      remarquesSimulation(
+        parametres(images: 1),
+        reel: reel,
+        choisie: choisie,
+        images: 1,
+      ),
+      isEmpty,
     );
   });
 
