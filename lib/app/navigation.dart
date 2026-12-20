@@ -5,6 +5,7 @@ import '../calcul/prereglage.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/composition/ecran_composition.dart';
+import '../outils/developpement/ecran_developpement.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
 import '../outils/prise_de_vue/ecran_prise_de_vue.dart';
@@ -25,13 +26,14 @@ Widget? ecranOutil(OutilId outil, {Prereglage? prereglage}) => switch (outil) {
     vitesse: prereglage?.vitesse,
   ),
   OutilId.composition => const EcranComposition(),
-  OutilId.developpement || OutilId.retouche => null,
+  OutilId.developpement => const EcranDeveloppement(),
+  OutilId.retouche => null,
 };
 
 /// Vrai si l'outil peut être ouvert.
 bool outilDisponible(OutilId outil) => !_outilsAVenir.contains(outil);
 
-const Set<OutilId> _outilsAVenir = {OutilId.developpement, OutilId.retouche};
+const Set<OutilId> _outilsAVenir = {OutilId.retouche};
 
 /// Ouvre l'outil [outil] par-dessus l'écran courant ; sans effet si l'outil
 /// n'est pas encore disponible.

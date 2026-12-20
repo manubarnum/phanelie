@@ -1,0 +1,740 @@
+import 'dart:async';
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../../app/navigation.dart';
+import '../../calcul/composition.dart';
+import '../../calcul/developpement.dart';
+import '../../calcul/identifiants.dart';
+import '../../commun/avant_apres.dart';
+import '../../commun/barre_outil.dart';
+import '../../commun/curseur_gradue.dart';
+import '../../commun/disposition_outil.dart';
+import '../../commun/format_nombres.dart';
+import '../../commun/vue_histogramme.dart';
+import '../../fiches/donnees_fiches.dart';
+import '../../fiches/ecran_liste_fiches.dart';
+import '../../theme/theme.dart';
+import '../composition/textes_composition.dart' show libelleFormat;
+import '../exposition/textes_exposition.dart' show ecartIL;
+import 'editeur_courbe.dart';
+import 'images_substitution.dart';
+import 'textes_developpement.dart';
+import 'traitement_developpement.dart';
+
+/// Nombre de pages : les 8 étapes de la chaîne, puis le développement libre.
+final int nombrePages = EtapeDeveloppement.values.length + 1;
+
+/// Outil 9, Développer un RAW : 8 pages dans l'ordre de la chaîne, chacune
+/// avec avant / après et histogramme, puis le développement libre.
+class EcranDeveloppement extends StatefulWidget {
+  const EcranDeveloppement({super.key, this.calculer});
+
+  /// Calcul d'une image développée (remplacé dans les tests) ; par défaut
+  /// dans un isolate.
+  final Future<ResultatDeveloppement> Function(DemandeDeveloppement)? calculer;
+
+  @override
+  State<EcranDeveloppement> createState() => _EcranDeveloppementState();
+}
+
+class _EcranDeveloppementState extends State<EcranDeveloppement> {
+  int _page = 0;
+  ReglagesDeveloppement _reglages = ReglagesDeveloppement.neutres;
+  bool _jpeg = false;
+
+  // Recadrage : format (null = image entière) et taille du cadre.
+  FormatCadre? _format;
+  double _taille = 1;
+
+  BandeTeinte _bande = BandeTeinte.rouge;
+
+  ui.Image? _avant, _apres;
+  Histogramme? _histogramme;
+  bool _enCours = false, _aRefaire = false, _calculGrand = false;
+
+  Future<ResultatDeveloppement> Function(DemandeDeveloppement) get _calculer =>
+      widget.calculer ?? developperEnIsolate;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialiser();
+  }
+
+  Future<void> _initialiser() async {
+    final r = await _calculer(
+      const DemandeDeveloppement(reglages: ReglagesDeveloppement.neutres),
+    );
+    final im = await _versImage(r);
+    if (!mounted) return im.dispose();
+    setState(() {
+      _avant = im;
+      _apres ??= im.clone();
+      _histogramme ??= r.histogramme;
+    });
+  }
+
+  @override
+  void dispose() {
+    _avant?.dispose();
+    _apres?.dispose();
+    super.dispose();
+  }
+
+  static Future<ui.Image> _versImage(ResultatDeveloppement r) {
+    final fini = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      r.rgba,
+      r.largeur,
+      r.hauteur,
+      ui.PixelFormat.rgba8888,
+      fini.complete,
+    );
+    return fini.future;
+  }
+
+  /// Un seul calcul à la fois ; s'il y a eu des changements pendant le
+  /// calcul, on recommence avec les derniers réglages.
+  Future<void> _developper() async {
+    if (_enCours) {
+      _aRefaire = true;
+      return;
+    }
+    _enCours = true;
+    do {
+      _aRefaire = false;
+      final r = await _calculer(
+        DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg),
+      );
+      final im = await _versImage(r);
+      if (!mounted) {
+        im.dispose();
+        return;
+      }
+      final ancienne = _apres;
+      setState(() {
+        _apres = im;
+        _histogramme = r.histogramme;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => ancienne?.dispose());
+    } while (_aRefaire);
+    _enCours = false;
+  }
+
+  void _regler(ReglagesDeveloppement r) {
+    setState(() => _reglages = r);
+    _developper();
+  }
+
+  void _reinitialiser() {
+    setState(() {
+      _reglages = ReglagesDeveloppement.neutres;
+      _jpeg = false;
+      _format = null;
+      _taille = 1;
+    });
+    _developper();
+  }
+
+  void _cadrer({FormatCadre? format, bool entiere = false, double? taille}) {
+    setState(() {
+      if (entiere) {
+        _format = null;
+      } else if (format != null) {
+        _format = format;
+      }
+      _taille = taille ?? _taille;
+    });
+    final f = _format;
+    if (f == null) {
+      _regler(_reglages.copieAvec(sansCadre: true));
+      return;
+    }
+    const l = largeurApercu * 1.0, h = hauteurApercu * 1.0;
+    final w = l * _taille;
+    final px = contraindreCadre(
+      Rectangle(l / 2 - w / 2, h / 2 - w / f.rapport / 2, w, w / f.rapport),
+      const Rectangle(0, 0, l, h),
+      f,
+    );
+    _regler(
+      _reglages.copieAvec(
+        cadre: Rectangle(
+          px.left / l,
+          px.top / h,
+          min(px.width / l, 1 - px.left / l),
+          min(px.height / h, 1 - px.top / h),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _voirEnGrand() async {
+    setState(() => _calculGrand = true);
+    final r = await _calculer(
+      DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg, grande: true),
+    );
+    final im = await _versImage(r);
+    if (!mounted) return im.dispose();
+    setState(() => _calculGrand = false);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: const Text('En grand')),
+          body: InteractiveViewer(
+            maxScale: 6,
+            child: Center(child: RawImage(image: im)),
+          ),
+        ),
+      ),
+    );
+    im.dispose();
+  }
+
+  Future<void> _ouvrirFicheArchitecture() async {
+    final fiches = await chargerFiches();
+    if (!mounted) return;
+    final f = fiches.firstWhere((f) => f.id == FicheSujetId.architecture);
+    await ouvrirFiche(context, f, fiches);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = outils.firstWhere((o) => o.id == OutilId.developpement).nom;
+    final libre = _page == EtapeDeveloppement.values.length;
+    final etape = libre ? null : EtapeDeveloppement.values[_page];
+    return Scaffold(
+      appBar: barreOutil(
+        context,
+        titre: nom,
+        aideReinitialiser: 'Réinitialiser tous les réglages',
+        onReinitialiser: _reinitialiser,
+      ),
+      body: DispositionOutil(
+        gauche: [_vueImage(), _vueHistogramme()],
+        droite: [
+          _entete(etape),
+          if (etape != null)
+            ..._controles(etape)
+          else
+            for (final e in EtapeDeveloppement.values) ...[
+              _SousTitre(titreEtape(e)),
+              ..._controles(e),
+            ],
+          if (libre) _boutonGrand(),
+          _navigation(),
+        ],
+      ),
+    );
+  }
+
+  Widget _vueImage() {
+    final avant = _avant, apres = _apres;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: espace16),
+      child: avant == null || apres == null
+          ? const AspectRatio(
+              aspectRatio: 3 / 2,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : AvantApres(
+              description:
+                  'à gauche la photo d’origine, à droite la photo '
+                  'développée.',
+              avant: RawImage(image: avant, fit: BoxFit.contain),
+              apres: RawImage(image: apres, fit: BoxFit.contain),
+            ),
+    );
+  }
+
+  Widget _vueHistogramme() {
+    final h = _histogramme;
+    if (h == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, espace12, espace16, 0),
+      child: VueHistogramme(h),
+    );
+  }
+
+  Widget _entete(EtapeDeveloppement? etape) {
+    final s = context.styles;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, espace16, espace16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (etape != null) Text(reperePage(_page), style: s.legende),
+          Semantics(
+            header: true,
+            child: Text(
+              etape == null ? titreLibre : titreEtape(etape),
+              style: s.sousTitre,
+            ),
+          ),
+          const SizedBox(height: espace8),
+          Text(
+            etape == null ? explicationLibre : explicationEtape(etape),
+            style: s.corps,
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _controles(EtapeDeveloppement e) {
+    final r = _reglages;
+    return switch (e) {
+      EtapeDeveloppement.recadrage => [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: espace16),
+          child: Wrap(
+            spacing: espace8,
+            children: [
+              ChoiceChip(
+                label: const Text('Image entière'),
+                selected: _format == null,
+                onSelected: (_) => _cadrer(entiere: true),
+              ),
+              for (final f in FormatCadre.values)
+                ChoiceChip(
+                  label: Text(libelleFormat(f)),
+                  tooltip: 'Format ${libelleFormat(f)}',
+                  selected: _format == f,
+                  onSelected: (_) => _cadrer(format: f),
+                ),
+            ],
+          ),
+        ),
+        if (_format != null)
+          _Curseur(
+            nom: 'Taille du cadre',
+            valeur: libellePourcent(_taille),
+            value: _taille,
+            min: 0.4,
+            max: 1,
+            divisions: 12,
+            onChanged: (v) => _cadrer(taille: v),
+          ),
+        _Curseur(
+          nom: 'Redresser',
+          valeur: libelleAngle(r.angleDeg),
+          value: r.angleDeg,
+          min: -10,
+          max: 10,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(angleDeg: v)),
+        ),
+        _Lien(
+          'La perspective$espaceInsecable: fiche Architecture',
+          _ouvrirFicheArchitecture,
+        ),
+      ],
+      EtapeDeveloppement.correctionsObjectif => [
+        _Curseur(
+          nom: 'Vignetage',
+          valeur: valeurSignee(r.vignetage),
+          value: r.vignetage,
+          min: -1,
+          max: 1,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(vignetage: v)),
+        ),
+        _Curseur(
+          nom: 'Distorsion',
+          valeur: valeurSignee(r.distorsion),
+          value: r.distorsion,
+          min: -0.3,
+          max: 0.3,
+          divisions: 30,
+          onChanged: (v) => _regler(r.copieAvec(distorsion: v)),
+        ),
+      ],
+      EtapeDeveloppement.balanceBlancs => [
+        _Curseur(
+          nom: 'Température',
+          valeur: libelleKelvins(r.temperatureK),
+          // Le curseur avance en mireds : 1 000 000 / K.
+          value: _versCurseurK(r.temperatureK),
+          min: _versCurseurK(1900),
+          max: _versCurseurK(10000),
+          onChanged: (v) =>
+              _regler(r.copieAvec(temperatureK: _depuisCurseurK(v))),
+        ),
+        _Curseur(
+          nom: 'Teinte (vert ↔ magenta)',
+          valeur: valeurSignee(r.teinte),
+          value: r.teinte,
+          min: -1,
+          max: 1,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(teinte: v)),
+        ),
+        _LienOutil(OutilId.balanceBlancs),
+      ],
+      EtapeDeveloppement.exposition => [
+        CurseurGradue(
+          nom: 'Exposition',
+          valeur: ecartIL(r.expositionTiers),
+          index: r.expositionTiers + 6,
+          indexMax: 12,
+          aideMoins: 'Moins de lumière',
+          aidePlus: 'Plus de lumière',
+          onMoins: r.expositionTiers > -6
+              ? () =>
+                    _regler(r.copieAvec(expositionTiers: r.expositionTiers - 1))
+              : null,
+          onPlus: r.expositionTiers < 6
+              ? () =>
+                    _regler(r.copieAvec(expositionTiers: r.expositionTiers + 1))
+              : null,
+          onIndex: (i) {
+            if (i - 6 != r.expositionTiers) {
+              _regler(r.copieAvec(expositionTiers: i - 6));
+            }
+          },
+        ),
+        SwitchListTile(
+          title: Text(libelleJpeg, style: context.styles.corps),
+          subtitle: _jpeg
+              ? Text(detailJpeg, style: context.styles.legende)
+              : null,
+          value: _jpeg,
+          onChanged: (v) {
+            setState(() => _jpeg = v);
+            _developper();
+          },
+        ),
+        _LienOutil(OutilId.raw),
+      ],
+      EtapeDeveloppement.hautesLumieresOmbres => [
+        _Curseur(
+          nom: 'Hautes lumières',
+          valeur: valeurSignee(r.hautesLumieres),
+          value: r.hautesLumieres,
+          min: -1,
+          max: 1,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(hautesLumieres: v)),
+        ),
+        _Curseur(
+          nom: 'Ombres',
+          valeur: valeurSignee(r.ombres),
+          value: r.ombres,
+          min: -1,
+          max: 1,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(ombres: v)),
+        ),
+      ],
+      EtapeDeveloppement.tonalites => [
+        _Curseur(
+          nom: 'Point noir',
+          valeur: formaterDecimal(r.noir, decimales: 2),
+          value: r.noir,
+          min: 0,
+          max: 0.4,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(noir: v)),
+        ),
+        _Curseur(
+          nom: 'Point blanc',
+          valeur: formaterDecimal(r.blanc, decimales: 2),
+          value: r.blanc,
+          min: 0.6,
+          max: 1,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(blanc: v)),
+        ),
+        _Curseur(
+          nom: 'Contraste',
+          valeur: valeurSignee(r.contraste),
+          value: r.contraste,
+          min: -1,
+          max: 1,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(contraste: v)),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(espace16),
+          child: EditeurCourbe(
+            points: r.courbe,
+            onChanged: (pts) => _regler(_reglages.copieAvec(courbe: pts)),
+          ),
+        ),
+      ],
+      EtapeDeveloppement.couleurs => [
+        _Curseur(
+          nom: 'Saturation',
+          valeur: libellePourcent(r.saturation),
+          value: r.saturation,
+          min: 0,
+          max: 2,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(saturation: v)),
+        ),
+        _Curseur(
+          nom: 'Vibrance',
+          valeur: valeurSignee(r.vibrance),
+          value: r.vibrance,
+          min: -1,
+          max: 1,
+          divisions: 40,
+          onChanged: (v) => _regler(r.copieAvec(vibrance: v)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
+          child: Wrap(
+            spacing: espace8,
+            children: [
+              for (final b in BandeTeinte.values)
+                ChoiceChip(
+                  label: Text(nomBande(b)),
+                  selected: b == _bande,
+                  onSelected: (_) => setState(() => _bande = b),
+                ),
+            ],
+          ),
+        ),
+        ..._curseursTsl(r),
+      ],
+      EtapeDeveloppement.netteteEtBruit => [
+        _Curseur(
+          nom: 'Réduction du bruit',
+          valeur: libellePourcent(r.bruit),
+          value: r.bruit,
+          min: 0,
+          max: 1,
+          divisions: 20,
+          onChanged: (v) => _regler(r.copieAvec(bruit: v)),
+        ),
+        _Curseur(
+          nom: 'Netteté',
+          valeur: libellePourcent(r.nettete),
+          value: r.nettete,
+          min: 0,
+          max: 1,
+          divisions: 20,
+          onChanged: (v) => _regler(r.copieAvec(nettete: v)),
+        ),
+        _LienOutil(OutilId.exposition),
+      ],
+    };
+  }
+
+  List<Widget> _curseursTsl(ReglagesDeveloppement r) {
+    final t = r.tsl[_bande] ?? const ReglageTsl();
+    void changer(ReglageTsl n) =>
+        _regler(r.copieAvec(tsl: {...r.tsl, _bande: n}));
+    final bande = nomBande(_bande);
+    return [
+      _Curseur(
+        nom: '$bande$espaceInsecable: teinte',
+        valeur: valeurSignee(t.teinte),
+        value: t.teinte,
+        min: -1,
+        max: 1,
+        divisions: 40,
+        onChanged: (v) => changer(
+          ReglageTsl(
+            teinte: v,
+            saturation: t.saturation,
+            luminance: t.luminance,
+          ),
+        ),
+      ),
+      _Curseur(
+        nom: '$bande$espaceInsecable: saturation',
+        valeur: valeurSignee(t.saturation),
+        value: t.saturation,
+        min: -1,
+        max: 1,
+        divisions: 40,
+        onChanged: (v) => changer(
+          ReglageTsl(teinte: t.teinte, saturation: v, luminance: t.luminance),
+        ),
+      ),
+      _Curseur(
+        nom: '$bande$espaceInsecable: luminance',
+        valeur: valeurSignee(t.luminance),
+        value: t.luminance,
+        min: -1,
+        max: 1,
+        divisions: 40,
+        onChanged: (v) => changer(
+          ReglageTsl(teinte: t.teinte, saturation: t.saturation, luminance: v),
+        ),
+      ),
+    ];
+  }
+
+  Widget _boutonGrand() => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace16, espace16, 0),
+    child: OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+      ),
+      onPressed: _calculGrand ? null : _voirEnGrand,
+      icon: _calculGrand
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.zoom_out_map),
+      label: const Text('Voir en grand'),
+    ),
+  );
+
+  Widget _navigation() => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace24, espace16, 0),
+    // Les deux boutons passent l'un sous l'autre si le texte est très grand.
+    child: OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      overflowAlignment: OverflowBarAlignment.end,
+      overflowSpacing: espace8,
+      children: [
+        if (_page > 0)
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+            ),
+            onPressed: () => setState(() => _page--),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Précédent'),
+          ),
+        if (_page < nombrePages - 1)
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+            ),
+            onPressed: () => setState(() => _page++),
+            icon: const Icon(Icons.arrow_forward),
+            label: const Text('Suivant'),
+          ),
+      ],
+    ),
+  );
+}
+
+// Température : le curseur avance en mireds (1 000 000 / K), plus régulier
+// à l'œil que les kelvins ; valeur croissante avec les kelvins.
+const double _mMax = 1e6 / 1900, _mMin = 1e6 / 10000;
+double _versCurseurK(double k) => _mMax + _mMin - 1e6 / k;
+double _depuisCurseurK(double v) =>
+    (1e6 / (_mMax + _mMin - v) / 50).round() * 50.0;
+
+class _SousTitre extends StatelessWidget {
+  const _SousTitre(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace24, espace16, 0),
+    child: Semantics(
+      header: true,
+      child: Text(
+        texte,
+        style: context.styles.corps.copyWith(fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+}
+
+/// Curseur continu : nom, valeur en Mono, piste Material.
+class _Curseur extends StatelessWidget {
+  const _Curseur({
+    required this.nom,
+    required this.valeur,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+    this.divisions,
+  });
+
+  final String nom, valeur;
+  final double value, min, max;
+  final int? divisions;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, espace12, espace16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            // La valeur passe sous le nom si le texte est très grand.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: espace8,
+              children: [
+                Text(nom, style: s.corps),
+                Text(valeur, style: s.valeurReglage),
+              ],
+            ),
+          ),
+          Semantics(
+            label: nom,
+            child: Slider(
+              value: value.clamp(min, max),
+              min: min,
+              max: max,
+              divisions: divisions,
+              semanticFormatterCallback: (_) => valeur,
+              onChanged: onChanged,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Lien extends StatelessWidget {
+  const _Lien(this.texte, this.onPressed);
+
+  final String texte;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      // Libellé qui passe à la ligne si le texte est très grand.
+      child: TextButton(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+        ),
+        onPressed: onPressed,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.arrow_forward),
+            const SizedBox(width: espace8),
+            Flexible(child: Text(texte)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _LienOutil extends StatelessWidget {
+  const _LienOutil(this.outil);
+
+  final OutilId outil;
+
+  @override
+  Widget build(BuildContext context) => _Lien(
+    'Voir l’outil ${outils.firstWhere((o) => o.id == outil).nom}',
+    () => ouvrirOutil(context, outil),
+  );
+}

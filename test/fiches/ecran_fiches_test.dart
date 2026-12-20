@@ -240,7 +240,7 @@ void main() {
     );
 
     test('outils à venir : aucun écran', () {
-      for (final o in [OutilId.developpement, OutilId.retouche]) {
+      for (final o in [OutilId.retouche]) {
         expect(outilDisponible(o), isFalse);
         expect(ecranOutil(o), isNull);
       }

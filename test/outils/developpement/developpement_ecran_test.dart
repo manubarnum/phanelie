@@ -1,0 +1,293 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/developpement.dart';
+import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/commun/vue_histogramme.dart';
+import 'package:phanelie/outils/developpement/ecran_developpement.dart';
+import 'package:phanelie/outils/developpement/editeur_courbe.dart';
+import 'package:phanelie/outils/developpement/images_substitution.dart';
+import 'package:phanelie/outils/developpement/textes_developpement.dart';
+import 'package:phanelie/outils/developpement/traitement_developpement.dart';
+
+import '../../commun/aide_widgets.dart';
+
+const ins = espaceInsecable;
+
+final List<DemandeDeveloppement> demandes = [];
+
+Future<ResultatDeveloppement> calculer(DemandeDeveloppement d) async {
+  demandes.add(d);
+  return calculerDeveloppement(d);
+}
+
+/// Laisse les calculs et le décodage se faire (hors du temps simulé).
+Future<void> attendre(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  }
+}
+
+Future<void> ouvrir(
+  WidgetTester tester, {
+  ThemeData? theme,
+  Size taille = const Size(800, 3000),
+  double echelle = 1,
+}) async {
+  tester.view
+    ..physicalSize = taille
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.runAsync(() async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme ?? themes['jour'],
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(echelle)),
+            child: const EcranDeveloppement(calculer: calculer),
+          ),
+        ),
+      ),
+    );
+  });
+  await attendre(tester);
+}
+
+/// Fait défiler dans la marge (l'éditeur de courbe garde ses gestes)
+/// jusqu'à ce que [f] soit construit.
+Future<void> voir(WidgetTester tester, Finder f) async {
+  for (var i = 0; i < 80 && f.evaluate().isEmpty; i++) {
+    await tester.dragFrom(const Offset(4, 300), const Offset(0, -250));
+    await tester.pump();
+  }
+}
+
+Future<void> toucher(WidgetTester tester, Finder f) async {
+  await voir(tester, f);
+  await tester.ensureVisible(f);
+  await tester.pump();
+  await tester.tap(f);
+  await attendre(tester);
+}
+
+void main() {
+  setUp(demandes.clear);
+
+  group('Image de substitution et traitement', () {
+    test('« RAW » avec marge au-dessus du blanc, sans dépasser 2', () {
+      final im = imageSubstitutionDeveloppement();
+      expect(im.largeur, largeurApercu);
+      expect(im.hauteur, hauteurApercu);
+      final maxi = im.donnees.reduce(max);
+      expect(maxi, greaterThan(1.2));
+      expect(maxi, lessThanOrEqualTo(blancRaw));
+    });
+
+    test('ciel brûlé au départ, retrouvé à −2 IL sur le RAW seulement', () {
+      int brules(DemandeDeveloppement d) =>
+          calculerDeveloppement(d).histogramme.luminance.last;
+      const neutres = ReglagesDeveloppement.neutres;
+      final total = largeurApercu * hauteurApercu;
+      expect(
+        brules(const DemandeDeveloppement(reglages: neutres)) / total,
+        greaterThan(seuilEcretage),
+      );
+      const moins2 = ReglagesDeveloppement(expositionTiers: -6);
+      expect(brules(const DemandeDeveloppement(reglages: moins2)), 0);
+      // Le JPEG a écrêté : à −2 IL, son ciel est un aplat gris uniforme.
+      final jpeg = calculerDeveloppement(
+        const DemandeDeveloppement(reglages: moins2, jpeg: true),
+      ).histogramme.luminance;
+      final raw = calculerDeveloppement(
+        const DemandeDeveloppement(reglages: moins2),
+      ).histogramme.luminance;
+      expect(jpeg.reduce(max), greaterThan(raw.reduce(max)));
+    });
+
+    test('RVBA aux dimensions du résultat (recadrage compris)', () {
+      final r = calculerDeveloppement(
+        DemandeDeveloppement(
+          reglages: ReglagesDeveloppement(
+            cadre: const Rectangle(0.25, 0.25, 0.5, 0.5),
+          ),
+        ),
+      );
+      expect(r.largeur, lessThan(largeurApercu));
+      expect(r.rgba.length, r.largeur * r.hauteur * 4);
+    });
+  });
+
+  group('Textes', () {
+    test('valeurs et repères', () {
+      expect(valeurSignee(0.5), '+0,5');
+      expect(valeurSignee(-0.25), '−0,25');
+      expect(valeurSignee(0), '0');
+      expect(libelleKelvins(5500), '5${espaceFine}500${ins}K');
+      expect(libelleAngle(-2.5), '−2,5°');
+      expect(libellePourcent(0.8), '80$ins%');
+      expect(reperePage(0), 'Étape 1 sur 8');
+      expect(reperePage(8), titreLibre);
+    });
+  });
+
+  group('VueHistogramme', () {
+    testWidgets('repères d’écrêtage avec libellé', (tester) async {
+      final classes = List<int>.filled(256, 10)
+        ..[0] = 100
+        ..[255] = 100;
+      await tester.pumpWidget(
+        enveloppe(
+          VueHistogramme(Histogramme(classes, classes, classes, classes)),
+        ),
+      );
+      expect(find.text('Ombres bouchées'), findsOneWidget);
+      expect(find.text('Hautes lumières écrêtées'), findsOneWidget);
+      final net = List<int>.filled(256, 10);
+      await tester.pumpWidget(
+        enveloppe(VueHistogramme(Histogramme(net, net, net, net))),
+      );
+      expect(find.text('Ombres bouchées'), findsNothing);
+      expect(find.text('Hautes lumières écrêtées'), findsNothing);
+    });
+  });
+
+  group('EditeurCourbe', () {
+    Future<List<Point<double>>> monter(
+      WidgetTester tester,
+      List<Point<double>> depart,
+    ) async {
+      var points = depart;
+      await tester.pumpWidget(
+        enveloppe(
+          StatefulBuilder(
+            builder: (context, setState) => EditeurCourbe(
+              points: points,
+              onChanged: (p) => setState(() => points = p),
+            ),
+          ),
+        ),
+      );
+      return points;
+    }
+
+    testWidgets('toucher ajoute un point, les boutons remplacent la courbe', (
+      tester,
+    ) async {
+      List<Point<double>>? recu;
+      await tester.pumpWidget(
+        enveloppe(
+          EditeurCourbe(points: courbeIdentite, onChanged: (p) => recu = p),
+        ),
+      );
+      final zone = find.byType(CustomPaint).last;
+      final r = tester.getRect(
+        find.descendant(
+          of: find.byType(EditeurCourbe),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      await tester.tapAt(r.topLeft + Offset(r.width * 0.5, r.height * 0.3));
+      await tester.pump();
+      expect(recu, hasLength(3));
+      expect(recu![1].x, closeTo(0.5, 0.01));
+      expect(recu![1].y, closeTo(0.7, 0.01));
+      expect(zone, findsOneWidget);
+
+      await tester.tap(find.text('Courbe en S'));
+      expect(recu, courbeEnS);
+      await tester.tap(find.text('Droite'));
+      expect(recu, courbeIdentite);
+    });
+
+    testWidgets('un point glissé reste entre ses voisins', (tester) async {
+      await monter(tester, const [Point(0, 0), Point(0.5, 0.5), Point(1, 1)]);
+      final r = tester.getRect(
+        find.descendant(
+          of: find.byType(EditeurCourbe),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      final depart = r.topLeft + Offset(r.width * 0.5, r.height * 0.5);
+      await tester.dragFrom(depart, Offset(r.width, -r.height * 0.2));
+      await tester.pump();
+      final peintre =
+          tester
+                  .widget<CustomPaint>(
+                    find.byWidgetPredicate(
+                      (w) => w is CustomPaint && w.painter is PeintreCourbe,
+                    ),
+                  )
+                  .painter!
+              as PeintreCourbe;
+      expect(peintre.points, hasLength(3));
+      expect(peintre.points[1].x, closeTo(1 - ecartMinimal, 1e-9));
+      expect(peintre.points[1].y, greaterThan(0.5));
+    });
+  });
+
+  group('Écran', () {
+    for (final MapEntry(key: nom, value: theme) in themes.entries) {
+      testWidgets('thème $nom : les 9 pages dans l’ordre', (tester) async {
+        await ouvrir(tester, theme: theme);
+        for (var i = 0; i < nombrePages; i++) {
+          if (i < EtapeDeveloppement.values.length) {
+            expect(find.text(reperePage(i)), findsOneWidget);
+          }
+          if (i < EtapeDeveloppement.values.length) {
+            expect(
+              find.text(titreEtape(EtapeDeveloppement.values[i])),
+              findsWidgets,
+            );
+            await toucher(tester, find.text('Suivant'));
+          }
+        }
+        expect(find.text('Suivant'), findsNothing);
+        for (final e in EtapeDeveloppement.values) {
+          await voir(tester, find.text(titreEtape(e)));
+          expect(find.text(titreEtape(e)), findsWidgets);
+        }
+        expect(find.byType(VueHistogramme), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('exposition par tiers, puis réinitialisation', (tester) async {
+      await ouvrir(tester);
+      for (var i = 0; i < 3; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      expect(find.text(reperePage(3)), findsOneWidget);
+      await toucher(tester, find.byTooltip('Moins de lumière'));
+      expect(demandes.last.reglages.expositionTiers, -1);
+      await toucher(tester, find.text(libelleJpeg));
+      expect(demandes.last.jpeg, isTrue);
+      await toucher(tester, find.byTooltip('Réinitialiser tous les réglages'));
+      expect(demandes.last.reglages, same(ReglagesDeveloppement.neutres));
+      expect(demandes.last.jpeg, isFalse);
+    });
+
+    testWidgets('recadrage : un format donne un cadre valide', (tester) async {
+      await ouvrir(tester);
+      await toucher(tester, find.text('1:1'));
+      final c = demandes.last.reglages.cadre!;
+      expect(c.left, greaterThanOrEqualTo(0));
+      expect(c.left + c.width, lessThanOrEqualTo(1 + 1e-9));
+      expect(c.width * largeurApercu, closeTo(c.height * hauteurApercu, 1));
+      await toucher(tester, find.text('Image entière'));
+      expect(demandes.last.reglages.cadre, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
+      await ouvrir(tester, taille: const Size(320, 640), echelle: 2);
+      for (var i = 0; i < nombrePages - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+        expect(tester.takeException(), isNull, reason: reperePage(i + 1));
+      }
+    });
+  });
+}
