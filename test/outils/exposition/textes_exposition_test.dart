@@ -77,8 +77,8 @@ void main() {
     final apres = compenserFiltreNd(avant, 30, Reglage.vitesse)!;
     expect(
       messageFiltreNd(avant, apres),
-      'Sans filtre → ND1000$ins: ${moins}10${ins}IL · donc 1/125 → 8$ins: '
-      '+10${ins}IL',
+      'Sans filtre → ND1000$ins: ${moins}10${ins}IL · donc 1/125 → 8${ins}s'
+      '$ins: +10${ins}IL',
     );
     expect(
       messageFiltreNd(avant, avant.copieAvec(filtreNd: 9)),
