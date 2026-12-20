@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +48,28 @@ void main() {
     await tester.pumpWidget(const AppliPhanelie());
     await tester.pumpAndSettle();
     expect(couleurs(tester).fond, CouleursPhanelie.nuit.fond);
+  });
+
+  testWidgets('la licence MIT de l’appli est déclarée, copyright compris', (
+    tester,
+  ) async {
+    LicenseRegistry.reset();
+    addTearDown(LicenseRegistry.reset);
+    declarerLicenceAppli();
+
+    final licences = await tester.runAsync(LicenseRegistry.licenses.toList);
+    expect(licences!.expand((l) => l.packages), ['Phanélie']);
+    final texte = licences.single.paragraphs.map((p) => p.text).join('\n');
+    expect(texte, contains('MIT License'));
+    // Les mentions du fichier LICENSE du dépôt, telles quelles.
+    final mentions = File('LICENSE')
+        .readAsLinesSync()
+        .where((l) => l.startsWith('Copyright'))
+        .toList();
+    expect(mentions, isNotEmpty);
+    for (final mention in mentions) {
+      expect(texte, contains(mention));
+    }
   });
 
   testWidgets('les licences des quatre polices sont déclarées', (tester) async {
