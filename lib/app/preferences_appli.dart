@@ -26,17 +26,28 @@ class PreferencesAppli {
 
   bool _charge = false;
 
+  /// Accès aux préférences, remplaçable dans les tests (échec simulé).
+  @visibleForTesting
+  Future<SharedPreferences> Function() lirePreferences =
+      SharedPreferences.getInstance;
+
   Future<void> charger() async {
     if (_charge) return;
     _charge = true;
-    final prefs = await SharedPreferences.getInstance();
-    final nom = prefs.getString(ClesPreferences.themeChoix);
-    theme.value = ChoixTheme.values.firstWhere(
-      (c) => c.name == nom,
-      orElse: () => ChoixTheme.systeme,
-    );
-    premierLancementFait.value ??=
-        prefs.getBool(ClesPreferences.accueilPremierLancementFait) ?? false;
+    try {
+      final prefs = await lirePreferences();
+      final nom = prefs.getString(ClesPreferences.themeChoix);
+      theme.value = ChoixTheme.values.firstWhere(
+        (c) => c.name == nom,
+        orElse: () => ChoixTheme.systeme,
+      );
+      premierLancementFait.value ??=
+          prefs.getBool(ClesPreferences.accueilPremierLancementFait) ?? false;
+    } catch (_) {
+      // Préférences illisibles : thème du téléphone, et les deux portes
+      // plutôt qu'un chargement sans fin.
+      premierLancementFait.value ??= false;
+    }
   }
 
   Future<void> choisirTheme(ChoixTheme c) async {
@@ -55,6 +66,7 @@ class PreferencesAppli {
   @visibleForTesting
   void reinitialiser() {
     _charge = false;
+    lirePreferences = SharedPreferences.getInstance;
     theme.value = ChoixTheme.systeme;
     premierLancementFait.value = null;
   }
