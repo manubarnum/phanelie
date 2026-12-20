@@ -65,6 +65,24 @@ void main() {
       expect(base.octets.first, 100);
     });
 
+    test('flou nul (rayon < 1 px) puis gain : base intacte', () {
+      // flouterArrierePlan renvoie alors la base elle-même : le gain,
+      // appliqué sur place, ne doit pas la toucher.
+      final base = unie(4, 4, 100);
+      final masque = MasqueSujet(4, 4, Float32List(16));
+      final r = relire(
+        rendreSimulation(
+          base,
+          masque: masque,
+          rayon: 0.01,
+          gain: 2,
+          jpeg: false,
+        ),
+      );
+      expect(r.octets.first, greaterThan(100));
+      expect(base.octets.every((o) => o == 100), isTrue);
+    });
+
     test('grain : image modifiée', () {
       final base = unie(8, 8, 128);
       final r = relire(rendreSimulation(base, grain: 0.1, jpeg: false));
