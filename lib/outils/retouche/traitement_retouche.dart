@@ -4,14 +4,17 @@ import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
 import '../../calcul/retouche.dart';
 import 'image_substitution.dart';
+import 'photo_retouche.dart';
 
 /// Ce que l'isolate doit calculer : la liste des opérations à rejouer sur la
-/// photo de substitution. Ne contient que des données simples.
+/// photo (sans photo : l'image de substitution). Ne contient que des données
+/// simples.
 @immutable
 class DemandeRetouche {
-  const DemandeRetouche(this.operations);
+  const DemandeRetouche(this.operations, {this.photo});
 
   final List<Retouche> operations;
+  final PixelsPhoto? photo;
 }
 
 /// Pixels RVBA à afficher.
@@ -26,10 +29,14 @@ class ResultatRetouche {
   final int largeur, hauteur;
 }
 
-/// Rejoue les opérations sur la photo de substitution, puis applique le
-/// gamma d'affichage. Fonction de premier niveau, pour `compute`.
+/// Rejoue les opérations sur la photo, puis applique le gamma d'affichage.
+/// Fonction de premier niveau, pour `compute`.
 ResultatRetouche calculerRetouche(DemandeRetouche d) {
-  final sortie = appliquerRetouches(imageSubstitutionRetouche(), d.operations);
+  final photo = d.photo;
+  final base = photo == null
+      ? imageSubstitutionRetouche()
+      : imagePhotoRetouche(photo);
+  final sortie = appliquerRetouches(base, d.operations);
   return ResultatRetouche(
     rgba: versRgba8(appliquerGamma(sortie)),
     largeur: sortie.largeur,
@@ -37,6 +44,8 @@ ResultatRetouche calculerRetouche(DemandeRetouche d) {
   );
 }
 
-/// [calculerRetouche] dans un isolate.
-Future<ResultatRetouche> retoucherEnIsolate(DemandeRetouche d) =>
-    compute(calculerRetouche, d);
+/// [calculerRetouche] dans un isolate, sur la photo intégrée.
+Future<ResultatRetouche> retoucherEnIsolate(DemandeRetouche d) async {
+  final photo = d.photo ?? await chargerPhotoRetouche();
+  return compute(calculerRetouche, DemandeRetouche(d.operations, photo: photo));
+}

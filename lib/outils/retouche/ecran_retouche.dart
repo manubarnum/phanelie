@@ -15,6 +15,7 @@ import '../../commun/format_nombres.dart';
 import '../../theme/theme.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 import 'image_substitution.dart';
+import 'photo_retouche.dart';
 import 'textes_retouche.dart';
 import 'traitement_retouche.dart';
 import 'zone_retouche.dart';
@@ -299,7 +300,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     } else {
       contenu = ZoneRetouche(
         image: apres,
-        description: '$descriptionPhoto ${consigneZone(_mode)}',
+        description: '${photoRetouche.description} ${consigneZone(_mode)}',
         geste: switch (_mode) {
           ModeRetouche.degrade => GesteRetouche.glisser,
           ModeRetouche.pinceau => GesteRetouche.peindre,
@@ -314,7 +315,14 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: espace16),
-      child: contenu,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          contenu,
+          const SizedBox(height: espace4),
+          Text(photoRetouche.credit, style: context.styles.legende),
+        ],
+      ),
     );
   }
 
