@@ -82,6 +82,9 @@ Uint8List rendreSimulation(
   final floue = masque == null || rayon <= 0
       ? base
       : flouterArrierePlan(base, masque, rayon);
+  // Copie obligatoire : [floue] peut être [base] elle-même (pas de masque,
+  // ou rayon de moins de 1 pixel), et le gain et le grain modifient l'image
+  // sur place.
   final image = ImageRgb(
     floue.largeur,
     floue.hauteur,

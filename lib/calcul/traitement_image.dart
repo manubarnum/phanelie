@@ -180,8 +180,10 @@ ImageRgb moyenneFlux(
   return ImageRgb(l, h, moyenne);
 }
 
-/// Copie de [image] tournée de [degres] (0, 90, 180 ou 270) dans le sens
-/// des aiguilles d'une montre. Lève [ArgumentError] pour un autre angle.
+/// [image] tournée de [degres] (0, 90, 180 ou 270) dans le sens des
+/// aiguilles d'une montre. Lève [ArgumentError] pour un autre angle.
+/// Une copie, sauf à 0° : renvoie alors [image] elle-même. La copier avant
+/// une fonction « sur place » ([appliquerGain], [appliquerTable], [ajouterGrain]) si [image] doit rester intacte.
 ImageRgb tourner(ImageRgb image, int degres) {
   final l = image.largeur, h = image.hauteur;
   final src = image.octets;
@@ -298,7 +300,9 @@ Uint8List tableGain(double gain) {
   ]);
 }
 
-/// Applique [table] à chaque canal de [image], sur place.
+/// Applique [table] à chaque canal de [image], sur place. Si [image] peut
+/// être partagée (résultat de [tourner], [flouter] ou
+/// [flouterArrierePlan]), la copier d'abord.
 void appliquerTable(ImageRgb image, Uint8List table) {
   final o = image.octets;
   for (var i = 0; i < o.length; i++) {
@@ -306,7 +310,8 @@ void appliquerTable(ImageRgb image, Uint8List table) {
   }
 }
 
-/// Applique un gain d'exposition [gain] à [image], sur place.
+/// Applique un gain d'exposition [gain] à [image], sur place (voir
+/// [appliquerTable] pour une image partagée).
 void appliquerGain(ImageRgb image, double gain) {
   if (gain == 1) return;
   appliquerTable(image, tableGain(gain));
@@ -315,6 +320,7 @@ void appliquerGain(ImageRgb image, double gain) {
 /// Ajoute un grain gaussien d'écart type [ecartType] (niveaux de 0 à 1), le
 /// même sur les trois canaux (grain de luminance), sur place. La [graine]
 /// fixe le tirage : le grain ne « bouge » pas quand un autre réglage change.
+/// Voir [appliquerTable] pour une image partagée.
 void ajouterGrain(ImageRgb image, double ecartType, {int graine = 1}) {
   if (ecartType <= 0) return;
   final alea = math.Random(graine);
@@ -455,7 +461,8 @@ void _boite(
 
 /// Copie floutée de [image] : trois passes de flou boîte, proches d'un flou
 /// gaussien d'écart type [rayon] / 2, en temps indépendant du rayon.
-/// Renvoie [image] elle-même si le rayon arrondi est nul.
+/// Renvoie [image] elle-même si le rayon arrondi est nul : la copier avant
+/// une fonction « sur place » ([appliquerGain], [appliquerTable], [ajouterGrain]) si [image] doit rester intacte.
 ImageRgb flouter(ImageRgb image, double rayon) {
   final r = (rayon / 2).round();
   if (r <= 0) return image;
@@ -494,7 +501,8 @@ ImageRgb composer(ImageRgb nette, ImageRgb floue, MasqueSujet masque) {
 
 /// Flou de l'arrière-plan de [image] : rayon [rayonRelatif] × grand côté,
 /// sujet gardé net selon [masque] (adouci). Renvoie [image] elle-même si le
-/// rayon fait moins de 1 pixel.
+/// rayon fait moins de 1 pixel : la copier avant une fonction
+/// « sur place » ([appliquerGain], [appliquerTable], [ajouterGrain]) si [image] doit rester intacte.
 ImageRgb flouterArrierePlan(
   ImageRgb image,
   MasqueSujet masque,
