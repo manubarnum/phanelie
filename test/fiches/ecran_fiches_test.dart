@@ -239,10 +239,10 @@ void main() {
       },
     );
 
-    test('outils à venir : aucun écran', () {
-      for (final o in [OutilId.retouche]) {
-        expect(outilDisponible(o), isFalse);
-        expect(ecranOutil(o), isNull);
+    test('tous les outils sont disponibles et ont un écran', () {
+      for (final o in OutilId.values) {
+        expect(outilDisponible(o), isTrue, reason: '$o');
+        expect(ecranOutil(o), isNotNull, reason: '$o');
       }
     });
   });
