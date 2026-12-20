@@ -231,6 +231,13 @@ void main() {
         petitEcran(tester);
         await tester.pumpWidget(enveloppeEcran(ecran));
         await tester.pumpAndSettle();
+        // Titre en Fraunces 24 à ×2 : la barre grandit au lieu de le couper.
+        if (find.byType(AppBar).evaluate().isNotEmpty) {
+          expect(
+            tester.getSize(find.byType(AppBar)).height,
+            greaterThanOrEqualTo(60),
+          );
+        }
         for (var i = 0; i < 20; i++) {
           await tester.drag(
             find.byType(Scrollable).first,
@@ -248,6 +255,11 @@ void main() {
         prefs: dejaVu,
         taille: const Size(320, 640),
         echelle: 2,
+      );
+      // Titre en Fraunces 24 à ×2 : la barre grandit au lieu de le couper.
+      expect(
+        tester.getSize(find.byType(AppBar)).height,
+        greaterThanOrEqualTo(60),
       );
       for (var i = 0; i < 40; i++) {
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));

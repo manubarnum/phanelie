@@ -4,10 +4,18 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-/// Barre d'un outil : retour, titre, bouton « Réinitialiser ».
-///
-/// Sa hauteur suit la taille de texte du système, pour que le titre ne soit
-/// jamais coupé en hauteur.
+/// Hauteur d'une barre d'application dont le titre est en
+/// `styles.titreEcran` : elle suit la taille de texte du système, pour que
+/// le titre ne soit jamais coupé en hauteur.
+double hauteurBarre(BuildContext context) => math.max(
+  kToolbarHeight,
+  MediaQuery.textScalerOf(context)
+          .scale(context.styles.titreEcran.fontSize ?? 24) *
+      1.6,
+);
+
+/// Barre d'un outil : retour, titre, bouton « Réinitialiser ». Sa hauteur
+/// est [hauteurBarre].
 PreferredSizeWidget barreOutil(
   BuildContext context, {
   required String titre,
@@ -16,12 +24,8 @@ PreferredSizeWidget barreOutil(
 }) {
   final c = context.couleurs;
   final style = context.styles.titreEcran;
-  final hauteur = math.max(
-    kToolbarHeight,
-    MediaQuery.textScalerOf(context).scale(style.fontSize ?? 24) * 1.6,
-  );
   return AppBar(
-    toolbarHeight: hauteur,
+    toolbarHeight: hauteurBarre(context),
     backgroundColor: c.fond,
     foregroundColor: c.textePrincipal,
     leading: IconButton(
