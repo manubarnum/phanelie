@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../commun/photo_illustration.dart';
+import '../fiches/photos_fiches.dart';
 import '../theme/styles.dart';
 
 const _licencesPolices = {
@@ -20,5 +22,26 @@ void declarerLicencesPolices() {
         police,
       ], await rootBundle.loadString(chemin));
     }
+  });
+}
+
+/// Toutes les photos d'illustration intégrées.
+List<PhotoIllustration> get photosIntegrees => [
+  for (final photos in photosFiches.values) ...photos,
+];
+
+/// Ajoute les crédits des photos d'illustration (CC0) à la page « Licences ».
+void declarerLicencesPhotos() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['Photos d’illustration'],
+      [
+        'Photos du répertoire Photos de WordPress.org, publiées par leurs '
+            'auteurs sous licence CC0 1.0 (domaine public). Le crédit est '
+            'donné par courtoisie. Elles ne sont pas couvertes par la licence '
+            'MIT de l’appli.',
+        for (final p in photosIntegrees) '${p.auteur} — ${p.page}',
+      ].join('\n\n'),
+    );
   });
 }

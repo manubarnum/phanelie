@@ -141,11 +141,15 @@ void main() {
           );
           final tableaux = find.byType(Table, skipOffstage: false);
           expect(tableaux, findsNWidgets(f.reglages.length));
-          await tester.scrollUntilVisible(
-            find.text('Essayer').last,
-            300,
-            scrollable: find.byType(Scrollable).first,
-          );
+          // Jusqu'en bas : la liste se construit au fil du défilement.
+          for (var i = 0; i < 5; i++) {
+            await tester.drag(
+              find.byType(Scrollable).first,
+              const Offset(0, -3000),
+            );
+            await tester.pumpAndSettle();
+          }
+          expect(find.text('Essayer'), findsWidgets);
         });
       }
     }

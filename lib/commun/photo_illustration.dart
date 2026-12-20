@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+
+import '../theme/theme.dart';
+import 'format_nombres.dart';
+
+/// Dossier des photos d'illustration intégrées.
+const String dossierPhotos = 'assets/images/photos';
+
+/// Licence commune des photos intégrées (répertoire Photos de WordPress.org).
+const String licencePhotos = 'CC0';
+
+/// Photo d'illustration intégrée à l'appli, avec son crédit.
+///
+/// Les photos sont réduites à 1 440 px au plus grand côté et sans
+/// métadonnées ; [largeur] et [hauteur] sont celles du fichier intégré.
+class PhotoIllustration {
+  const PhotoIllustration({
+    required this.fichier,
+    required this.largeur,
+    required this.hauteur,
+    required this.auteur,
+    required this.page,
+    required this.description,
+  });
+
+  /// Nom du fichier dans [dossierPhotos].
+  final String fichier;
+
+  final int largeur, hauteur;
+
+  /// Nom de l'auteur, tel qu'il est publié.
+  final String auteur;
+
+  /// Page d'origine de la photo.
+  final String page;
+
+  /// Description lue par TalkBack.
+  final String description;
+
+  String get chemin => '$dossierPhotos/$fichier';
+
+  double get rapport => largeur / hauteur;
+
+  /// Crédit affiché sous la photo.
+  String get credit => 'Photo$espaceInsecable: $auteur ($licencePhotos)';
+}
+
+/// Photo d'illustration sur toute la largeur disponible, sans dépasser
+/// [hauteurMax], avec son crédit dessous. TalkBack lit la description puis
+/// le crédit, en un seul arrêt.
+class VuePhotoIllustration extends StatelessWidget {
+  const VuePhotoIllustration(this.photo, {super.key, this.hauteurMax = 320});
+
+  final PhotoIllustration photo;
+  final double hauteurMax;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        var largeur = contraintes.maxWidth;
+        var hauteur = largeur / photo.rapport;
+        if (hauteur > hauteurMax) {
+          hauteur = hauteurMax;
+          largeur = hauteur * photo.rapport;
+        }
+        final ratioPixels = MediaQuery.devicePixelRatioOf(context);
+        return MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                image: true,
+                label: photo.description,
+                child: ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(rayonCarte),
+                    child: Image.asset(
+                      photo.chemin,
+                      width: largeur,
+                      height: hauteur,
+                      fit: BoxFit.cover,
+                      // Décode à la taille affichée : moins de mémoire.
+                      cacheWidth: (largeur * ratioPixels).round(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: espace4),
+              Text(photo.credit, style: context.styles.legende),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

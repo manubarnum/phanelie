@@ -5,5 +5,6 @@ import 'app/licences.dart';
 
 void main() {
   declarerLicencesPolices();
+  declarerLicencesPhotos();
   runApp(const AppliPhanelie());
 }
