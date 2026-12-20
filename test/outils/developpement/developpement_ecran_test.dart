@@ -67,6 +67,24 @@ Future<void> voir(WidgetTester tester, Finder f) async {
   }
 }
 
+/// Attend (en temps réel, 2 s au plus) que [condition] soit vraie. L'écran
+/// ne lance qu'un calcul à la fois : un réglage changé pendant un calcul
+/// n'est demandé qu'à la fin de celui-ci, après le décodage de son image,
+/// dont la durée varie.
+Future<void> attendreQue(
+  WidgetTester tester,
+  bool Function() condition,
+  String raison,
+) async {
+  for (var i = 0; i < 200 && !condition(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  expect(condition(), isTrue, reason: raison);
+}
+
 Future<void> toucher(WidgetTester tester, Finder f) async {
   await voir(tester, f);
   await tester.ensureVisible(f);
@@ -263,23 +281,46 @@ void main() {
       }
       expect(find.text(reperePage(3)), findsOneWidget);
       await toucher(tester, find.byTooltip('Moins de lumière'));
-      expect(demandes.last.reglages.expositionTiers, -1);
+      await attendreQue(
+        tester,
+        () => demandes.last.reglages.expositionTiers == -1,
+        'exposition à −1 tiers demandée',
+      );
       await toucher(tester, find.text(libelleJpeg));
-      expect(demandes.last.jpeg, isTrue);
+      await attendreQue(
+        tester,
+        () =>
+            demandes.last.jpeg && demandes.last.reglages.expositionTiers == -1,
+        'JPEG demandé, exposition gardée',
+      );
       await toucher(tester, find.byTooltip('Réinitialiser tous les réglages'));
-      expect(demandes.last.reglages, same(ReglagesDeveloppement.neutres));
-      expect(demandes.last.jpeg, isFalse);
+      await attendreQue(
+        tester,
+        () =>
+            identical(demandes.last.reglages, ReglagesDeveloppement.neutres) &&
+            !demandes.last.jpeg,
+        'réglages neutres et RAW demandés',
+      );
     });
 
     testWidgets('recadrage : un format donne un cadre valide', (tester) async {
       await ouvrir(tester);
       await toucher(tester, find.text('1:1'));
+      await attendreQue(
+        tester,
+        () => demandes.isNotEmpty && demandes.last.reglages.cadre != null,
+        'cadre 1:1 demandé',
+      );
       final c = demandes.last.reglages.cadre!;
       expect(c.left, greaterThanOrEqualTo(0));
       expect(c.left + c.width, lessThanOrEqualTo(1 + 1e-9));
       expect(c.width * largeurApercu, closeTo(c.height * hauteurApercu, 1));
       await toucher(tester, find.text('Image entière'));
-      expect(demandes.last.reglages.cadre, isNull);
+      await attendreQue(
+        tester,
+        () => demandes.last.reglages.cadre == null,
+        'image entière demandée',
+      );
       expect(tester.takeException(), isNull);
     });
 
