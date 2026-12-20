@@ -48,6 +48,25 @@ double lineaireVersSrgb(double l) {
   return 1.055 * math.pow(v, 1 / 2.4) - 0.055;
 }
 
+/// Octets RVBA codés sRGB (alpha ignoré) → image linéaire. Une table de
+/// 256 valeurs évite une puissance par valeur.
+ImageLineaire lineariserRgba8(Uint8List rgba, int largeur, int hauteur) {
+  if (largeur < 1 || hauteur < 1 || rgba.length != largeur * hauteur * 4) {
+    throw ArgumentError('Taille incohérente : $largeur × $hauteur');
+  }
+  final table = Float32List.fromList([
+    for (var v = 0; v < 256; v++) srgbVersLineaire(v / 255),
+  ]);
+  final n = largeur * hauteur;
+  final d = Float32List(n * 3);
+  for (var p = 0; p < n; p++) {
+    d[p * 3] = table[rgba[p * 4]];
+    d[p * 3 + 1] = table[rgba[p * 4 + 1]];
+    d[p * 3 + 2] = table[rgba[p * 4 + 2]];
+  }
+  return ImageLineaire(largeur: largeur, hauteur: hauteur, donnees: d);
+}
+
 ImageLineaire _transformer(ImageLineaire image, double Function(double) f) {
   final sortie = Float32List(image.donnees.length);
   for (var i = 0; i < sortie.length; i++) {

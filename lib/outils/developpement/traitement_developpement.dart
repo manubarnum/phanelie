@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../../calcul/developpement.dart';
 import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
+import '../../commun/photo_illustration.dart';
 import 'images_substitution.dart';
+import 'photos_developpement.dart';
 
 /// Ce que l'isolate doit calculer. Ne contient que des données simples.
 @immutable
@@ -12,6 +14,7 @@ class DemandeDeveloppement {
     required this.reglages,
     this.jpeg = false,
     this.grande = false,
+    this.photo,
   });
 
   final ReglagesDeveloppement reglages;
@@ -21,6 +24,9 @@ class DemandeDeveloppement {
 
   /// Vrai : calcul en grande taille ; sinon aperçu.
   final bool grande;
+
+  /// Photo décodée à la bonne taille ; sans photo, l'image de substitution.
+  final PixelsPhoto? photo;
 }
 
 /// Pixels RVBA à afficher et histogramme de l'image développée.
@@ -37,10 +43,12 @@ class ResultatDeveloppement {
   final Histogramme histogramme;
 }
 
-/// Développe la photo de substitution. Fonction de premier niveau, pour
-/// `compute`.
+/// Développe la photo. Fonction de premier niveau, pour `compute`.
 ResultatDeveloppement calculerDeveloppement(DemandeDeveloppement d) {
-  var image = d.grande
+  final photo = d.photo;
+  var image = photo != null
+      ? imagePhotoDeveloppement(photo)
+      : d.grande
       ? imageSubstitutionDeveloppement(
           largeur: largeurGrande,
           hauteur: hauteurGrande,
@@ -56,6 +64,18 @@ ResultatDeveloppement calculerDeveloppement(DemandeDeveloppement d) {
   );
 }
 
-/// [calculerDeveloppement] dans un isolate.
-Future<ResultatDeveloppement> developperEnIsolate(DemandeDeveloppement d) =>
-    compute(calculerDeveloppement, d);
+/// [calculerDeveloppement] dans un isolate, sur la photo intégrée.
+Future<ResultatDeveloppement> developperEnIsolate(
+  DemandeDeveloppement d,
+) async {
+  final photo = d.photo ?? await chargerPhotoDeveloppement(grande: d.grande);
+  return compute(
+    calculerDeveloppement,
+    DemandeDeveloppement(
+      reglages: d.reglages,
+      jpeg: d.jpeg,
+      grande: d.grande,
+      photo: photo,
+    ),
+  );
+}

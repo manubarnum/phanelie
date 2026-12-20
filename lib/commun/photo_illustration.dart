@@ -1,6 +1,8 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/theme.dart';
 import 'format_nombres.dart';
@@ -128,4 +130,32 @@ class PhotoRecadree extends StatelessWidget {
       },
     );
   }
+}
+
+/// Pixels RVBA (sRGB) d'une photo décodée. Données simples, envoyées aux
+/// isolates de calcul.
+class PixelsPhoto {
+  const PixelsPhoto(this.rgba, this.largeur, this.hauteur);
+
+  final Uint8List rgba;
+  final int largeur, hauteur;
+}
+
+/// Lit [photo] et la décode à [largeur] × [hauteur] px.
+Future<PixelsPhoto> decoderPhoto(
+  PhotoIllustration photo,
+  int largeur,
+  int hauteur,
+) async {
+  final octets = await rootBundle.load(photo.chemin);
+  final codec = await ui.instantiateImageCodec(
+    octets.buffer.asUint8List(octets.offsetInBytes, octets.lengthInBytes),
+    targetWidth: largeur,
+    targetHeight: hauteur,
+  );
+  final image = (await codec.getNextFrame()).image;
+  codec.dispose();
+  final pixels = await image.toByteData();
+  image.dispose();
+  return PixelsPhoto(pixels!.buffer.asUint8List(), largeur, hauteur);
 }
