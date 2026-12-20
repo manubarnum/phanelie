@@ -173,4 +173,21 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  test('une seule valeur (indexMax = 0) : assertion (E10)', () {
+    expect(
+      () => CurseurGradue(
+        nom: 'Ouverture',
+        valeur: 'f/8',
+        index: 0,
+        indexMax: 0,
+        aideMoins: 'Plus de lumière',
+        aidePlus: 'Moins de lumière',
+        onIndex: (_) {},
+        onMoins: null,
+        onPlus: null,
+      ),
+      throwsAssertionError,
+    );
+  });
 }

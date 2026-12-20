@@ -31,7 +31,7 @@ class CurseurGradue extends StatelessWidget {
     this.onVerrou,
     this.etatVerrouille = 'verrouillée',
     this.crans = 3,
-  });
+  }) : assert(indexMax > 0, 'au moins 2 valeurs (Slider sans division)');
 
   /// Nom du réglage (« Ouverture »).
   final String nom;

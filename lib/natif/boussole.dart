@@ -25,6 +25,8 @@ Stream<LectureBoussole> lecturesBoussole() {
   sortie = StreamController<LectureBoussole>(
     onListen: () async {
       messager.setMessageHandler(nomCanalBoussole, (message) async {
+        // Un événement peut suivre la fin du flux (déjà en file).
+        if (sortie.isClosed) return null;
         if (message == null) {
           await sortie.close();
           return null;
