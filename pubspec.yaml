@@ -65,6 +65,7 @@ flutter:
 
   assets:
     - assets/donnees/
+    - assets/images/logo/
     - assets/fonts/licences/
 
   # Polices variables : un seul fichier contient toutes les graisses.

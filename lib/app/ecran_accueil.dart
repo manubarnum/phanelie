@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../calcul/identifiants.dart';
 import '../commun/carte_outil.dart';
+import '../commun/logo_phanelie.dart';
 import '../fiches/ecran_liste_fiches.dart';
 import '../outils/parcours/carte_reprendre_parcours.dart';
 import '../theme/theme.dart';
@@ -35,6 +36,13 @@ class EcranAccueil extends StatelessWidget {
     final s = context.styles;
     return Scaffold(
       appBar: AppBar(
+        // Le titre donne déjà le nom : l'icône est décorative.
+        leading: const ExcludeSemantics(
+          child: Padding(
+            padding: EdgeInsets.all(espace8),
+            child: Center(child: LogoPhanelie(hauteur: 32, iconeSeule: true)),
+          ),
+        ),
         title: const Text(nomAppli),
         actions: [
           IconButton(
