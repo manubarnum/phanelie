@@ -96,9 +96,7 @@ class _EcranExpositionState extends State<EcranExposition> {
     _expo = _depart;
     _reference = _referenceDepart;
     _filtreLibre = !_estFiltrePropose(_depart.filtreNd);
-    if (!_auILEntier(_depart) || !_auILEntier(_referenceDepart)) {
-      _pasSeance = Pas.tiersIL;
-    }
+    _imposerPasDuDepart();
     _prefs.pas.addListener(_rafraichir);
     _prefs.charger();
   }
@@ -115,6 +113,14 @@ class _EcranExpositionState extends State<EcranExposition> {
 
   static bool _auILEntier(Exposition e) =>
       [e.ouverture, e.vitesse, e.iso, e.filtreNd].every((i) => i % 3 == 0);
+
+  /// Pas de 1/3 d'IL pour la séance quand le départ ou sa référence sont
+  /// hors IL entier : à l'ouverture et à chaque réinitialisation.
+  void _imposerPasDuDepart() {
+    if (!_auILEntier(_depart) || !_auILEntier(_referenceDepart)) {
+      _pasSeance = Pas.tiersIL;
+    }
+  }
 
   static bool _estFiltrePropose(int tiers) =>
       FiltreNd.values.any((f) => f.tiers == tiers);
@@ -218,6 +224,7 @@ class _EcranExpositionState extends State<EcranExposition> {
       _expo = _depart;
       _reference = _referenceDepart;
       _filtreLibre = !_estFiltrePropose(_depart.filtreNd);
+      _imposerPasDuDepart();
       _oublierGeste();
     });
   }

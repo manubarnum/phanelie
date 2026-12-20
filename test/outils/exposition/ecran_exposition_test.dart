@@ -136,6 +136,23 @@ void main() {
     expect(prefs.getString(ClesPreferences.expositionPas), 'unIL');
   });
 
+  testWidgets('réinitialiser rétablit le pas de 1/3 du préréglage', (
+    tester,
+  ) async {
+    await ouvrir(tester, prereglage: const Prereglage(ouverture: 16));
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    expect(find.text('f/8'), findsOneWidget);
+    await toucher(tester, 'Revenir aux réglages de départ');
+    expect(find.text('f/9'), findsOneWidget);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isTrue,
+    );
+    // Pas de séance seulement : la préférence mémorisée reste à 1 IL.
+    expect(PreferencesExposition.instance.pas.value, Pas.unIL);
+  });
+
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     petitEcran(tester);
     await tester.pumpWidget(
