@@ -91,6 +91,18 @@ void main() {
     }
   });
 
+  test('boutons (labelLarge) : graisse 600 fixée sur l’axe wght', () {
+    for (final theme in [themeJour, themeNuit]) {
+      final style = theme.textTheme.labelLarge!;
+      expect(style.fontFamily, policeTextes);
+      expect(style.fontWeight, FontWeight.w600);
+      expect(
+        style.fontVariations!.map((v) => (v.axis, v.value)),
+        contains(('wght', 600.0)),
+      );
+    }
+  });
+
   test('passage du jour à la nuit : interpolation aux bornes', () {
     const j = CouleursPhanelie.jour;
     const n = CouleursPhanelie.nuit;

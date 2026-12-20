@@ -93,6 +93,18 @@ void main() {
       expect(find.byType(EcranAccueil), findsOneWidget);
     });
 
+    testWidgets('titres des portes en graisse 600 (axe wght)', (tester) async {
+      await lancer(tester);
+      for (final titre in [jeDebute, jExplore]) {
+        final style = tester.widget<Text>(find.text(titre)).style!;
+        expect(
+          style.fontVariations!.map((v) => (v.axis, v.value)),
+          contains(('wght', 600.0)),
+          reason: titre,
+        );
+      }
+    });
+
     testWidgets('préférences illisibles : les deux portes, sans attente', (
       tester,
     ) async {

@@ -126,6 +126,8 @@ class _Porte extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
+                    // Police variable : la graisse passe par l'axe wght.
+                    fontVariations: [FontVariation.weight(600)],
                   ),
                 ),
                 Text(detail),
