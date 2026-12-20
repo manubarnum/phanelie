@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/couleurs.dart';
 import '../theme/styles.dart';
+import '../fiches/ecran_liste_fiches.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/exposition/ecran_exposition.dart';
@@ -122,6 +123,15 @@ class EcranProvisoire extends StatelessWidget {
                 MaterialPageRoute<void>(builder: (_) => EcranPriseDeVue()),
               ),
               child: const Text('Prise de vue'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EcranListeFiches(),
+                ),
+              ),
+              child: const Text('Par sujet'),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: 8),

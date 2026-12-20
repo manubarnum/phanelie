@@ -1,0 +1,346 @@
+import 'package:flutter/material.dart';
+
+import '../app/navigation.dart';
+import '../calcul/fiches.dart';
+import '../calcul/identifiants.dart';
+import '../commun/format_nombres.dart';
+import '../theme/theme.dart';
+import 'ecran_liste_fiches.dart';
+import 'icone_mode_scene.dart';
+
+/// Écran générique d'une fiche « Par sujet » : tout son contenu vient des
+/// données, aucune fiche n'a de code propre.
+class EcranFicheSujet extends StatelessWidget {
+  const EcranFicheSujet({super.key, required this.fiche, required this.fiches});
+
+  final FicheSujet fiche;
+
+  /// Toutes les fiches, pour suivre les liens entre fiches.
+  final List<FicheSujet> fiches;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final mode = fiche.modeScene;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: c.fond,
+        foregroundColor: c.textePrincipal,
+        title: Text(fiche.titre, style: context.styles.titreEcran),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(espace16),
+          children: [
+            const _Titre('Objectif'),
+            _Paragraphe(fiche.objectif),
+            if (mode != null) ...[
+              const _Titre('Sur votre boîtier'),
+              _SurVotreBoitier(mode),
+            ],
+            const _Titre('Réglages de départ'),
+            for (final jeu in fiche.reglages) _TableauReglages(jeu),
+            if (fiche.pourquoi.isNotEmpty) ...[
+              const _Titre('Pourquoi'),
+              for (final p in fiche.pourquoi) _Point(p, fiches: fiches),
+            ],
+            if (fiche.pieges.isNotEmpty) ...[
+              const _Titre('Pièges courants'),
+              for (final p in fiche.pieges) _Point(p, fiches: fiches),
+            ],
+            if (fiche.variantes.isNotEmpty) ...[
+              const _Titre('Variantes'),
+              for (final p in fiche.variantes) _Point(p, fiches: fiches),
+            ],
+            if (fiche.essais.isNotEmpty) ...[
+              const _Titre('Essayer'),
+              for (final e in fiche.essais) _CarteEssai(e),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Titre extends StatelessWidget {
+  const _Titre(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: espace24, bottom: espace8),
+    child: Semantics(
+      header: true,
+      child: Text(texte, style: context.styles.sousTitre),
+    ),
+  );
+}
+
+class _Paragraphe extends StatelessWidget {
+  const _Paragraphe(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(texte, style: context.styles.corps);
+}
+
+/// Première lettre en capitale (les textes des données commencent souvent
+/// en minuscule, après un deux-points).
+String _capitale(String texte) =>
+    texte.isEmpty ? texte : texte[0].toUpperCase() + texte.substring(1);
+
+class _SurVotreBoitier extends StatelessWidget {
+  const _SurVotreBoitier(this.mode);
+
+  final ModeScene mode;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(espace16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                IconeModeSceneDessin(mode.icone),
+                const SizedBox(width: espace12),
+                Expanded(child: Text('Mode ${mode.nom}', style: s.sousTitre)),
+              ],
+            ),
+            if (mode.partiel) ...[
+              const SizedBox(height: espace8),
+              Text('Correspondance partielle avec ce sujet.', style: s.legende),
+            ],
+            const SizedBox(height: espace12),
+            Text(
+              'Ce que fait ce mode$espaceInsecable:',
+              style: s.corps.copyWith(fontWeight: FontWeight.w600),
+            ),
+            Text(_capitale(mode.ceQuilFait), style: s.corps),
+            const SizedBox(height: espace8),
+            Text(
+              'Prenez la main$espaceInsecable:',
+              style: s.corps.copyWith(fontWeight: FontWeight.w600),
+            ),
+            Text(_capitale(mode.prenezLaMain), style: s.corps),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nom affiché d'un type de réglage.
+String nomTypeReglage(TypeReglage type) => switch (type) {
+  TypeReglage.mode => 'Mode',
+  TypeReglage.ouverture => 'Ouverture',
+  TypeReglage.vitesse => 'Vitesse',
+  TypeReglage.iso => 'ISO',
+  TypeReglage.focale => 'Focale',
+  TypeReglage.miseAuPoint => 'Mise au point',
+  TypeReglage.mesure => 'Mesure',
+  TypeReglage.distance => 'Distance',
+  TypeReglage.autre => 'Autre',
+};
+
+/// Tableau Réglage / Valeur / Plage utile d'un jeu de réglages. La plage
+/// passe sous la valeur pour tenir sur un téléphone.
+class _TableauReglages extends StatelessWidget {
+  const _TableauReglages(this.jeu);
+
+  final JeuReglages jeu;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    final c = context.couleurs;
+    final mono = s.corps.copyWith(
+      fontFamily: s.valeurReglage.fontFamily,
+      fontVariations: s.valeurReglage.fontVariations,
+    );
+    final titre = jeu.titre;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: espace12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (titre != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: espace8),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  titre,
+                  style: s.corps.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          Table(
+            columnWidths: const {0: FlexColumnWidth(2), 1: FlexColumnWidth(3)},
+            border: TableBorder(horizontalInside: BorderSide(color: c.trait)),
+            children: [
+              TableRow(
+                children: [
+                  _Cellule(Text('Réglage', style: s.legende)),
+                  _Cellule(Text('Valeur (plage utile)', style: s.legende)),
+                ],
+              ),
+              for (final l in jeu.lignes)
+                TableRow(
+                  children: [
+                    _Cellule(
+                      Text(l.libelle ?? nomTypeReglage(l.type), style: s.corps),
+                    ),
+                    _Cellule(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.valeur, style: mono),
+                          if (l.plage case final plage?)
+                            Text(
+                              'Plage utile$espaceInsecable: $plage',
+                              style: s.legende,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Cellule extends StatelessWidget {
+  const _Cellule(this.enfant);
+
+  final Widget enfant;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: espace8, horizontal: espace4),
+    child: enfant,
+  );
+}
+
+/// Un point de « Pourquoi », « Pièges » ou « Variantes » : titre, texte,
+/// chiffre éventuel mis en avant et lien éventuel vers une autre fiche.
+class _Point extends StatelessWidget {
+  const _Point(this.point, {required this.fiches});
+
+  final PointFiche point;
+  final List<FicheSujet> fiches;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    final c = context.couleurs;
+    final liee = point.ficheLiee == null
+        ? null
+        : fiches.where((f) => f.id == point.ficheLiee).firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: espace12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(
+            TextSpan(
+              children: [
+                if (point.titre.isNotEmpty)
+                  TextSpan(
+                    text: '${point.titre} ',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                TextSpan(text: point.texte),
+              ],
+            ),
+            style: s.corps,
+          ),
+          if (point.chiffre case final chiffre?)
+            Container(
+              margin: const EdgeInsets.only(top: espace8),
+              padding: const EdgeInsets.only(left: espace12),
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: c.accent, width: 3)),
+              ),
+              child: Text(
+                chiffre,
+                style: s.corps.copyWith(color: c.accentTexte),
+              ),
+            ),
+          if (liee != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                ),
+                onPressed: () => ouvrirFiche(context, liee, fiches),
+                icon: const Icon(Icons.arrow_forward),
+                label: Text('Voir la fiche ${liee.titre}'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Un essai : l'outil, ce qu'on y fait, et le bouton qui l'ouvre dans l'état
+/// prévu (« Bientôt » si l'outil n'existe pas encore).
+class _CarteEssai extends StatelessWidget {
+  const _CarteEssai(this.essai);
+
+  final Essai essai;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    final nom = outils.firstWhere((o) => o.id == essai.outil).nom;
+    final disponible = outilDisponible(essai.outil);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(espace16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(nom, style: s.sousTitre),
+            const SizedBox(height: espace4),
+            Text(_capitale(essai.libelle), style: s.corps),
+            const SizedBox(height: espace12),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Semantics(
+                container: true,
+                button: true,
+                enabled: disponible,
+                label: disponible
+                    ? 'Essayer dans l’outil $nom'
+                    : '$nom$espaceInsecable: bientôt',
+                excludeSemantics: true,
+                onTap: disponible ? () => _ouvrir(context) : null,
+                child: FilledButton(
+                  onPressed: disponible ? () => _ouvrir(context) : null,
+                  child: Text(disponible ? 'Essayer' : 'Bientôt'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _ouvrir(BuildContext context) =>
+      ouvrirOutil(context, essai.outil, prereglage: essai.prereglage);
+}

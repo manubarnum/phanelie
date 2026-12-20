@@ -1,0 +1,253 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/navigation.dart';
+import 'package:phanelie/calcul/fiches.dart';
+import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/commun/carte_fiche_sujet.dart';
+import 'package:phanelie/fiches/ecran_fiche_sujet.dart';
+import 'package:phanelie/fiches/ecran_liste_fiches.dart';
+import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
+import 'package:phanelie/outils/capteurs/ecran_capteurs.dart';
+import 'package:phanelie/outils/exposition/ecran_exposition.dart';
+import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
+import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
+import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../commun/aide_widgets.dart';
+
+final fiches = fichesDepuisJson(
+  File('assets/donnees/fiches_sujets.json').readAsStringSync(),
+);
+
+FicheSujet fiche(FicheSujetId id) => fiches.firstWhere((f) => f.id == id);
+
+/// Grand écran : toute une fiche se construit sans défilement paresseux
+/// gênant pour les recherches.
+void grandEcran(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(800, 3000)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> afficherFiche(
+  WidgetTester tester,
+  FicheSujet f, {
+  ThemeData? theme,
+  double echelle = 1,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? themes['jour'],
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(echelle)),
+        child: EcranFicheSujet(fiche: f, fiches: fiches),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Fait défiler jusqu'à [cible] puis la touche.
+Future<void> defilerEtToucher(WidgetTester tester, Finder cible) async {
+  await tester.scrollUntilVisible(
+    cible,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(cible);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  group('Liste', () {
+    for (final MapEntry(key: nom, value: theme) in themes.entries) {
+      testWidgets('thème $nom : 9 cartes dans l’ordre des données', (
+        tester,
+      ) async {
+        grandEcran(tester);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: EcranListeFiches(fiches: fiches),
+          ),
+        );
+        final cartes = tester.widgetList<CarteFicheSujet>(
+          find.byType(CarteFicheSujet),
+        );
+        expect(cartes.map((c) => c.fiche.id), FicheSujetId.values);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('la carte ouvre sa fiche', (tester) async {
+      grandEcran(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: EcranListeFiches(fiches: fiches),
+        ),
+      );
+      await tester.tap(find.text('Essayer').at(1));
+      await tester.pumpAndSettle();
+      final ecran = tester.widget<EcranFicheSujet>(
+        find.byType(EcranFicheSujet),
+      );
+      expect(ecran.fiche.id, FicheSujetId.paysage);
+    });
+
+    testWidgets('lit les fiches dans les assets', (tester) async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(theme: themes['jour'], home: const EcranListeFiches()),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pump();
+      expect(find.byType(CarteFicheSujet), findsWidgets);
+    });
+  });
+
+  group('Fiche', () {
+    const avecMode = {
+      FicheSujetId.portrait,
+      FicheSujetId.paysage,
+      FicheSujetId.sportAction,
+      FicheSujetId.macro,
+      FicheSujetId.nuitEtoiles,
+    };
+
+    for (final f in fiches) {
+      for (final MapEntry(key: nom, value: theme) in themes.entries) {
+        testWidgets('${f.id.name}, thème $nom : sections et essais', (
+          tester,
+        ) async {
+          grandEcran(tester);
+          await afficherFiche(tester, f, theme: theme);
+          expect(tester.takeException(), isNull);
+          expect(find.text('Objectif'), findsWidgets);
+          expect(
+            find.text('Sur votre boîtier'),
+            avecMode.contains(f.id) ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.textContaining('Correspondance partielle'),
+            f.id == FicheSujetId.nuitEtoiles ? findsOneWidget : findsNothing,
+          );
+          final tableaux = find.byType(Table, skipOffstage: false);
+          expect(tableaux, findsNWidgets(f.reglages.length));
+          await tester.scrollUntilVisible(
+            find.text('Essayer').last,
+            300,
+            scrollable: find.byType(Scrollable).first,
+          );
+        });
+      }
+    }
+
+    testWidgets('texte système agrandi, petit écran : aucun débordement', (
+      tester,
+    ) async {
+      petitEcran(tester);
+      for (final f in fiches) {
+        await afficherFiche(tester, f, echelle: 2);
+        expect(tester.takeException(), isNull, reason: f.id.name);
+      }
+    });
+
+    testWidgets('fiche 9 : deux jeux de réglages titrés', (tester) async {
+      grandEcran(tester);
+      final f = fiche(FicheSujetId.filePoseLongue);
+      await afficherFiche(tester, f);
+      for (final jeu in f.reglages) {
+        expect(find.text(jeu.titre!), findsOneWidget);
+      }
+    });
+
+    testWidgets('un lien ouvre la fiche liée', (tester) async {
+      grandEcran(tester);
+      await afficherFiche(tester, fiche(FicheSujetId.paysage));
+      await defilerEtToucher(
+        tester,
+        find.text('Voir la fiche ${fiche(FicheSujetId.filePoseLongue).titre}'),
+      );
+      expect(
+        tester
+            .widget<EcranFicheSujet>(find.byType(EcranFicheSujet).last)
+            .fiche
+            .id,
+        FicheSujetId.filePoseLongue,
+      );
+    });
+
+    testWidgets('« Essayer » ouvre l’outil avec le préréglage', (tester) async {
+      grandEcran(tester);
+      final f = fiche(FicheSujetId.portrait);
+      final essai = f.essais.firstWhere((e) => e.outil == OutilId.exposition);
+      await afficherFiche(tester, f);
+      final carte = find.ancestor(
+        of: find.textContaining('mode Équivalence'),
+        matching: find.byType(Card),
+      );
+      await defilerEtToucher(
+        tester,
+        find.descendant(of: carte, matching: find.byType(FilledButton)),
+      );
+      final ecran = tester.widget<EcranExposition>(
+        find.byType(EcranExposition),
+      );
+      expect(ecran.prereglage, same(essai.prereglage));
+    });
+  });
+
+  group('Navigation', () {
+    test(
+      'chaque essai des 9 fiches mène au bon écran, avec son préréglage',
+      () {
+        var essais = 0;
+        for (final f in fiches) {
+          for (final e in f.essais) {
+            essais++;
+            expect(
+              outilDisponible(e.outil),
+              isTrue,
+              reason: '${f.id} ${e.outil}',
+            );
+            final ecran = ecranOutil(e.outil, prereglage: e.prereglage);
+            switch (ecran) {
+              case EcranExposition(:final prereglage) ||
+                  EcranProfondeurChamp(:final prereglage) ||
+                  EcranCapteurs(:final prereglage) ||
+                  EcranBalanceBlancs(:final prereglage):
+                expect(prereglage, same(e.prereglage));
+              case EcranPriseDeVue(:final ouverture, :final vitesse):
+                expect(ouverture, e.prereglage?.ouverture);
+                expect(vitesse, e.prereglage?.vitesse);
+              case EcranHeureDoree():
+                expect(e.prereglage, isNull);
+              default:
+                fail('${f.id} : écran inattendu pour ${e.outil}');
+            }
+          }
+        }
+        expect(essais, 37);
+      },
+    );
+
+    test('outils à venir : aucun écran', () {
+      for (final o in [
+        OutilId.composition,
+        OutilId.developpement,
+        OutilId.retouche,
+      ]) {
+        expect(outilDisponible(o), isFalse);
+        expect(ecranOutil(o), isNull);
+      }
+    });
+  });
+}
