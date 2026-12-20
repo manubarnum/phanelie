@@ -1,0 +1,237 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../../calcul/composition.dart';
+import '../../theme/theme.dart';
+import 'textes_composition.dart';
+
+/// Jeu « Où regarde-t-on ? » : on touche la photo, puis le point d'intérêt
+/// est entouré et l'explication s'affiche. Sans TalkBack ou sans viser, le
+/// bouton « Voir la réponse » donne le même retour.
+class JeuRegard extends StatefulWidget {
+  const JeuRegard({
+    super.key,
+    required this.scene,
+    required this.peintre,
+    required this.description,
+    this.onReussite,
+  });
+
+  final SceneComposition scene;
+  final CustomPainter peintre;
+
+  /// Description de la scène, pour TalkBack.
+  final String description;
+
+  /// Appelé à la première touche réussie (parcours guidé).
+  final VoidCallback? onReussite;
+
+  @override
+  State<JeuRegard> createState() => _JeuRegardState();
+}
+
+class _JeuRegardState extends State<JeuRegard> {
+  /// Touche, en px image ; `null` avant de jouer.
+  Point<double>? _touche;
+
+  /// Vrai si la réponse a été demandée sans toucher.
+  bool _reponse = false;
+
+  bool get _joue => _touche != null || _reponse;
+  bool get _reussie {
+    final t = _touche;
+    return t != null &&
+        toucheReussie(t, widget.scene.pointInteret, widget.scene.rayonTouche);
+  }
+
+  void _toucher(Offset position, double echelle) {
+    if (_joue) return;
+    setState(
+      () => _touche = Point(position.dx / echelle, position.dy / echelle),
+    );
+    if (_reussie) widget.onReussite?.call();
+  }
+
+  void _recommencer() => setState(() {
+    _touche = null;
+    _reponse = false;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    final s = context.styles;
+    final scene = widget.scene;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(consigneJeu, style: s.corps),
+        const SizedBox(height: espace8),
+        Semantics(
+          container: true,
+          image: true,
+          label: widget.description,
+          child: AspectRatio(
+            aspectRatio: scene.largeur / scene.hauteur,
+            child: LayoutBuilder(
+              builder: (context, contraintes) {
+                final echelle = contraintes.maxWidth / scene.largeur;
+                return GestureDetector(
+                  onTapUp: (d) => _toucher(d.localPosition, echelle),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(rayonCarte),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        RepaintBoundary(
+                          child: CustomPaint(painter: widget.peintre),
+                        ),
+                        if (_joue)
+                          CustomPaint(
+                            painter: PeintreReponse(
+                              interet: scene.pointInteret,
+                              rayon: scene.rayonTouche,
+                              touche: _touche,
+                              echelle: echelle,
+                              accent: c.accent,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: espace8),
+        if (!_joue)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+              ),
+              onPressed: () => setState(() => _reponse = true),
+              child: const Text('Voir la réponse'),
+            ),
+          )
+        else
+          Semantics(
+            liveRegion: true,
+            container: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_touche != null)
+                  Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          _reussie ? Icons.check_circle : Icons.info_outline,
+                          color: _reussie ? c.etatCorrecte : c.texteSecondaire,
+                        ),
+                      ),
+                      const SizedBox(width: espace8),
+                      Expanded(
+                        child: Text(
+                          retourJeu(reussie: _reussie),
+                          style: s.corps.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: espace8),
+                Text(scene.explication, style: s.corps),
+                const SizedBox(height: espace8),
+                Wrap(
+                  spacing: espace8,
+                  runSpacing: espace4,
+                  children: [
+                    for (final a in AttraitRegard.values)
+                      if (scene.attraits.contains(a))
+                        Chip(
+                          avatar: Icon(_iconeAttrait(a), size: 18),
+                          label: Text(nomAttrait(a)),
+                        ),
+                  ],
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                    ),
+                    onPressed: _recommencer,
+                    child: const Text('Recommencer'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+IconData _iconeAttrait(AttraitRegard a) => switch (a) {
+  AttraitRegard.nettete => Icons.center_focus_strong,
+  AttraitRegard.lumiere => Icons.light_mode_outlined,
+  AttraitRegard.couleur => Icons.palette_outlined,
+  AttraitRegard.lignes => Icons.timeline,
+};
+
+/// Cercle en pointillés autour du point d'intérêt et croix à l'endroit
+/// touché.
+class PeintreReponse extends CustomPainter {
+  PeintreReponse({
+    required this.interet,
+    required this.rayon,
+    required this.touche,
+    required this.echelle,
+    required this.accent,
+  });
+
+  final Point<double> interet;
+  final double rayon, echelle;
+  final Point<double>? touche;
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(interet.x * echelle, interet.y * echelle);
+    final r = rayon * echelle;
+    final ombre = Paint()
+      ..color = Colors.black.withValues(alpha: 0.5)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5;
+    final trait = Paint()
+      ..color = accent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    const n = 24;
+    for (var i = 0; i < n; i += 1) {
+      final a = 2 * pi * i / n;
+      final rect = Rect.fromCircle(center: centre, radius: r);
+      canvas.drawArc(rect, a, pi / n, false, ombre);
+      canvas.drawArc(rect, a, pi / n, false, trait);
+    }
+    final t = touche;
+    if (t != null) {
+      final p = Offset(t.x * echelle, t.y * echelle);
+      final croix = Paint()
+        ..color = Colors.white
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(p - const Offset(8, 8), p + const Offset(8, 8), croix);
+      canvas.drawLine(p - const Offset(8, -8), p + const Offset(8, -8), croix);
+    }
+  }
+
+  @override
+  bool shouldRepaint(PeintreReponse ancien) =>
+      ancien.touche != touche ||
+      ancien.echelle != echelle ||
+      ancien.accent != accent;
+}
