@@ -88,6 +88,8 @@ Future<FauxService> ouvrir(
   PhotoPrise? photo,
   OrigineReglages? origine,
   int? ouverture,
+  int? vitesse,
+  int filtreNd = 0,
   ThemeData? theme,
   bool petit = false,
   bool attendre = true,
@@ -108,6 +110,8 @@ Future<FauxService> ouvrir(
         service: service,
         origine: origine,
         ouverture: ouverture,
+        vitesse: vitesse,
+        filtreNd: filtreNd,
         atelier: FauxAtelier.new,
       ),
     ),
@@ -232,6 +236,22 @@ void main() {
       );
     });
 
+    testWidgets('filtre ND repris : rappelé, exposition de la photo gardée', (
+      tester,
+    ) async {
+      // Photo à 1/125 s ; calculateur : 1/15 s avec ND8 (9 tiers).
+      await ouvrir(
+        tester,
+        origine: OrigineReglages.calculateur,
+        vitesse: 24,
+        filtreNd: 9,
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+      );
+      await prendre(tester);
+      expect(find.text(texteFiltreNd(9)), findsOneWidget);
+      expect(find.text('Même exposition que la photo'), findsOneWidget);
+    });
+
     testWidgets('« Reprendre » rouvre le viseur', (tester) async {
       final service = await ouvrir(
         tester,
@@ -280,5 +300,28 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(BoutonEssayerPhoto.libelle), findsOneWidget);
+  });
+
+  testWidgets('outil Exposition avec ND8 : filtre transmis à la Prise de vue', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    PreferencesExposition.instance.reinitialiser();
+    tester.view
+      ..physicalSize = const Size(800, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(theme: themes['jour'], home: const EcranExposition()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ND8'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(BoutonEssayerPhoto.libelle));
+    await tester.tap(find.text(BoutonEssayerPhoto.libelle));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final ecran = tester.widget<EcranPriseDeVue>(find.byType(EcranPriseDeVue));
+    expect((ecran.ouverture, ecran.vitesse, ecran.filtreNd), (15, 24, 9));
   });
 }

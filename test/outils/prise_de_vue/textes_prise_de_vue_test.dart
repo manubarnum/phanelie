@@ -148,6 +148,11 @@ void main() {
     );
   });
 
+  test('filtre ND repris du calculateur', () {
+    expect(texteFiltreNd(9), contains('ND8'));
+    expect(texteFiltreNd(9), contains('repris du calculateur'));
+  });
+
   test('origine des réglages', () {
     expect(texteOrigine(OrigineReglages.calculateur), contains('calculateur'));
     expect(

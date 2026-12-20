@@ -171,16 +171,28 @@ class ReglagesPhoto {
 /// Réglages de départ venus d'un autre outil : [ouverture] et [vitesse]
 /// (index des tables) remplacent ceux de la photo quand ils sont donnés, et
 /// l'ISO compense, comme un ISO auto, pour garder l'exposition de la photo
-/// décalée de [ecartEnTiers]. L'ISO est borné à sa table : l'écart obtenu
-/// peut alors différer. Lève [ArgumentError] si un index sort de sa table.
+/// décalée de [ecartEnTiers]. Un filtre ND de [filtreNd] tiers d'IL est
+/// posé sur l'exposition, et l'ISO compense aussi sa perte de lumière.
+/// L'ISO est borné à sa table : l'écart obtenu peut alors différer. Lève
+/// [ArgumentError] si un index sort de sa table ou si [filtreNd] < 0.
 Exposition departSouhaite(
   ReglagesPhoto reel, {
   int? ouverture,
   int? vitesse,
   int ecartEnTiers = 0,
+  int filtreNd = 0,
 }) {
+  if (filtreNd < 0) {
+    throw ArgumentError.value(filtreNd, 'filtreNd', 'doit être ≥ 0');
+  }
   var e = reel.versExposition();
-  if (ouverture == null && vitesse == null && ecartEnTiers == 0) return e;
+  if (ouverture == null &&
+      vitesse == null &&
+      ecartEnTiers == 0 &&
+      filtreNd == 0) {
+    return e;
+  }
+  e = e.copieAvec(filtreNd: filtreNd);
   if (ouverture != null) {
     _verifierIndex(ouverture, Reglage.ouverture, 'ouverture');
     e = e.copieAvec(ouverture: ouverture);

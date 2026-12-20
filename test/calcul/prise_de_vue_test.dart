@@ -125,7 +125,20 @@ void main() {
       expect(reel.ecartEnTiers(e), greaterThan(0));
     });
 
+    test('filtre ND8 compensé par la vitesse : l\'ISO garde l\'exposition', () {
+      // f/8, 1/15 s avec ND8 (9 tiers) = f/8, 1/125 s sans filtre.
+      final e = departSouhaite(reel, ouverture: 15, vitesse: 24, filtreNd: 9);
+      expect(e, const Exposition(15, 24, 6, 9));
+      expect(reel.ecartEnTiers(e), 0);
+      // Sans le filtre, l'ISO bute au minimum : 3 tiers de lumière en trop.
+      expect(
+        reel.ecartEnTiers(departSouhaite(reel, ouverture: 15, vitesse: 24)),
+        3,
+      );
+    });
+
     test('index hors table : ArgumentError', () {
+      expect(() => departSouhaite(reel, filtreNd: -1), throwsArgumentError);
       expect(() => departSouhaite(reel, ouverture: 25), throwsArgumentError);
       expect(() => departSouhaite(reel, vitesse: -1), throwsArgumentError);
     });

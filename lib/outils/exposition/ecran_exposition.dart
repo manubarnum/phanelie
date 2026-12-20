@@ -232,8 +232,9 @@ class _EcranExpositionState extends State<EcranExposition> {
     return texte.isEmpty ? consigneEquivalence : texte;
   }
 
-  /// Ouvre la Prise de vue avec l'ouverture et la vitesse choisies ; en
-  /// mode Libre, l'écart avec la référence est gardé sur la photo.
+  /// Ouvre la Prise de vue avec l'ouverture, la vitesse et le filtre ND
+  /// choisis ; l'ISO y reste auto. En mode Libre, l'écart avec la référence
+  /// est gardé sur la photo.
   void _essayerPhoto() {
     final ecart = _mode == ModeExposition.libre
         ? _expo.ecartEnTiers(_reference)
@@ -245,6 +246,7 @@ class _EcranExpositionState extends State<EcranExposition> {
           ouverture: _expo.ouverture,
           vitesse: _expo.vitesse,
           ecartEnTiers: ecart,
+          filtreNd: _expo.filtreNd,
         ),
       ),
     );

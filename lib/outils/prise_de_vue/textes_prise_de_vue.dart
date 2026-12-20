@@ -5,7 +5,7 @@
 import '../../calcul/exposition.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/format_nombres.dart';
-import '../exposition/textes_exposition.dart' show ecartIL;
+import '../exposition/textes_exposition.dart' show ecartIL, libelleFiltreNd;
 
 const _ins = espaceInsecable;
 
@@ -89,6 +89,12 @@ List<String> remarquesSimulation(
           'lumières fortes.',
   ];
 }
+
+/// Rappel, sous les réglages, du filtre ND repris du calculateur ([tiers]
+/// en tiers d'IL).
+String texteFiltreNd(int tiers) =>
+    'Filtre ${libelleFiltreNd(tiers)} repris du calculateur, compté dans '
+    'l’exposition simulée.';
 
 /// Rappel, sous les réglages, de leur origine.
 String texteOrigine(OrigineReglages origine) => switch (origine) {

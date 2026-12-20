@@ -173,6 +173,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       droite: [
         for (final r in Reglage.values) _curseur(r),
         if (widget.origine case final origine?) _ligne(texteOrigine(origine)),
+        if (_choisie.filtreNd > 0) _ligne(texteFiltreNd(_choisie.filtreNd)),
         Padding(
           padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
           child: Semantics(
