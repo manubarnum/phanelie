@@ -2,7 +2,8 @@ import '../calcul/identifiants.dart';
 import '../commun/photo_illustration.dart';
 
 /// Photos d'illustration des fiches « Par sujet ». Une fiche sans photo n'en
-/// affiche pas (portrait : photo à venir).
+/// affiche pas (portrait : photo à venir). « Filé et pose longue » n'a que
+/// la pose longue : aucune photo CC0 de filé trouvée.
 const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
   FicheSujetId.paysage: [
     PhotoIllustration(
@@ -78,27 +79,17 @@ const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
   ],
   FicheSujetId.photoDeRue: [
     PhotoIllustration(
-      fichier: 'fiche-rue-wp-6796ac6385.jpg',
-      largeur: 811,
+      fichier: 'fiche-rue-wp-77668d4732.jpg',
+      largeur: 1080,
       hauteur: 1440,
-      auteur: 'Swetha B Chandran',
-      page: 'https://wordpress.org/photos/photo/6796ac6385/',
+      auteur: 'Michelle Frechette',
+      page: 'https://wordpress.org/photos/photo/77668d4732/',
       description:
-          'Place pavée d’une vieille ville : fontaine surmontée d’un lion, '
-          'terrasses de café et façades anciennes.',
+          'Rue pavée d’Amsterdam à l’heure bleue : passants, terrasses '
+          'éclairées et façades de brique.',
     ),
   ],
   FicheSujetId.filePoseLongue: [
-    PhotoIllustration(
-      fichier: 'fiche-file-wp-22367af649.jpg',
-      largeur: 1080,
-      hauteur: 1440,
-      auteur: 'jordipicart',
-      page: 'https://wordpress.org/photos/photo/22367af649/',
-      description:
-          'Train flou traversant une grande gare au plafond géométrique ; '
-          'les quais restent nets.',
-    ),
     PhotoIllustration(
       fichier: 'fiche-pose-longue-wp-267681435b.jpg',
       largeur: 1080,

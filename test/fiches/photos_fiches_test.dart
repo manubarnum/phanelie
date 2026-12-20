@@ -50,7 +50,7 @@ void main() {
         reason: id.name,
       );
     }
-    expect(photosFiches[FicheSujetId.filePoseLongue], hasLength(2));
+    expect(photosFiches[FicheSujetId.filePoseLongue], hasLength(1));
   });
 
   test('fichiers : dimensions déclarées, ≤ 1 440 px, sans EXIF, légers', () {
