@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/boussole.dart';
 import 'package:phanelie/natif/boussole.dart';
 
 void main() {
@@ -39,4 +41,42 @@ void main() {
     addTearDown(() => messager.setMockStreamHandler(canalBoussole, null));
     expect((await lecturesBoussole().first).disponible, isFalse);
   });
+
+  test(
+    'événement après la fin du flux : ignoré, sans exception (E9)',
+    () async {
+      final messager =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      // « listen » et « cancel » acceptés, comme par le code natif.
+      messager.setMockMethodCallHandler(
+        const MethodChannel(nomCanalBoussole),
+        (_) async => null,
+      );
+      addTearDown(
+        () => messager.setMockMethodCallHandler(
+          const MethodChannel(nomCanalBoussole),
+          null,
+        ),
+      );
+      final lectures = <LectureBoussole>[];
+      lecturesBoussole().listen(lectures.add);
+      await pumpEventQueue();
+      // Fin du flux (message null) puis un événement déjà en file, sans
+      // attendre entre les deux : le second arrive sur un flux fermé.
+      const codec = StandardMethodCodec();
+      final fin = messager.handlePlatformMessage(nomCanalBoussole, null, null);
+      final tardif = messager.handlePlatformMessage(
+        nomCanalBoussole,
+        codec.encodeSuccessEnvelope({
+          'disponible': true,
+          'cap': 10.0,
+          'precision': 3,
+        }),
+        null,
+      );
+      await fin;
+      await tardif;
+      expect(lectures, isEmpty);
+    },
+  );
 }
