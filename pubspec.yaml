@@ -64,6 +64,8 @@ flutter:
   uses-material-design: true
 
   assets:
+    # Licence MIT du dépôt, affichée telle quelle dans la page « Licences ».
+    - LICENSE
     - assets/donnees/
     - assets/images/logo/
     - assets/images/photos/

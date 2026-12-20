@@ -10,6 +10,7 @@ import '../outils/developpement/photos_developpement.dart';
 import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
+import 'textes_accueil.dart' show nomAppli;
 
 const _licencesPolices = {
   policeTitres: 'assets/fonts/licences/Fraunces-OFL.txt',
@@ -17,6 +18,17 @@ const _licencesPolices = {
   policeValeurs: 'assets/fonts/licences/AtkinsonHyperlegibleMono-OFL.txt',
   policeAnnotations: 'assets/fonts/licences/Caveat-OFL.txt',
 };
+
+/// Ajoute la licence MIT de l'appli à la page « Licences » : le fichier
+/// LICENSE du dépôt tel quel, avec ses mentions de copyright (la licence
+/// MIT impose de les reproduire dans toute copie, l'APK compris).
+void declarerLicenceAppli() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      nomAppli,
+    ], await rootBundle.loadString('LICENSE'));
+  });
+}
 
 /// Ajoute les licences (SIL OFL) des polices intégrées à la page « Licences ».
 /// Les textes ne sont lus qu'à l'ouverture de cette page.
