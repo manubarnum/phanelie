@@ -29,7 +29,7 @@ class EcranRaw extends StatefulWidget {
   final Prereglage? prereglage;
 
   /// Calcul d'une vue (dans un isolate par défaut ; direct dans les tests).
-  final Future<Uint8List> Function(DemandeVue)? calculer;
+  final Future<Uint8List> Function(DemandeVue, ImageLineaire)? calculer;
 
   @override
   State<EcranRaw> createState() => _EcranRawState();
@@ -59,8 +59,9 @@ class _EcranRawState extends State<EcranRaw> {
   FormatFichier _format = FormatFichier.raw;
   late int _correction = -tiersPrise(_cas);
 
-  final Map<ExtraitRaw, ImageLineaire> _scenes = {};
-  ImageLineaire get _scene => _scenes[_extrait] ??= _extrait.scene();
+  /// Extraits décodés ; `null` pendant le chargement.
+  Map<ExtraitRaw, ImageLineaire>? _scenes;
+  ImageLineaire? get _scene => _scenes?[_extrait];
 
   /// Vues déjà calculées : revenir sur une page est instantané.
   final Map<DemandeVue, ui.Image> _cache = {};
@@ -71,13 +72,17 @@ class _EcranRawState extends State<EcranRaw> {
   final TransformationController _zoom = TransformationController();
   double _cote = 0;
 
-  Future<Uint8List> Function(DemandeVue) get _calculer =>
+  Future<Uint8List> Function(DemandeVue, ImageLineaire) get _calculer =>
       widget.calculer ?? calculerEnIsolate;
 
   @override
   void initState() {
     super.initState();
-    _afficher();
+    chargerScenes().then((scenes) {
+      if (!mounted) return;
+      _scenes = scenes;
+      _afficher();
+    });
     for (final b in _bits) {
       _versImage(pixelsDegrade(b), 256, 1).then((im) {
         if (!mounted) return im.dispose();
@@ -127,6 +132,8 @@ class _EcranRawState extends State<EcranRaw> {
   );
 
   Future<void> _afficher() async {
+    final scene = _scene;
+    if (scene == null) return;
     final d = _demande;
     _attendue = d;
     final deja = _cache[d];
@@ -134,7 +141,7 @@ class _EcranRawState extends State<EcranRaw> {
       setState(() => _image = deja);
       return;
     }
-    final rgba = await _calculer(d);
+    final rgba = await _calculer(d, scene);
     final im = await _versImage(rgba, coteExtrait, coteExtrait);
     if (!mounted) return im.dispose();
     final ancienne = _cache[d];
@@ -210,14 +217,15 @@ class _EcranRawState extends State<EcranRaw> {
     _zoomer();
   }
 
-  String get _legende => switch (_etape) {
-    EtapeRaw.photosites =>
-      '${libelleSaturation(partSatureeGris(_scene, _tiers))} (hachurés). '
+  String get _legende => switch ((_etape, _scene)) {
+    (_, null) => aideZoom,
+    (EtapeRaw.photosites, final scene?) =>
+      '${libelleSaturation(partSatureeGris(scene, _tiers))} (hachurés). '
           '$aideZoom',
-    EtapeRaw.dematricage => '${legendeMethode(_methode)} $aideAvantApres',
-    EtapeRaw.rawContreJpeg =>
+    (EtapeRaw.dematricage, _) => '${legendeMethode(_methode)} $aideAvantApres',
+    (EtapeRaw.rawContreJpeg, final scene?) =>
       '${legendeCas(_cas)} '
-          '${libelleEcretes(partEcretee(_scene, _cas, _format), _format)}.',
+          '${libelleEcretes(partEcretee(scene, _cas, _format), _format)}.',
     _ => aideZoom,
   };
 
@@ -276,13 +284,18 @@ class _EcranRawState extends State<EcranRaw> {
                   zoom: _zoom,
                   semantique:
                       '${titreEtape(_etape)}$espaceInsecable: '
-                      '${_extrait.nom.toLowerCase()} agrandi',
+                      '${_extrait.nom.toLowerCase()} agrandi. '
+                      '${_extrait.photo.description}',
                   onAvant: _etape == EtapeRaw.dematricage
                       ? (v) => _changer(() => _avant = v)
                       : null,
                 );
               },
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(espace16, espace4, espace16, 0),
+            child: Text(_extrait.photo.credit, style: s.legende),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),

@@ -7,6 +7,7 @@ import '../outils/balance_blancs/photo_balance_blancs.dart';
 import '../outils/capteurs/photo_capteurs.dart';
 import '../outils/composition/scenes_composition.dart';
 import '../outils/developpement/photos_developpement.dart';
+import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
 
@@ -35,6 +36,7 @@ List<PhotoIllustration> get photosIntegrees => [
   for (final photos in photosFiches.values) ...photos,
   photoCapteurs,
   photoBalanceBlancs,
+  for (final e in ExtraitRaw.values) e.photo,
   ...photosComposition,
   photoDeveloppement,
   photoVerticales,
