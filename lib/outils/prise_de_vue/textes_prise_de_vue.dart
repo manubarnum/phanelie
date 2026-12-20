@@ -81,6 +81,12 @@ List<String> remarquesSimulation(
       'Pose longue simulée sur '
           '${formaterDecimal(images * dureeImageFluxS)}${_ins}s au plus '
           '($images images du viseur).',
+    // Les images du viseur écrêtent les lumières fortes : moyennées, leurs
+    // traînées sont moins vives que sur une vraie pose (revue du socle, § 3).
+    if (p.images > 1 && images >= 2)
+      'Une vraie pose longue garde des traînées de lumière plus vives '
+          '(phares, lampadaires)$_ins: les images du viseur écrêtent les '
+          'lumières fortes.',
   ];
 }
 
