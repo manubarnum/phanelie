@@ -137,8 +137,38 @@ class ImageRgb {
 
 int _octet(double v) => v < 0 ? 0 : (v > 255 ? 255 : v.round());
 
+/// Niveaux sRGB 0 – 255 en lumière linéaire.
+final Float64List _lineaire = Float64List.fromList([
+  for (var i = 0; i < 256; i++) srgbVersLineaire(i / 255),
+]);
+
+/// Seuils du retour en sRGB : les niveaux intermédiaires k + 0,5, en
+/// lumière linéaire.
+final Float64List _seuilsSrgb = Float64List.fromList([
+  for (var k = 0; k < 255; k++) srgbVersLineaire((k + 0.5) / 255),
+]);
+
+/// Valeur linéaire [l] → niveau sRGB arrondi, soit
+/// `round(255 × lineaireVersSrgb(l))`, par dichotomie sur [_seuilsSrgb]
+/// plutôt qu'une puissance par valeur.
+int _octetSrgb(double l) {
+  var bas = 0, haut = 255;
+  while (bas < haut) {
+    final milieu = (bas + haut) >> 1;
+    if (l < _seuilsSrgb[milieu]) {
+      haut = milieu;
+    } else {
+      bas = milieu + 1;
+    }
+  }
+  return bas;
+}
+
 /// Moyenne des images [flux], dans l'orientation du capteur. Les couleurs
 /// suivent BT.601, en pleine plage ou non selon [pleinePlage].
+/// La moyenne se fait en lumière linéaire, comme la lumière s'accumule
+/// pendant une vraie pose : une source présente sur une image sur deux
+/// donne le niveau 188, et non 128.
 /// Lève [ArgumentError] si la liste est vide ou si les tailles diffèrent.
 ImageRgb moyenneFlux(
   List<ImageFlux> flux, {
@@ -146,7 +176,7 @@ ImageRgb moyenneFlux(
 }) {
   if (flux.isEmpty) throw ArgumentError('Aucune image');
   final l = flux.first.largeur, h = flux.first.hauteur;
-  final somme = Uint32List(l * h * 3);
+  final somme = Float32List(l * h * 3);
   for (final f in flux) {
     if (f.largeur != l || f.hauteur != h) {
       throw ArgumentError('Images de tailles différentes');
@@ -160,14 +190,14 @@ ImageRgb moyenneFlux(
         final u = f.u[c] - 128, v = f.v[c] - 128;
         final y = f.y[ligne + px];
         if (pleinePlage) {
-          somme[i++] += _octet(y + 1.402 * v);
-          somme[i++] += _octet(y - 0.344136 * u - 0.714136 * v);
-          somme[i++] += _octet(y + 1.772 * u);
+          somme[i++] += _lineaire[_octet(y + 1.402 * v)];
+          somme[i++] += _lineaire[_octet(y - 0.344136 * u - 0.714136 * v)];
+          somme[i++] += _lineaire[_octet(y + 1.772 * u)];
         } else {
           final yy = 1.164 * (y - 16);
-          somme[i++] += _octet(yy + 1.596 * v);
-          somme[i++] += _octet(yy - 0.392 * u - 0.813 * v);
-          somme[i++] += _octet(yy + 2.017 * u);
+          somme[i++] += _lineaire[_octet(yy + 1.596 * v)];
+          somme[i++] += _lineaire[_octet(yy - 0.392 * u - 0.813 * v)];
+          somme[i++] += _lineaire[_octet(yy + 2.017 * u)];
         }
       }
     }
@@ -175,7 +205,7 @@ ImageRgb moyenneFlux(
   final n = flux.length;
   final moyenne = Uint8List(somme.length);
   for (var i = 0; i < somme.length; i++) {
-    moyenne[i] = (somme[i] + (n >> 1)) ~/ n;
+    moyenne[i] = _octetSrgb(somme[i] / n);
   }
   return ImageRgb(l, h, moyenne);
 }

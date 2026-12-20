@@ -165,12 +165,51 @@ void main() {
       expect(huit.octets, une.octets);
     });
 
-    test('moyenne arrondie de deux images', () {
+    test('moyenne en lumière linéaire : noir et blanc → 188, et non 128', () {
+      // lin 0,5 → 0,7354 × 255 = 187,5, arrondi à 188.
       final m = moyenneFlux([
         flux(2, 2, 0, 128, 128),
         flux(2, 2, 255, 128, 128),
       ]);
-      expect(pixel(m, 0, 0), [128, 128, 128]);
+      expect(pixel(m, 0, 0), [188, 188, 188]);
+    });
+
+    test('source sur 1 image sur 8 : 99, et non 32 en moyenne sRGB', () {
+      final m = moyenneFlux([
+        ...List.filled(7, flux(2, 2, 0, 128, 128)),
+        flux(2, 2, 255, 128, 128),
+      ]);
+      expect(pixel(m, 0, 0), [99, 99, 99]);
+    });
+
+    test('une seule image : chaque niveau 0 – 255 retrouvé', () {
+      for (var k = 0; k < 256; k++) {
+        expect(pixel(moyenneFlux([flux(2, 2, k, 128, 128)]), 1, 1), [
+          k,
+          k,
+          k,
+        ], reason: 'niveau $k');
+      }
+    });
+
+    test('retour en sRGB = arrondi de lineaireVersSrgb', () {
+      for (final (a, b, c) in [(0, 0, 255), (10, 60, 200), (128, 129, 250)]) {
+        final m = moyenneFlux([
+          flux(2, 2, a, 128, 128),
+          flux(2, 2, b, 128, 128),
+          flux(2, 2, c, 128, 128),
+        ]);
+        final lin =
+            (srgbVersLineaire(a / 255) +
+                srgbVersLineaire(b / 255) +
+                srgbVersLineaire(c / 255)) /
+            3;
+        expect(
+          pixel(m, 0, 0)[0],
+          (255 * lineaireVersSrgb(lin)).round(),
+          reason: '($a, $b, $c)',
+        );
+      }
     });
 
     test('plans entrelacés (NV21) : pasUV = 2', () {
