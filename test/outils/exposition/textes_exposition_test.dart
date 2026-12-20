@@ -66,7 +66,9 @@ void main() {
     expect(libelleFiltreNd(0), 'Sans filtre');
     expect(libelleFiltreNd(9), 'ND8');
     expect(libelleFiltreNd(30), 'ND1000');
-    expect(libelleFiltreNd(15), 'ND 5${ins}IL');
+    // Espace insécable après « ND » : jamais seul en fin de ligne.
+    expect(libelleFiltreNd(15), 'ND${ins}5${ins}IL');
+    expect(libelleFiltreNd(10), 'ND${ins}3${ins}IL${ins}1/3');
     expect(FiltreNd.values.map(nomChoixFiltreNd), [
       'Aucun', 'ND8', 'ND64', 'ND1000', 'Libre', //
     ]);
