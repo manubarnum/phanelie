@@ -22,6 +22,7 @@ class EcranPriseDeVue extends StatefulWidget {
     this.ouverture,
     this.vitesse,
     this.ecartEnTiers = 0,
+    this.filtreNd = 0,
     ServicePriseDeVue? service,
     this.atelier,
   }) : service = service ?? PriseDeVueCamera();
@@ -37,6 +38,10 @@ class EcranPriseDeVue extends StatefulWidget {
   /// Écart voulu avec l'exposition de la photo (mode Libre de l'outil
   /// Exposition).
   final int ecartEnTiers;
+
+  /// Filtre ND repris du calculateur, en tiers d'IL : compté dans
+  /// l'exposition simulée (l'ISO auto compense sa perte de lumière).
+  final int filtreNd;
 
   /// Appareil photo (remplacé dans les tests).
   final ServicePriseDeVue service;
@@ -235,6 +240,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
           ouverture: widget.ouverture,
           vitesse: widget.vitesse,
           ecartEnTiers: widget.ecartEnTiers,
+          filtreNd: widget.filtreNd,
         ),
         origine: widget.origine,
         onReprendre: _reprendre,
