@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
@@ -105,5 +106,27 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(peintre(tester).echelleTexte, const TextScaler.linear(2));
     expect(tester.getSize(dessin).height, greaterThan(normale));
+  });
+
+  testWidgets('aucun TextPainter laissé sans dispose()', (tester) async {
+    // Même source que le traceur de fuites : les créations et libérations
+    // signalées par FlutterMemoryAllocations (actif en mode debug).
+    final vivants = <Object>{};
+    void suivre(ObjectEvent e) {
+      if (e.object is! TextPainter) return;
+      if (e is ObjectCreated) vivants.add(e.object);
+      if (e is ObjectDisposed) vivants.remove(e.object);
+    }
+
+    FlutterMemoryAllocations.instance.addListener(suivre);
+    addTearDown(() => FlutterMemoryAllocations.instance.removeListener(suivre));
+
+    await tester.pumpWidget(enveloppe(const JaugeIL(ecartTiers: 0)));
+    // Aiguille animée : plusieurs images, donc plusieurs passages dans paint.
+    await tester.pumpWidget(enveloppe(const JaugeIL(ecartTiers: 6)));
+    await tester.pumpAndSettle();
+    expect(peintre(tester).position, 6);
+    await tester.pumpWidget(const SizedBox());
+    expect(vivants, isEmpty);
   });
 }
