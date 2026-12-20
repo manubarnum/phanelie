@@ -1,0 +1,225 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../../calcul/parcours.dart';
+import '../../commun/format_nombres.dart';
+import '../../theme/theme.dart';
+import 'choix_profil.dart';
+import 'depot_progression.dart';
+import 'donnees_parcours.dart';
+import 'ecran_bilan_parcours.dart';
+import 'ecran_etape_parcours.dart';
+import 'fil_parcours.dart';
+import 'textes_parcours.dart';
+
+/// Parcours « Premiers pas » : choix de l'appareil, puis le fil des 12
+/// étapes. Toute étape s'ouvre à tout moment ; la suivante n'est qu'une
+/// suggestion.
+class EcranParcours extends StatefulWidget {
+  const EcranParcours({super.key, this.donnees, this.depot, this.alea});
+
+  /// Étapes et fiches ; lues dans les assets si absentes.
+  final DonneesParcours? donnees;
+
+  final DepotProgression? depot;
+
+  /// Hasard du mélange du quiz (fixé dans les tests).
+  final Random? alea;
+
+  @override
+  State<EcranParcours> createState() => _EcranParcoursState();
+}
+
+class _EcranParcoursState extends State<EcranParcours> {
+  late final Future<DonneesParcours> _donnees = widget.donnees != null
+      ? Future.value(widget.donnees)
+      : chargerDonneesParcours();
+
+  DepotProgression get _depot => widget.depot ?? DepotProgression.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _depot.charger();
+  }
+
+  void _ouvrir(DonneesParcours d, EtapeParcours e) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EcranEtapeParcours(
+            donnees: d,
+            etape: e,
+            depot: widget.depot,
+            alea: widget.alea,
+          ),
+        ),
+      );
+
+  void _bilan(DonneesParcours d) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => EcranBilanParcours(donnees: d, depot: widget.depot),
+    ),
+  );
+
+  Future<void> _recommencer() async {
+    final ok = await confirmerRecommencer(context);
+    if (ok) await _depot.modifier((p) => p.recommencer());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(titreParcours),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.restart_alt),
+            tooltip: 'Recommencer le parcours',
+            onPressed: _recommencer,
+          ),
+        ],
+      ),
+      body: FutureBuilder<DonneesParcours>(
+        future: _donnees,
+        initialData: widget.donnees,
+        builder: (context, instantane) {
+          final d = instantane.data;
+          if (d == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return ValueListenableBuilder<ProgressionParcours>(
+            valueListenable: _depot.progression,
+            builder: (context, p, _) => _contenu(d, p),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _contenu(DonneesParcours d, ProgressionParcours p) {
+    final s = context.styles;
+    final profil = p.profil;
+    if (profil == null) {
+      return ListView(
+        padding: const EdgeInsets.all(espace16),
+        children: [
+          Text(introParcours, style: s.corps),
+          const SizedBox(height: espace24),
+          ChoixProfil(
+            onChoix: (choix) => _depot.modifier((p) => p.avecProfil(choix)),
+          ),
+        ],
+      );
+    }
+    final etapes = d.etapes;
+    final faites = p.nombreFaites(etapes);
+    final suivante = p.etapeSuivante(etapes);
+    return ListView(
+      padding: const EdgeInsets.only(top: espace16, bottom: espace32),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: espace16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(introParcours, style: s.corps),
+              const SizedBox(height: espace12),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  avancement(faites, etapes.length),
+                  style: s.corps.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: espace8),
+              ExcludeSemantics(
+                child: LinearProgressIndicator(value: faites / etapes.length),
+              ),
+              const SizedBox(height: espace12),
+              Wrap(
+                spacing: espace8,
+                runSpacing: espace8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Mon appareil$espaceInsecable: ${nomProfil(profil)}',
+                    style: s.corps,
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                    ),
+                    onPressed: () async {
+                      final choix = await demanderProfil(context, profil);
+                      if (choix != null) {
+                        await _depot.modifier((p) => p.avecProfil(choix));
+                      }
+                    },
+                    child: const Text('Changer'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: espace8),
+              if (suivante != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                    ),
+                    onPressed: () =>
+                        _ouvrir(d, etapes.firstWhere((e) => e.id == suivante)),
+                    icon: const Icon(Icons.arrow_forward),
+                    label: Text(
+                      faites == 0
+                          ? 'Commencer'
+                          : 'Continuer$espaceInsecable: étape ${suivante.index + 1}',
+                    ),
+                  ),
+                )
+              else
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                    ),
+                    onPressed: () => _bilan(d),
+                    icon: const Icon(Icons.flag_outlined),
+                    label: const Text('Voir le bilan'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        FilParcours(
+          etapes: etapes,
+          progression: p,
+          onOuvrir: (e) => _ouvrir(d, e),
+        ),
+      ],
+    );
+  }
+}
+
+/// Demande confirmation avant de remettre la progression à zéro.
+Future<bool> confirmerRecommencer(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(recommencerTitre),
+        content: const Text(recommencerTexte),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Recommencer'),
+          ),
+        ],
+      ),
+    ) ??
+    false;

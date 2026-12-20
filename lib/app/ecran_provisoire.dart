@@ -8,6 +8,7 @@ import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/composition/ecran_composition.dart';
 import '../outils/developpement/ecran_developpement.dart';
+import '../outils/parcours/carte_reprendre_parcours.dart';
 import '../outils/retouche/ecran_retouche.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
@@ -39,6 +40,8 @@ class EcranProvisoire extends StatelessWidget {
               'lumière.',
               style: s.corps,
             ),
+            const SizedBox(height: 16),
+            const CarteReprendreParcours(),
             const SizedBox(height: 16),
             Card(
               child: Padding(

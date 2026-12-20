@@ -1,0 +1,412 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../../calcul/identifiants.dart';
+import '../../calcul/parcours.dart';
+import '../../commun/disposition_outil.dart';
+import '../../commun/format_nombres.dart';
+import '../../theme/theme.dart';
+import 'choix_profil.dart';
+import 'depot_progression.dart';
+import 'donnees_parcours.dart';
+import 'ecran_decouverte.dart';
+import 'textes_parcours.dart';
+import 'vue_quiz.dart';
+
+/// Une étape du parcours : Découvrir, Comprendre, Vérifier, Pratiquer.
+class EcranEtapeParcours extends StatefulWidget {
+  const EcranEtapeParcours({
+    super.key,
+    required this.donnees,
+    required this.etape,
+    this.depot,
+    this.alea,
+  });
+
+  final DonneesParcours donnees;
+  final EtapeParcours etape;
+  final DepotProgression? depot;
+
+  /// Hasard du mélange du quiz (fixé dans les tests).
+  final Random? alea;
+
+  @override
+  State<EcranEtapeParcours> createState() => _EcranEtapeParcoursState();
+}
+
+class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
+  bool _revoirQuiz = false;
+
+  DepotProgression get _depot => widget.depot ?? DepotProgression.instance;
+  EtapeParcours get _etape => widget.etape;
+
+  String _nomCible(Decouverte d) {
+    final outil = d.outil;
+    if (outil != null) return outils.firstWhere((o) => o.id == outil).nom;
+    return widget.donnees.fiche(d.fiche!).titre;
+  }
+
+  Future<void> _ouvrir(int index) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          EcranDecouverte(etape: _etape, index: index, depot: _depot),
+    ),
+  );
+
+  void _suivante() {
+    final etapes = widget.donnees.etapes;
+    final i = etapes.indexOf(_etape);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => EcranEtapeParcours(
+          donnees: widget.donnees,
+          etape: etapes[i + 1],
+          depot: widget.depot,
+          alea: widget.alea,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ProgressionParcours>(
+      valueListenable: _depot.progression,
+      builder: (context, p, _) {
+        final profil = p.profil ?? ProfilAppareil.reflexOuHybride;
+        final derniere = _etape == widget.donnees.etapes.last;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(repereEtape(_etape.id)),
+            actions: [
+              IconButton(
+                icon: Icon(
+                  profil == ProfilAppareil.telephone
+                      ? Icons.smartphone
+                      : Icons.photo_camera_outlined,
+                ),
+                tooltip: 'Mon appareil$espaceInsecable: ${nomProfil(profil)}',
+                onPressed: () async {
+                  final choix = await demanderProfil(context, p.profil);
+                  if (choix != null) {
+                    await _depot.modifier((p) => p.avecProfil(choix));
+                  }
+                },
+              ),
+            ],
+          ),
+          body: DispositionOutil(
+            gauche: [
+              _entete(p),
+              _blocDecouvrir(p, profil),
+              if (_etape.comprendre.isNotEmpty) _blocComprendre(),
+            ],
+            droite: [
+              _blocVerifier(p, profil),
+              _blocPratiquer(p, profil),
+              if (!derniere)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    espace16,
+                    espace24,
+                    espace16,
+                    0,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                      ),
+                      onPressed: _suivante,
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text('Étape suivante'),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _entete(ProgressionParcours p) {
+    final s = context.styles;
+    final c = context.couleurs;
+    final duree = _etape.dureeMinutes;
+    final faite = p.estFaite(_etape);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: espace16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            [
+              titreNiveau(_etape.niveau),
+              if (duree != null) libelleDuree(duree),
+            ].join(' · '),
+            style: s.legende,
+          ),
+          const SizedBox(height: espace4),
+          Semantics(
+            header: true,
+            child: Text(_etape.titre, style: s.titreEcran),
+          ),
+          if (_etape.objectif.isNotEmpty) ...[
+            const SizedBox(height: espace8),
+            Text(_etape.objectif, style: s.corps),
+          ],
+          if (faite)
+            Padding(
+              padding: const EdgeInsets.only(top: espace8),
+              child: Row(
+                children: [
+                  Icon(Icons.check_circle, color: c.accent),
+                  const SizedBox(width: espace8),
+                  Flexible(
+                    child: Text(
+                      etapeFaite,
+                      style: s.corps.copyWith(
+                        color: c.accentTexte,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _blocDecouvrir(ProgressionParcours p, ProfilAppareil profil) {
+    final reussies = p.decouvertesReussies[_etape.id] ?? const <int>{};
+    final tel = _etape.consigneTelephone;
+    return _Bloc(
+      titre: titreDecouvrir,
+      icone: Icons.explore_outlined,
+      enfants: [
+        for (var i = 0; i < _etape.decouvrir.length; i++) ...[
+          // Une seule ouverture par cible : le second temps se fait dans
+          // le même outil.
+          if (sousObjectifs(_etape, i).first == i)
+            Padding(
+              padding: const EdgeInsets.only(top: espace12),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                  ),
+                  onPressed: () => _ouvrir(i),
+                  icon: Icon(
+                    _etape.decouvrir[i].fiche != null
+                        ? Icons.menu_book_outlined
+                        : Icons.tune,
+                  ),
+                  label: Text(
+                    ouvrirCible(
+                      _nomCible(_etape.decouvrir[i]),
+                      fiche: _etape.decouvrir[i].fiche != null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          LigneSousObjectif(
+            decouverte: _etape.decouvrir[i],
+            reussie: reussies.contains(i),
+            onFait: () =>
+                _depot.modifier((p) => p.avecDecouverte(_etape.id, i)),
+          ),
+        ],
+        if (profil == ProfilAppareil.telephone && tel != null)
+          _NoteTelephone(tel),
+      ],
+    );
+  }
+
+  Widget _blocComprendre() => _Bloc(
+    titre: titreComprendre,
+    icone: Icons.lightbulb_outline,
+    enfants: [
+      for (final phrase in _etape.comprendre)
+        Padding(
+          padding: const EdgeInsets.only(top: espace8),
+          child: Text(phrase, style: context.styles.corps),
+        ),
+    ],
+  );
+
+  Widget _blocVerifier(ProgressionParcours p, ProfilAppareil profil) {
+    final reussi = p.quizReussis.contains(_etape.id);
+    final c = context.couleurs;
+    final s = context.styles;
+    return _Bloc(
+      titre: titreVerifier,
+      icone: Icons.quiz_outlined,
+      enfants: [
+        if (reussi)
+          Padding(
+            padding: const EdgeInsets.only(top: espace8),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: espace8,
+              children: [
+                Icon(Icons.check_circle, color: c.accent),
+                Text(
+                  quizReussiTexte,
+                  style: s.corps.copyWith(
+                    color: c.accentTexte,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (!_revoirQuiz)
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                    ),
+                    onPressed: () => setState(() => _revoirQuiz = true),
+                    child: const Text('Refaire le quiz'),
+                  ),
+              ],
+            ),
+          ),
+        if (!reussi || _revoirQuiz)
+          VueQuiz(
+            questions: _etape.quiz,
+            profil: profil,
+            alea: widget.alea,
+            onReussi: () => _depot.modifier((p) => p.avecQuiz(_etape.id)),
+          ),
+      ],
+    );
+  }
+
+  Widget _blocPratiquer(ProgressionParcours p, ProfilAppareil profil) {
+    final faite = p.missionsDeclarees.contains(_etape.id);
+    final c = context.couleurs;
+    final s = context.styles;
+    final mission = profil == ProfilAppareil.telephone
+        ? _etape.missionTelephone ?? _etape.mission
+        : _etape.mission;
+    return _Bloc(
+      titre: titrePratiquer,
+      icone: Icons.photo_camera_outlined,
+      enfants: [
+        const SizedBox(height: espace8),
+        Text(mission, style: s.corps.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: espace4),
+        Text(missionFacultative, style: s.legende),
+        const SizedBox(height: espace8),
+        if (faite)
+          Row(
+            children: [
+              Icon(Icons.check_circle, color: c.accent),
+              const SizedBox(width: espace8),
+              Flexible(
+                child: Text(
+                  missionFaite,
+                  style: s.corps.copyWith(
+                    color: c.accentTexte,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          )
+        else
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+              ),
+              onPressed: () => _depot.modifier((p) => p.avecMission(_etape.id)),
+              icon: const Icon(Icons.done),
+              label: const Text(jaiFait),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Bloc titré d'une étape.
+class _Bloc extends StatelessWidget {
+  const _Bloc({
+    required this.titre,
+    required this.icone,
+    required this.enfants,
+  });
+
+  final String titre;
+  final IconData icone;
+  final List<Widget> enfants;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, espace24, espace16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(child: Icon(icone, color: c.accent)),
+              const SizedBox(width: espace8),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(titre, style: context.styles.sousTitre),
+                ),
+              ),
+            ],
+          ),
+          Divider(color: c.trait, height: espace12),
+          ...enfants,
+        ],
+      ),
+    );
+  }
+}
+
+/// Consigne propre au téléphone.
+class _NoteTelephone extends StatelessWidget {
+  const _NoteTelephone(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    return Padding(
+      padding: const EdgeInsets.only(top: espace12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ExcludeSemantics(child: Icon(Icons.smartphone)),
+          const SizedBox(width: espace8),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$sousTitreTelephone$espaceInsecable: ',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  TextSpan(text: texte),
+                ],
+              ),
+              style: s.corps,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

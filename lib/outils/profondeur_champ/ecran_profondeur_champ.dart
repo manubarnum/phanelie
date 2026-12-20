@@ -7,6 +7,7 @@ import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/prereglage.dart';
 import '../../calcul/prise_de_vue.dart' show OrigineReglages;
+import '../../calcul/parcours.dart' show EtatOutil;
 import '../../calcul/profondeur_champ.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/bouton_essayer_photo.dart';
@@ -22,12 +23,15 @@ import 'textes_profondeur_champ.dart';
 /// Outil 2 : format, focale, ouverture et distance de mise au point → zone
 /// nette, schéma de profil, hyperfocale ; mode macro par grossissement.
 class EcranProfondeurChamp extends StatefulWidget {
-  const EcranProfondeurChamp({super.key, this.prereglage});
+  const EcranProfondeurChamp({super.key, this.prereglage, this.surEtat});
 
   /// État d'ouverture demandé par une fiche, le parcours ou l'outil
   /// Capteurs. Sans format précisé, l'outil s'ouvre en plein format. Le
   /// format n'est jamais mémorisé pendant une telle séance.
   final Prereglage? prereglage;
+
+  /// Appelé quand la profondeur de champ change (parcours guidé).
+  final ValueChanged<EtatOutil>? surEtat;
 
   @override
   State<EcranProfondeurChamp> createState() => _EcranProfondeurChampState();
@@ -38,6 +42,18 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
   static const double _distanceDeDepartMm = 3000;
 
   final PreferencesProfondeurChamp _prefs = PreferencesProfondeurChamp.instance;
+
+  /// Dernière profondeur transmise à [EcranProfondeurChamp.surEtat].
+  double? _profondeurSignalee;
+
+  void _signalerEtat(double profondeurM) {
+    final f = widget.surEtat;
+    if (f == null || profondeurM == _profondeurSignalee) return;
+    _profondeurSignalee = profondeurM;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) f(EtatOutil(profondeurChampM: profondeurM));
+    });
+  }
 
   late Capteur _capteur;
 
@@ -163,6 +179,16 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
     final nom = outils.firstWhere((o) => o.id == OutilId.profondeurChamp).nom;
     final hyperfocale = _hyperfocaleMm;
     final zone = zoneNettete(_focaleMm, _n, _cercleMm, _distanceMm);
+    _signalerEtat(
+      _macro
+          ? profondeurChampMacroMm(
+                  _n,
+                  _cercleMm,
+                  grossissements[_grossissement],
+                ) /
+                1000
+          : zone.totaleMm / 1000,
+    );
     final pastilles = [...formatsProfondeurChamp, ?_capteurTemporaire];
 
     return Scaffold(

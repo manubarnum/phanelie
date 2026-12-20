@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
+import '../../calcul/parcours.dart' show EtatOutil;
 import '../../calcul/prereglage.dart';
 import '../../calcul/prise_de_vue.dart' show OrigineReglages;
 import '../../commun/barre_outil.dart';
@@ -23,10 +24,14 @@ import 'vignette_exposition.dart';
 /// ajuste le troisième pour garder la même exposition. Libre : rien n'est
 /// compensé ; la jauge montre l'écart avec la référence.
 class EcranExposition extends StatefulWidget {
-  const EcranExposition({super.key, this.prereglage});
+  const EcranExposition({super.key, this.prereglage, this.surEtat});
 
   /// État d'ouverture demandé par une fiche ou le parcours.
   final Prereglage? prereglage;
+
+  /// Appelé après chaque changement de l'exposition ou de la référence
+  /// (parcours guidé).
+  final ValueChanged<EtatOutil>? surEtat;
 
   @override
   State<EcranExposition> createState() => _EcranExpositionState();
@@ -57,6 +62,19 @@ class _EcranExpositionState extends State<EcranExposition> {
   bool _filtreLibre = false;
 
   Pas get _pas => _pasSeance ?? _prefs.pas.value;
+
+  /// Dernier état transmis à [EcranExposition.surEtat].
+  (Exposition, Exposition)? _etatSignale;
+
+  void _signalerEtat() {
+    final f = widget.surEtat;
+    final etat = (_expo, _reference);
+    if (f == null || etat == _etatSignale) return;
+    _etatSignale = etat;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) f(EtatOutil(exposition: etat.$1, reference: etat.$2));
+    });
+  }
 
   @override
   void initState() {
@@ -239,6 +257,7 @@ class _EcranExpositionState extends State<EcranExposition> {
     final libre = _mode == ModeExposition.libre;
     final ecart = _expo.ecartEnTiers(_reference);
     final nom = outils.firstWhere((o) => o.id == OutilId.exposition).nom;
+    _signalerEtat();
 
     return Scaffold(
       backgroundColor: c.fond,

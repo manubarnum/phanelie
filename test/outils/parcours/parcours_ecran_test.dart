@@ -1,0 +1,403 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/fiches.dart';
+import 'package:phanelie/calcul/parcours.dart';
+import 'package:phanelie/commun/cles_preferences.dart';
+import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/outils/parcours/carte_reprendre_parcours.dart';
+import 'package:phanelie/outils/parcours/depot_progression.dart';
+import 'package:phanelie/outils/parcours/donnees_parcours.dart';
+import 'package:phanelie/outils/parcours/ecran_decouverte.dart';
+import 'package:phanelie/outils/parcours/ecran_parcours.dart';
+import 'package:phanelie/outils/parcours/textes_parcours.dart';
+import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../commun/aide_widgets.dart';
+
+const ins = espaceInsecable;
+
+final List<EtapeParcours> etapes = etapesDepuisJson(
+  File('assets/donnees/parcours.json').readAsStringSync(),
+);
+
+EtapeParcours etape(EtapeParcoursId id) => etapes.firstWhere((e) => e.id == id);
+
+final donnees = DonneesParcours(
+  etapes: etapes,
+  fiches: fichesDepuisJson(
+    File('assets/donnees/fiches_sujets.json').readAsStringSync(),
+  ),
+);
+
+DepotProgression get depot => DepotProgression.instance;
+
+/// Progression où toutes les étapes sont faites.
+ProgressionParcours toutFait(ProfilAppareil profil) {
+  var p = ProgressionParcours(profil: profil);
+  for (final e in etapes) {
+    for (var i = 0; i < e.decouvrir.length; i++) {
+      p = p.avecDecouverte(e.id, i);
+    }
+    p = p.avecQuiz(e.id);
+  }
+  return p;
+}
+
+Future<void> ouvrir(
+  WidgetTester tester,
+  Widget ecran, {
+  ThemeData? theme,
+  Size taille = const Size(800, 2400),
+  double echelle = 1,
+}) async {
+  tester.view
+    ..physicalSize = taille
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? themes['jour'],
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(echelle)),
+          child: ecran,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> toucher(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(
+    f,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+/// Répond juste à toutes les questions du quiz affiché.
+Future<void> repondreJuste(
+  WidgetTester tester,
+  EtapeParcours e,
+  ProfilAppareil p,
+) async {
+  for (final q in e.quiz) {
+    final texte = q.choixPour(p)[q.bonneReponsePour(p)];
+    await toucher(tester, find.widgetWithText(OutlinedButton, texte).first);
+  }
+}
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    depot.reinitialiser();
+  });
+
+  group('Dépôt de la progression', () {
+    test('survit à un redémarrage', () async {
+      await depot.charger();
+      final p = const ProgressionParcours(profil: ProfilAppareil.telephone)
+          .avecQuiz(EtapeParcoursId.isoEtBruit);
+      await depot.enregistrer(p);
+      depot.reinitialiser(); // « redémarrage »
+      await depot.charger();
+      expect(depot.progression.value, p);
+    });
+
+    test('JSON illisible : progression vide, sans exception', () async {
+      SharedPreferences.setMockInitialValues({
+        ClesPreferences.parcoursProgression: '{pas du json',
+      });
+      await depot.charger();
+      expect(depot.progression.value, const ProgressionParcours());
+    });
+  });
+
+  group('Découvertes en deux temps', () {
+    test('étape 3 : deux sous-objectifs sur le même outil', () {
+      final e = etape(EtapeParcoursId.ouvertureEtFlou);
+      expect(sousObjectifs(e, 0), [0, 1]);
+      expect(sousObjectifs(e, 1), [0, 1]);
+      // Le second temps rouvre l'outil dans l'état du premier.
+      expect(prereglageDecouverte(e, 1), same(e.decouvrir[0].prereglage));
+    });
+
+    test('étape 10 : deux cibles différentes, chacune seule', () {
+      final e = etape(EtapeParcoursId.modeManuel);
+      expect(sousObjectifs(e, 0), [0]);
+      expect(sousObjectifs(e, 1), [1]);
+      expect(prereglageDecouverte(e, 1), isNull);
+    });
+  });
+
+  group('Brouillons de contenu', () {
+    test('chaque étape a objectif, durée et « Comprendre »', () {
+      for (final e in etapes) {
+        expect(e.objectif, isNotEmpty, reason: e.id.name);
+        expect(e.dureeMinutes, inInclusiveRange(10, 15), reason: e.id.name);
+        expect(e.comprendre.length, inInclusiveRange(3, 5), reason: e.id.name);
+      }
+    });
+
+    test('étape 1, question 2 : explication propre au téléphone', () {
+      final q = etape(EtapeParcoursId.appareilEtModes).quiz[1];
+      expect(q.explicationPour(ProfilAppareil.telephone), isNotEmpty);
+    });
+
+    test('espace insécable avant « : ; ? ! », aucun espace simple', () {
+      for (final e in etapes) {
+        for (final t in [
+          e.objectif,
+          ...e.comprendre,
+          ?e.consigneTelephone,
+          ?e.missionTelephone,
+        ]) {
+          expect(RegExp(r' [:;?!]').hasMatch(t), isFalse, reason: t);
+        }
+      }
+    });
+  });
+
+  testWidgets('lit les étapes et les fiches dans les assets', (tester) async {
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(theme: themes['jour'], home: const EcranParcours()),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(find.text(questionProfil), findsOneWidget);
+  });
+
+  group('Écran du parcours', () {
+    for (final MapEntry(key: nom, value: theme) in themes.entries) {
+      testWidgets('thème $nom : choix du profil puis fil des 12 étapes', (
+        tester,
+      ) async {
+        await ouvrir(tester, EcranParcours(donnees: donnees), theme: theme);
+        expect(find.text(questionProfil), findsOneWidget);
+        await tester.tap(
+          find.text(choixProfil(ProfilAppareil.reflexOuHybride)),
+        );
+        await tester.pumpAndSettle();
+        expect(depot.progression.value.profil, ProfilAppareil.reflexOuHybride);
+        expect(find.text(avancement(0, 12)), findsOneWidget);
+        expect(find.text('Commencer'), findsOneWidget);
+        for (final n in NiveauParcours.values) {
+          expect(find.text(titreNiveau(n)), findsOneWidget);
+        }
+        expect(find.text('Suggérée'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('toute étape s’ouvre, même hors de l’ordre', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      await ouvrir(tester, EcranParcours(donnees: donnees));
+      await toucher(tester, find.text(etape(EtapeParcoursId.modeManuel).titre));
+      expect(
+        find.text(repereEtape(EtapeParcoursId.modeManuel)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Recommencer » demande confirmation et garde le profil', (
+      tester,
+    ) async {
+      await depot.enregistrer(toutFait(ProfilAppareil.telephone));
+      await ouvrir(tester, EcranParcours(donnees: donnees));
+      expect(find.text(avancement(12, 12)), findsOneWidget);
+      await tester.tap(find.byTooltip('Recommencer le parcours'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Annuler'));
+      await tester.pumpAndSettle();
+      expect(depot.progression.value.nombreFaites(etapes), 12);
+
+      await tester.tap(find.byTooltip('Recommencer le parcours'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Recommencer'));
+      await tester.pumpAndSettle();
+      expect(depot.progression.value.nombreFaites(etapes), 0);
+      expect(depot.progression.value.profil, ProfilAppareil.telephone);
+    });
+
+    testWidgets('12 étapes faites : bilan et fiches à explorer', (
+      tester,
+    ) async {
+      await depot.enregistrer(toutFait(ProfilAppareil.reflexOuHybride));
+      await ouvrir(tester, EcranParcours(donnees: donnees));
+      expect(find.text(annotationFaite), findsNWidgets(12));
+      await tester.tap(find.text('Voir le bilan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Étapes faites$ins: 12 sur 12'), findsOneWidget);
+      expect(find.text('Missions faites$ins: 0 sur 12'), findsOneWidget);
+      expect(find.text('Fiche Paysage'), findsOneWidget);
+    });
+  });
+
+  group('Écran d’étape', () {
+    testWidgets('étape 1 de bout en bout avec « J’ai fait »', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      await ouvrir(tester, EcranParcours(donnees: donnees, alea: Random(1)));
+      await tester.tap(find.text('Commencer'));
+      await tester.pumpAndSettle();
+      final e = etape(EtapeParcoursId.appareilEtModes);
+      expect(find.text(e.titre), findsOneWidget);
+      expect(find.text(e.comprendre.first), findsOneWidget);
+
+      await toucher(tester, find.widgetWithText(OutlinedButton, jaiFait).first);
+      await repondreJuste(tester, e, ProfilAppareil.reflexOuHybride);
+      expect(find.text(quizReussiTexte), findsOneWidget);
+      expect(depot.progression.value.estFaite(e), isTrue);
+      expect(find.text(etapeFaite), findsOneWidget);
+
+      // Mission facultative, déclarée à part.
+      await toucher(tester, find.widgetWithText(OutlinedButton, jaiFait));
+      expect(find.text(missionFaite), findsOneWidget);
+      expect(depot.progression.value.missionsDeclarees, {e.id});
+
+      // Enregistrée sur le téléphone.
+      final prefs = await SharedPreferences.getInstance();
+      final j = jsonDecode(
+        prefs.getString(ClesPreferences.parcoursProgression)!,
+      );
+      expect(
+        ProgressionParcours.depuisJson(j as Map<String, dynamic>),
+        depot.progression.value,
+      );
+    });
+
+    testWidgets('quiz : mauvaise réponse, explication, puis réessai', (
+      tester,
+    ) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      await ouvrir(tester, EcranParcours(donnees: donnees));
+      await tester.tap(find.text('Commencer'));
+      await tester.pumpAndSettle();
+      final q = etape(EtapeParcoursId.appareilEtModes).quiz.first;
+      await toucher(tester, find.widgetWithText(OutlinedButton, q.choix[0]));
+      expect(find.text(reponseFausse), findsOneWidget);
+      expect(find.text(q.explication), findsOneWidget);
+      await toucher(
+        tester,
+        find.widgetWithText(OutlinedButton, q.choix[q.bonneReponse]),
+      );
+      expect(find.text(reponseJuste), findsOneWidget);
+      expect(find.text(reponseFausse), findsNothing);
+    });
+
+    testWidgets('profil téléphone : question et mission adaptées', (
+      tester,
+    ) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.telephone),
+      );
+      await ouvrir(tester, EcranParcours(donnees: donnees));
+      await tester.tap(find.text('Commencer'));
+      await tester.pumpAndSettle();
+      final e = etape(EtapeParcoursId.appareilEtModes);
+      expect(find.text(e.quiz[1].enonceTelephone!), findsOneWidget);
+      expect(find.text(e.missionTelephone!), findsOneWidget);
+      expect(find.text(e.mission), findsNothing);
+      await repondreJuste(tester, e, ProfilAppareil.telephone);
+      expect(depot.progression.value.quizReussis, {e.id});
+    });
+  });
+
+  group('Détection dans les outils', () {
+    testWidgets('étape 4 : figer à 1/1 000 se coche seul et le reste', (
+      tester,
+    ) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      final e = etape(EtapeParcoursId.vitesseEtMouvement);
+      await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+      expect(find.text(libelleReussi), findsNothing);
+      final plusRapide = find.byTooltip('Moins de lumière$ins: Vitesse');
+      for (var i = 0; i < 3; i++) {
+        await toucher(tester, plusRapide);
+      }
+      expect(depot.progression.value.decouvertesReussies[e.id], {0});
+      expect(find.text(libelleReussi), findsOneWidget);
+      // Repartir vers 1/125 ne décoche pas.
+      await toucher(tester, find.byTooltip('Plus de lumière$ins: Vitesse'));
+      expect(depot.progression.value.decouvertesReussies[e.id], {0});
+    });
+  });
+
+  testWidgets('étape 3 : l’outil transmet sa profondeur (1,85 m au départ)', (
+    tester,
+  ) async {
+    final recus = <EtatOutil>[];
+    final e = etape(EtapeParcoursId.ouvertureEtFlou);
+    await ouvrir(
+      tester,
+      EcranProfondeurChamp(
+        prereglage: e.decouvrir[0].prereglage,
+        surEtat: recus.add,
+      ),
+    );
+    expect(recus.last.profondeurChampM, closeTo(1.847, 0.005));
+    for (final d in e.decouvrir) {
+      expect(conditionRemplie(d.conditionDeReussite!, recus.last), isFalse);
+    }
+  });
+
+  group('Carte « Reprendre le parcours »', () {
+    testWidgets('étape en cours et niveau', (tester) async {
+      await depot.enregistrer(
+        toutFait(ProfilAppareil.reflexOuHybride)
+            .recommencer()
+            .avecQuiz(EtapeParcoursId.appareilEtModes)
+            .avecDecouverte(EtapeParcoursId.appareilEtModes, 0),
+      );
+      await ouvrir(
+        tester,
+        Scaffold(body: CarteReprendreParcours(donnees: donnees)),
+      );
+      expect(find.text('Reprendre le parcours'), findsOneWidget);
+      expect(
+        find.textContaining(etape(EtapeParcoursId.triangleExposition).titre),
+        findsOneWidget,
+      );
+      await tester.tap(find.byType(CarteReprendreParcours));
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranParcours), findsOneWidget);
+    });
+  });
+
+  group('Petit écran, texte ×2', () {
+    testWidgets('parcours, étape et bilan sans débordement', (tester) async {
+      await depot.enregistrer(toutFait(ProfilAppareil.telephone));
+      await ouvrir(
+        tester,
+        EcranParcours(donnees: donnees),
+        taille: const Size(320, 640),
+        echelle: 2,
+      );
+      expect(tester.takeException(), isNull);
+      await toucher(tester, find.text(etape(EtapeParcoursId.modeManuel).titre));
+      for (var i = 0; i < 40; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+        await tester.pump();
+      }
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
