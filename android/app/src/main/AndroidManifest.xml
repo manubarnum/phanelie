@@ -22,10 +22,15 @@
         tools:replace="android:required" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <!-- Pas de sauvegarde automatique (Google Drive) : réglages, lieux et
+         progression restent sur le téléphone, comme le dit la politique de
+         confidentialité. -->
     <application
         android:label="Phanélie"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false">
         <!-- Modèle de détourage du sujet (ML Kit, outil Prise de vue),
              téléchargé une fois par les services Google Play dès
              l'installation plutôt qu'à la première photo. -->

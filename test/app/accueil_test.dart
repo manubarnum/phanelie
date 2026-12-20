@@ -201,6 +201,15 @@ void main() {
         expect(RegExp(r' [:;?!]').hasMatch(t), isFalse, reason: t);
       }
     });
+
+    test('confidentialité : pas de sauvegarde automatique des données', () {
+      // Sinon Android copie les préférences sur le Google Drive de
+      // l'utilisateur, contrairement à ce que dit la politique.
+      final manifeste = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      expect(manifeste, contains('android:allowBackup="false"'));
+      expect(manifeste, contains('android:fullBackupContent="false"'));
+    });
   });
 
   group('Petit écran, texte ×2', () {
