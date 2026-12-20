@@ -419,6 +419,16 @@ String libelleVitesse(int i, {bool court = false}) =>
 /// [i] = index dans [isos].
 String libelleIso(int i) => 'ISO$espaceInsecable${formaterEntier(isos[i])}';
 
+/// Nom d'un filtre ND d'après sa densité en tiers d'IL : « Sans filtre »,
+/// « ND8 », « ND64 », « ND1000 », sinon « ND 5 IL ».
+String libelleFiltreNd(int tiers) {
+  if (tiers == 0) return 'Sans filtre';
+  for (final f in FiltreNd.values) {
+    if (f.tiers == tiers) return f.name.toUpperCase();
+  }
+  return 'ND$espaceInsecable${quantiteIL(tiers)}';
+}
+
 /// Libellé court du réglage [r] de [e] : vitesse sans unité pour les
 /// fractions (« 1/125 »), avec l'unité dès 0,3 s (« 8 s »).
 String _libelleCourt(Reglage r, Exposition e) => switch (r) {

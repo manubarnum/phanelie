@@ -317,6 +317,31 @@ void main() {
       );
     });
 
+    test('filtre ND : après l\'ISO, nommé comme dans le calculateur', () {
+      expect(
+        legendePartage(const Exposition(15, 24, 6, 9), simulation: true),
+        'f/8 · 1/15 · ISO${ins}400 · ND8 (simulation)$signature',
+      );
+      expect(
+        legendePartage(const Exposition(15, 15, 0, 15)),
+        'f/8 · 1/125 · ISO${ins}100 · ND${ins}5${ins}IL$signature',
+      );
+    });
+
+    test('filtre ND repris du calculateur : dans la légende de la photo', () {
+      final r = ReglagesPhoto(ouverture: 8, dureeS: 1 / 125, iso: 400);
+      final choisie = departSouhaite(
+        r,
+        ouverture: 15,
+        vitesse: 24,
+        filtreNd: 9,
+      );
+      expect(
+        legendePhoto(r, choisie),
+        'f/8 · 1/15 · ISO${ins}400 · ND8 (simulation)$signature',
+      );
+    });
+
     test('photo sans effet : réglages réels ; sinon réglages choisis', () {
       final r = ReglagesPhoto(ouverture: 22.6, dureeS: 1 / 125, iso: 100);
       expect(

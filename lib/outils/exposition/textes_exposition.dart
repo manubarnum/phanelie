@@ -1,5 +1,5 @@
 // Textes de l'outil Exposition (fonctions pures, sans import Flutter,
-// testées). Les libellés des réglages et de l'écart sont dans
+// testées). Les libellés des réglages, de l'écart et du filtre ND sont dans
 // `calcul/exposition.dart`.
 
 import '../../calcul/exposition.dart';
@@ -98,16 +98,6 @@ String detailPas(Pas pas) => switch (pas) {
     'Réglages par IL entier (un «${espaceInsecable}diaph'
         '$espaceInsecable»)',
 };
-
-/// Nom d'un filtre ND d'après sa densité en tiers d'IL : « Sans filtre »,
-/// « ND8 », « ND64 », « ND1000 », sinon « ND 5 IL ».
-String libelleFiltreNd(int tiers) {
-  if (tiers == 0) return 'Sans filtre';
-  for (final f in FiltreNd.values) {
-    if (f.tiers == tiers) return f.name.toUpperCase();
-  }
-  return 'ND$espaceInsecable${quantiteIL(tiers)}';
-}
 
 /// Nom d'une pastille du filtre ND.
 String nomChoixFiltreNd(FiltreNd f) => switch (f) {
