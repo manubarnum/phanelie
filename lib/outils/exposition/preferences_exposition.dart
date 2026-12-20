@@ -14,11 +14,14 @@ class PreferencesExposition {
   /// Pas des réglages : 1 IL par défaut.
   final ValueNotifier<Pas> pas = ValueNotifier<Pas>(Pas.unIL);
 
+  /// Vrai dès que le pas est connu : lu, ou choisi par l'utilisateur.
   bool _charge = false;
 
   Future<void> charger() async {
     if (_charge) return;
     final prefs = await SharedPreferences.getInstance();
+    // Un choix fait pendant la lecture l'emporte sur la valeur lue.
+    if (_charge) return;
     final nom = prefs.getString(ClesPreferences.expositionPas);
     pas.value = Pas.values.firstWhere(
       (p) => p.name == nom,
@@ -28,6 +31,7 @@ class PreferencesExposition {
   }
 
   Future<void> choisirPas(Pas nouveau) async {
+    _charge = true;
     pas.value = nouveau;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(ClesPreferences.expositionPas, nouveau.name);
