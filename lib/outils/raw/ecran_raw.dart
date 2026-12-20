@@ -80,7 +80,8 @@ class _EcranRawState extends State<EcranRaw> {
     super.initState();
     chargerScenes().then((scenes) {
       if (!mounted) return;
-      _scenes = scenes;
+      // La légende dépend de la scène : la redessiner sans attendre l'image.
+      setState(() => _scenes = scenes);
       _afficher();
     });
     for (final b in _bits) {

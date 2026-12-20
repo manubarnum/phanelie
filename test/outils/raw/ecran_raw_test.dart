@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -36,6 +37,7 @@ Future<void> ouvrir(
   ThemeData? theme,
   EtapeRaw? etape,
   bool grand = true,
+  Future<Uint8List> Function(DemandeVue, ImageLineaire) calcul = calculer,
 }) async {
   if (grand) {
     tester.view
@@ -50,7 +52,7 @@ Future<void> ouvrir(
         theme: theme ?? themes['jour'],
         home: EcranRaw(
           prereglage: etape == null ? null : Prereglage(etapeRaw: etape),
-          calculer: calculer,
+          calculer: calcul,
         ),
       ),
     );
@@ -146,6 +148,23 @@ void main() {
     expect(demandes.last.cas, CasRawJpeg.ombres);
     expect(demandes.last.correction, 6);
     expect(find.text('Prise sous-exposée de 2${ins}IL'), findsOneWidget);
+  });
+
+  testWidgets('légende à jour dès les extraits chargés, avant toute image', (
+    tester,
+  ) async {
+    // Calcul qui ne rend jamais d'image : seule l'arrivée des extraits
+    // peut mettre la légende à jour.
+    await ouvrir(
+      tester,
+      etape: EtapeRaw.rawContreJpeg,
+      calcul: (d, s) {
+        demandes.add(d);
+        return Completer<Uint8List>().future;
+      },
+    );
+    expect(demandes, isNotEmpty);
+    expect(find.textContaining('dans le RAW'), findsOneWidget);
   });
 
   testWidgets('extraits photographiques : crédit de l’extrait choisi', (
