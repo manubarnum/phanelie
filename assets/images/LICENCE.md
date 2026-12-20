@@ -8,10 +8,9 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 |---|---|---|---|
 | fiche-animaux | fiche-animaux-wp-7416a2af01.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
 | fiche-architecture | fiche-architecture-wp-3966a9f261.jpg | Silvia Fernanda Marin Giraldo | https://wordpress.org/photos/photo/3966a9f261/ |
-| fiche-file | fiche-file-wp-22367af649.jpg | jordipicart | https://wordpress.org/photos/photo/22367af649/ |
 | fiche-macro | fiche-macro-wp-2156af58c2.jpg | Mutebi Ivan Junior | https://wordpress.org/photos/photo/2156af58c2/ |
 | fiche-nuit | fiche-nuit-wp-5856af2a45.jpg | Clickflame.com et Anthony Limpert | https://wordpress.org/photos/photo/5856af2a45/ |
 | fiche-paysage | fiche-paysage-wp-7736a68302.jpg | dumanag | https://wordpress.org/photos/photo/7736a68302/ |
 | fiche-pose-longue | fiche-pose-longue-wp-267681435b.jpg | abhilashph | https://wordpress.org/photos/photo/267681435b/ |
-| fiche-rue | fiche-rue-wp-6796ac6385.jpg | Swetha B Chandran | https://wordpress.org/photos/photo/6796ac6385/ |
+| fiche-rue | fiche-rue-wp-77668d4732.jpg | Michelle Frechette | https://wordpress.org/photos/photo/77668d4732/ |
 | fiche-sport | fiche-sport-wp-948679a7ac.jpg | Pablo Moratinos | https://wordpress.org/photos/photo/948679a7ac/ |
