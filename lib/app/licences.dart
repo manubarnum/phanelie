@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
+import '../outils/capteurs/photo_capteurs.dart';
 import '../outils/composition/scenes_composition.dart';
 import '../outils/developpement/photos_developpement.dart';
 import '../outils/retouche/photo_retouche.dart';
@@ -31,6 +32,7 @@ void declarerLicencesPolices() {
 /// Toutes les photos d'illustration intégrées.
 List<PhotoIllustration> get photosIntegrees => [
   for (final photos in photosFiches.values) ...photos,
+  photoCapteurs,
   ...photosComposition,
   photoDeveloppement,
   photoVerticales,
