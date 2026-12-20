@@ -4,9 +4,11 @@ import '../app/navigation.dart';
 import '../calcul/fiches.dart';
 import '../calcul/identifiants.dart';
 import '../commun/format_nombres.dart';
+import '../commun/photo_illustration.dart';
 import '../theme/theme.dart';
 import 'ecran_liste_fiches.dart';
 import 'icone_mode_scene.dart';
+import 'photos_fiches.dart';
 
 /// Écran générique d'une fiche « Par sujet » : tout son contenu vient des
 /// données, aucune fiche n'a de code propre.
@@ -32,6 +34,11 @@ class EcranFicheSujet extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(espace16),
           children: [
+            for (final photo in photosFiches[fiche.id] ?? const [])
+              Padding(
+                padding: const EdgeInsets.only(bottom: espace8),
+                child: VuePhotoIllustration(photo),
+              ),
             const _Titre('Objectif'),
             _Paragraphe(fiche.objectif),
             if (mode != null) ...[
