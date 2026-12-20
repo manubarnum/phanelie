@@ -179,9 +179,12 @@ class _EcranExpositionState extends State<EcranExposition> {
   void _choisirPastilleFiltre(FiltreNd f) {
     final tiers = f.tiers;
     if (tiers == null) {
-      setState(() => _filtreLibre = true);
       if (_expo.filtreNd < filtreNdLibreMinTiers) {
         _choisirFiltre(filtreNdLibreMinTiers);
+      }
+      // En butée, le filtre n'a pas pu être posé : la pastille ne change pas.
+      if (_expo.filtreNd >= filtreNdLibreMinTiers) {
+        setState(() => _filtreLibre = true);
       }
       return;
     }
