@@ -1,0 +1,331 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/retouche.dart';
+import 'package:phanelie/commun/avant_apres.dart';
+import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/outils/retouche/ecran_retouche.dart';
+import 'package:phanelie/outils/retouche/image_substitution.dart';
+import 'package:phanelie/outils/retouche/textes_retouche.dart';
+import 'package:phanelie/outils/retouche/traitement_retouche.dart';
+import 'package:phanelie/outils/retouche/zone_retouche.dart';
+
+import '../../commun/aide_widgets.dart';
+
+const ins = espaceInsecable;
+
+final List<DemandeRetouche> demandes = [];
+final List<bool> modifications = [];
+
+Future<ResultatRetouche> calculer(DemandeRetouche d) async {
+  demandes.add(d);
+  return calculerRetouche(d);
+}
+
+/// Opérations de la dernière demande de calcul.
+List<Retouche> get dernieres => demandes.last.operations;
+
+/// Laisse les calculs et le décodage se faire (hors du temps simulé) :
+/// l'aperçu de 1 024 px demande plusieurs tours de boucle.
+Future<void> attendre(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2)),
+    );
+    await tester.pump();
+  }
+}
+
+Future<void> ouvrir(
+  WidgetTester tester, {
+  ThemeData? theme,
+  Size taille = const Size(800, 3000),
+  double echelle = 1,
+}) async {
+  tester.view
+    ..physicalSize = taille
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.runAsync(() async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme ?? themes['jour'],
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(echelle)),
+            child: EcranRetouche(
+              calculer: calculer,
+              onModifiee: modifications.add,
+            ),
+          ),
+        ),
+      ),
+    );
+  });
+  await attendre(tester);
+}
+
+/// Position à l'écran du pixel [p] de l'image.
+Offset ecran(WidgetTester tester, Point<double> p) {
+  final zone = tester.getRect(find.byType(ZoneRetouche));
+  final e = zone.width / largeurApercu;
+  return zone.topLeft + Offset(p.x * e, p.y * e);
+}
+
+Future<void> choisir(WidgetTester tester, ModeRetouche m) async {
+  await tester.tap(find.widgetWithText(ChoiceChip, nomMode(m)));
+  await attendre(tester);
+}
+
+Future<void> toucher(WidgetTester tester, Finder f) async {
+  for (var i = 0; i < 60 && f.evaluate().isEmpty; i++) {
+    await tester.dragFrom(const Offset(4, 300), const Offset(0, -250));
+    await tester.pump();
+  }
+  // Laisse finir le défilement inertiel des glissements.
+  await tester.pump(const Duration(seconds: 2));
+  await tester.ensureVisible(f);
+  await tester.pump();
+  await tester.tap(f);
+  await attendre(tester);
+}
+
+double luminance(ResultatRetouche r, Point<double> p) {
+  final i = (p.y.round() * r.largeur + p.x.round()) * 4;
+  return (r.rgba[i] + r.rgba[i + 1] + r.rgba[i + 2]) / 3;
+}
+
+void main() {
+  setUp(() {
+    demandes.clear();
+    modifications.clear();
+  });
+
+  group('Conversion écran → image', () {
+    test(
+      'image en contain dans une zone plus haute : bandes en haut et bas',
+      () {
+        // 200 × 100 dans 100 × 100 : échelle 0,5, marge verticale de 25.
+        const zone = Size(100, 100);
+        expect(echelleContain(zone, 200, 100), 0.5);
+        expect(
+          pointImage(const Offset(50, 50), zone, 200, 100),
+          const Point(100.0, 50.0),
+        );
+        expect(
+          pointImage(const Offset(0, 25), zone, 200, 100),
+          const Point(0.0, 0.0),
+        );
+        expect(pointImage(const Offset(50, 10), zone, 200, 100), isNull);
+        expect(pointImage(const Offset(50, 90), zone, 200, 100), isNull);
+      },
+    );
+
+    test('bord droit et bas bornés au dernier pixel', () {
+      const zone = Size(100, 50);
+      expect(
+        pointImage(const Offset(100, 50), zone, 200, 100),
+        const Point(199.0, 99.0),
+      );
+    });
+  });
+
+  group('Photo de substitution', () {
+    test('côté long de 1 024 px, en 3:2', () {
+      final im = imageSubstitutionRetouche();
+      expect(im.largeur, 1024);
+      expect(im.hauteur, 683);
+    });
+
+    test(
+      'poussières plus sombres que le ciel voisin, effacées par la tache',
+      () {
+        final avant = calculerRetouche(const DemandeRetouche([]));
+        final rayon = rayonTacheRelatif * hauteurApercu;
+        final ops = <Retouche>[];
+        for (final p in poussieres()) {
+          final voisin = Point(p.x + 3 * rayon, p.y);
+          expect(luminance(avant, p), lessThan(luminance(avant, voisin) - 20));
+          ops.add(
+            RetoucheTache(
+              centre: p,
+              rayon: rayon,
+              source: sourceParDefaut(p, rayon, largeurApercu, hauteurApercu),
+            ),
+          );
+        }
+        final apres = calculerRetouche(DemandeRetouche(ops));
+        for (final p in poussieres()) {
+          final voisin = Point(p.x + 3 * rayon, p.y);
+          expect(luminance(apres, p), closeTo(luminance(apres, voisin), 3));
+        }
+      },
+    );
+  });
+
+  group('Écran', () {
+    for (final MapEntry(key: nom, value: theme) in themes.entries) {
+      testWidgets('thème $nom : les 4 pages', (tester) async {
+        await ouvrir(tester, theme: theme);
+        expect(find.byType(ZoneRetouche), findsOneWidget);
+        expect(find.text('Rien à annuler'), findsOneWidget);
+        expect(find.text('Rien à refaire'), findsOneWidget);
+        for (final m in ModeRetouche.values) {
+          await choisir(tester, m);
+          expect(tester.takeException(), isNull);
+        }
+        expect(find.text(titreLimites), findsWidgets);
+        expect(find.byType(AvantApres), findsOneWidget);
+        expect(find.byType(ZoneRetouche), findsNothing);
+      });
+    }
+
+    testWidgets('toucher une poussière l’efface ; annuler, refaire', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      expect(find.text(etatPoussieres(3, 3)), findsOneWidget);
+      await tester.tapAt(ecran(tester, poussieres()[1]));
+      await attendre(tester);
+      expect(dernieres.single, isA<RetoucheTache>());
+      expect(find.text(etatPoussieres(2, 3)), findsOneWidget);
+      expect(modifications, [true]);
+
+      await tester.tap(find.text('Annuler'));
+      await attendre(tester);
+      expect(dernieres, isEmpty);
+      expect(find.text(etatPoussieres(3, 3)), findsOneWidget);
+      expect(modifications, [true, false]);
+
+      await tester.tap(find.text('Refaire'));
+      await attendre(tester);
+      expect(dernieres, hasLength(1));
+      expect(find.text('Rien à refaire'), findsOneWidget);
+    });
+
+    testWidgets('« Corriger une poussière » trois fois : ciel propre', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.text('Corriger une poussière'));
+        await attendre(tester);
+      }
+      expect(find.text(etatPoussieres(0, 3)), findsOneWidget);
+      expect(find.text('Corriger une poussière'), findsNothing);
+    });
+
+    testWidgets('dégradé : plein effet au début du geste, −1 IL', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.degrade);
+      final debut = ecran(tester, const Point(500, 10));
+      final fin = ecran(tester, const Point(500, 300));
+      await tester.dragFrom(debut, fin - debut);
+      await attendre(tester);
+      final d = dernieres.single as RetoucheDegrade;
+      expect(d.gainIL, closeTo(-1, 1e-9));
+      expect(d.arrivee.y, closeTo(10, 2));
+      expect(d.depart.y, closeTo(300, 2));
+      expect(find.text('$signeMoins${1}${ins}IL'), findsOneWidget);
+
+      // Les curseurs modifient ce dernier dégradé, sans en ajouter.
+      await tester.tap(find.byTooltip('Assombrir davantage'));
+      await attendre(tester);
+      final d2 = dernieres.single as RetoucheDegrade;
+      expect(d2.gainIL, closeTo(-4 / 3, 1e-9));
+      await tester.tap(find.byTooltip('Transition plus courte'));
+      await attendre(tester);
+      final d3 = dernieres.single as RetoucheDegrade;
+      expect(d3.depart.y - d3.arrivee.y, closeTo(290 / 2, 3));
+    });
+
+    testWidgets('un glissement de moins de 8 px est ignoré', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.degrade);
+      final debut = ecran(tester, const Point(500, 100));
+      await tester.dragFrom(debut, const Offset(0, 5));
+      await attendre(tester);
+      expect(demandes.where((d) => d.operations.isNotEmpty), isEmpty);
+    });
+
+    testWidgets('« Assombrir le ciel » : le ciel perd de la lumière', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.degrade);
+      await toucher(tester, find.text('Assombrir le ciel'));
+      expect(dernieres.single, isA<RetoucheDegrade>());
+      final avant = calculerRetouche(const DemandeRetouche([]));
+      final apres = calculerRetouche(demandes.last);
+      const haut = Point(300.0, 20.0);
+      expect(luminance(apres, haut), lessThan(luminance(avant, haut) - 20));
+    });
+
+    testWidgets('pinceau : éclaircir puis assombrir, 2/3 d’IL par trait', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.pinceau);
+      final a = ecran(tester, const Point(200, 550));
+      await tester.dragFrom(a, const Offset(150, 0));
+      await attendre(tester);
+      final p = dernieres.single as RetouchePinceau;
+      expect(p.gainIL, closeTo(2 / 3, 1e-9));
+      expect(p.rayon, closeTo(0.04 * hauteurApercu, 1e-9));
+      expect(p.points.length, greaterThan(1));
+
+      await tester.tap(find.text('Assombrir'));
+      await tester.tap(find.text('Grand'));
+      await tester.pump();
+      await tester.dragFrom(a, const Offset(150, 0));
+      await attendre(tester);
+      final q = dernieres.last as RetouchePinceau;
+      expect(dernieres, hasLength(2));
+      expect(q.gainIL, closeTo(-2 / 3, 1e-9));
+      expect(q.rayon, closeTo(0.08 * hauteurApercu, 1e-9));
+    });
+
+    testWidgets('comparer : avant / après à la place de la zone', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      await tester.tap(find.text('Comparer avant / après'));
+      await tester.pump();
+      expect(find.byType(AvantApres), findsOneWidget);
+      expect(find.byType(ZoneRetouche), findsNothing);
+    });
+
+    testWidgets('réinitialiser efface toutes les retouches', (tester) async {
+      await ouvrir(tester);
+      await tester.tap(find.text('Corriger une poussière'));
+      await attendre(tester);
+      await tester.tap(find.byTooltip('Effacer toutes les retouches'));
+      await attendre(tester);
+      expect(dernieres, isEmpty);
+      expect(find.text('Rien à annuler'), findsOneWidget);
+      expect(find.text('Rien à refaire'), findsOneWidget);
+    });
+
+    testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
+      await ouvrir(tester, taille: const Size(320, 640), echelle: 2);
+      for (final m in ModeRetouche.values) {
+        final puce = find.widgetWithText(ChoiceChip, nomMode(m));
+        await toucher(tester, puce);
+        // Parcourt toute la page en glissant dans la marge.
+        for (var i = 0; i < 25; i++) {
+          await tester.dragFrom(const Offset(4, 300), const Offset(0, -250));
+          await tester.pump();
+        }
+        expect(tester.takeException(), isNull, reason: '$m');
+        for (var i = 0; i < 25; i++) {
+          await tester.dragFrom(const Offset(4, 300), const Offset(0, 250));
+          await tester.pump();
+        }
+      }
+    });
+  });
+}

@@ -8,6 +8,7 @@ import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/composition/ecran_composition.dart';
 import '../outils/developpement/ecran_developpement.dart';
+import '../outils/retouche/ecran_retouche.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
 import '../outils/prise_de_vue/ecran_prise_de_vue.dart';
@@ -152,6 +153,13 @@ class EcranProvisoire extends StatelessWidget {
                 ),
               ),
               child: const Text('Développer un RAW'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EcranRetouche()),
+              ),
+              child: const Text('Retouches élémentaires'),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: 8),
