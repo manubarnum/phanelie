@@ -724,6 +724,11 @@ void main() {
         'ISO${ins}3${fine}200 → ISO${ins}100$ins: ${moins}5${ins}IL · donc '
         '1/125 → 1/4$ins: +5${ins}IL',
       );
+      // Dès 0,3 s, le message ajoute l'unité.
+      expect(
+        messageCompensation(e(15, 30, 0), e(15, 31, 0)),
+        '1/4 → 0,3${ins}s$ins: +1/3${ins}IL',
+      );
     });
   });
 
