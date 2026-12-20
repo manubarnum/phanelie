@@ -53,7 +53,7 @@ const List<Paragraphe> textesPlacer = [
 
 const String consigneRecadreur =
     'Déplacez le cadre (un doigt) ou changez sa taille (deux doigts, ou '
-    'les boutons) pour poser l’arbre sur un point fort.';
+    'les boutons) pour poser l’îlot sur un point fort.';
 
 const List<Paragraphe> textesMettreEnValeur = [
   (
@@ -119,6 +119,7 @@ String nomAttrait(AttraitRegard a) => switch (a) {
   AttraitRegard.lumiere => 'La lumière',
   AttraitRegard.couleur => 'La couleur',
   AttraitRegard.lignes => 'Les lignes',
+  AttraitRegard.cadre => 'Le cadre naturel',
 };
 
 /// Retour du jeu après une touche.

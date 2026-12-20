@@ -4,25 +4,17 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
 import '../../theme/theme.dart';
+import 'scenes_composition.dart';
 import 'textes_composition.dart';
 
 /// Jeu « Où regarde-t-on ? » : on touche la photo, puis le point d'intérêt
 /// est entouré et l'explication s'affiche. Sans TalkBack ou sans viser, le
-/// bouton « Voir la réponse » donne le même retour.
+/// bouton « Voir la réponse » donne le même retour. Une photo par manche ;
+/// « Photo suivante » passe à la manche suivante.
 class JeuRegard extends StatefulWidget {
-  const JeuRegard({
-    super.key,
-    required this.scene,
-    required this.peintre,
-    required this.description,
-    this.onReussite,
-  });
+  const JeuRegard({super.key, required this.manches, this.onReussite});
 
-  final SceneComposition scene;
-  final CustomPainter peintre;
-
-  /// Description de la scène, pour TalkBack.
-  final String description;
+  final List<PhotoComposition> manches;
 
   /// Appelé à la première touche réussie (parcours guidé).
   final VoidCallback? onReussite;
@@ -32,6 +24,12 @@ class JeuRegard extends StatefulWidget {
 }
 
 class _JeuRegardState extends State<JeuRegard> {
+  int _manche = 0;
+
+  PhotoComposition get _courante => widget.manches[_manche];
+  SceneComposition get _scene => _courante.scene;
+  bool get _derniere => _manche == widget.manches.length - 1;
+
   /// Touche, en px image ; `null` avant de jouer.
   Point<double>? _touche;
 
@@ -42,7 +40,7 @@ class _JeuRegardState extends State<JeuRegard> {
   bool get _reussie {
     final t = _touche;
     return t != null &&
-        toucheReussie(t, widget.scene.pointInteret, widget.scene.rayonTouche);
+        toucheReussie(t, _scene.pointInteret, _scene.rayonTouche);
   }
 
   void _toucher(Offset position, double echelle) {
@@ -58,20 +56,29 @@ class _JeuRegardState extends State<JeuRegard> {
     _reponse = false;
   });
 
+  /// Manche suivante ; après la dernière, retour à la première.
+  void _suivante() => setState(() {
+    _manche = _derniere ? 0 : _manche + 1;
+    _touche = null;
+    _reponse = false;
+  });
+
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
-    final scene = widget.scene;
+    final scene = _scene;
+    final n = widget.manches.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(consigneJeu, style: s.corps),
+        if (n > 1) Text('Photo ${_manche + 1} sur $n', style: s.legende),
         const SizedBox(height: espace8),
         Semantics(
           container: true,
           image: true,
-          label: widget.description,
+          label: _courante.photo.description,
           child: AspectRatio(
             aspectRatio: scene.largeur / scene.hauteur,
             child: LayoutBuilder(
@@ -85,7 +92,10 @@ class _JeuRegardState extends State<JeuRegard> {
                       fit: StackFit.expand,
                       children: [
                         RepaintBoundary(
-                          child: CustomPaint(painter: widget.peintre),
+                          child: Image.asset(
+                            _courante.photo.chemin,
+                            fit: BoxFit.fill,
+                          ),
                         ),
                         if (_joue)
                           CustomPaint(
@@ -105,6 +115,8 @@ class _JeuRegardState extends State<JeuRegard> {
             ),
           ),
         ),
+        const SizedBox(height: espace4),
+        Text(_courante.photo.credit, style: s.legende),
         const SizedBox(height: espace8),
         if (!_joue)
           Align(
@@ -157,15 +169,33 @@ class _JeuRegardState extends State<JeuRegard> {
                         ),
                   ],
                 ),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: espace8,
+                  children: [
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                      ),
+                      onPressed: _recommencer,
+                      child: const Text('Recommencer'),
                     ),
-                    onPressed: _recommencer,
-                    child: const Text('Recommencer'),
-                  ),
+                    if (n > 1)
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(
+                            zoneTactileMin,
+                            zoneTactileMin,
+                          ),
+                        ),
+                        onPressed: _suivante,
+                        child: Text(
+                          _derniere
+                              ? 'Revenir à la première photo'
+                              : 'Photo suivante',
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -180,6 +210,7 @@ IconData _iconeAttrait(AttraitRegard a) => switch (a) {
   AttraitRegard.lumiere => Icons.light_mode_outlined,
   AttraitRegard.couleur => Icons.palette_outlined,
   AttraitRegard.lignes => Icons.timeline,
+  AttraitRegard.cadre => Icons.crop_free,
 };
 
 /// Cercle en pointillés autour du point d'intérêt et croix à l'endroit

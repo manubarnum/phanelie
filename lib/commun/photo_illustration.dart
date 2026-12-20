@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
@@ -89,6 +91,37 @@ class VuePhotoIllustration extends StatelessWidget {
               ),
               const SizedBox(height: espace4),
               Text(photo.credit, style: context.styles.legende),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// [photo] réduite au rectangle [cadre] (en px du fichier), qui remplit la
+/// largeur disponible. Le parent fixe la hauteur (même rapport que [cadre]).
+class PhotoRecadree extends StatelessWidget {
+  const PhotoRecadree(this.photo, {super.key, required this.cadre});
+
+  final PhotoIllustration photo;
+  final Rectangle<double> cadre;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final e = contraintes.maxWidth / cadre.width;
+        return ClipRect(
+          child: Stack(
+            children: [
+              Positioned(
+                left: -cadre.left * e,
+                top: -cadre.top * e,
+                width: photo.largeur * e,
+                height: photo.hauteur * e,
+                child: Image.asset(photo.chemin, fit: BoxFit.fill),
+              ),
             ],
           ),
         );
