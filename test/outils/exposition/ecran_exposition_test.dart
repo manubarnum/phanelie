@@ -84,6 +84,25 @@ void main() {
     expect(find.text('Exposition correcte'), findsOneWidget);
   });
 
+  testWidgets('Libre : la référence du préréglage survit à un aller-retour', (
+    tester,
+  ) async {
+    await ouvrir(
+      tester,
+      prereglage: const Prereglage(
+        mode: ModeExposition.libre,
+        ouverture: 18,
+        reference: Exposition(15, 15, 0),
+      ),
+    );
+    expect(find.text('Sous-exposée de 1${ins}IL'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Équivalence').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Libre').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Sous-exposée de 1${ins}IL'), findsOneWidget);
+  });
+
   testWidgets('filtre ND8 compensé par la vitesse', (tester) async {
     await ouvrir(tester);
     await tester.tap(find.text('ND8'));

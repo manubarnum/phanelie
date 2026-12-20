@@ -187,9 +187,9 @@ class _EcranExpositionState extends State<EcranExposition> {
     if (mode == _mode) return;
     setState(() {
       _mode = mode;
+      // La référence est gardée (celle du départ ou d'un préréglage) :
+      // l'Équivalence conserve l'exposition, donc l'écart ne change pas.
       _oublierGeste();
-      // La référence du mode Libre part des réglages en cours.
-      if (mode == ModeExposition.libre) _reference = _expo;
     });
   }
 
