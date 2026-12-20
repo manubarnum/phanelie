@@ -188,6 +188,7 @@ class PeintreSchemaProfil extends CustomPainter {
       textScaler: echelleTexte,
     )..layout();
     tp.paint(canvas, Offset(haut.dx - tp.width / 2, haut.dy));
+    tp.dispose();
   }
 
   @override

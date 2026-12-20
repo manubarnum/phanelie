@@ -344,4 +344,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('aucun TextPainter laissé sans dispose() (frise, boussole)', (
+    tester,
+  ) async {
+    final vivants = suivreTextPainters();
+    await ouvrir(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(vivants, isEmpty);
+  });
 }

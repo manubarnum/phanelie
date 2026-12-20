@@ -238,6 +238,7 @@ class PeintreFrise extends CustomPainter {
       )..layout();
       final gauche = (xh - tp.width / 2).clamp(0, largeur - tp.width);
       tp.paint(canvas, Offset(gauche.toDouble(), _haut + _hauteurBande + 6));
+      tp.dispose();
     }
   }
 

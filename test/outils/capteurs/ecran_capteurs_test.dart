@@ -174,4 +174,13 @@ void main() {
     expect(CadragePhoto.depasse(24, pf), isFalse);
     expect(CadragePhoto.depasse(20, pf), isTrue);
   });
+
+  testWidgets('aucun TextPainter laissé sans dispose() (cadrage)', (
+    tester,
+  ) async {
+    final vivants = suivreTextPainters();
+    await ouvrir(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(vivants, isEmpty);
+  });
 }
