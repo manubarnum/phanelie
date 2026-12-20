@@ -1,12 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
+import 'package:phanelie/app/preferences_appli.dart';
+import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/jauge_il.dart';
 import 'package:phanelie/commun/message_limite.dart';
 import 'package:phanelie/theme/couleurs.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> ouvrirDemo(WidgetTester tester) async {
-  await tester.pumpWidget(const AppliPhanelie());
+  // Accueil déjà vu : pas de portes.
+  SharedPreferences.setMockInitialValues({
+    ClesPreferences.accueilPremierLancementFait: true,
+  });
+  PreferencesAppli.instance.reinitialiser();
+  await tester.runAsync(() async {
+    await tester.pumpWidget(const AppliPhanelie());
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  });
+  await tester.pumpAndSettle();
   await tester.scrollUntilVisible(find.text('Composants (debug)'), 100);
   await tester.ensureVisible(find.text('Composants (debug)'));
   await tester.pumpAndSettle();

@@ -1,0 +1,253 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/appli.dart';
+import 'package:phanelie/app/ecran_a_propos.dart';
+import 'package:phanelie/app/ecran_accueil.dart';
+import 'package:phanelie/app/ecran_confidentialite.dart';
+import 'package:phanelie/app/ecran_demarrage.dart';
+import 'package:phanelie/app/preferences_appli.dart';
+import 'package:phanelie/app/textes_accueil.dart';
+import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/commun/carte_outil.dart';
+import 'package:phanelie/commun/cles_preferences.dart';
+import 'package:phanelie/outils/exposition/ecran_exposition.dart';
+import 'package:phanelie/outils/parcours/depot_progression.dart';
+import 'package:phanelie/outils/parcours/donnees_parcours.dart';
+import 'package:phanelie/outils/parcours/ecran_parcours.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../commun/aide_widgets.dart';
+
+Future<void> lancer(
+  WidgetTester tester, {
+  Map<String, Object> prefs = const {},
+  Size taille = const Size(800, 3000),
+  double echelle = 1,
+}) async {
+  SharedPreferences.setMockInitialValues(prefs);
+  tester.view
+    ..physicalSize = taille
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = echelle;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  // Les données du parcours (carte) se lisent hors du temps simulé.
+  await tester.runAsync(() async {
+    await tester.pumpWidget(const AppliPhanelie());
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  });
+  await tester.pumpAndSettle();
+}
+
+/// Laisse les tâches réelles (préférences) se faire hors du temps simulé.
+Future<void> attendre(WidgetTester tester) async {
+  // Plusieurs tours : la préférence s'enregistre avant que la page s'ouvre.
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.pumpAndSettle();
+}
+
+const dejaVu = {ClesPreferences.accueilPremierLancementFait: true};
+
+void main() {
+  // Données lues une fois, en temps réel : un chargement lancé dans le temps
+  // simulé d'un test ne se terminerait pas et resterait en cache.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await chargerDonneesParcours();
+  });
+
+  setUp(() {
+    PreferencesAppli.instance.reinitialiser();
+    DepotProgression.instance.reinitialiser();
+  });
+
+  group('Premier lancement', () {
+    testWidgets('les deux portes, puis « J’explore » mène à l’accueil', (
+      tester,
+    ) async {
+      await lancer(tester);
+      expect(find.byType(EcranPortes), findsOneWidget);
+      await tester.tap(find.text(jExplore));
+      await attendre(tester);
+      expect(find.byType(EcranAccueil), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(ClesPreferences.accueilPremierLancementFait), true);
+    });
+
+    testWidgets('« Je débute » ouvre le parcours, l’accueil dessous', (
+      tester,
+    ) async {
+      await lancer(tester);
+      await tester.tap(find.text(jeDebute));
+      await attendre(tester);
+      expect(find.byType(EcranParcours), findsOneWidget);
+      await tester.pageBack();
+      await attendre(tester);
+      expect(find.byType(EcranAccueil), findsOneWidget);
+    });
+
+    testWidgets('ensuite, l’accueil directement', (tester) async {
+      await lancer(tester, prefs: dejaVu);
+      expect(find.byType(EcranPortes), findsNothing);
+      expect(find.byType(EcranAccueil), findsOneWidget);
+    });
+  });
+
+  group('Accueil', () {
+    for (final MapEntry(key: nom, value: theme) in themes.entries) {
+      testWidgets('thème $nom : rubriques et cartes dans l’ordre', (
+        tester,
+      ) async {
+        await lancer(
+          tester,
+          prefs: {...dejaVu, ClesPreferences.themeChoix: nom},
+        );
+        expect(
+          Theme.of(tester.element(find.byType(EcranAccueil))).brightness,
+          theme.brightness,
+        );
+        for (final r in RubriqueId.values) {
+          expect(find.text(nomRubrique(r)), findsOneWidget);
+        }
+        final cartes = tester
+            .widgetList<CarteOutil>(find.byType(CarteOutil))
+            .map((c) => c.titre)
+            .toList();
+        expect(cartes, [
+          for (final r in RubriqueId.values) ...[
+            if (r == RubriqueId.parSujet) titreParSujet,
+            for (final o in outils.where((o) => o.rubrique == r)) o.nom,
+          ],
+        ]);
+        expect(
+          tester
+              .widgetList<CarteOutil>(find.byType(CarteOutil))
+              .where((c) => c.bientot),
+          isEmpty,
+        );
+        expect(find.text('Premiers pas'), findsOneWidget);
+      });
+    }
+
+    testWidgets('une carte ouvre son outil', (tester) async {
+      await lancer(tester, prefs: dejaVu);
+      await tester.tap(find.text(descriptionOutil(OutilId.exposition)));
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranExposition), findsOneWidget);
+    });
+
+    test('une description par outil, espaces insécables', () {
+      for (final o in OutilId.values) {
+        final t = descriptionOutil(o);
+        expect(t, isNotEmpty);
+        expect(RegExp(r' [:;?!]').hasMatch(t), isFalse, reason: t);
+      }
+    });
+  });
+
+  group('À propos', () {
+    test('version identique à pubspec.yaml', () {
+      final ligne = File('pubspec.yaml')
+          .readAsLinesSync()
+          .firstWhere((l) => l.startsWith('version:'));
+      expect(ligne, startsWith('version: $versionAppli+'));
+    });
+
+    testWidgets('contact, thème mémorisé, confidentialité et licences', (
+      tester,
+    ) async {
+      await lancer(tester, prefs: dejaVu);
+      await tester.tap(find.byTooltip('À propos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranAPropos), findsOneWidget);
+      expect(find.text(adresseContact), findsOneWidget);
+      expect(find.textContaining('association Spiphoto'), findsOneWidget);
+
+      await tester.tap(find.text(libelleTheme(ChoixTheme.nuit)));
+      await tester.pumpAndSettle();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(ClesPreferences.themeChoix), 'nuit');
+      expect(
+        Theme.of(tester.element(find.byType(EcranAPropos))).brightness,
+        Brightness.dark,
+      );
+
+      await tester.tap(find.text(titreConfidentialite));
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranConfidentialite), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Licences'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LicensePage), findsOneWidget);
+    });
+
+    test('confidentialité : IGN, ML Kit, contact ; espaces insécables', () {
+      final tout = [
+        for (final (titre, ps) in sectionsConfidentialite) ...[titre, ...ps],
+      ];
+      final texte = tout.join(' ');
+      expect(texte, contains('Géoplateforme de l’IGN'));
+      expect(texte, contains('ML Kit'));
+      expect(texte, contains(adresseContact));
+      for (final t in tout) {
+        expect(RegExp(r' [:;?!]').hasMatch(t), isFalse, reason: t);
+      }
+    });
+  });
+
+  group('Petit écran, texte ×2', () {
+    for (final (nom, ecran) in [
+      ('portes', EcranPortes(onDebuter: () {}, onExplorer: () {})),
+      ('à propos', const EcranAPropos()),
+      ('confidentialité', const EcranConfidentialite()),
+    ]) {
+      testWidgets('$nom : aucun débordement', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        petitEcran(tester);
+        await tester.pumpWidget(enveloppeEcran(ecran));
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 20; i++) {
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -300),
+          );
+          await tester.pump();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('accueil : aucun débordement', (tester) async {
+      await lancer(
+        tester,
+        prefs: dejaVu,
+        taille: const Size(320, 640),
+        echelle: 2,
+      );
+      for (var i = 0; i < 40; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+        await tester.pump();
+      }
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+/// Écran complet, texte ×2.
+Widget enveloppeEcran(Widget ecran) => MaterialApp(
+  theme: themes['jour'],
+  home: Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)),
+      child: ecran,
+    ),
+  ),
+);
