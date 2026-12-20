@@ -12,7 +12,10 @@ const double seuilEcretage = 0.005;
 
 /// Histogramme de luminance au trait (encre le jour, texte clair la nuit).
 /// Les zones écrêtées sont signalées aux bords par un repère en couleur,
-/// avec icône et libellé (jamais la couleur seule).
+/// avec icône et libellé (jamais la couleur seule). Les hautes lumières
+/// sont contrôlées aussi canal par canal : un ciel bleu ou un coucher de
+/// soleil peut être écrêté sur un seul canal. Les ombres, sur la luminance
+/// seule : une couleur saturée a un canal à 0 sans être bouchée.
 class VueHistogramme extends StatelessWidget {
   const VueHistogramme(this.histogramme, {super.key, this.hauteur = 72});
 
@@ -25,8 +28,14 @@ class VueHistogramme extends StatelessWidget {
     final s = context.styles;
     final lum = histogramme.luminance;
     final total = lum.fold<int>(0, (a, b) => a + b);
-    final ombres = total > 0 && lum.first / total > seuilEcretage;
-    final lumieres = total > 0 && lum.last / total > seuilEcretage;
+    bool depasse(int n) => total > 0 && n / total > seuilEcretage;
+    final ombres = depasse(lum.first);
+    final lumieres = [
+      lum,
+      histogramme.rouge,
+      histogramme.vert,
+      histogramme.bleu,
+    ].any((canal) => depasse(canal.last));
     final etat = [
       if (ombres) 'ombres bouchées',
       if (lumieres) 'hautes lumières écrêtées',
@@ -90,7 +99,7 @@ class PeintreHistogramme extends CustomPainter {
     required this.fond,
     this.ombres,
     this.lumieres,
-  });
+  }) : assert(classes.length >= 2, 'au moins 2 classes');
 
   final List<int> classes;
   final Color trait, fond;
