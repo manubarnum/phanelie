@@ -167,8 +167,10 @@ class _DemoComposantsState extends State<DemoComposants> {
             aideMoins: 'Ouvrir',
             aidePlus: 'Fermer',
             onIndex: (i) => setState(() => _ouverture = i),
-            onMoins: () => setState(() => _ouverture--),
-            onPlus: () => setState(() => _ouverture++),
+            onMoins: _ouverture > 0 ? () => setState(() => _ouverture--) : null,
+            onPlus: _ouverture < ouvertures.length - 1
+                ? () => setState(() => _ouverture++)
+                : null,
             verrouille: _ouvertureVerrouillee,
             onVerrou: () =>
                 setState(() => _ouvertureVerrouillee = !_ouvertureVerrouillee),
@@ -181,8 +183,10 @@ class _DemoComposantsState extends State<DemoComposants> {
             aideMoins: 'Plus rapide',
             aidePlus: 'Plus lente',
             onIndex: (i) => setState(() => _vitesse = i),
-            onMoins: () => setState(() => _vitesse--),
-            onPlus: () => setState(() => _vitesse++),
+            onMoins: _vitesse > 0 ? () => setState(() => _vitesse--) : null,
+            onPlus: _vitesse < vitesses.length - 1
+                ? () => setState(() => _vitesse++)
+                : null,
             detail: 'Sans cadenas',
           ),
           CurseurGradue(
@@ -193,8 +197,10 @@ class _DemoComposantsState extends State<DemoComposants> {
             aideMoins: 'Moins sensible',
             aidePlus: 'Plus sensible',
             onIndex: (i) => setState(() => _iso = i),
-            onMoins: () => setState(() => _iso--),
-            onPlus: () => setState(() => _iso++),
+            onMoins: _iso > 0 ? () => setState(() => _iso--) : null,
+            onPlus: _iso < isos.length - 1
+                ? () => setState(() => _iso++)
+                : null,
             verrouille: _isoVerrouille,
             onVerrou: () => setState(() => _isoVerrouille = !_isoVerrouille),
             etatVerrouille: 'verrouillée',

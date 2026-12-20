@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/app/preferences_appli.dart';
+import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/jauge_il.dart';
 import 'package:phanelie/commun/message_limite.dart';
@@ -64,6 +65,27 @@ void main() {
       find.textContaining('Surexposée de 8', skipOffstage: false),
       findsOneWidget,
     );
+  });
+
+  testWidgets('ISO : − au départ et 25 appuis sur +, sans exception', (
+    tester,
+  ) async {
+    await ouvrirDemo(tester);
+    await tester.ensureVisible(find.byTooltip('Plus sensible'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Sensibilité\u00A0: déverrouiller'));
+    await tester.pump();
+    // Départ à ISO 100, premier index : − ne fait rien.
+    await tester.tap(find.byTooltip('Moins sensible'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final plus = find.byTooltip('Plus sensible');
+    for (var i = 0; i < 25; i++) {
+      await tester.tap(plus);
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 'appui ${i + 1}');
+    }
+    expect(find.text(libelleIso(isos.length - 1)), findsOneWidget);
   });
 
   testWidgets('téléphone en portrait, texte ×2 : aucun débordement', (
