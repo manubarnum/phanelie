@@ -5,7 +5,7 @@
 import '../../calcul/exposition.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/format_nombres.dart';
-import '../exposition/textes_exposition.dart' show ecartIL, libelleFiltreNd;
+import '../exposition/textes_exposition.dart' show ecartIL;
 
 const _ins = espaceInsecable;
 

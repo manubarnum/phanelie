@@ -330,16 +330,17 @@ ParametresSimulation parametresSimulation(
   );
 }
 
-/// Légende de partage : « f/8 · 1/125 · ISO 100 », suivie de
-/// « (simulation) » si [simulation], puis de [signatureLegende] à la ligne.
-/// Les fractions de seconde s'écrivent sans unité ; une durée d'au moins
-/// 0,3 s garde son « s » (« 8 s »).
+/// Légende de partage : « f/8 · 1/125 · ISO 100 », puis le filtre ND s'il y
+/// en a (« · ND8 »), « (simulation) » si [simulation], et [signatureLegende]
+/// à la ligne. Les fractions de seconde s'écrivent sans unité ; une durée
+/// d'au moins 0,3 s garde son « s » (« 8 s »).
 String legendePartage(Exposition exposition, {bool simulation = false}) {
   final vitesse = exposition.vitesse;
   final reglages = [
     libelleOuverture(exposition.ouverture),
     libelleVitesse(vitesse, court: vitesses[vitesse].contains('/')),
     libelleIso(exposition.iso),
+    if (exposition.filtreNd > 0) libelleFiltreNd(exposition.filtreNd),
   ].join(' · ');
   final suffixe = simulation ? ' (simulation)' : '';
   return '$reglages$suffixe\n$signatureLegende';
