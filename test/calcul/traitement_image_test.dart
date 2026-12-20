@@ -273,6 +273,14 @@ void main() {
       expect(rotationVers(tourner(photo, 180), photo), 180);
       expect(rotationVers(photo, photo), 0);
     });
+
+    test('rotationVers à la taille du viseur (un pixel sur deux)', () {
+      final photo = motif(640, 480);
+      expect(rotationVers(tourner(photo, 270), photo), 90);
+      expect(rotationVers(tourner(photo, 90), photo), 270);
+      expect(rotationVers(tourner(photo, 180), photo), 180);
+      expect(rotationVers(photo, photo), 0);
+    });
   });
 
   group('gain en lumière linéaire', () {
