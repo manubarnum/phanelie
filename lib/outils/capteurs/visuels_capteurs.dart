@@ -328,6 +328,7 @@ class PeintreCadrage extends CustomPainter {
     final fond = Rect.fromLTWH(gauche, haut, nom.width + 8, hauteur);
     canvas.drawRect(fond, Paint()..color = const Color(0x99000000));
     nom.paint(canvas, fond.topLeft + const Offset(4, 2));
+    nom.dispose();
   }
 
   @override

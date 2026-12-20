@@ -66,6 +66,7 @@ class _PeintreFleche extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     n.paint(canvas, Offset(c.dx - n.width / 2, c.dy - r + 1));
+    n.dispose();
 
     // Flèche du centre vers l'azimut (0 = haut, sens horaire).
     final a = azimutDeg * pi / 180;
@@ -374,6 +375,7 @@ class _PeintreCadran extends CustomPainter {
       )..layout();
       final p = point(d.toDouble(), r - 22);
       tp.paint(canvas, p - Offset(tp.width / 2, tp.height / 2));
+      tp.dispose();
     });
 
     // Direction du soleil : trait du centre et soleil sur le bord.

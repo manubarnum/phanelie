@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/theme/theme.dart';
@@ -25,6 +26,22 @@ Widget enveloppe(
       ),
     ),
   );
+}
+
+/// Les TextPainter créés et pas encore libérés depuis l'appel, suivis par
+/// FlutterMemoryAllocations (même source que le traceur de fuites, active en
+/// mode debug). Vide après le retrait d'un écran si aucun n'a été oublié.
+Set<Object> suivreTextPainters() {
+  final vivants = <Object>{};
+  void suivre(ObjectEvent e) {
+    if (e.object is! TextPainter) return;
+    if (e is ObjectCreated) vivants.add(e.object);
+    if (e is ObjectDisposed) vivants.remove(e.object);
+  }
+
+  FlutterMemoryAllocations.instance.addListener(suivre);
+  addTearDown(() => FlutterMemoryAllocations.instance.removeListener(suivre));
+  return vivants;
 }
 
 /// Simule un petit téléphone (320 × 640 dp) pour le reste du test.

@@ -153,4 +153,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('aucun TextPainter laissé sans dispose() (schéma)', (
+    tester,
+  ) async {
+    final vivants = suivreTextPainters();
+    await ouvrir(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(vivants, isEmpty);
+  });
 }
