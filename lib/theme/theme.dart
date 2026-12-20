@@ -81,6 +81,13 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
       bodyLarge: s.corps,
       bodyMedium: s.corps,
       bodySmall: s.legende,
+      // Boutons, puces : graisse fixée sur l'axe de la police variable,
+      // sinon elle s'afficherait dans sa graisse par défaut.
+      labelLarge: const TextStyle(
+        fontFamily: policeTextes,
+        fontWeight: FontWeight.w600,
+        fontVariations: [FontVariation.weight(600)],
+      ),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: c.fond,
