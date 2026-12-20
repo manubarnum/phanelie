@@ -6,6 +6,7 @@ import '../theme/styles.dart';
 import '../fiches/ecran_liste_fiches.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
+import '../outils/composition/ecran_composition.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
 import '../outils/prise_de_vue/ecran_prise_de_vue.dart';
@@ -132,6 +133,15 @@ class EcranProvisoire extends StatelessWidget {
                 ),
               ),
               child: const Text('Par sujet'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EcranComposition(),
+                ),
+              ),
+              child: const Text('Cadrage et composition'),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: 8),
