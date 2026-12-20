@@ -6,6 +6,7 @@ import '../../calcul/capteurs.dart';
 import '../../commun/format_nombres.dart';
 import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
+import 'photo_capteurs.dart';
 import 'textes_capteurs.dart';
 
 /// Schéma de l'angle de champ horizontal, vu de dessus et couché : le
@@ -193,8 +194,8 @@ class PeintreAngle extends CustomPainter {
 /// La même scène vue par chaque capteur derrière le même objectif : la
 /// scène entière est le champ du plein format à [focaleReferenceMm] ;
 /// chaque cadre, celui d'un capteur à la focale choisie. Hors du cadre
-/// choisi, l'image est assombrie. Scène générée par le code (mire de
-/// paysage) en attendant les photos définitives.
+/// choisi, l'image est assombrie. La scène est [photoCapteurs], créditée
+/// sous l'image.
 class CadragePhoto extends StatelessWidget {
   const CadragePhoto({
     super.key,
@@ -220,30 +221,39 @@ class CadragePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label:
-          'Cadrage d’un ${libelleFocaleMm(focaleMm)} ${surCapteur(capteur.id)} '
-          'sur une scène de paysage',
-      child: ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(rayonCarte),
-          child: AspectRatio(
-            aspectRatio: 3 / 2,
-            child: CustomPaint(
-              painter: PeintreCadrage(
-                capteur: capteur,
-                focaleMm: focaleMm,
-                style: context.styles.legende,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          label:
+              'Cadrage d’un ${libelleFocaleMm(focaleMm)} '
+              '${surCapteur(capteur.id)} sur la photo : '
+              '${photoCapteurs.description}',
+          child: ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(rayonCarte),
+              child: AspectRatio(
+                aspectRatio: photoCapteurs.rapport,
+                child: CustomPaint(
+                  foregroundPainter: PeintreCadrage(
+                    capteur: capteur,
+                    focaleMm: focaleMm,
+                    style: context.styles.legende,
+                  ),
+                  child: Image.asset(photoCapteurs.chemin, fit: BoxFit.fill),
+                ),
               ),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: espace4),
+        Text(photoCapteurs.credit, style: context.styles.legende),
+      ],
     );
   }
 }
 
-/// Dessin de la scène et des cadres des capteurs.
+/// Dessin des cadres des capteurs, par-dessus la photo.
 class PeintreCadrage extends CustomPainter {
   PeintreCadrage({
     required this.capteur,
@@ -259,7 +269,6 @@ class PeintreCadrage extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _scene(canvas, size);
     final centre = size.center(Offset.zero);
     final scene = Offset.zero & size;
     Rect cadre(Capteur c) {
@@ -319,63 +328,6 @@ class PeintreCadrage extends CustomPainter {
     final fond = Rect.fromLTWH(gauche, haut, nom.width + 8, hauteur);
     canvas.drawRect(fond, Paint()..color = const Color(0x99000000));
     nom.paint(canvas, fond.topLeft + const Offset(4, 2));
-  }
-
-  // Paysage simple : ciel en dégradé, soleil, collines, arbre au centre et
-  // quadrillage léger pour lire le recadrage.
-  void _scene(Canvas canvas, Size size) {
-    final l = size.width, h = size.height;
-    final horizon = h * 0.62;
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, l, horizon),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF6E94C2), Color(0xFFE8D8B8)],
-        ).createShader(Rect.fromLTWH(0, 0, l, horizon)),
-    );
-    canvas.drawCircle(
-      Offset(l * 0.78, h * 0.28),
-      h * 0.07,
-      Paint()..color = const Color(0xFFF2C14E),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, horizon)
-        ..quadraticBezierTo(l * 0.25, h * 0.45, l * 0.5, horizon)
-        ..quadraticBezierTo(l * 0.75, h * 0.5, l, horizon * 0.95)
-        ..lineTo(l, h)
-        ..lineTo(0, h)
-        ..close(),
-      Paint()..color = const Color(0xFF6B7F3A),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, h * 0.8, l, h * 0.2),
-      Paint()..color = const Color(0xFF4B5A22),
-    );
-    // Arbre au centre : le sujet que chaque cadre garde.
-    final pied = Offset(l / 2, h * 0.66);
-    canvas.drawRect(
-      Rect.fromCenter(
-        center: pied.translate(0, -h * 0.04),
-        width: l * 0.012,
-        height: h * 0.1,
-      ),
-      Paint()..color = const Color(0xFF5A3E2B),
-    );
-    canvas.drawCircle(
-      pied.translate(0, -h * 0.12),
-      h * 0.07,
-      Paint()..color = const Color(0xFF3F5A26),
-    );
-    final grille = Paint()
-      ..color = _blanc.withValues(alpha: 0.18)
-      ..strokeWidth = 1;
-    for (var i = 1; i < 10; i++) {
-      canvas.drawLine(Offset(l * i / 10, 0), Offset(l * i / 10, h), grille);
-      canvas.drawLine(Offset(0, h * i / 10), Offset(l, h * i / 10), grille);
-    }
   }
 
   @override

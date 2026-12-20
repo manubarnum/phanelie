@@ -4,6 +4,7 @@ import 'package:phanelie/calcul/capteurs.dart';
 import 'package:phanelie/calcul/objectifs.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/outils/capteurs/ecran_capteurs.dart';
+import 'package:phanelie/outils/capteurs/photo_capteurs.dart';
 import 'package:phanelie/outils/capteurs/visuels_capteurs.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,6 +69,14 @@ void main() {
       expect(find.text('f/2.8'), findsOneWidget);
       expect(find.byType(SchemaAngle), findsOneWidget);
       expect(find.byType(CadragePhoto), findsOneWidget);
+      expect(find.image(AssetImage(photoCapteurs.chemin)), findsOneWidget);
+      expect(find.text(photoCapteurs.credit), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp('^Cadrage d’un 50${ins}mm sur APS-C sur la photo : Un arbre'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('floute l’arrière-plan comme f/4'),
         findsOneWidget,
