@@ -93,6 +93,16 @@ void main() {
       expect(find.byType(EcranAccueil), findsOneWidget);
     });
 
+    testWidgets('préférences illisibles : les deux portes, sans attente', (
+      tester,
+    ) async {
+      PreferencesAppli.instance.lirePreferences = () =>
+          Future.error(Exception('stockage illisible'));
+      await lancer(tester, prefs: dejaVu);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(EcranPortes), findsOneWidget);
+    });
+
     testWidgets('ensuite, l’accueil directement', (tester) async {
       await lancer(tester, prefs: dejaVu);
       expect(find.byType(EcranPortes), findsNothing);
