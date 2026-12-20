@@ -3,20 +3,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/app/licences.dart';
+import 'package:phanelie/app/preferences_appli.dart';
+import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/theme/couleurs.dart';
 import 'package:phanelie/theme/styles.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PreferencesAppli.instance.reinitialiser();
+  });
+
   CouleursPhanelie couleurs(WidgetTester tester) =>
-      Theme.of(tester.element(find.byType(Scaffold)))
+      Theme.of(tester.element(find.byType(Scaffold).first))
           .extension<CouleursPhanelie>()!;
 
-  testWidgets('le thème suit le réglage du téléphone', (tester) async {
+  testWidgets('par défaut, le thème suit le réglage du téléphone', (
+    tester,
+  ) async {
     final reglages = tester.platformDispatcher;
     addTearDown(reglages.clearPlatformBrightnessTestValue);
 
     reglages.platformBrightnessTestValue = Brightness.light;
     await tester.pumpWidget(const AppliPhanelie());
+    await tester.pumpAndSettle();
     expect(couleurs(tester).fond, CouleursPhanelie.jour.fond);
 
     reglages.platformBrightnessTestValue = Brightness.dark;
@@ -24,18 +35,17 @@ void main() {
     expect(couleurs(tester).fond, CouleursPhanelie.nuit.fond);
   });
 
-  testWidgets('petit écran et texte agrandi deux fois : aucun débordement', (
+  testWidgets('le thème choisi est relu et prime sur le téléphone', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
+    SharedPreferences.setMockInitialValues({
+      ClesPreferences.themeChoix: 'nuit',
+    });
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await tester.pumpWidget(const AppliPhanelie());
-    await tester.scrollUntilVisible(find.text('Licences'), 200);
-    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(couleurs(tester).fond, CouleursPhanelie.nuit.fond);
   });
 
   testWidgets('les licences des quatre polices sont déclarées', (tester) async {

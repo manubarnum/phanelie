@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+
+import '../commun/format_nombres.dart';
+import '../theme/theme.dart';
+import 'ecran_confidentialite.dart';
+import 'preferences_appli.dart';
+import 'textes_accueil.dart';
+
+String libelleTheme(ChoixTheme c) => switch (c) {
+  ChoixTheme.systeme => 'Comme le téléphone',
+  ChoixTheme.jour => 'Jour (carnet)',
+  ChoixTheme.nuit => 'Nuit (chambre noire)',
+};
+
+/// À propos : présentation, thème, contact, code source, politique de
+/// confidentialité et licences.
+class EcranAPropos extends StatelessWidget {
+  const EcranAPropos({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    final prefs = PreferencesAppli.instance;
+    return Scaffold(
+      appBar: AppBar(title: const Text('À propos')),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            espace16,
+            espace16,
+            espace16,
+            espace32,
+          ),
+          children: [
+            Semantics(header: true, child: Text(nomAppli, style: s.titreEcran)),
+            Text(accroche, style: s.annotation),
+            Text('Version $versionAppli', style: s.legende),
+            const SizedBox(height: espace16),
+            for (final p in paragraphesAPropos)
+              Padding(
+                padding: const EdgeInsets.only(bottom: espace8),
+                child: Text(p, style: s.corps),
+              ),
+            _Titre('Contact'),
+            SelectableText(adresseContact, style: s.corps),
+            _Titre('Code source'),
+            SelectableText(adresseDepot, style: s.corps),
+            _Titre('Thème'),
+            ValueListenableBuilder<ChoixTheme>(
+              valueListenable: prefs.theme,
+              builder: (context, choix, _) => RadioGroup<ChoixTheme>(
+                groupValue: choix,
+                onChanged: (c) {
+                  if (c != null) prefs.choisirTheme(c);
+                },
+                child: Column(
+                  children: [
+                    for (final c in ChoixTheme.values)
+                      RadioListTile<ChoixTheme>(
+                        contentPadding: EdgeInsets.zero,
+                        value: c,
+                        title: Text(libelleTheme(c), style: s.corps),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: espace16),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                ),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EcranConfidentialite(),
+                  ),
+                ),
+                icon: const Icon(Icons.privacy_tip_outlined),
+                label: const Text(titreConfidentialite),
+              ),
+            ),
+            const SizedBox(height: espace12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(zoneTactileMin, zoneTactileMin),
+                ),
+                onPressed: () => showLicensePage(
+                  context: context,
+                  applicationName: nomAppli,
+                  applicationVersion: versionAppli,
+                  applicationLegalese:
+                      'Licence MIT$espaceInsecable— Association Spiphoto',
+                ),
+                icon: const Icon(Icons.description_outlined),
+                label: const Text('Licences'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Titre extends StatelessWidget {
+  const _Titre(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: espace16, bottom: espace4),
+    child: Semantics(
+      header: true,
+      child: Text(texte, style: context.styles.sousTitre),
+    ),
+  );
+}
