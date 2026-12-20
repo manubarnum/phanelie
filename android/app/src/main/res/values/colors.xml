@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Olive foncé de l'étiquette du logo. -->
+    <color name="ic_launcher_fond">#3A4519</color>
+</resources>

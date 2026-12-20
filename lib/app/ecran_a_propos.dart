@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../commun/format_nombres.dart';
+import '../commun/logo_phanelie.dart';
 import '../theme/theme.dart';
 import 'ecran_confidentialite.dart';
 import 'preferences_appli.dart';
@@ -33,7 +34,8 @@ class EcranAPropos extends StatelessWidget {
             espace32,
           ),
           children: [
-            Semantics(header: true, child: Text(nomAppli, style: s.titreEcran)),
+            Semantics(header: true, child: const LogoPhanelie()),
+            const SizedBox(height: espace8),
             Text(accroche, style: s.annotation),
             Text('Version $versionAppli', style: s.legende),
             const SizedBox(height: espace16),
@@ -93,6 +95,10 @@ class EcranAPropos extends StatelessWidget {
                   context: context,
                   applicationName: nomAppli,
                   applicationVersion: versionAppli,
+                  applicationIcon: const Padding(
+                    padding: EdgeInsets.all(espace8),
+                    child: LogoPhanelie(hauteur: 48, iconeSeule: true),
+                  ),
                   applicationLegalese:
                       'Licence MIT$espaceInsecable— Association Spiphoto',
                 ),

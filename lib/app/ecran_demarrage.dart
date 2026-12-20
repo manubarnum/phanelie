@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../commun/logo_phanelie.dart';
 import '../outils/parcours/ecran_parcours.dart';
 import '../theme/theme.dart';
 import 'ecran_accueil.dart';
@@ -64,7 +65,8 @@ class EcranPortes extends StatelessWidget {
           padding: const EdgeInsets.all(espace24),
           children: [
             const SizedBox(height: espace24),
-            Semantics(header: true, child: Text(nomAppli, style: s.titreEcran)),
+            Semantics(header: true, child: const LogoPhanelie()),
+            const SizedBox(height: espace8),
             Text(accroche, style: s.annotation),
             const SizedBox(height: espace16),
             Text(presentationAppli, style: s.corps),
