@@ -11,6 +11,7 @@ import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/outils/parcours/carte_reprendre_parcours.dart';
 import 'package:phanelie/outils/parcours/depot_progression.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
+import 'package:phanelie/outils/parcours/ecran_bilan_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_decouverte.dart';
 import 'package:phanelie/outils/parcours/ecran_parcours.dart';
 import 'package:phanelie/outils/parcours/textes_parcours.dart';
@@ -62,13 +63,14 @@ Future<void> ouvrir(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? themes['jour'],
-      home: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(echelle)),
-          child: ecran,
-        ),
+      // Taille du texte appliquée à toutes les routes, comme le réglage
+      // système (écran d'étape et bilan sont poussés).
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(echelle)),
+        child: child!,
       ),
+      home: ecran,
     ),
   );
   await tester.pumpAndSettle();
@@ -392,12 +394,41 @@ void main() {
         echelle: 2,
       );
       expect(tester.takeException(), isNull);
+      // Titres en Fraunces 24 à ×2 : les barres grandissent.
+      expect(
+        tester.getSize(find.byType(AppBar).last).height,
+        greaterThanOrEqualTo(60),
+      );
       await toucher(tester, find.text(etape(EtapeParcoursId.modeManuel).titre));
+      expect(
+        tester.getSize(find.byType(AppBar).last).height,
+        greaterThanOrEqualTo(60),
+      );
       for (var i = 0; i < 40; i++) {
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
         await tester.pump();
       }
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('bilan : barre à la taille du titre', (tester) async {
+      await depot.enregistrer(toutFait(ProfilAppareil.telephone));
+      await ouvrir(
+        tester,
+        EcranParcours(donnees: donnees),
+        taille: const Size(320, 640),
+        echelle: 2,
+      );
+      // Bouton déjà construit hors champ : scrollUntilVisible ne défile pas.
+      await tester.ensureVisible(find.text('Voir le bilan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Voir le bilan'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranBilanParcours), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(AppBar).last).height,
+        greaterThanOrEqualTo(60),
+      );
     });
   });
 }

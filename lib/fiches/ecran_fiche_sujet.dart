@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/navigation.dart';
 import '../calcul/fiches.dart';
 import '../calcul/identifiants.dart';
+import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
 import '../commun/photo_illustration.dart';
 import '../theme/theme.dart';
@@ -26,6 +27,7 @@ class EcranFicheSujet extends StatelessWidget {
     final mode = fiche.modeScene;
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: hauteurBarre(context),
         backgroundColor: c.fond,
         foregroundColor: c.textePrincipal,
         title: Text(fiche.titre, style: context.styles.titreEcran),

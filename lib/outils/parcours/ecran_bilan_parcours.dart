@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
 import '../../fiches/ecran_liste_fiches.dart';
+import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../theme/theme.dart';
 import 'depot_progression.dart';
@@ -25,7 +26,10 @@ class EcranBilanParcours extends StatelessWidget {
     final etapes = donnees.etapes;
     final n = etapes.length;
     return Scaffold(
-      appBar: AppBar(title: const Text(titreBilan)),
+      appBar: AppBar(
+        toolbarHeight: hauteurBarre(context),
+        title: const Text(titreBilan),
+      ),
       body: ValueListenableBuilder<ProgressionParcours>(
         valueListenable: _depot.progression,
         builder: (context, p, _) => ListView(

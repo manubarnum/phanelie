@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../calcul/fiches.dart';
 import '../calcul/identifiants.dart';
+import '../commun/barre_outil.dart';
 import '../commun/carte_fiche_sujet.dart';
 import '../theme/theme.dart';
 import 'donnees_fiches.dart';
@@ -20,6 +21,7 @@ class EcranListeFiches extends StatelessWidget {
     final donnees = fiches;
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: hauteurBarre(context),
         backgroundColor: c.fond,
         foregroundColor: c.textePrincipal,
         title: Text(

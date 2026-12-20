@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/identifiants.dart';
 import '../../calcul/parcours.dart';
+import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../theme/theme.dart';
@@ -78,6 +79,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
         final derniere = _etape == widget.donnees.etapes.last;
         return Scaffold(
           appBar: AppBar(
+            toolbarHeight: hauteurBarre(context),
             title: Text(repereEtape(_etape.id)),
             actions: [
               IconButton(
