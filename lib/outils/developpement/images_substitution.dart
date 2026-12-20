@@ -1,5 +1,5 @@
-// Photo de substitution de l'outil 9, générée par le code (Dart pur) en
-// attendant les photos définitives : un « RAW » linéaire sur 14 bits, avec
+// Photo de substitution de l'outil 9, générée par le code (Dart pur), qui
+// sert aux tests : un « RAW » linéaire sur 14 bits, avec
 // un ciel qui dépasse le blanc, des ombres bruitées, une mire de couleurs,
 // une gamme de gris et un léger vignetage.
 
@@ -12,8 +12,8 @@ import '../../calcul/raw.dart';
 /// Taille de l'aperçu (grand côté ≤ 512 px, 3:2).
 const int largeurApercu = 510, hauteurApercu = 340;
 
-/// Taille du calcul « en grand ».
-const int largeurGrande = 1530, hauteurGrande = 1020;
+/// Taille du calcul « en grand » : celle de la photo intégrée.
+const int largeurGrande = 1440, hauteurGrande = 960;
 
 /// Valeur de blanc du « RAW » : tout ce qui dépasse 1 est la marge.
 const double blancRaw = 2;

@@ -8,6 +8,7 @@ import 'package:phanelie/commun/vue_histogramme.dart';
 import 'package:phanelie/outils/developpement/ecran_developpement.dart';
 import 'package:phanelie/outils/developpement/editeur_courbe.dart';
 import 'package:phanelie/outils/developpement/images_substitution.dart';
+import 'package:phanelie/outils/developpement/photos_developpement.dart';
 import 'package:phanelie/outils/developpement/textes_developpement.dart';
 import 'package:phanelie/outils/developpement/traitement_developpement.dart';
 
@@ -288,6 +289,32 @@ void main() {
         await toucher(tester, find.text('Suivant'));
         expect(tester.takeException(), isNull, reason: reperePage(i + 1));
       }
+    });
+
+    testWidgets('page Recadrage : avant / après des verticales, crédits', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      expect(find.text(photoDeveloppement.credit), findsOneWidget);
+      await voir(tester, find.text(titreVerticales));
+      expect(find.text(titreVerticales), findsOneWidget);
+      expect(find.text(photoVerticales.credit), findsOneWidget);
+      // L'image redressée : un Transform avec perspective.
+      final perspective = find.byWidgetPredicate(
+        (w) => w is Transform && w.transform.entry(3, 1) != 0,
+      );
+      expect(perspective, findsOneWidget);
+    });
+
+    testWidgets('développement libre : pas d’avant / après des verticales', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      for (var i = 0; i < nombrePages - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      expect(find.text(reperePage(nombrePages - 1)), findsOneWidget);
+      expect(find.text(titreVerticales, skipOffstage: false), findsNothing);
     });
   });
 }

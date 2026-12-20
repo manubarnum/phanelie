@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
 import '../outils/composition/scenes_composition.dart';
+import '../outils/developpement/photos_developpement.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
 
@@ -31,6 +32,8 @@ void declarerLicencesPolices() {
 List<PhotoIllustration> get photosIntegrees => [
   for (final photos in photosFiches.values) ...photos,
   ...photosComposition,
+  photoDeveloppement,
+  photoVerticales,
   photoRetouche,
 ];
 

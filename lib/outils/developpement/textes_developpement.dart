@@ -86,3 +86,9 @@ const String libelleJpeg = 'Partir d’un JPEG 8 bits';
 const String detailJpeg =
     'Le JPEG a écrêté tout ce qui dépassait le blanc$_ins: baisser '
     'l’exposition ne rend que du gris.';
+
+/// Avant / après des verticales fuyantes (page Recadrage).
+const String titreVerticales = 'Les verticales fuyantes';
+const String texteVerticales =
+    'Photographiés vers le haut, les murs semblent tomber les uns vers '
+    'les autres. Le logiciel les redresse, au prix d’un recadrage.';

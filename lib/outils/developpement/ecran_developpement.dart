@@ -21,6 +21,7 @@ import '../composition/textes_composition.dart' show libelleFormat;
 import '../exposition/textes_exposition.dart' show ecartIL;
 import 'editeur_courbe.dart';
 import 'images_substitution.dart';
+import 'photos_developpement.dart';
 import 'textes_developpement.dart';
 import 'traitement_developpement.dart';
 
@@ -240,12 +241,19 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
               aspectRatio: 3 / 2,
               child: Center(child: CircularProgressIndicator()),
             )
-          : AvantApres(
-              description:
-                  'à gauche la photo d’origine, à droite la photo '
-                  'développée.',
-              avant: RawImage(image: avant, fit: BoxFit.contain),
-              apres: RawImage(image: apres, fit: BoxFit.contain),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AvantApres(
+                  description:
+                      '${photoDeveloppement.description} À gauche la photo '
+                      'd’origine, à droite la photo développée.',
+                  avant: RawImage(image: avant, fit: BoxFit.contain),
+                  apres: RawImage(image: apres, fit: BoxFit.contain),
+                ),
+                const SizedBox(height: espace4),
+                Text(photoDeveloppement.credit, style: context.styles.legende),
+              ],
             ),
     );
   }
@@ -327,6 +335,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           divisions: 40,
           onChanged: (v) => _regler(r.copieAvec(angleDeg: v)),
         ),
+        if (_page < EtapeDeveloppement.values.length) const _Verticales(),
         _Lien(
           'La perspective$espaceInsecable: fiche Architecture',
           _ouvrirFicheArchitecture,
@@ -624,6 +633,57 @@ const double _mMax = 1e6 / 1900, _mMin = 1e6 / 10000;
 double _versCurseurK(double k) => _mMax + _mMin - 1e6 / k;
 double _depuisCurseurK(double v) =>
     (1e6 / (_mMax + _mMin - v) / 50).round() * 50.0;
+
+/// Avant / après des verticales fuyantes : la photo prise en contre-plongée,
+/// puis redressée (homographie, affichée par `Transform`).
+class _Verticales extends StatelessWidget {
+  const _Verticales();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.styles;
+    final image = Image.asset(photoVerticales.chemin, fit: BoxFit.fill);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, espace16, espace16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            titreVerticales,
+            style: s.corps.copyWith(fontWeight: FontWeight.w600),
+          ),
+          Text(texteVerticales, style: s.corps),
+          const SizedBox(height: espace8),
+          AvantApres(
+            rapport: photoVerticales.largeur / photoVerticales.hauteur,
+            description:
+                '${photoVerticales.description} À gauche les verticales '
+                'penchent les unes vers les autres, à droite elles sont '
+                'redressées.',
+            avant: image,
+            apres: LayoutBuilder(
+              builder: (context, contraintes) {
+                final m = redressementPhotoVerticales
+                    .echelle(contraintes.maxWidth / photoVerticales.largeur)
+                    .matrice;
+                final transformation = Matrix4.identity()
+                  ..setEntry(0, 1, m[1])
+                  ..setEntry(0, 3, m[2])
+                  ..setEntry(3, 1, m[7])
+                  ..setEntry(3, 3, m[8]);
+                return ClipRect(
+                  child: Transform(transform: transformation, child: image),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: espace4),
+          Text(photoVerticales.credit, style: s.legende),
+        ],
+      ),
+    );
+  }
+}
 
 class _SousTitre extends StatelessWidget {
   const _SousTitre(this.texte);

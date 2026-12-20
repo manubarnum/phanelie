@@ -2,7 +2,7 @@
 
 Photos du répertoire Photos de WordPress.org, publiées par leurs auteurs sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
-Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celle de l'outil 10 est recadrée en 3:2.
+Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles de l'outil 10 et du contre-jour de l'outil 9 sont recadrées en 3:2.
 
 | Usage | Fichier (`photos/`) | Auteur | Page d'origine |
 |---|---|---|---|
@@ -20,3 +20,5 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 | outil7-net-flou | outil7-net-flou-wp-33669cdca1.jpg | Marden Moraga | https://wordpress.org/photos/photo/33669cdca1/ |
 | outil7-symetrie | outil7-symetrie-wp-5846af0fb9.jpg | Clickflame Rank Any Site | https://wordpress.org/photos/photo/5846af0fb9/ |
 | outil7-tiers | outil7-tiers-wp-2446b145bd.jpg | andresper07 | https://wordpress.org/photos/photo/2446b145bd/ |
+| outil9-contre-jour | outil9-contre-jour-wp-706af0ae93.jpg | mrahat9 | https://wordpress.org/photos/photo/706af0ae93/ |
+| outil9-verticales | outil9-verticales-wp-5696ac096c.jpg | gavande1 | https://wordpress.org/photos/photo/5696ac096c/ |

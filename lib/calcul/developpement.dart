@@ -762,3 +762,58 @@ Histogramme histogramme(ImageLineaire image) {
   }
   return Histogramme(lum, rouge, vert, bleu);
 }
+
+/// Correction des verticales fuyantes (perspective) : homographie qui garde
+/// la ligne du bas de l'image et rend verticales les droites qui fuient vers
+/// le point ([xFuite], −[distance]), au-dessus de l'image. Le haut de
+/// l'image s'élargit (rapport (hauteur + distance) / distance) et se tasse.
+/// Coordonnées en px, origine en haut à gauche, y vers le bas.
+class RedressementVerticales {
+  const RedressementVerticales({
+    required this.xFuite,
+    required this.distance,
+    required this.hauteur,
+  });
+
+  /// Abscisse du point de fuite des verticales.
+  final double xFuite;
+
+  /// Distance du point de fuite au-dessus du bord haut de l'image (> 0).
+  final double distance;
+
+  /// Hauteur de l'image.
+  final double hauteur;
+
+  /// Matrice 3 × 3, ligne par ligne : (x, y, 1) → (x′·w, y′·w, w).
+  List<double> get matrice {
+    final k = hauteur + distance;
+    return [
+      1,
+      xFuite / k,
+      -xFuite * hauteur / k,
+      0,
+      1,
+      0,
+      0,
+      1 / k,
+      distance / k,
+    ];
+  }
+
+  /// Position corrigée du point [p].
+  Point<double> appliquer(Point<double> p) {
+    final m = matrice;
+    final w = m[6] * p.x + m[7] * p.y + m[8];
+    return Point(
+      (m[0] * p.x + m[1] * p.y + m[2]) / w,
+      (m[3] * p.x + m[4] * p.y + m[5]) / w,
+    );
+  }
+
+  /// La même correction pour l'image affichée à l'échelle [e].
+  RedressementVerticales echelle(double e) => RedressementVerticales(
+    xFuite: xFuite * e,
+    distance: distance * e,
+    hauteur: hauteur * e,
+  );
+}
