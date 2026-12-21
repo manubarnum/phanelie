@@ -48,7 +48,7 @@ void main() {
       });
 
       test('graphismes ≥ 3:1 sur le fond et sur les cartes', () {
-        for (final couleur in [c.trait, c.accent]) {
+        for (final couleur in [c.trait, c.accent, c.graphisme]) {
           expect(contraste(couleur, c.fond), greaterThanOrEqualTo(3));
           expect(contraste(couleur, c.surface), greaterThanOrEqualTo(3));
         }
@@ -67,6 +67,7 @@ void main() {
     expect(contraste(n.texteSecondaire, n.fond), closeTo(6.9, 0.06));
     expect(contraste(n.trait, n.fond), closeTo(4.4, 0.06));
     expect(contraste(n.accent, n.fond), closeTo(6.6, 0.06));
+    expect(contraste(n.graphisme, n.fond), closeTo(4.3, 0.06));
   });
 
   test('polices et tailles de la charte', () {
