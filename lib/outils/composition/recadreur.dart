@@ -57,6 +57,8 @@ class _RecadreurState extends State<Recadreur>
       f,
       largeurMin: _largeurMin,
     );
+    // Cadre en butée ou troisième doigt : rien ne change, rien à redessiner.
+    if (contraint == _cadre && f == _format) return;
     final allume = pointFortAllume(_scene.pointInteret, contraint);
     setState(() {
       _format = f;
@@ -91,7 +93,8 @@ class _RecadreurState extends State<Recadreur>
     final a0 = avant[ids[0]]!, b0 = avant[ids[1]]!;
     final a1 = _doigts[ids[0]]!, b1 = _doigts[ids[1]]!;
     final ecart0 = (a0 - b0).distance, ecart1 = (a1 - b1).distance;
-    if (ecart0 < 1) return;
+    // Doigts confondus, avant ou après : pas de rapport d'écarts.
+    if (ecart0 < 1 || ecart1 < 1) return;
     final facteur = ecart1 / ecart0; // écarter les doigts agrandit le cadre
     final milieu = ((a1 + b1) - (a0 + b0)) / 2 / echelle;
     final w = _cadre.width * facteur, h = _cadre.height * facteur;

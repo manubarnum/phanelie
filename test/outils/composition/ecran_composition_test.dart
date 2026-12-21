@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
@@ -152,6 +154,61 @@ void main() {
         expect(defilement(), avant);
       },
     );
+
+    Rectangle<double> cadre(WidgetTester tester) {
+      final peintre = find.descendant(
+        of: image(Recadreur),
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is PeintreCadre,
+        ),
+      );
+      return (tester.widget<CustomPaint>(peintre).painter! as PeintreCadre)
+          .cadre;
+    }
+
+    testWidgets('pincer agrandit le cadre dans le rapport des écarts', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      await voir(tester, find.byTooltip('Cadre plus petit'));
+      await toucherBouton(tester, 'Cadre plus petit', 5);
+      // 1 440 × 0,9⁵ ≈ 850,3 px.
+      expect(cadre(tester).width, closeTo(1440 * pow(0.9, 5), 0.1));
+      await voir(tester, image(Recadreur));
+      final centre = tester.getCenter(image(Recadreur));
+      final a = await tester.startGesture(centre - const Offset(50, 0));
+      final b = await tester.startGesture(
+        centre + const Offset(50, 0),
+        pointer: 2,
+      );
+      // Écart de 100 px porté à 150 px : × 1,5, soit ≈ 1 275,5 px.
+      await b.moveTo(centre + const Offset(100, 0));
+      await tester.pump();
+      expect(cadre(tester).width, closeTo(1275.5, 1));
+      await a.up();
+      await b.up();
+    });
+
+    testWidgets('deux doigts confondus ne lèvent rien', (tester) async {
+      await ouvrir(tester);
+      await voir(tester, find.byTooltip('Cadre plus petit'));
+      await toucherBouton(tester, 'Cadre plus petit', 5);
+      await voir(tester, image(Recadreur));
+      final centre = tester.getCenter(image(Recadreur));
+      final a = await tester.startGesture(centre - const Offset(50, 0));
+      final b = await tester.startGesture(
+        centre + const Offset(50, 0),
+        pointer: 2,
+      );
+      final avant = cadre(tester);
+      // Le second doigt rejoint le premier : écart nul.
+      await b.moveTo(centre - const Offset(50, 0));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(cadre(tester), avant);
+      await a.up();
+      await b.up();
+    });
 
     testWidgets('changer de format ne lève rien', (tester) async {
       await ouvrir(tester);
