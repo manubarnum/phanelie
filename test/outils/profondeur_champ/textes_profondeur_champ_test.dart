@@ -73,7 +73,13 @@ void main() {
   });
 
   test('aide : espace insécable avant les deux-points', () {
-    expect(aideHyperfocale, contains('l’infini$ins: le réglage'));
+    expect(
+      aideHyperfocale,
+      'Avec la mise au point à l’hyperfocale, tout paraît net de la moitié '
+      'de cette distance à l’infini$ins: un bon réglage de départ en paysage.',
+    );
+    expect(aideMacro, contains('en tient compte$ins: à compenser soi-même'));
+    expect(aideMacro, contains('flash ou une cellule à main.'));
   });
 
   test('hyperfocale et profondeur', () {
@@ -101,8 +107,11 @@ void main() {
     expect(libelleOuvertureEffective(8.8), 'f/9');
     expect(libelleOuvertureEffective(12), 'f/13');
     expect(libelleOuvertureEffective(45.25), 'f/45');
-    expect(libellePerteLumiere(2), 'Perte de lumière$ins: 2${ins}IL');
-    expect(libellePerteLumiere(1.17), 'Perte de lumière$ins: 1,2${ins}IL');
+    expect(libellePerteLumiere(2), 'Perte de lumière$ins: ≈${ins}2${ins}IL');
+    expect(
+      libellePerteLumiere(1.17),
+      'Perte de lumière$ins: ≈${ins}1,2${ins}IL',
+    );
     expect(
       libelleProfondeurMacro(0.96),
       'Profondeur de champ$ins: 0,96${ins}mm',
