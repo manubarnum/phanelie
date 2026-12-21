@@ -47,7 +47,7 @@ class SchemaProfil extends StatelessWidget {
             distanceM: distanceMm / 1000,
             hyperfocaleM: hyperfocaleMm / 1000,
             trait: c.trait,
-            zone: c.boutonFond,
+            zone: c.graphisme,
             sujet: c.textePrincipal,
             repere: c.accentTexte,
             styleTexte: styleTexte,

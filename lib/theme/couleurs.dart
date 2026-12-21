@@ -21,6 +21,7 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
     required this.accentTexte,
     required this.boutonFond,
     required this.boutonTexte,
+    required this.graphisme,
     required this.etatCorrecte,
     required this.etatSousExposee,
     required this.etatSurexposee,
@@ -39,6 +40,7 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
     accentTexte: Color(0xFF7A5579),
     boutonFond: Color(0xFF4B5A22),
     boutonTexte: Color(0xFFF2EFE8),
+    graphisme: Color(0xFF4B5A22),
     etatCorrecte: Color(0xFF2E7046),
     etatSousExposee: Color(0xFF2F5FA8),
     etatSurexposee: Color(0xFFB4501A),
@@ -57,6 +59,7 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
     accentTexte: Color(0xFFB08AB0),
     boutonFond: Color(0xFF4B5A22),
     boutonTexte: Color(0xFFF2EFE8),
+    graphisme: Color(0xFF6A7E30),
     etatCorrecte: Color(0xFF6DBA88),
     etatSousExposee: Color(0xFF8FA8E0),
     etatSurexposee: Color(0xFFE8925A),
@@ -81,6 +84,11 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
   final Color accentTexte;
   final Color boutonFond;
   final Color boutonTexte;
+
+  /// Éléments graphiques olive (zone nette du schéma de profondeur de
+  /// champ) : l'olive des boutons le jour, l'olive clair la nuit, où l'olive
+  /// des boutons n'atteint pas 3:1 sur les cartes.
+  final Color graphisme;
   final Color etatCorrecte;
   final Color etatSousExposee;
   final Color etatSurexposee;
@@ -111,6 +119,7 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
     Color? accentTexte,
     Color? boutonFond,
     Color? boutonTexte,
+    Color? graphisme,
     Color? etatCorrecte,
     Color? etatSousExposee,
     Color? etatSurexposee,
@@ -128,6 +137,7 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
       accentTexte: accentTexte ?? this.accentTexte,
       boutonFond: boutonFond ?? this.boutonFond,
       boutonTexte: boutonTexte ?? this.boutonTexte,
+      graphisme: graphisme ?? this.graphisme,
       etatCorrecte: etatCorrecte ?? this.etatCorrecte,
       etatSousExposee: etatSousExposee ?? this.etatSousExposee,
       etatSurexposee: etatSurexposee ?? this.etatSurexposee,
@@ -151,6 +161,7 @@ class CouleursPhanelie extends ThemeExtension<CouleursPhanelie> {
       accentTexte: entre(accentTexte, other.accentTexte),
       boutonFond: entre(boutonFond, other.boutonFond),
       boutonTexte: entre(boutonTexte, other.boutonTexte),
+      graphisme: entre(graphisme, other.graphisme),
       etatCorrecte: entre(etatCorrecte, other.etatCorrecte),
       etatSousExposee: entre(etatSousExposee, other.etatSousExposee),
       etatSurexposee: entre(etatSurexposee, other.etatSurexposee),

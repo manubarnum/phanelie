@@ -53,6 +53,21 @@ void main() {
     });
   }
 
+  testWidgets('zone nette : olive le jour, olive clair la nuit', (
+    tester,
+  ) async {
+    Color couleurZone() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((p) => p.painter)
+        .whereType<PeintreSchemaProfil>()
+        .single
+        .zone;
+    await ouvrir(tester, theme: themes['jour']);
+    expect(couleurZone(), const Color(0xFF4B5A22));
+    await ouvrir(tester, theme: themes['nuit']);
+    expect(couleurZone(), const Color(0xFF6A7E30));
+  });
+
   testWidgets('format mémorisé lu au départ', (tester) async {
     SharedPreferences.setMockInitialValues({
       ClesPreferences.profondeurChampCapteur: 'smartphone',
