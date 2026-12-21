@@ -395,6 +395,12 @@ void main() {
       expect(pointFortAllume(Point<double>(474, 300), cadre), 0);
     });
 
+    test('exactement au seuil : d = 75, non allumé (inégalité stricte)', () {
+      // 0,05 × 1 500 vaut exactement 75,0 en double.
+      expect(seuilPointFort * diagonale(cadre), 75);
+      expect(pointFortAllume(Point<double>(475, 300), cadre), isNull);
+    });
+
     test('juste au-dessus du seuil : d = 76 > 75', () {
       expect(pointFortAllume(Point<double>(476, 300), cadre), isNull);
     });
