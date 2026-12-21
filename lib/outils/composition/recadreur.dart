@@ -307,22 +307,28 @@ class PeintreCadre extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
+    // Traits blancs cernés de noir : lisibles sur le ciel comme sur la roche.
+    final cerne = Paint()
+      ..color = Colors.black.withValues(alpha: 0.5)
+      ..strokeWidth = 3;
     final tiret = Paint()
       ..color = Colors.white.withValues(alpha: 0.85)
       ..strokeWidth = 1;
     for (final f in const [1 / 3, 2 / 3]) {
-      _pointilles(
-        canvas,
-        Offset(r.left + r.width * f, r.top),
-        Offset(r.left + r.width * f, r.bottom),
-        tiret,
-      );
-      _pointilles(
-        canvas,
-        Offset(r.left, r.top + r.height * f),
-        Offset(r.right, r.top + r.height * f),
-        tiret,
-      );
+      for (final p in [cerne, tiret]) {
+        _pointilles(
+          canvas,
+          Offset(r.left + r.width * f, r.top),
+          Offset(r.left + r.width * f, r.bottom),
+          p,
+        );
+        _pointilles(
+          canvas,
+          Offset(r.left, r.top + r.height * f),
+          Offset(r.right, r.top + r.height * f),
+          p,
+        );
+      }
     }
     final forts = pointsForts(cadre);
     for (var i = 0; i < forts.length; i++) {
@@ -331,6 +337,14 @@ class PeintreCadre extends CustomPainter {
         canvas.drawCircle(centre, 11, Paint()..color = Colors.white);
         canvas.drawCircle(centre, 9, Paint()..color = accent);
       } else {
+        canvas.drawCircle(
+          centre,
+          5,
+          Paint()
+            ..color = Colors.black.withValues(alpha: 0.5)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3.5,
+        );
         canvas.drawCircle(
           centre,
           5,

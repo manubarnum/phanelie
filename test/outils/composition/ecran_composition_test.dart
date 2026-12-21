@@ -11,6 +11,7 @@ import 'package:phanelie/outils/composition/jeu_regard.dart';
 import 'package:phanelie/outils/composition/recadreur.dart';
 import 'package:phanelie/outils/composition/scenes_composition.dart';
 import 'package:phanelie/outils/composition/textes_composition.dart';
+import 'package:phanelie/theme/couleurs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
@@ -284,6 +285,11 @@ void main() {
       await tester.pump();
       expect(find.text(retourJeu(reussie: false)), findsOneWidget);
       expect(find.text(scene.explication), findsOneWidget);
+    });
+
+    test('cercle de réponse : cerne blanc le jour, noir la nuit', () {
+      expect(PeintreReponse.cerne(CouleursPhanelie.jour.accent), Colors.white);
+      expect(PeintreReponse.cerne(CouleursPhanelie.nuit.accent), Colors.black);
     });
 
     testWidgets('TalkBack : la photo n’a pas d’action « toucher »', (
