@@ -120,7 +120,9 @@ String libelleOuvertureEffectiveComplete(double n) =>
 
 const String aideMacro =
     'En macro, la profondeur de champ ne dépend presque plus de la '
-    'focale$_ins: seulement de l’ouverture et du grossissement. Le tirage de '
-    'l’objectif assombrit aussi l’image. La mesure de l’appareil en tient '
+    'focale$_ins: seulement de l’ouverture et du grossissement. À '
+    'grossissement égal, le cadre est plus serré sur un petit capteur, et la '
+    'profondeur de champ plus faible. Le tirage de l’objectif assombrit aussi '
+    'l’image. La mesure de l’appareil en tient '
     'compte$_ins: à compenser soi-même seulement avec un flash ou une cellule '
     'à main.';

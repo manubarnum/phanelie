@@ -172,6 +172,17 @@ void main() {
     expect(find.byType(SchemaProfil), findsOneWidget);
   });
 
+  testWidgets('macro : le grossissement reste au changement de format', (
+    tester,
+  ) async {
+    await ouvrir(tester, prereglage: const Prereglage(grossissement: 1));
+    await tester.tap(find.text('APS-C'));
+    await tester.pumpAndSettle();
+    // 1:1 gardé : 2 × 8 × 0,020 × 2 = 0,64 mm, moins qu'en plein format.
+    expect(find.text('1:1'), findsWidgets);
+    expect(find.text('Profondeur de champ$ins: 0,64${ins}mm'), findsOneWidget);
+  });
+
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     petitEcran(tester);
     await tester.pumpWidget(
