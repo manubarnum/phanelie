@@ -122,56 +122,66 @@ class _RecadreurState extends State<Recadreur>
           ],
         ),
         const SizedBox(height: espace8),
-        Semantics(
-          container: true,
-          image: true,
-          label:
-              '${widget.scene.photo.description} '
-              'Cadre au format ${libelleFormat(_format)}.',
-          child: AspectRatio(
-            aspectRatio: _scene.largeur / _scene.hauteur,
-            child: LayoutBuilder(
-              builder: (context, contraintes) {
-                final echelle = contraintes.maxWidth / _scene.largeur;
-                return RawGestureDetector(
-                  // Le recadreur garde ses gestes : la page ne défile pas
-                  // pendant qu'on déplace le cadre.
-                  gestures: {
-                    EagerGestureRecognizer:
-                        GestureRecognizerFactoryWithHandlers<
-                          EagerGestureRecognizer
-                        >(EagerGestureRecognizer.new, (_) {}),
-                  },
-                  child: Listener(
-                    onPointerDown: (e) => _doigts[e.pointer] = e.localPosition,
-                    onPointerMove: (e) => _bouger(e, echelle),
-                    onPointerUp: (e) => _doigts.remove(e.pointer),
-                    onPointerCancel: (e) => _doigts.remove(e.pointer),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(rayonCarte),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          RepaintBoundary(
-                            child: Image.asset(
-                              widget.scene.photo.chemin,
-                              fit: BoxFit.fill,
-                            ),
+        // En paysage, l'image ne dépasse pas 60 % de l'écran : la page
+        // reste facile à faire défiler hors de l'image.
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+            ),
+            child: Semantics(
+              container: true,
+              image: true,
+              label:
+                  '${widget.scene.photo.description} '
+                  'Cadre au format ${libelleFormat(_format)}.',
+              child: AspectRatio(
+                aspectRatio: _scene.largeur / _scene.hauteur,
+                child: LayoutBuilder(
+                  builder: (context, contraintes) {
+                    final echelle = contraintes.maxWidth / _scene.largeur;
+                    return RawGestureDetector(
+                      // Le recadreur garde ses gestes : la page ne défile pas
+                      // pendant qu'on déplace le cadre.
+                      gestures: {
+                        EagerGestureRecognizer:
+                            GestureRecognizerFactoryWithHandlers<
+                              EagerGestureRecognizer
+                            >(EagerGestureRecognizer.new, (_) {}),
+                      },
+                      child: Listener(
+                        onPointerDown: (e) =>
+                            _doigts[e.pointer] = e.localPosition,
+                        onPointerMove: (e) => _bouger(e, echelle),
+                        onPointerUp: (e) => _doigts.remove(e.pointer),
+                        onPointerCancel: (e) => _doigts.remove(e.pointer),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(rayonCarte),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              RepaintBoundary(
+                                child: Image.asset(
+                                  widget.scene.photo.chemin,
+                                  fit: BoxFit.fill,
+                                ),
+                              ),
+                              CustomPaint(
+                                painter: PeintreCadre(
+                                  cadre: _cadre,
+                                  echelle: echelle,
+                                  allume: _allume,
+                                  accent: c.accent,
+                                ),
+                              ),
+                            ],
                           ),
-                          CustomPaint(
-                            painter: PeintreCadre(
-                              cadre: _cadre,
-                              echelle: echelle,
-                              allume: _allume,
-                              accent: c.accent,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),
