@@ -261,6 +261,18 @@ void main() {
     expect(find.text('Photo 2 sur ${manchesJeu.length}'), findsOneWidget);
   });
 
+  testWidgets('paysage : images à 60 % de la hauteur de l’écran au plus', (
+    tester,
+  ) async {
+    // Téléphone en paysage : 0,6 × 360 = 216 dp.
+    await ouvrir(tester, taille: const Size(800, 360));
+    await voir(tester, image(Recadreur));
+    expect(tester.getSize(image(Recadreur)).height, lessThanOrEqualTo(216));
+    await voir(tester, image(JeuRegard));
+    expect(tester.getSize(image(JeuRegard)).height, lessThanOrEqualTo(216));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('le lien vers Capteurs et focales ouvre l’outil 3', (
     tester,
   ) async {

@@ -81,43 +81,52 @@ class _JeuRegardState extends State<JeuRegard>
         Text(consigneJeu, style: s.corps),
         if (n > 1) Text('Photo ${_manche + 1} sur $n', style: s.legende),
         const SizedBox(height: espace8),
-        Semantics(
-          container: true,
-          image: true,
-          label: _courante.photo.description,
-          child: AspectRatio(
-            aspectRatio: scene.largeur / scene.hauteur,
-            child: LayoutBuilder(
-              builder: (context, contraintes) {
-                final echelle = contraintes.maxWidth / scene.largeur;
-                return GestureDetector(
-                  onTapUp: (d) => _toucher(d.localPosition, echelle),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(rayonCarte),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        RepaintBoundary(
-                          child: Image.asset(
-                            _courante.photo.chemin,
-                            fit: BoxFit.fill,
-                          ),
-                        ),
-                        if (_joue)
-                          CustomPaint(
-                            painter: PeintreReponse(
-                              interet: scene.pointInteret,
-                              rayon: scene.rayonTouche,
-                              touche: _touche,
-                              echelle: echelle,
-                              accent: c.accent,
+        // En paysage, l'image ne dépasse pas 60 % de l'écran : la photo se
+        // voit d'un coup d'œil.
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+            ),
+            child: Semantics(
+              container: true,
+              image: true,
+              label: _courante.photo.description,
+              child: AspectRatio(
+                aspectRatio: scene.largeur / scene.hauteur,
+                child: LayoutBuilder(
+                  builder: (context, contraintes) {
+                    final echelle = contraintes.maxWidth / scene.largeur;
+                    return GestureDetector(
+                      onTapUp: (d) => _toucher(d.localPosition, echelle),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(rayonCarte),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            RepaintBoundary(
+                              child: Image.asset(
+                                _courante.photo.chemin,
+                                fit: BoxFit.fill,
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                            if (_joue)
+                              CustomPaint(
+                                painter: PeintreReponse(
+                                  interet: scene.pointInteret,
+                                  rayon: scene.rayonTouche,
+                                  touche: _touche,
+                                  echelle: echelle,
+                                  accent: c.accent,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),
