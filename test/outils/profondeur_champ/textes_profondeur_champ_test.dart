@@ -85,6 +85,15 @@ void main() {
     );
     expect(aideMacro, contains('en tient compte$ins: à compenser soi-même'));
     expect(aideMacro, contains('flash ou une cellule à main.'));
+    // Au changement de format, le grossissement est gardé : un petit
+    // capteur affiche moins de profondeur (APS-C, 1:1, f/8 : 0,64 mm).
+    expect(
+      aideMacro,
+      contains(
+        'À grossissement égal, le cadre est plus serré sur un petit capteur, '
+        'et la profondeur de champ plus faible.',
+      ),
+    );
   });
 
   test('hyperfocale et profondeur', () {
