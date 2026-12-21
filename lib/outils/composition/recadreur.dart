@@ -25,7 +25,12 @@ class Recadreur extends StatefulWidget {
   State<Recadreur> createState() => _RecadreurState();
 }
 
-class _RecadreurState extends State<Recadreur> {
+class _RecadreurState extends State<Recadreur>
+    with AutomaticKeepAliveClientMixin {
+  /// Garde le cadre quand la page défile loin du recadreur.
+  @override
+  bool get wantKeepAlive => true;
+
   FormatCadre _format = FormatCadre.troisDeux;
   late Rectangle<double> _cadre;
   int? _allume;
@@ -97,6 +102,7 @@ class _RecadreurState extends State<Recadreur> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final c = context.couleurs;
     final s = context.styles;
     final pas = 0.05 * _scene.largeur;
