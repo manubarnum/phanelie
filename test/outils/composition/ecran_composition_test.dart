@@ -198,6 +198,33 @@ void main() {
       expect(find.text(scene.explication), findsOneWidget);
     });
 
+    testWidgets('TalkBack : la photo n’a pas d’action « toucher »', (
+      tester,
+    ) async {
+      // Le double appui de TalkBack toucherait la photo en (0, 0) : la
+      // voie accessible est « Voir la réponse ».
+      final semantique = tester.ensureSemantics();
+      await ouvrir(tester);
+      await voir(tester, image(JeuRegard));
+      final noeud = tester.getSemantics(image(JeuRegard));
+      expect(noeud.label, contains(manchesJeu.first.photo.description));
+      // L'action se loge dans un nœud enfant (celui de l'image) : on
+      // parcourt tout le sous-arbre.
+      final actions = <SemanticsAction>{};
+      void parcourir(SemanticsNode n) {
+        final data = n.getSemanticsData();
+        actions.addAll(SemanticsAction.values.where(data.hasAction));
+        n.visitChildren((enfant) {
+          parcourir(enfant);
+          return true;
+        });
+      }
+
+      parcourir(noeud);
+      expect(actions, isNot(contains(SemanticsAction.tap)));
+      semantique.dispose();
+    });
+
     testWidgets('« Voir la réponse » donne l’explication sans toucher', (
       tester,
     ) async {
