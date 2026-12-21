@@ -17,6 +17,12 @@ void main() {
     expect(libelleFocale(2.6), '2,6${ins}mm');
     expect(libelleEquivalent(50, apsc), '≈${ins}75${ins}mm éq.');
     expect(libelleEquivalent(50, pleinFormat), isNull);
+    // Module principal du téléphone : 4,8 × 5,4 = 25,92 mm, arrondi ; le
+    // cran de 24 mm ne sert qu'au changement de format (décision D13).
+    expect(
+      libelleEquivalent(4.8, capteurParId(CapteurId.smartphone)),
+      '≈${ins}26${ins}mm éq.',
+    );
   });
 
   test('distances : cm sous 1 m, puis deux décimales au plus', () {
