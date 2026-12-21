@@ -361,6 +361,28 @@ void main() {
     }
   });
 
+  testWidgets('étape 3 : le mode macro ne valide pas « moins de 10 cm »', (
+    tester,
+  ) async {
+    final recus = <EtatOutil>[];
+    final e = etape(EtapeParcoursId.ouvertureEtFlou);
+    await ouvrir(
+      tester,
+      EcranProfondeurChamp(
+        prereglage: e.decouvrir[0].prereglage,
+        surEtat: recus.add,
+      ),
+    );
+    final avant = recus.length;
+    // Macro 1:10 à f/8 : quelques millimètres de profondeur, non transmis.
+    await toucher(tester, find.text('Mode macro'));
+    expect(find.textContaining('Ouverture effective'), findsOneWidget);
+    expect(recus.length, avant);
+    for (final d in e.decouvrir) {
+      expect(conditionRemplie(d.conditionDeReussite!, recus.last), isFalse);
+    }
+  });
+
   group('Carte « Reprendre le parcours »', () {
     testWidgets('étape en cours et niveau', (tester) async {
       await depot.enregistrer(
