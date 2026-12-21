@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
+import '../../commun/grille_composition.dart';
 import '../../theme/theme.dart';
 import 'scenes_composition.dart';
 import 'textes_composition.dart';
@@ -307,29 +308,7 @@ class PeintreCadre extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-    // Traits blancs cernés de noir : lisibles sur le ciel comme sur la roche.
-    final cerne = Paint()
-      ..color = Colors.black.withValues(alpha: 0.5)
-      ..strokeWidth = 3;
-    final tiret = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85)
-      ..strokeWidth = 1;
-    for (final f in const [1 / 3, 2 / 3]) {
-      for (final p in [cerne, tiret]) {
-        _pointilles(
-          canvas,
-          Offset(r.left + r.width * f, r.top),
-          Offset(r.left + r.width * f, r.bottom),
-          p,
-        );
-        _pointilles(
-          canvas,
-          Offset(r.left, r.top + r.height * f),
-          Offset(r.right, r.top + r.height * f),
-          p,
-        );
-      }
-    }
+    dessinerGrille(canvas, r);
     final forts = pointsForts(cadre);
     for (var i = 0; i < forts.length; i++) {
       final centre = Offset(forts[i].x * echelle, forts[i].y * echelle);
@@ -354,14 +333,6 @@ class PeintreCadre extends CustomPainter {
             ..strokeWidth = 1.5,
         );
       }
-    }
-  }
-
-  static void _pointilles(Canvas canvas, Offset a, Offset b, Paint p) {
-    final longueur = (b - a).distance;
-    final u = (b - a) / longueur;
-    for (var d = 0.0; d < longueur; d += 8) {
-      canvas.drawLine(a + u * d, a + u * min(d + 4, longueur), p);
     }
   }
 
