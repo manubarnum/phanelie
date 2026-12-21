@@ -30,29 +30,42 @@ String libelleDistance(double distanceMm) {
   return '${formaterDecimal(distanceMm / 1000, decimales: 2)}${_ins}m';
 }
 
-/// Longueur en macro : « 0,96 mm » sous 1 cm, puis comme [libelleDistance]
-/// (« 5 cm »).
-String libelleLongueur(double mm) => mm < 10
-    ? '${formaterDecimal(mm, decimales: 2)}${_ins}mm'
-    : libelleDistance(mm);
+/// Longueur de zone nette, plus précise que [libelleDistance] pour les
+/// petites valeurs : « 4,75 mm » sous 1 cm, « 1,4 cm » sous 10 cm, puis
+/// comme [libelleDistance] (« 66 cm », « 1,85 m », « ∞ »).
+String libelleLongueur(double mm) {
+  if (mm.isInfinite) return '∞';
+  if (mm < 10) return '${formaterDecimal(mm, decimales: 2)}${_ins}mm';
+  if (mm < 100) return '${formaterDecimal(mm / 10, decimales: 1)}${_ins}cm';
+  return libelleDistance(mm);
+}
 
-/// « Net de 2,34 m à 4,19 m », « Net de 5,23 m à l'infini ».
-String libelleZone(ZoneNettete z) => z.jusquALInfini
-    ? 'Net de ${libelleDistance(z.procheMm)} à l’infini'
-    : 'Net de ${libelleDistance(z.procheMm)} à '
-          '${libelleDistance(z.lointaineMm)}';
+/// « Net de 2,34 m à 4,19 m », « Net de 5,23 m à l'infini ». Sous 10 cm,
+/// les deux limites s'afficheraient pareil : « Net sur 4,75 mm autour de
+/// 40 cm ».
+String libelleZone(ZoneNettete z) {
+  if (z.jusquALInfini) {
+    return 'Net de ${libelleDistance(z.procheMm)} à l’infini';
+  }
+  if (z.totaleMm < 100) {
+    return 'Net sur ${libelleLongueur(z.totaleMm)} autour de '
+        '${libelleDistance(z.procheMm + z.devantMm)}';
+  }
+  return 'Net de ${libelleDistance(z.procheMm)} à '
+      '${libelleDistance(z.lointaineMm)}';
+}
 
-/// Profondeur totale : « 1,85 m », « infinie ».
+/// Profondeur totale : « 1,85 m », « 4,75 mm », « infinie ».
 String libelleTotal(ZoneNettete z) =>
-    z.jusquALInfini ? 'infinie' : libelleDistance(z.totaleMm);
+    z.jusquALInfini ? 'infinie' : libelleLongueur(z.totaleMm);
 
 /// Répartition autour du plan de mise au point :
 /// « 66 cm devant · 1,19 m derrière » ; jusqu'à l'infini, seulement
 /// « 5,23 m devant » (l'arrière infini est déjà dit par la profondeur).
 String libelleRepartition(ZoneNettete z) => z.jusquALInfini
-    ? '${libelleDistance(z.devantMm)} devant'
-    : '${libelleDistance(z.devantMm)} devant · '
-          '${libelleDistance(z.derriereMm)} derrière';
+    ? '${libelleLongueur(z.devantMm)} devant'
+    : '${libelleLongueur(z.devantMm)} devant · '
+          '${libelleLongueur(z.derriereMm)} derrière';
 
 /// Aide sur l'hyperfocale.
 const String aideHyperfocale =

@@ -44,6 +44,28 @@ void main() {
     expect(libelleRepartition(z), '5,23${ins}m devant');
   });
 
+  test('petite profondeur : 50 mm, f/1.4, plein format, 40 cm', () {
+    // Proche 397,64 mm, lointaine 402,39 mm : 4,75 mm au total, que
+    // l'arrondi au centimètre affichait « 0 cm ».
+    final z = zoneNettete(50, nombreOuvertureExact(0), 0.030, 400);
+    expect(libelleZone(z), 'Net sur 4,75${ins}mm autour de 40${ins}cm');
+    expect(libelleTotal(z), '4,75${ins}mm');
+    expect(
+      libelleRepartition(z),
+      '2,36${ins}mm devant · 2,39${ins}mm derrière',
+    );
+  });
+
+  test('profondeur entre 1 et 10 cm : au millimètre près', () {
+    // 50 mm, f/8, plein format, 50 cm : de 479,3 à 522,6 mm, 43,3 mm au total.
+    final z = zoneNettete(50, n8, 0.030, 500);
+    expect(libelleZone(z), 'Net sur 4,3${ins}cm autour de 50${ins}cm');
+    // Dès 10 cm, les deux limites se distinguent au centimètre.
+    final z2 = zoneNettete(50, n8, 0.030, 900);
+    expect(z2.totaleMm, greaterThan(100));
+    expect(libelleZone(z2), startsWith('Net de '));
+  });
+
   test('aide : espace insécable avant les deux-points', () {
     expect(aideHyperfocale, contains('l’infini$ins: le réglage'));
   });
@@ -59,7 +81,13 @@ void main() {
 
   test('macro : longueurs, grossissement, ouverture effective, perte', () {
     expect(libelleLongueur(0.96), '0,96${ins}mm');
-    expect(libelleLongueur(52.8), '5${ins}cm');
+    // Macro à f/8 : 1:5 → 14,4 mm, 1:8 → 34,6 mm, 1:4 → 9,6 mm.
+    expect(libelleLongueur(14.4), '1,4${ins}cm');
+    expect(libelleLongueur(34.56), '3,5${ins}cm');
+    expect(libelleLongueur(9.6), '9,6${ins}mm');
+    expect(libelleLongueur(52.8), '5,3${ins}cm');
+    expect(libelleLongueur(90), '9${ins}cm');
+    expect(libelleLongueur(660), '66${ins}cm');
     expect(grossissements.map(libelleGrossissement), [
       '1:10', '1:8', '1:5', '1:4', '1:3', '1:2', '1:1', //
     ]);
