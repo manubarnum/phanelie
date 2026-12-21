@@ -30,6 +30,11 @@ Future<void> ouvrir(
   await tester.pumpAndSettle();
 }
 
+/// Boutons de texte désactivés : peu contrastés, ils ne doivent pas porter
+/// d'information.
+Finder boutonsDesactives() =>
+    find.byWidgetPredicate((w) => w is TextButton && w.onPressed == null);
+
 Future<String?> formatMemorise() async =>
     (await SharedPreferences.getInstance()).getString(
       ClesPreferences.profondeurChampCapteur,
@@ -94,10 +99,15 @@ void main() {
       tester,
       prereglage: const Prereglage(focaleEqMm: 24, ouverture: 18),
     );
+    expect(boutonsDesactives(), findsNothing);
     await tester.tap(find.text('Y faire le point'));
     await tester.pumpAndSettle();
     expect(find.text('Net de 86${ins}cm à l’infini'), findsOneWidget);
-    expect(find.text('✓ Point fait'), findsOneWidget);
+    // Un texte d'état lisible, pas un bouton désactivé.
+    expect(find.text('Net jusqu’à l’infini'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.text('Y faire le point'), findsNothing);
+    expect(boutonsDesactives(), findsNothing);
   });
 
   testWidgets('E11 : hyperfocale sous la distance minimale, point fait', (
@@ -112,7 +122,8 @@ void main() {
       ),
     );
     expect(find.text('2,6${ins}mm'), findsOneWidget);
-    expect(find.text('✓ Point fait'), findsOneWidget);
+    expect(find.text('Net jusqu’à l’infini'), findsOneWidget);
+    expect(boutonsDesactives(), findsNothing);
   });
 
   testWidgets('changement de format : même cadrage, choix mémorisé', (

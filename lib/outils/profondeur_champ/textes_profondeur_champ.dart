@@ -82,9 +82,10 @@ String libelleProfondeur(ZoneNettete z) =>
 
 const String libelleYFaireLePoint = 'Y faire le point';
 
-/// Affiché quand la mise au point est à l'hyperfocale ou au-delà : la zone
-/// nette va jusqu'à l'infini.
-const String libellePointFait = '✓ Point fait';
+/// État affiché à la place du bouton quand la mise au point est à
+/// l'hyperfocale (ou qu'elle ne peut pas l'atteindre) : la zone nette va
+/// jusqu'à l'infini.
+const String libelleNetJusquALInfini = 'Net jusqu’à l’infini';
 
 /// Grossissement en rapport : « 1:10 », « 1:2 », « 1:1 ».
 String libelleGrossissement(double m) => '1:${(1 / m).round()}';
