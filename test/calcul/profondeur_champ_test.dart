@@ -218,6 +218,9 @@ void main() {
       expect(focalePourMemeCadrage(50, apsc, smartphone), 13);
       expect(focalePourMemeCadrage(24, pleinFormat, smartphone), 4.8);
       expect(focalePourMemeCadrage(25, micro43, pleinFormat), 50);
+      // Module principal du téléphone (décision D13) : 4,8 × 5,4 = 25,92 mm,
+      // plus près de 24 que de 28 en log (0,0770 contre 0,0772).
+      expect(focalePourMemeCadrage(4.8, smartphone, pleinFormat), 24);
       // Même capteur : la focale ne change pas.
       expect(focalePourMemeCadrage(85, pleinFormat, pleinFormat), 85);
     });
