@@ -492,12 +492,35 @@ class _Resultats extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: pointFait ? null : onHyperfocale,
-                  child: Text(
-                    pointFait ? libellePointFait : libelleYFaireLePoint,
+                // Point fait : un texte d'état, pas un bouton désactivé,
+                // trop peu contrasté pour porter une information.
+                if (pointFait)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: zoneTactileMin,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check, size: 18, color: c.etatCorrecte),
+                        const SizedBox(width: espace4),
+                        Flexible(
+                          child: Text(
+                            libelleNetJusquALInfini,
+                            style: s.legende.copyWith(
+                              color: c.etatCorrecte,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  TextButton(
+                    onPressed: onHyperfocale,
+                    child: const Text(libelleYFaireLePoint),
                   ),
-                ),
               ],
             ),
           ],
