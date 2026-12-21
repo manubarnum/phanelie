@@ -6,6 +6,7 @@ import '../../app/navigation.dart';
 import '../../calcul/identifiants.dart';
 import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
+import '../../commun/format_nombres.dart';
 import '../../commun/photo_illustration.dart';
 import '../../theme/theme.dart';
 import 'jeu_regard.dart';
@@ -126,6 +127,14 @@ class _Comparaison extends StatelessWidget {
         description: description,
         avant: PhotoRecadree(photo, cadre: avant),
         apres: PhotoRecadree(photo, cadre: apres),
+      ),
+      const SizedBox(height: espace4),
+      // Ce que montre la paire ; TalkBack le lit déjà sur l'image.
+      ExcludeSemantics(
+        child: Text(
+          'Avant / après$espaceInsecable: $description',
+          style: context.styles.corps,
+        ),
       ),
       const SizedBox(height: espace4),
       Text(photo.credit, style: context.styles.legende),

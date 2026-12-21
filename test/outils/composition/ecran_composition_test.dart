@@ -93,6 +93,14 @@ void main() {
     });
   }
 
+  testWidgets('chaque avant / après a sa légende visible', (tester) async {
+    await ouvrir(tester);
+    for (final fin in ['ligne du haut.', 'reflet se répondent.']) {
+      await voir(tester, find.textContaining(fin));
+      expect(find.textContaining(fin), findsOneWidget);
+    }
+  });
+
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     await ouvrir(tester, echelle: 2, taille: const Size(320, 640));
     // Jusqu'en bas de la page, en glissant dans la marge.
