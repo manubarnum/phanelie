@@ -79,6 +79,9 @@ class PeintreSchemaProfil extends CustomPainter {
   static const double _max = 150;
   static const List<double> _graduations = [0.5, 1, 2, 5, 10, 20, 50];
 
+  /// Largeur minimale de la zone nette dessinée, en dp.
+  static const double largeurZoneMin = 4;
+
   final double procheM, lointaineM, distanceM, hyperfocaleM;
   final Color trait, zone, sujet, repere;
   final TextStyle styleTexte;
@@ -100,8 +103,15 @@ class PeintreSchemaProfil extends CustomPainter {
       return gauche + t * (finEchelle - gauche);
     }
 
-    // Zone nette
-    final zoneRect = Rect.fromLTRB(x(procheM), axe - 34, x(lointaineM), axe);
+    // Zone nette, large d'au moins [largeurZoneMin] pour rester visible
+    // (portrait à 85 mm, f/2.8, 2 m : moins de 2 dp à l'échelle).
+    var x0 = x(procheM), x1 = x(lointaineM);
+    if (x1 - x0 < largeurZoneMin) {
+      final milieu = (x0 + x1) / 2;
+      x0 = milieu - largeurZoneMin / 2;
+      x1 = milieu + largeurZoneMin / 2;
+    }
+    final zoneRect = Rect.fromLTRB(x0, axe - 34, x1, axe);
     final arrondi = RRect.fromRectAndRadius(zoneRect, const Radius.circular(4));
     canvas.drawRRect(arrondi, Paint()..color = zone.withValues(alpha: 0.35));
     canvas.drawRRect(
