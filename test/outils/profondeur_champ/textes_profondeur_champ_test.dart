@@ -28,11 +28,16 @@ void main() {
   test('distances : cm sous 1 m, puis deux décimales au plus', () {
     expect(libelleDistance(850), '85${ins}cm');
     expect(libelleDistance(999), '1${ins}m');
+    // 995 mm arrondit à 100 cm, mais 0,995 est stocké 0,99499… : « 0,99 m ».
+    expect(libelleDistance(995), '1${ins}m');
     expect(libelleDistance(2338), '2,34${ins}m');
     expect(libelleDistance(3000), '3${ins}m');
     expect(libelleDistance(10466.7), '10,47${ins}m');
     expect(libelleDistance(10500), '10,5${ins}m');
     expect(libelleDistance(120000), '120${ins}m');
+    // Dès 100 m, au mètre près : hyperfocale du 600 mm à f/1.4.
+    expect(libelleDistance(150500), '151${ins}m');
+    expect(libelleDistance(8485881), '8\u202F486${ins}m');
     expect(libelleDistance(double.infinity), '∞');
   });
 

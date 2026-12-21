@@ -2,6 +2,8 @@
 // Flutter, testées). Entrées en mm ; virgule décimale ; espace insécable
 // entre le nombre et l'unité.
 
+import 'dart:math' as math;
+
 import '../../calcul/capteurs.dart';
 import '../../calcul/profondeur_champ.dart';
 import '../../calcul/exposition.dart' show libelleOuverture, ouvertures;
@@ -20,14 +22,17 @@ String? libelleEquivalent(double focaleMm, Capteur c) =>
     ? null
     : '≈$_ins${focaleEquivalente(focaleMm, c).round()}${_ins}mm éq.';
 
-/// Distance : « 85 cm » sous 1 m, puis en mètres à deux décimales au plus :
-/// « 2,34 m », « 10,47 m », « 120 m », « ∞ ». Zéros inutiles retirés
-/// (« 3 m », « 2,5 m »).
+/// Distance : « 85 cm » sous 1 m, puis en mètres à deux décimales au plus
+/// (« 2,34 m », « 10,47 m »), au mètre près dès 100 m (« 120 m »,
+/// « 8 486 m »), « ∞ ». Zéros inutiles retirés (« 3 m », « 2,5 m »).
 String libelleDistance(double distanceMm) {
   if (distanceMm.isInfinite) return '∞';
   final cm = (distanceMm / 10).round();
   if (cm < 100) return '$cm${_ins}cm';
-  return '${formaterDecimal(distanceMm / 1000, decimales: 2)}${_ins}m';
+  // Arrondie à 100 cm, une distance de 995 à 999 mm s'affiche « 1 m » (et
+  // non « 0,99 m », 0,995 étant stocké 0,99499…).
+  final m = math.max(distanceMm, 1000) / 1000;
+  return '${formaterDecimal(m, decimales: m >= 100 ? 0 : 2)}${_ins}m';
 }
 
 /// Longueur de zone nette, plus précise que [libelleDistance] pour les
