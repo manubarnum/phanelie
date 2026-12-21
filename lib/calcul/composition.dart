@@ -153,10 +153,10 @@ bool toucheReussie(
   double rayon,
 ) => touche.distanceTo(pointInteret) <= rayon;
 
-/// Données d'une photo du recadreur ou du jeu.
+/// Données d'une photo du recadreur ou du jeu, en pixels de la photo.
 ///
-/// Pendant le développement : scènes de substitution dessinées par le code ;
-/// les coordonnées des photos définitives seront saisies avant publication.
+/// Les scènes des photos intégrées sont saisies dans
+/// `outils/composition/scenes_composition.dart` et vérifiées par ses tests.
 class SceneComposition {
   const SceneComposition({
     required this.id,
