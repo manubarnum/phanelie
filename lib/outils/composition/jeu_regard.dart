@@ -8,8 +8,8 @@ import 'scenes_composition.dart';
 import 'textes_composition.dart';
 
 /// Jeu « Où regarde-t-on ? » : on touche la photo, puis le point d'intérêt
-/// est entouré et l'explication s'affiche. Sans TalkBack ou sans viser, le
-/// bouton « Voir la réponse » donne le même retour. Une photo par manche ;
+/// est entouré et l'explication s'affiche. Avec TalkBack, ou sans viser,
+/// le bouton « Voir la réponse » donne le même retour. Une photo par manche ;
 /// « Photo suivante » passe à la manche suivante.
 class JeuRegard extends StatefulWidget {
   const JeuRegard({super.key, required this.manches, this.onReussite});
@@ -98,6 +98,9 @@ class _JeuRegardState extends State<JeuRegard>
                   builder: (context, contraintes) {
                     final echelle = contraintes.maxWidth / scene.largeur;
                     return GestureDetector(
+                      // Le double appui de TalkBack toucherait la photo en
+                      // (0, 0) : « Voir la réponse » le remplace.
+                      excludeFromSemantics: true,
                       onTapUp: (d) => _toucher(d.localPosition, echelle),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(rayonCarte),
