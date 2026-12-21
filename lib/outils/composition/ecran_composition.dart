@@ -25,7 +25,8 @@ class EcranComposition extends StatefulWidget {
 }
 
 class _EcranCompositionState extends State<EcranComposition> {
-  /// Change à chaque réinitialisation, pour reconstruire les interactions.
+  /// Change à chaque réinitialisation, pour recréer le recadreur et le jeu
+  /// sans toucher à la position de la page.
   int _generation = 0;
 
   @override
@@ -41,7 +42,6 @@ class _EcranCompositionState extends State<EcranComposition> {
       body: SafeArea(
         top: false,
         child: ListView(
-          key: ValueKey(_generation),
           padding: const EdgeInsets.all(espace16),
           children: [
             const _Titre(titrePointInteret),
@@ -69,7 +69,10 @@ class _EcranCompositionState extends State<EcranComposition> {
             const SizedBox(height: espace16),
             Text(consigneRecadreur, style: context.styles.corps),
             const SizedBox(height: espace8),
-            const Recadreur(scene: sceneRecadreur),
+            Recadreur(
+              key: ValueKey('recadreur$_generation'),
+              scene: sceneRecadreur,
+            ),
             const _Titre(titreMettreEnValeur),
             for (final p in textesMettreEnValeur) _Paragraphe(p),
             Wrap(
@@ -84,7 +87,7 @@ class _EcranCompositionState extends State<EcranComposition> {
               ],
             ),
             const SizedBox(height: espace16),
-            const JeuRegard(manches: manchesJeu),
+            JeuRegard(key: ValueKey('jeu$_generation'), manches: manchesJeu),
             const _Titre(titrePieges),
             for (final p in textesPieges)
               Padding(
