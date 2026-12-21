@@ -151,6 +151,16 @@ void main() {
     expect(await formatMemorise(), isNull);
   });
 
+  for (final focale in [0.0, -24.0, double.infinity]) {
+    testWidgets('préréglage invalide focaleEqMm: $focale → 50 mm', (
+      tester,
+    ) async {
+      await ouvrir(tester, prereglage: Prereglage(focaleEqMm: focale));
+      expect(tester.takeException(), isNull);
+      expect(find.text('50${ins}mm'), findsOneWidget);
+    });
+  }
+
   testWidgets('macro 1:1 à f/8 en plein format', (tester) async {
     await ouvrir(tester, prereglage: const Prereglage(grossissement: 1));
     expect(find.text('Profondeur de champ$ins: 0,96${ins}mm'), findsOneWidget);

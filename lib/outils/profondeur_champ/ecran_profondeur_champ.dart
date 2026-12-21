@@ -95,7 +95,9 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
     final p = widget.prereglage;
     _capteur = capteurParId(id);
     final focaleEq = p?.focaleEqMm;
-    _focaleMm = focaleEq != null
+    // Une focale nulle, négative ou infinie ferait lever une ArgumentError
+    // au cran le plus proche : focale de départ à la place.
+    _focaleMm = focaleEq != null && focaleEq > 0 && focaleEq.isFinite
         ? focalePourMemeCadrage(
             focaleEq,
             capteurParId(CapteurId.pleinFormat),
