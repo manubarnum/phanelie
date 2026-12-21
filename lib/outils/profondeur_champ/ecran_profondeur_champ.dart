@@ -43,7 +43,8 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
 
   final PreferencesProfondeurChamp _prefs = PreferencesProfondeurChamp.instance;
 
-  /// Dernière profondeur transmise à [EcranProfondeurChamp.surEtat].
+  /// Dernière profondeur transmise à [EcranProfondeurChamp.surEtat], hors
+  /// mode macro.
   double? _profondeurSignalee;
 
   void _signalerEtat(double profondeurM) {
@@ -179,16 +180,9 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
     final nom = outils.firstWhere((o) => o.id == OutilId.profondeurChamp).nom;
     final hyperfocale = _hyperfocaleMm;
     final zone = zoneNettete(_focaleMm, _n, _cercleMm, _distanceMm);
-    _signalerEtat(
-      _macro
-          ? profondeurChampMacroMm(
-                  _n,
-                  _cercleMm,
-                  grossissements[_grossissement],
-                ) /
-                1000
-          : zone.totaleMm / 1000,
-    );
+    // En macro, rien n'est transmis : la profondeur macro validerait
+    // « moins de 10 cm » (étape 3 du parcours) sans toucher à l'ouverture.
+    if (!_macro) _signalerEtat(zone.totaleMm / 1000);
     final pastilles = [...formatsProfondeurChamp, ?_capteurTemporaire];
 
     return Scaffold(
