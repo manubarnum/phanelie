@@ -247,12 +247,20 @@ class PeintreReponse extends CustomPainter {
   final Point<double>? touche;
   final Color accent;
 
+  /// Cerne qui contraste le plus avec [accent] : blanc sous le mauve foncé
+  /// du thème jour, noir sous le mauve clair du thème nuit.
+  static Color cerne(Color accent) {
+    final l = accent.computeLuminance();
+    final surBlanc = 1.05 / (l + 0.05), surNoir = (l + 0.05) / 0.05;
+    return surBlanc > surNoir ? Colors.white : Colors.black;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final centre = Offset(interet.x * echelle, interet.y * echelle);
     final r = rayon * echelle;
     final ombre = Paint()
-      ..color = Colors.black.withValues(alpha: 0.5)
+      ..color = cerne(accent).withValues(alpha: 0.8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5;
     final trait = Paint()
@@ -269,12 +277,22 @@ class PeintreReponse extends CustomPainter {
     final t = touche;
     if (t != null) {
       final p = Offset(t.x * echelle, t.y * echelle);
+      final sombre = Paint()
+        ..color = Colors.black.withValues(alpha: 0.5)
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round;
       final croix = Paint()
         ..color = Colors.white
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round;
-      canvas.drawLine(p - const Offset(8, 8), p + const Offset(8, 8), croix);
-      canvas.drawLine(p - const Offset(8, -8), p + const Offset(8, -8), croix);
+      for (final trait in [sombre, croix]) {
+        canvas.drawLine(p - const Offset(8, 8), p + const Offset(8, 8), trait);
+        canvas.drawLine(
+          p - const Offset(8, -8),
+          p + const Offset(8, -8),
+          trait,
+        );
+      }
     }
   }
 
