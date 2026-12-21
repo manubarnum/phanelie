@@ -34,8 +34,9 @@ const List<Paragraphe> textesPlacer = [
     texte:
         'Deux lignes verticales et deux horizontales partagent l’image en '
         'neuf. Leurs quatre croisements sont les points forts$_ins: un sujet '
-        'posé dessus donne une image plus vivante qu’au centre. L’horizon '
-        'se place sur une ligne des tiers, pas au milieu.',
+        'posé dessus donne souvent une image plus vivante qu’au centre. '
+        'L’horizon se place le plus souvent sur une ligne des tiers plutôt '
+        'qu’au milieu.',
   ),
   (
     titre: 'Centrer, parfois',
@@ -64,7 +65,10 @@ const List<Paragraphe> textesMettreEnValeur = [
     titre: 'La lumière',
     texte: 'Il va vers le plus clair et le plus contrasté.',
   ),
-  (titre: 'La couleur', texte: 'Une tache de couleur vive l’attire.'),
+  (
+    titre: 'La couleur',
+    texte: 'Une tache de couleur vive l’attire, sur un fond neutre.',
+  ),
   (
     titre: 'Les lignes',
     texte:
@@ -73,7 +77,10 @@ const List<Paragraphe> textesMettreEnValeur = [
   ),
   (
     titre: 'Le point de vue',
-    texte: 'Changer de place ou de focale change le fond derrière le sujet.',
+    texte:
+        'Baissez-vous ou prenez de la hauteur$_ins: le fond change. Au '
+        'grand-angle, de près, le premier plan prend de l’importance$_ins; '
+        'au téléobjectif, de loin, les plans semblent se rapprocher.',
   ),
 ];
 
