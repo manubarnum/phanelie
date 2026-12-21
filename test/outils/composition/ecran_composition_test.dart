@@ -130,6 +130,29 @@ void main() {
       expect(find.text(etatRecadreur(null)), findsOneWidget);
     });
 
+    testWidgets(
+      '« Réinitialiser » remet le cadre sans faire remonter la page',
+      (tester) async {
+        await ouvrir(tester);
+        await voir(tester, find.byTooltip('Cadre plus petit'));
+        await toucherBouton(tester, 'Cadre plus petit', 2);
+        expect(find.text(etatRecadreur(1)), findsOneWidget);
+        double defilement() => tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels;
+        final avant = defilement();
+        expect(avant, greaterThan(0));
+
+        await tester.tap(
+          find.byTooltip('Réinitialiser le recadreur et le jeu'),
+        );
+        await tester.pump();
+        expect(find.text(etatRecadreur(null)), findsOneWidget);
+        expect(defilement(), avant);
+      },
+    );
+
     testWidgets('changer de format ne lève rien', (tester) async {
       await ouvrir(tester);
       await voir(tester, find.byType(Recadreur));
@@ -231,6 +254,23 @@ void main() {
       parcourir(noeud);
       expect(actions, isNot(contains(SemanticsAction.tap)));
       semantique.dispose();
+    });
+
+    testWidgets('« Réinitialiser » ramène le jeu à la première photo', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      await voir(tester, find.text('Voir la réponse'));
+      await tester.tap(find.text('Voir la réponse'));
+      await tester.pump();
+      await voir(tester, find.text('Photo suivante'));
+      await tester.tap(find.text('Photo suivante'));
+      await tester.pump();
+      expect(find.text('Photo 2 sur ${manchesJeu.length}'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Réinitialiser le recadreur et le jeu'));
+      await tester.pump();
+      expect(find.text('Photo 1 sur ${manchesJeu.length}'), findsOneWidget);
     });
 
     testWidgets('« Voir la réponse » donne l’explication sans toucher', (
