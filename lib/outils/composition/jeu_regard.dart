@@ -16,7 +16,8 @@ class JeuRegard extends StatefulWidget {
 
   final List<PhotoComposition> manches;
 
-  /// Appelé à la première touche réussie (parcours guidé).
+  /// Appelé à chaque touche réussie, y compris après « Recommencer » et à
+  /// chaque manche (parcours guidé : ignorer les appels suivants).
   final VoidCallback? onReussite;
 
   @override
@@ -298,6 +299,8 @@ class PeintreReponse extends CustomPainter {
 
   @override
   bool shouldRepaint(PeintreReponse ancien) =>
+      ancien.interet != interet ||
+      ancien.rayon != rayon ||
       ancien.touche != touche ||
       ancien.echelle != echelle ||
       ancien.accent != accent;

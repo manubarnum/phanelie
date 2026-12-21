@@ -411,6 +411,71 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  group('Rappels', () {
+    Future<void> monter(WidgetTester tester, Widget enfant) async {
+      tester.view
+        ..physicalSize = const Size(800, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(enveloppe(enfant));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('onPointFort : un appel à chaque changement', (tester) async {
+      final appels = <int?>[];
+      await monter(
+        tester,
+        Recadreur(scene: sceneRecadreur, onPointFort: appels.add),
+      );
+      await toucherBouton(tester, 'Cadre plus petit', 2);
+      expect(appels, [1]);
+      await toucherBouton(tester, 'Cadre vers le haut');
+      expect(appels, [1, null]);
+    });
+
+    testWidgets('onReussite : un appel sur touche juste, aucun sinon', (
+      tester,
+    ) async {
+      var appels = 0;
+      await monter(
+        tester,
+        JeuRegard(manches: manchesJeu, onReussite: () => appels++),
+      );
+      final scene = manchesJeu.first.scene;
+      Offset point(double x, double y) {
+        final zone = tester.getRect(image(JeuRegard));
+        final e = zone.width / scene.largeur;
+        return zone.topLeft + Offset(x * e, y * e);
+      }
+
+      await tester.tapAt(point(scene.pointInteret.x, scene.pointInteret.y));
+      await tester.pump();
+      expect(appels, 1);
+
+      await tester.ensureVisible(find.text('Recommencer'));
+      await tester.tap(find.text('Recommencer'));
+      await tester.pump();
+      await tester.ensureVisible(image(JeuRegard));
+      await tester.tapAt(point(200, 200));
+      await tester.pump();
+      expect(appels, 1);
+    });
+
+    test('PeintreReponse : redessiné si le point ou le rayon change', () {
+      PeintreReponse peintre({double x = 100, double rayon = 50}) =>
+          PeintreReponse(
+            interet: Point(x, 100),
+            rayon: rayon,
+            touche: null,
+            echelle: 1,
+            accent: Colors.purple,
+          );
+      expect(peintre().shouldRepaint(peintre()), isFalse);
+      expect(peintre(x: 200).shouldRepaint(peintre()), isTrue);
+      expect(peintre(rayon: 80).shouldRepaint(peintre()), isTrue);
+    });
+  });
+
   testWidgets('le lien vers Capteurs et focales ouvre l’outil 3', (
     tester,
   ) async {
