@@ -23,7 +23,12 @@ class JeuRegard extends StatefulWidget {
   State<JeuRegard> createState() => _JeuRegardState();
 }
 
-class _JeuRegardState extends State<JeuRegard> {
+class _JeuRegardState extends State<JeuRegard>
+    with AutomaticKeepAliveClientMixin {
+  /// Garde la manche en cours quand la page défile loin du jeu.
+  @override
+  bool get wantKeepAlive => true;
+
   int _manche = 0;
 
   PhotoComposition get _courante => widget.manches[_manche];
@@ -65,6 +70,7 @@ class _JeuRegardState extends State<JeuRegard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final c = context.couleurs;
     final s = context.styles;
     final scene = _scene;

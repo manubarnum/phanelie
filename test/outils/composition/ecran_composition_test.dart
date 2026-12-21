@@ -49,6 +49,16 @@ Future<void> voir(WidgetTester tester, Finder cible) async {
   await tester.pump();
 }
 
+/// Fait remonter la page jusqu'à [cible], en glissant dans la marge.
+Future<void> revoir(WidgetTester tester, Finder cible) async {
+  for (var i = 0; i < 80 && cible.evaluate().isEmpty; i++) {
+    await tester.dragFrom(const Offset(4, 300), const Offset(0, 250));
+    await tester.pump();
+  }
+  await tester.ensureVisible(cible.first);
+  await tester.pump();
+}
+
 /// Zone d'image d'un [Recadreur] ou d'un [JeuRegard].
 Finder image(Type type) =>
     find.descendant(of: find.byType(type), matching: find.byType(AspectRatio));
@@ -219,6 +229,36 @@ void main() {
       expect(find.text('Photo 1 sur ${manchesJeu.length}'), findsOneWidget);
       expect(find.text(scene.explication), findsNothing);
     });
+  });
+
+  testWidgets('le recadreur et le jeu gardent leur état au défilement', (
+    tester,
+  ) async {
+    // Petit écran : le recadreur et le jeu sortent de la zone gardée par
+    // la liste quand on descend jusqu'aux pièges.
+    await ouvrir(tester, taille: const Size(400, 800));
+    await voir(tester, find.byTooltip('Cadre plus petit'));
+    await toucherBouton(tester, 'Cadre plus petit', 2);
+    expect(find.text(etatRecadreur(1)), findsOneWidget);
+    await voir(tester, find.text('Voir la réponse'));
+    await tester.tap(find.text('Voir la réponse'));
+    await tester.pump();
+    await voir(tester, find.text('Photo suivante'));
+    await tester.tap(find.text('Photo suivante'));
+    await tester.pump();
+    expect(find.text('Photo 2 sur ${manchesJeu.length}'), findsOneWidget);
+    // Fin des effets d'encre, qui gardent les boutons touchés en vie.
+    await tester.pumpAndSettle();
+
+    // En bas de la page, le recadreur est sorti de la zone gardée par la
+    // liste ; en haut, le jeu aussi.
+    await voir(tester, find.text(textesPieges.last));
+    await revoir(tester, find.text(titrePointInteret));
+
+    await voir(tester, find.byType(Recadreur));
+    expect(find.text(etatRecadreur(1)), findsOneWidget);
+    await voir(tester, image(JeuRegard));
+    expect(find.text('Photo 2 sur ${manchesJeu.length}'), findsOneWidget);
   });
 
   testWidgets('le lien vers Capteurs et focales ouvre l’outil 3', (
