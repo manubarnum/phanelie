@@ -67,10 +67,11 @@ String libelleRepartition(ZoneNettete z) => z.jusquALInfini
     : '${libelleLongueur(z.devantMm)} devant · '
           '${libelleLongueur(z.derriereMm)} derrière';
 
-/// Aide sur l'hyperfocale.
+/// Aide sur l'hyperfocale. « Paraît net » : le cercle de confusion vaut
+/// pour un tirage vu à distance normale, pas pour l'image à 100 %.
 const String aideHyperfocale =
-    'Mise au point à l’hyperfocale, tout est net de la moitié de cette '
-    'distance à l’infini$_ins: le réglage idéal en paysage.';
+    'Avec la mise au point à l’hyperfocale, tout paraît net de la moitié de '
+    'cette distance à l’infini$_ins: un bon réglage de départ en paysage.';
 
 /// « Hyperfocale : 10,47 m ».
 String libelleHyperfocale(double hyperfocaleMm) =>
@@ -101,9 +102,10 @@ String libelleOuvertureEffective(double n) {
 /// f/25 en tiers d'IL).
 const double _ouvertureEffectiveMax = 23.5;
 
-/// « Perte de lumière : 2 IL », « 1,2 IL ».
+/// « Perte de lumière : ≈ 2 IL », « ≈ 1,2 IL ». Approchée : la formule
+/// suppose un objectif symétrique.
 String libellePerteLumiere(double il) =>
-    'Perte de lumière$_ins: ${formaterDecimal(il)}${_ins}IL';
+    'Perte de lumière$_ins: ≈$_ins${formaterDecimal(il)}${_ins}IL';
 
 /// Résultats du mode macro.
 String libelleProfondeurMacro(double mm) =>
@@ -114,4 +116,6 @@ String libelleOuvertureEffectiveComplete(double n) =>
 const String aideMacro =
     'En macro, la profondeur de champ ne dépend presque plus de la '
     'focale$_ins: seulement de l’ouverture et du grossissement. Le tirage de '
-    'l’objectif assombrit aussi l’image.';
+    'l’objectif assombrit aussi l’image. La mesure de l’appareil en tient '
+    'compte$_ins: à compenser soi-même seulement avec un flash ou une cellule '
+    'à main.';

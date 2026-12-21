@@ -155,7 +155,7 @@ void main() {
     await ouvrir(tester, prereglage: const Prereglage(grossissement: 1));
     expect(find.text('Profondeur de champ$ins: 0,96${ins}mm'), findsOneWidget);
     expect(find.text('Ouverture effective$ins: f/16'), findsOneWidget);
-    expect(find.text('Perte de lumière$ins: 2${ins}IL'), findsOneWidget);
+    expect(find.text('Perte de lumière$ins: ≈${ins}2${ins}IL'), findsOneWidget);
     expect(find.byType(SchemaProfil), findsNothing);
     await tester.tap(find.text('Mode macro'));
     await tester.pumpAndSettle();
