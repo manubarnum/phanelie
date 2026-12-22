@@ -71,11 +71,17 @@ class _EcranRawState extends State<EcranRaw> {
   bool _illisible = false;
   ImageLineaire? get _scene => _scenes?[_extrait];
 
-  /// Vues déjà calculées : revenir sur une page est instantané.
+  /// Vues déjà calculées : revenir sur une page est instantané. Au plus
+  /// [_vuesGardees] (256 Ko chacune) : les plus anciennes sont oubliées.
   final Map<DemandeVue, ui.Image> _cache = {};
+  static const int _vuesGardees = 48;
   final Map<int, ui.Image> _degrades = {};
   ui.Image? _image;
   DemandeVue? _attendue;
+
+  /// Un seul calcul à la fois : la boucle de [_afficher] prend toujours la
+  /// dernière demande.
+  bool _calculEnCours = false;
 
   final TransformationController _zoom = TransformationController();
   double _cote = 0;
@@ -154,23 +160,47 @@ class _EcranRawState extends State<EcranRaw> {
   );
 
   Future<void> _afficher() async {
-    final scene = _scene;
-    if (scene == null) return;
-    final d = _demande;
-    _attendue = d;
-    final deja = _cache[d];
+    final scenes = _scenes;
+    if (scenes == null) return;
+    final demande = _demande;
+    _attendue = demande;
+    final deja = _cache[demande];
     if (deja != null) {
       setState(() => _image = deja);
       return;
     }
-    final rgba = await _calculer(d, scene);
-    final im = await _versImage(rgba, coteExtrait, coteExtrait);
-    if (!mounted) return im.dispose();
-    final ancienne = _cache[d];
+    // Un calcul tourne déjà : sa boucle prendra cette demande ensuite.
+    if (_calculEnCours) return;
+    _calculEnCours = true;
+    try {
+      while (mounted) {
+        final d = _attendue!;
+        var im = _cache[d];
+        if (im == null) {
+          final rgba = await _calculer(d, scenes[d.extrait]!);
+          final nouvelle = await _versImage(rgba, coteExtrait, coteExtrait);
+          if (!mounted) return nouvelle.dispose();
+          _garder(d, nouvelle);
+          im = nouvelle;
+        }
+        if (_attendue == d) {
+          setState(() => _image = im);
+          return;
+        }
+      }
+    } finally {
+      _calculEnCours = false;
+    }
+  }
+
+  /// Met [im] en cache ; au-delà de [_vuesGardees], oublie la plus ancienne
+  /// vue, jamais celle qui est affichée.
+  void _garder(DemandeVue d, ui.Image im) {
+    if (_cache.length >= _vuesGardees) {
+      final k = _cache.keys.firstWhere((k) => _cache[k] != _image);
+      _cache.remove(k)!.dispose();
+    }
     _cache[d] = im;
-    ancienne?.dispose();
-    // Un résultat plus ancien reste en cache mais ne s'affiche pas.
-    if (_attendue == d) setState(() => _image = im);
   }
 
   void _changer(VoidCallback modification) {
