@@ -17,11 +17,15 @@ class DepotProgression {
       ValueNotifier<ProgressionParcours>(const ProgressionParcours());
 
   bool _charge = false;
+  Future<void>? _lecture;
 
   bool get charge => _charge;
 
-  Future<void> charger() async {
-    if (_charge) return;
+  /// Lit la progression enregistrée, une seule fois. Toute modification
+  /// attend cette lecture : rien d'enregistré n'est écrasé.
+  Future<void> charger() => _lecture ??= _lire();
+
+  Future<void> _lire() async {
     final prefs = await SharedPreferences.getInstance();
     final texte = prefs.getString(ClesPreferences.parcoursProgression);
     var lue = const ProgressionParcours();
@@ -33,14 +37,13 @@ class DepotProgression {
         // JSON illisible : progression vide.
       }
     }
-    // Une modification faite pendant la lecture l'emporte.
-    if (!_charge) progression.value = lue;
+    progression.value = lue;
     _charge = true;
   }
 
   /// Remplace la progression et l'enregistre.
   Future<void> enregistrer(ProgressionParcours p) async {
-    _charge = true;
+    await charger();
     if (p == progression.value) return;
     progression.value = p;
     final prefs = await SharedPreferences.getInstance();
@@ -50,14 +53,19 @@ class DepotProgression {
     );
   }
 
-  /// Applique [changement] à la progression courante et l'enregistre.
+  /// Applique [changement] à la progression courante, une fois celle-ci
+  /// lue, et l'enregistre.
   Future<void> modifier(
     ProgressionParcours Function(ProgressionParcours) changement,
-  ) => enregistrer(changement(progression.value));
+  ) async {
+    await charger();
+    await enregistrer(changement(progression.value));
+  }
 
   /// Pour les tests : oublie la lecture précédente.
   @visibleForTesting
   void reinitialiser() {
+    _lecture = null;
     _charge = false;
     progression.value = const ProgressionParcours();
   }

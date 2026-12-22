@@ -120,6 +120,24 @@ void main() {
       expect(depot.progression.value, p);
     });
 
+    test('modifiée avant d’être lue : rien d’enregistré n’est perdu', () async {
+      final p = const ProgressionParcours(profil: ProfilAppareil.telephone)
+          .avecQuiz(EtapeParcoursId.isoEtBruit);
+      await depot.enregistrer(p);
+      depot.reinitialiser(); // « redémarrage », sans charger()
+      await depot.modifier((x) => x.avecMission(EtapeParcoursId.modeManuel));
+      expect(
+        depot.progression.value,
+        p.avecMission(EtapeParcoursId.modeManuel),
+      );
+      depot.reinitialiser();
+      await depot.charger();
+      expect(
+        depot.progression.value,
+        p.avecMission(EtapeParcoursId.modeManuel),
+      );
+    });
+
     test('JSON illisible : progression vide, sans exception', () async {
       SharedPreferences.setMockInitialValues({
         ClesPreferences.parcoursProgression: '{pas du json',
