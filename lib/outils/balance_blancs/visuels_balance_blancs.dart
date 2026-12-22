@@ -51,73 +51,85 @@ class _PhotoBalanceState extends State<PhotoBalance> {
   @override
   Widget build(BuildContext context) {
     final neutre = (r: 1.0, g: 1.0, b: 1.0);
-    final image = Semantics(
-      image: true,
-      label: '${widget.semantique}\n${photoBalanceBlancs.description}',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(rayonCarte),
-        child: AspectRatio(
-          aspectRatio: photoBalanceBlancs.rapport,
-          child: LayoutBuilder(
-            builder: (context, contraintes) {
-              final taille = contraintes.biggest;
-              return GestureDetector(
-                onTapUp: widget.onToucher == null
-                    ? null
-                    : (d) => widget.onToucher!(
-                        Offset(
-                          (d.localPosition.dx / taille.width).clamp(0.0, 1.0),
-                          (d.localPosition.dy / taille.height).clamp(0.0, 1.0),
-                        ),
-                      ),
-                onLongPressStart: (_) => _avantApres(true),
-                onLongPressEnd: (_) => _avantApres(false),
-                onLongPressCancel: () => _avantApres(false),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ColorFiltered(
-                      colorFilter: ColorFilter.matrix(
-                        matriceAffichage(_avant ? neutre : widget.correction),
-                      ),
-                      child: ColorFiltered(
-                        colorFilter: ColorFilter.matrix(
-                          matriceAffichage(widget.dominante),
-                        ),
-                        child: Image.asset(
-                          photoBalanceBlancs.chemin,
-                          fit: BoxFit.fill,
-                        ),
-                      ),
-                    ),
-                    if (widget.point case final p?)
-                      Positioned(
-                        left: p.dx * taille.width - 12,
-                        top: p.dy * taille.height - 12,
-                        child: IgnorePointer(
-                          child: Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                              boxShadow: const [
-                                BoxShadow(color: Colors.black54, blurRadius: 3),
-                              ],
+    // Un seul élément pour TalkBack : la description et la zone à toucher.
+    final image = MergeSemantics(
+      child: Semantics(
+        image: true,
+        label: '${widget.semantique}\n${photoBalanceBlancs.description}',
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(rayonCarte),
+          child: AspectRatio(
+            aspectRatio: photoBalanceBlancs.rapport,
+            child: LayoutBuilder(
+              builder: (context, contraintes) {
+                final taille = contraintes.biggest;
+                return GestureDetector(
+                  onTapUp: widget.onToucher == null
+                      ? null
+                      : (d) => widget.onToucher!(
+                          Offset(
+                            (d.localPosition.dx / taille.width).clamp(0.0, 1.0),
+                            (d.localPosition.dy / taille.height).clamp(
+                              0.0,
+                              1.0,
                             ),
                           ),
                         ),
+                  onLongPressStart: (_) => _avantApres(true),
+                  onLongPressEnd: (_) => _avantApres(false),
+                  onLongPressCancel: () => _avantApres(false),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColorFiltered(
+                        colorFilter: ColorFilter.matrix(
+                          matriceAffichage(_avant ? neutre : widget.correction),
+                        ),
+                        child: ColorFiltered(
+                          colorFilter: ColorFilter.matrix(
+                            matriceAffichage(widget.dominante),
+                          ),
+                          child: Image.asset(
+                            photoBalanceBlancs.chemin,
+                            fit: BoxFit.fill,
+                          ),
+                        ),
                       ),
-                    if (_avant)
-                      Positioned(
-                        left: espace8,
-                        top: espace8,
-                        child: _Badge(widget.badge),
-                      ),
-                  ],
-                ),
-              );
-            },
+                      if (widget.point case final p?)
+                        Positioned(
+                          left: p.dx * taille.width - 12,
+                          top: p.dy * taille.height - 12,
+                          child: IgnorePointer(
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black54,
+                                    blurRadius: 3,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (_avant)
+                        Positioned(
+                          left: espace8,
+                          top: espace8,
+                          child: _Badge(widget.badge),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

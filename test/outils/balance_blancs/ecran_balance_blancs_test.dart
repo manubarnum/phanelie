@@ -412,6 +412,27 @@ void main() {
       expect(find.text('À l’ombre'), findsNothing);
     });
 
+    testWidgets('TalkBack : photo et zone à toucher en un seul élément (§ 7)', (
+      tester,
+    ) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      final noeud = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Photo à corriger')),
+      );
+      expect(noeud, isSemantics(isImage: true, hasTapAction: true));
+      expect(
+        noeud.getSemanticsData().label,
+        contains(photoBalanceBlancs.description),
+      );
+      semantique.dispose();
+    });
+
     testWidgets('changer de photo efface la mesure', (tester) async {
       await ouvrir(
         tester,
