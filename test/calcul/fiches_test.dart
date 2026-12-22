@@ -584,6 +584,36 @@ void main() {
       expect(vitesses[27], '1/8');
     });
 
+    test(
+      'objectif du kit (18-55 mm) : Portrait et Nuit, en tête des variantes',
+      () {
+        const titre = 'Objectif du kit (18-55\u00A0mm)';
+        for (final id in [FicheSujetId.portrait, FicheSujetId.nuitEtoiles]) {
+          expect(fiche(id).variantes.first.titre, titre, reason: id.name);
+        }
+        // Portrait : à 55 mm, f/5.6 au mieux ; éloigner le modèle du fond.
+        final portrait = fiche(FicheSujetId.portrait).variantes.first;
+        expect(portrait.texte, contains('f/\u20605.6'));
+        // Flou du fond ∝ (1/N)(1 − s/D) : modèle à 2 m, fond à 1 m puis à 4 m
+        // derrière lui → deux fois plus flou, comme f/5.6 → f/2.8.
+        double flou(double s, double d) => 1 - s / d;
+        expect(flou(2, 6) / flou(2, 3), closeTo(2, 1e-9));
+        expect(
+          nombreOuvertureExact(12) / nombreOuvertureExact(6),
+          closeTo(2, 1e-9),
+        );
+        // Nuit : 18 mm, f/3.5, 15 s, ISO 6 400 = f/2.8, 20 s, ISO 3 200.
+        expect(
+          const Exposition(8, 48, 18).ecartEnTiers(const Exposition(6, 49, 15)),
+          0,
+        );
+        expect(
+          fiche(FicheSujetId.nuitEtoiles).variantes.first.texte,
+          contains('f/\u20603.5, 15\u00A0s, ISO\u00A06\u202F400'),
+        );
+      },
+    );
+
     test('essais Capteurs : focales équivalentes plein format', () {
       double? focale(FicheSujetId id) =>
           fiche(id).essais

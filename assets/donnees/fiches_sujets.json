@@ -102,6 +102,11 @@
       ],
       "variantes": [
         {
+          "titre": "Objectif du kit (18-55 mm)",
+          "texte": ": à 55 mm, il n'ouvre qu'à f/5.6. Zoomer à fond, s'approcher, et éloigner le modèle du fond.",
+          "chiffre": "Modèle à 2 m : un fond à 4 m derrière lui au lieu de 1 m est deux fois plus flou, autant que de passer de f/5.6 à f/2.8."
+        },
+        {
           "titre": "Groupe",
           "texte": ": f/5.6 – f/8, tout le monde sur le même plan."
         },
@@ -927,6 +932,10 @@
         }
       ],
       "variantes": [
+        {
+          "titre": "Objectif du kit (18-55 mm)",
+          "texte": ": 18 mm, f/3.5, 15 s, ISO 6 400."
+        },
         {
           "titre": "Ville de nuit, heure bleue",
           "texte": ": f/8 – f/11, 2 à 10 s, ISO 100, trépied ; à f/11 les lampadaires dessinent des étoiles."
