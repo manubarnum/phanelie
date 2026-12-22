@@ -229,6 +229,25 @@ void main() {
       expect(PreferencesBalanceBlancs.instance.meilleurScore.value, isNull);
     });
 
+    testWidgets('deux appuis sur « Valider » : la manche se termine (E6)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(modeBalanceBlancs: ModeBalanceBlancs.defi),
+      );
+      await tester.ensureVisible(find.text('Valider'));
+      await tester.pumpAndSettle();
+      // Deux appuis dans la même image.
+      await tester.tap(find.text('Valider'));
+      await tester.tap(find.text('Valider'));
+      await tester.pumpAndSettle();
+      expect(find.text('Manche suivante'), findsOneWidget);
+      expect(find.text('Valider'), findsNothing);
+      await toucher(tester, find.text('Manche suivante'));
+      expect(find.text('MANCHE 2 SUR 5'), findsOneWidget);
+    });
+
     testWidgets('curseur figé après validation', (tester) async {
       await ouvrir(
         tester,

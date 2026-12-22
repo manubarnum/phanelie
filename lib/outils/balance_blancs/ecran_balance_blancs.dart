@@ -77,6 +77,10 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   final List<double> _ecarts = [];
   bool _record = false;
 
+  /// Numéro de la partie : un record enregistré après « Rejouer » ne
+  /// s'affiche pas dans la partie suivante.
+  int _partie = 0;
+
   bool get _valide => _ecarts.length == _manche;
   bool get _fini => _ecarts.length == widget.manches;
   bool get _partieComplete => widget.manches == manchesDefi;
@@ -143,13 +147,16 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   // ── Défi ──
 
   Future<void> _valider() async {
+    // Deux appuis dans la même image : un seul écart.
+    if (_valide) return;
+    final partie = _partie;
     setState(() => _ecarts.add(ecartDefiMired(_sceneDefi, _reglageDefi)));
     if (!_fini) return;
     final score = scoreDefi(_ecarts);
     widget.onDefiTermine?.call(score);
     if (!_partieComplete) return;
     final record = await _prefs.proposerScore(score);
-    if (mounted) setState(() => _record = record);
+    if (mounted && partie == _partie) setState(() => _record = record);
   }
 
   void _mancheSuivante() => setState(() {
@@ -159,6 +166,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   });
 
   void _nouvellePartie() => setState(() {
+    _partie++;
     _manche = 1;
     _ecarts.clear();
     _record = false;
