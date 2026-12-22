@@ -120,11 +120,15 @@ class EcranDecouverte extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      children: [
-        Expanded(child: contenu),
-        BandeauConsigne(etape: etape, index: index, depot: _depot),
-      ],
+    // Bandeau en `bottomNavigationBar` : la marge de la barre de gestes
+    // n'est comptée qu'une fois, sous le bandeau.
+    return Scaffold(
+      body: contenu,
+      bottomNavigationBar: BandeauConsigne(
+        etape: etape,
+        index: index,
+        depot: _depot,
+      ),
     );
   }
 }

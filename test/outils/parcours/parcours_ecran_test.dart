@@ -12,6 +12,7 @@ import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
 import 'package:phanelie/outils/developpement/photos_developpement.dart';
+import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/parcours/carte_reprendre_parcours.dart';
 import 'package:phanelie/outils/parcours/depot_progression.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
@@ -479,6 +480,27 @@ void main() {
     final i = e.decouvrir.indexWhere((d) => d.outil == OutilId.balanceBlancs);
     await ouvrir(tester, EcranDecouverte(etape: e, index: i));
     expect(find.text('MANCHE 1 SUR 3'), findsOneWidget);
+  });
+
+  testWidgets('barre de gestes de 24 dp : aucun vide entre l’outil et le '
+      'bandeau', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 24);
+    addTearDown(tester.view.resetPadding);
+    await depot.enregistrer(
+      const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+    );
+    final e = etape(EtapeParcoursId.vitesseEtMouvement);
+    await ouvrir(
+      tester,
+      EcranDecouverte(etape: e, index: 0),
+      taille: const Size(360, 780),
+    );
+    // L'outil ne garde aucune marge basse : elle est sous le bandeau.
+    final outil = tester.element(find.byType(EcranExposition));
+    expect(MediaQuery.paddingOf(outil).bottom, 0);
+    final bandeau = tester.getRect(find.byType(BandeauConsigne));
+    expect(bandeau.bottom, 780);
+    expect(tester.getRect(find.byType(EcranExposition)).bottom, bandeau.top);
   });
 
   group('Détection dans les outils', () {
