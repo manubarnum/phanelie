@@ -205,6 +205,26 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
                         ),
                 ),
           commandes: [
+            // Place gardée : le déclencheur ne bouge pas quand le message
+            // paraît ; TalkBack l'annonce.
+            Visibility(
+              visible: _priseEnCours,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: espace8),
+                  child: Text(
+                    neBougezPas,
+                    textAlign: TextAlign.center,
+                    style: context.styles.corps,
+                  ),
+                ),
+              ),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

@@ -140,6 +140,10 @@ String messageEnregistrement(ResultatEnregistrement r, {bool photo = false}) =>
 /// Message après un partage qui n'a pas abouti.
 const String messagePartageEchec = 'Le partage n’a pas pu se faire. Réessayez.';
 
+/// Pendant la prise : les images du viseur, puis la photo, demandent
+/// jusqu'à deux secondes.
+const String neBougezPas = 'Ne bougez pas…';
+
 /// Message quand la photo n'a pas pu être prise.
 const String messagePriseEchec = 'La photo n’a pas pu être prise. Réessayez.';
 

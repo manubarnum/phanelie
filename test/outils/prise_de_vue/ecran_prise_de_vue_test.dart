@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,10 +38,13 @@ ReglagesPhoto reel() =>
     ReglagesPhoto(ouverture: 1.8, dureeS: 1 / 125, iso: 250);
 
 class FauxService implements ServicePriseDeVue {
-  FauxService(this.auDemarrage, {this.photo});
+  FauxService(this.auDemarrage, {this.photo, this.attente});
 
   final EtatPriseDeVue auDemarrage;
   final PhotoPrise? photo;
+
+  /// Prise retenue jusqu'à ce futur (rafale et photo en cours).
+  final Future<void>? attente;
   final ValueNotifier<EtatPriseDeVue> _etat = ValueNotifier(
     EtatPriseDeVue.fermee,
   );
@@ -58,7 +63,10 @@ class FauxService implements ServicePriseDeVue {
   Future<void> fermer() async => _etat.value = EtatPriseDeVue.fermee;
 
   @override
-  Future<PhotoPrise> prendre() async => photo ?? (throw StateError('échec'));
+  Future<PhotoPrise> prendre() async {
+    await attente;
+    return photo ?? (throw StateError('échec'));
+  }
 }
 
 /// Atelier sans isolate ni ML Kit : l'aperçu est la photo elle-même.
@@ -183,6 +191,57 @@ void main() {
       expect(find.byTooltip('Masquer la grille des tiers'), findsOneWidget);
       // Sans contrôleur réel, la grille n'est pas dessinée.
       expect(find.byType(GrilleComposition), findsNothing);
+    });
+
+    testWidgets('pendant la prise : « Ne bougez pas… » (E4)', (tester) async {
+      final attente = Completer<void>();
+      final service = FauxService(
+        EtatPriseDeVue.prete,
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+        attente: attente.future,
+      );
+      tester.view
+        ..physicalSize = const Size(800, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: EcranPriseDeVue(service: service, atelier: FauxAtelier.new),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final semantique = tester.ensureSemantics();
+      // Place gardée, mais rien d'affiché ni d'annoncé avant l'appui.
+      bool visible() => tester
+          .widget<Visibility>(
+            find.ancestor(
+              of: find.text(neBougezPas),
+              matching: find.byType(Visibility),
+            ),
+          )
+          .visible;
+      expect(visible(), isFalse);
+      expect(find.bySemanticsLabel(neBougezPas), findsNothing);
+      final declencheur = tester.getRect(
+        find.bySemanticsLabel('Prendre la photo'),
+      );
+      await tester.tap(find.bySemanticsLabel('Prendre la photo'));
+      await tester.pump();
+      expect(visible(), isTrue);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(neBougezPas)),
+        isSemantics(isLiveRegion: true),
+      );
+      // Le déclencheur reste à sa place.
+      expect(
+        tester.getRect(find.bySemanticsLabel('Prendre la photo')),
+        declencheur,
+      );
+      attente.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamenPhoto), findsOneWidget);
+      semantique.dispose();
     });
 
     testWidgets('échec de la prise : message', (tester) async {
