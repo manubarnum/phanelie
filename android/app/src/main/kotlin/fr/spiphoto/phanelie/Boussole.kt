@@ -75,7 +75,17 @@ class Boussole(
         premiere = true
         dernierCap = Double.NaN
         dernierePrecision = -1
-        capteurs.registerListener(this, rotation, SensorManager.SENSOR_DELAY_UI)
+        // Capteur qui ne démarre pas : signalé, sinon la carte attendrait
+        // sans fin (« Lecture de la boussole… »).
+        if (!capteurs.registerListener(
+                this, rotation, SensorManager.SENSOR_DELAY_UI
+            )
+        ) {
+            events.success(mapOf("disponible" to false))
+            return
+        }
+        // Le magnétomètre ne sert qu'à la précision : sans lui, elle reste
+        // « moyenne ».
         capteurs.registerListener(
             this, magnetometre, SensorManager.SENSOR_DELAY_NORMAL
         )
