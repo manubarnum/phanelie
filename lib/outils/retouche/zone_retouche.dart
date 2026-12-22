@@ -24,6 +24,25 @@ Point<double>? pointImage(Offset local, Size zone, int largeur, int hauteur) {
   return Point(min(x, largeur - 1.0), min(y, hauteur - 1.0));
 }
 
+/// Points d'un trait, espacés de deux [pas] au plus : les points manquants
+/// d'un geste rapide sont ajoutés en ligne droite, pour que le trait reste
+/// continu ; les points plus proches que [pas] du précédent sont omis.
+List<Point<double>> traitContinu(List<Point<double>> bruts, double pas) {
+  final points = <Point<double>>[];
+  for (final p in bruts) {
+    if (points.isEmpty) {
+      points.add(p);
+      continue;
+    }
+    final a = points.last;
+    final n = (a.distanceTo(p) / pas).floor();
+    for (var i = 1; i <= n; i++) {
+      points.add(a + (p - a) * (i / n));
+    }
+  }
+  return points;
+}
+
 /// Échelle (px écran par pixel d'image) d'une image en `BoxFit.contain`.
 double echelleContain(Size zone, int largeur, int hauteur) =>
     min(zone.width / largeur, zone.height / hauteur);
@@ -118,17 +137,11 @@ class _ZoneRetoucheState extends State<ZoneRetouche> {
           widget.onGlisser?.call(a, b);
         }
       case GesteRetouche.peindre:
-        final points = <Point<double>>[];
         // Un point tous les quarts de rayon suffit : le masque est le
         // maximum des cercles.
-        final pas = max(1.0, widget.rayonPinceau / 4);
-        for (final o in trace) {
-          final p = pointImage(o, zone, _l, _h);
-          if (p == null) continue;
-          if (points.isEmpty || points.last.distanceTo(p) >= pas) {
-            points.add(p);
-          }
-        }
+        final points = traitContinu([
+          for (final o in trace) ?pointImage(o, zone, _l, _h),
+        ], max(1.0, widget.rayonPinceau / 4));
         if (points.isNotEmpty) widget.onPeindre?.call(points);
     }
   }

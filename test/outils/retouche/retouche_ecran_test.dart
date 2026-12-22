@@ -141,6 +141,24 @@ void main() {
     });
   });
 
+  group('Trait du pinceau', () {
+    test('trait continu : les points manquants sont ajoutés (E2)', () {
+      final points = traitContinu(const [Point(0, 0), Point(100, 0)], 5);
+      expect(points, hasLength(21));
+      for (var i = 1; i < points.length; i++) {
+        expect(
+          points[i].distanceTo(points[i - 1]),
+          lessThanOrEqualTo(5 + 1e-9),
+        );
+      }
+      expect(points.last, const Point(100.0, 0.0));
+      // Points trop proches omis, comme avant.
+      expect(traitContinu(const [Point(0, 0), Point(2, 0)], 5), [
+        const Point(0.0, 0.0),
+      ]);
+    });
+  });
+
   group('Photo de substitution', () {
     test('côté long de 1 024 px, en 3:2', () {
       final im = imageSubstitutionRetouche();
@@ -362,6 +380,45 @@ void main() {
       expect(dernieres, hasLength(2));
       expect(q.gainIL, closeTo(-2 / 3, 1e-9));
       expect(q.rayon, closeTo(0.08 * hauteurApercu, 1e-9));
+    });
+
+    testWidgets('360 × 780, petit pinceau : un trait rapide garde le plein '
+        'effet tout du long (E2)', (tester) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      await choisir(tester, ModeRetouche.pinceau);
+      await toucher(
+        tester,
+        find.widgetWithText(ChoiceChip, nomTaillePinceau(0)),
+      );
+      // 250 dp en pas de 16 dp : un geste rapide.
+      final g = await tester.startGesture(
+        ecran(tester, const Point(80.0, 500.0)),
+      );
+      for (var i = 0; i < 15; i++) {
+        await g.moveBy(const Offset(16, 0));
+      }
+      await g.moveBy(const Offset(10, 0));
+      await g.up();
+      await attendre(tester);
+      final p = dernieres.single as RetouchePinceau;
+      expect(p.rayon, closeTo(0.02 * hauteurApercu, 1e-9));
+      final m = masqueTrace(
+        p.points,
+        p.rayon,
+        p.douceur,
+        largeur: largeurApercu,
+        hauteur: hauteurApercu,
+      );
+      final y = p.points.first.y.round();
+      final x0 = p.points.first.x.ceil(), x1 = p.points.last.x.floor();
+      expect(x1 - x0, greaterThan(700));
+      for (var x = x0; x <= x1; x++) {
+        expect(
+          m.valeurs[y * largeurApercu + x],
+          closeTo(1, 1e-6),
+          reason: 'x = $x',
+        );
+      }
     });
 
     testWidgets('comparer : avant / après à la place de la zone', (
