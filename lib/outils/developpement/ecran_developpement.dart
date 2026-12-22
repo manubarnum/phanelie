@@ -84,7 +84,9 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   FormatCadre? _format;
   double _taille = 1;
 
-  BandeTeinte _bande = BandeTeinte.rouge;
+  // Les bleus et les cyans font le ciel : à fond, « Rouges : teinte »
+  // ne change presque rien à la photo (5,5 % de rouges).
+  BandeTeinte _bande = BandeTeinte.bleu;
 
   ui.Image? _avant, _apres;
 

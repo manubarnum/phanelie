@@ -835,6 +835,17 @@ void main() {
       expect(find.text(reperePage(7)), findsOneWidget);
     });
 
+    testWidgets('couleurs ouvertes sur les bleus (E11)', (tester) async {
+      await ouvrir(tester, etape: EtapeDeveloppement.couleurs);
+      await voir(tester, find.text('Bleus$ins: teinte'));
+      expect(find.text('Bleus$ins: teinte'), findsOneWidget);
+      expect(find.text('Rouges$ins: teinte'), findsNothing);
+      final bleus = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Bleus'),
+      );
+      expect(bleus.selected, isTrue);
+    });
+
     testWidgets('« En grand » : la photo décrite pour TalkBack (§ 7)', (
       tester,
     ) async {
