@@ -10,6 +10,9 @@ import '../../commun/format_nombres.dart';
 
 const _ins = espaceInsecable;
 
+/// Titre des pastilles des capteurs.
+const String titreCapteurs = 'Capteur';
+
 /// Nom court d'un capteur, pour les pastilles : « Plein format »,
 /// « APS-C », « Micro 4/3 »…
 String libelleCapteur(CapteurId id) => switch (id) {

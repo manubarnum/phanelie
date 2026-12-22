@@ -193,6 +193,21 @@ void main() {
     expect(find.text('14${ins}mm'), findsOneWidget);
   });
 
+  testWidgets('TalkBack : une seule région vivante, la phrase ; pastilles '
+      'titrées « Capteur » (E7, § 7)', (tester) async {
+    final semantique = tester.ensureSemantics();
+    await ouvrir(tester);
+    final vivantes = find.semantics.byPredicate(
+      (n) => n.flagsCollection.isLiveRegion,
+    );
+    expect(vivantes, findsOne);
+    final annonce = vivantes.evaluate().single.label;
+    expect(annonce, startsWith('Un 50${ins}mm sur APS-C'));
+    expect(annonce, isNot(contains('Angle de champ')));
+    expect(find.semantics.byLabel('Capteur'), findsOne);
+    semantique.dispose();
+  });
+
   testWidgets('carte du téléphone masquée sans objectif', (tester) async {
     await ouvrir(tester);
     expect(find.text('Votre téléphone'), findsNothing);

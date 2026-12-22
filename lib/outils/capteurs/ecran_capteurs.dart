@@ -143,17 +143,23 @@ class _EcranCapteursState extends State<EcranCapteurs> {
           gauche: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: espace16),
-              child: Wrap(
-                spacing: espace8,
-                runSpacing: espace4,
-                children: [
-                  for (final c in capteurs)
-                    ChoiceChip(
-                      label: Text(libelleCapteur(c.id)),
-                      selected: c.id == _capteur.id,
-                      onSelected: (_) => _changerCapteur(c.id),
-                    ),
-                ],
+              // Titre commun des pastilles, pour TalkBack : un titre visible
+              // repousserait la photo hors de l'écran à 360 × 640.
+              child: Semantics(
+                label: titreCapteurs,
+                container: true,
+                child: Wrap(
+                  spacing: espace8,
+                  runSpacing: espace4,
+                  children: [
+                    for (final c in capteurs)
+                      ChoiceChip(
+                        label: Text(libelleCapteur(c.id)),
+                        selected: c.id == _capteur.id,
+                        onSelected: (_) => _changerCapteur(c.id),
+                      ),
+                  ],
+                ),
               ),
             ),
             _Resultats(focaleMm: _focaleMm, capteur: _capteur),
@@ -240,33 +246,36 @@ class _Resultats extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(espace16, espace12, espace16, 0),
       child: Padding(
         padding: const EdgeInsets.all(espace16),
-        child: Semantics(
-          liveRegion: true,
-          child: Column(
-            children: [
-              Text(
+        child: Column(
+          children: [
+            // Seule la phrase est annoncée à chaque cran (son propre
+            // nœud) ; les angles se lisent en parcourant l'écran.
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
                 phraseEquivalence(focaleMm, capteur),
                 textAlign: TextAlign.center,
                 style: s.sousTitre,
               ),
-              const SizedBox(height: espace8),
-              Text(
-                'Angle de champ$espaceInsecable: '
-                '${libelleAngle(angle.diagonalDeg)} en diagonale',
-                textAlign: TextAlign.center,
-                style: s.corps.copyWith(
-                  color: c.accentTexte,
-                  fontWeight: FontWeight.w600,
-                ),
+            ),
+            const SizedBox(height: espace8),
+            Text(
+              'Angle de champ$espaceInsecable: '
+              '${libelleAngle(angle.diagonalDeg)} en diagonale',
+              textAlign: TextAlign.center,
+              style: s.corps.copyWith(
+                color: c.accentTexte,
+                fontWeight: FontWeight.w600,
               ),
-              Text(
-                'horizontal ${libelleAngle(angle.horizontalDeg)} · '
-                'vertical ${libelleAngle(angle.verticalDeg)}',
-                textAlign: TextAlign.center,
-                style: s.legende.copyWith(color: c.texteSecondaire),
-              ),
-            ],
-          ),
+            ),
+            Text(
+              'horizontal ${libelleAngle(angle.horizontalDeg)} · '
+              'vertical ${libelleAngle(angle.verticalDeg)}',
+              textAlign: TextAlign.center,
+              style: s.legende.copyWith(color: c.texteSecondaire),
+            ),
+          ],
         ),
       ),
     );
