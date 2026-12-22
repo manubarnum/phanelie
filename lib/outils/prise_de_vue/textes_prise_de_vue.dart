@@ -73,7 +73,12 @@ List<String> remarquesSimulation(
     if (p.vitesseNonSimulable)
       'Plus rapide que la photo (${dureeReelle(reel.dureeS)})$_ins: un '
           'mouvement déjà flou ne peut pas être figé après coup. Il faut '
-          'régler la vitesse à la prise de vue.',
+          'régler la vitesse à la prise de vue.'
+    else if (p.images == 1 && choisie.vitesse > reel.versExposition().vitesse)
+      // Pose plus longue que la photo, mais d'une seule image du viseur.
+      'Trop court pour être simulé$_ins: essayez '
+          '${libelleVitesse(vitessePoseLongueMin(dureeImageS: p.dureeImageS))} '
+          'ou plus long.',
     if (p.images > 1 && images < 2)
       'Ce téléphone ne fournit pas les images du viseur$_ins: la pose longue '
           'n’est pas simulée.'

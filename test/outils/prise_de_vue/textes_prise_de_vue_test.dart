@@ -128,6 +128,27 @@ void main() {
         traineesVives,
       ],
     );
+    // Pose choisie (1/30 s) plus longue que la photo (1/50 s), mais d'une
+    // seule image du viseur : rien ne change, l'écran le dit (E7).
+    expect(
+      remarquesSimulation(
+        parametres(),
+        reel: reel,
+        choisie: const Exposition(2, 21, 9),
+        images: 1,
+      ),
+      ['Trop court pour être simulé$ins: essayez 1/15${ins}s ou plus long.'],
+    );
+    // Même vitesse que la photo : aucune remarque.
+    expect(
+      remarquesSimulation(
+        parametres(),
+        reel: reel,
+        choisie: const Exposition(2, 19, 9),
+        images: 1,
+      ),
+      isEmpty,
+    );
     // Téléphone lent, 0,1 s par image mesurée : 16 images couvrent 1,6 s.
     expect(
       remarquesSimulation(

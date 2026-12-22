@@ -260,6 +260,18 @@ int nombreImagesRafale(
   double dureeImageS = dureeImageFluxS,
 }) => math.min(_imagesRafale(vitesse, vitesseReelle, dureeImageS), plafond);
 
+/// Vitesse la plus rapide (index) que la rafale peut simuler : au moins deux
+/// images du viseur de [dureeImageS] secondes. À 30 images par seconde,
+/// 1/15 s (index 24) ; plus rapide, la pose tient dans une seule image et
+/// rien ne change à l'écran.
+int vitessePoseLongueMin({double dureeImageS = dureeImageFluxS}) {
+  _verifierValeur(dureeImageS, 'dureeImageS');
+  for (var v = 0; v < Reglage.vitesse.indexMax; v++) {
+    if ((dureeExacteS(v) / dureeImageS).round() >= 2) return v;
+  }
+  return Reglage.vitesse.indexMax;
+}
+
 /// Flou de l'arrière-plan selon l'ouverture, de 1 à f/1.4 à 0 à f/22. Le
 /// diamètre du flou varie comme 1/N (diamètre de la pupille), et non
 /// linéairement avec l'index comme dans la vignette de l'outil Exposition.

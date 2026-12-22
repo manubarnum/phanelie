@@ -196,6 +196,21 @@ void main() {
     });
   });
 
+  group('poses courtes (E7)', () {
+    test('1/8 s : 4 images ; 1/30 s : une seule, rien ne change', () {
+      expect(nombreImagesRafale(27, 6), 4);
+      expect(nombreImagesRafale(21, 6), 1);
+    });
+
+    test('pose simulable la plus courte : 1/15 s, 1/6 s à 0,1 s par image', () {
+      expect(vitessePoseLongueMin(), 24);
+      expect(vitesses[24], '1/15');
+      expect(nombreImagesRafale(24, 6), 2);
+      expect(vitessePoseLongueMin(dureeImageS: 0.1), 28);
+      expect(vitesses[28], '1/6');
+    });
+  });
+
   group('durée mesurée des images du viseur (E5)', () {
     test('8 images à 0,1 s pour 0,8 s de pose', () {
       // 0,8 s = index 35 ; à 30 images par seconde, il en faudrait 24.
