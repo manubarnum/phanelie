@@ -12,6 +12,9 @@ import '../../commun/aide_widgets.dart';
 
 const ins = '\u00A0';
 
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
+
 Future<void> ouvrir(
   WidgetTester tester, {
   Prereglage? prereglage,
@@ -58,7 +61,7 @@ void main() {
     await toucher(tester, 'Plus de lumière$ins: Ouverture');
     expect(find.text('f/5.6'), findsOneWidget);
     expect(find.text('1/250${ins}s'), findsOneWidget);
-    expect(find.textContaining('f/8 → f/5.6'), findsOneWidget);
+    expect(find.textContaining('f/${gluon}8 → f/${gluon}5.6'), findsOneWidget);
   });
 
   testWidgets('Équivalence : butée refusée avec le message de limite', (

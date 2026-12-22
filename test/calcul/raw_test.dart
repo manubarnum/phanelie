@@ -496,13 +496,23 @@ void main() {
       expect(paliers(14), greaterThan(200));
       final d = degradeOmbres(14).donnees;
       expect(d.first, 0);
-      expect(d.last, closeTo(1, 1e-3));
+      // Dernier code des ombres sur 14 bits : 255 (plafond).
+      expect(d.last, closeTo(255 / 16383 * 64, 1e-6));
+    });
+
+    test('dégradé des ombres : autant de paliers que de niveaux annoncés, '
+        'pour chaque codage', () {
+      for (final n in NiveauxOmbres.values) {
+        final d = n.degrade(largeur: 20001);
+        final valeurs = {for (var p = 0; p < d.largeur; p++) d.donnees[p * 3]};
+        expect(valeurs, hasLength(n.niveaux), reason: n.name);
+      }
     });
 
     test('dégradé des ombres d’un JPEG : 8 bits avec courbe, bien plus de '
         'niveaux que sans courbe (§ 3)', () {
       final d = degradeOmbresJpeg(largeur: 20001).donnees;
-      expect(d.toSet(), hasLength(35));
+      expect(d.toSet(), hasLength(34));
       expect(d.first, 0);
       expect(d.last, closeTo(1, 0.03));
       expect(NiveauxOmbres.jpeg.degrade(largeur: 20001).donnees, d);

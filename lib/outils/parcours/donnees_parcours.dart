@@ -9,8 +9,12 @@ import '../../fiches/donnees_fiches.dart';
 /// Emplacement des données du parcours dans les assets.
 const String cheminParcours = 'assets/donnees/parcours.json';
 
+// `cache: false` : le cache de `rootBundle` garderait une lecture en échec,
+// et « Réessayer » échouerait toujours. `LectureMemorisee` garde la bonne.
 final _etapes = LectureMemorisee(
-  () => rootBundle.loadString(cheminParcours).then(etapesDepuisJson),
+  () => rootBundle
+      .loadString(cheminParcours, cache: false)
+      .then(etapesDepuisJson),
 );
 
 /// Les 12 étapes du parcours, lues une seule fois (de nouveau après un

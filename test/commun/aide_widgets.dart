@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +9,24 @@ import 'package:phanelie/theme/theme.dart';
 
 /// Les deux thèmes, pour rendre chaque composant de jour et de nuit.
 final themes = {'jour': themeJour, 'nuit': themeNuit};
+
+/// Canal `flutter/assets` simulé, servi depuis les fichiers du projet : la
+/// première lecture de [chemin] ne renvoie rien (asset illisible), les
+/// suivantes réussissent. Remplace le canal pour le reste du fichier.
+void premiereLectureEnEchec(String chemin) {
+  var essais = 0;
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMessageHandler('flutter/assets', (message) async {
+        final cle = Uri.decodeFull(
+          utf8.decode(Uint8List.sublistView(message!)),
+        );
+        if (cle == chemin && essais++ == 0) return null;
+        final fichier = File(cle);
+        return fichier.existsSync()
+            ? ByteData.sublistView(fichier.readAsBytesSync())
+            : null;
+      });
+}
 
 /// Place [enfant] dans une appli au thème donné, avec une taille de texte
 /// [echelle] et, si [reduireAnimations], les animations réduites.

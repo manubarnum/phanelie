@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/capteurs.dart';
+import 'package:phanelie/calcul/exposition.dart' show Reglage;
 import 'package:phanelie/calcul/objectifs.dart';
 import 'package:phanelie/outils/capteurs/textes_capteurs.dart';
 
 const ins = '\u00A0';
+
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
 
 void main() {
   final pleinFormat = capteurParId(CapteurId.pleinFormat);
@@ -58,18 +62,37 @@ void main() {
     // courante sur ce sujet.
     expect(
       phraseOuvertureEquivalente(6, micro43),
-      'f/2.8 sur Micro 4/3 floute l’arrière-plan comme f/5.6 en plein '
-      'format, à cadrage égal. L’exposition, elle, reste celle de f/2.8.',
+      'f/${gluon}2.8 sur Micro 4/3 floute l’arrière-plan comme f/${gluon}5.6 '
+      'en plein format, à cadrage égal. L’exposition, elle, reste celle de '
+      'f/${gluon}2.8.',
     );
     // f/2.8 × 1,5 = 4,2 → f/4
-    expect(phraseOuvertureEquivalente(6, apsc), contains('comme f/4 en'));
+    expect(
+      phraseOuvertureEquivalente(6, apsc),
+      contains('comme f/${gluon}4 en'),
+    );
     // f/16 × 2 = 32 : au-delà de la table
     expect(
       phraseOuvertureEquivalente(21, micro43),
-      contains('comme une ouverture plus fermée que f/22 en'),
+      contains('comme une ouverture plus fermée que f/${gluon}22 en'),
     );
     expect(phraseOuvertureEquivalente(6, pleinFormat), isNull);
     expect(phraseFlouPleinFormat, contains('à cadrage et ouverture égaux'));
+  });
+
+  test('ouverture équivalente : aucune ouverture coupée en fin de ligne '
+      '(gluon après chaque « f/ »)', () {
+    final sansGluon = RegExp('f/(?!$gluon)');
+    var phrases = 0;
+    for (final c in capteurs) {
+      for (var o = 0; o <= Reglage.ouverture.indexMax; o++) {
+        final phrase = phraseOuvertureEquivalente(o, c);
+        if (phrase == null) continue;
+        phrases++;
+        expect(phrase, isNot(matches(sansGluon)), reason: '${c.id.name}, $o');
+      }
+    }
+    expect(phrases, greaterThan(0));
   });
 
   test('lien vers la profondeur de champ : la focale où il ouvre, si elle '

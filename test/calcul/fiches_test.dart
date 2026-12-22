@@ -397,14 +397,14 @@ void main() {
     test('ouverture · focale · vitesse', () {
       expect(
         reglagesCles(_lire(_ficheMinimale())),
-        'f/2.8 · 85\u00A0mm · 1/250',
+        'f/\u20602.8 · 85\u00A0mm · 1/250',
       );
     });
 
     test('valeurs sans index omises', () {
       final j = _ficheMinimale();
       (((j['reglages'] as List)[0] as Map)['lignes'] as List).removeAt(3);
-      expect(reglagesCles(_lire(j)), 'f/2.8 · 85\u00A0mm');
+      expect(reglagesCles(_lire(j)), 'f/\u20602.8 · 85\u00A0mm');
     });
 
     test('aucun jeu → chaîne vide', () {
@@ -419,6 +419,23 @@ void main() {
 
     setUpAll(() {
       fiches = fichesDepuisJson(File(_cheminJson).readAsStringSync());
+    });
+
+    test('après le deux-points du titre, une minuscule, sauf un sigle '
+        '(Macro : « minuscule : d’où f/8 »)', () {
+      final premierMot = RegExp(r'^\s*:\s*(\S+)');
+      final capitale = RegExp(r'^\p{Lu}', unicode: true);
+      for (final f in fiches) {
+        for (final p in [...f.pourquoi, ...f.pieges, ...f.variantes]) {
+          final mot = premierMot.firstMatch(p.texte)?.group(1);
+          if (mot == null || !capitale.hasMatch(mot)) continue;
+          // « HDR automatique » : un sigle garde ses capitales.
+          expect(mot, mot.toUpperCase(), reason: '${f.titre}, ${p.titre}');
+        }
+      }
+      final macro = fiche(FicheSujetId.macro).pourquoi
+          .firstWhere((p) => p.titre == 'Profondeur de champ minuscule');
+      expect(macro.texte, startsWith(': d’où f/'));
     });
 
     test('textes typographiés : aucune apostrophe droite', () {
@@ -532,9 +549,12 @@ void main() {
     test('cartes : réglages clés', () {
       expect(
         reglagesCles(fiche(FicheSujetId.portrait)),
-        'f/2.8 · 85\u00A0mm · 1/250',
+        'f/\u20602.8 · 85\u00A0mm · 1/250',
       );
-      expect(reglagesCles(fiche(FicheSujetId.paysage)), 'f/11 · 24\u00A0mm');
+      expect(
+        reglagesCles(fiche(FicheSujetId.paysage)),
+        'f/\u206011 · 24\u00A0mm',
+      );
       // Fiche 9 : seul le jeu « Filé » compte, sans ouverture ni focale fixes.
       expect(reglagesCles(fiche(FicheSujetId.filePoseLongue)), '1/30');
     });
@@ -727,7 +747,7 @@ void main() {
     test('cartes : durée longue avec son unité', () {
       expect(
         reglagesCles(fiche(FicheSujetId.nuitEtoiles)),
-        'f/2.8 · 20\u00A0mm · 20\u00A0s',
+        'f/\u20602.8 · 20\u00A0mm · 20\u00A0s',
       );
     });
   });

@@ -452,17 +452,32 @@ double partSatureeGris(ImageLineaire scene, int tiers) {
 /// Page 1 : dégradé des ombres codé sur [bits] bits linéaires — de 0 au
 /// 1/64 de la plage, quantifié, puis éclairci 64 fois pour l'écran. Une
 /// ligne de [largeur] pixels.
+///
+/// Plafonné au dernier code de la zone : sans cela, le bout du dégradé
+/// s'arrondirait au code suivant (3,98 → 4 sur 8 bits), qui en sort, et
+/// la bande montrerait un palier de plus que le nombre de niveaux annoncé
+/// ([NiveauxOmbres.niveaux]).
 ImageLineaire degradeOmbres(int bits, {int largeur = 256}) {
+  final max = (1 << bits) - 1;
+  final dernier = (max ~/ 64) / max;
   final rampe = imageDegrade(largeur, 1);
   final ombres = _transformer(rampe, (v) => v / 64);
-  return _transformer(quantifier(ombres, bits), (v) => v * 64);
+  return _transformer(
+    quantifier(ombres, bits),
+    (v) => math.min(v, dernier) * 64,
+  );
 }
 
-/// Le même dégradé dans un JPEG : 8 bits après la courbe sRGB.
+/// Le même dégradé dans un JPEG : 8 bits après la courbe sRGB, plafonné
+/// au dernier code de la zone (33 ; le bout du dégradé tomberait sur 34).
 ImageLineaire degradeOmbresJpeg({int largeur = 256}) {
+  final dernier = (NiveauxOmbres.jpeg.niveaux - 1) / 255;
   final ombres = _transformer(imageDegrade(largeur, 1), (v) => v / 64);
-  final jpeg = lineariser(quantifier(appliquerGamma(ombres), 8));
-  return _transformer(jpeg, (v) => v * 64);
+  final codes = _transformer(
+    quantifier(appliquerGamma(ombres), 8),
+    (v) => math.min(v, dernier),
+  );
+  return _transformer(lineariser(codes), (v) => v * 64);
 }
 
 /// Page 1 : les codages comparés dans les ombres.

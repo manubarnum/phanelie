@@ -6,6 +6,9 @@ const ins = '\u00A0';
 const fine = '\u202F';
 const moins = '\u2212';
 
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
+
 void main() {
   test('noms et valeurs des réglages', () {
     expect(Reglage.values.map(nomReglage), ['Ouverture', 'Vitesse', 'ISO']);
@@ -91,7 +94,7 @@ void main() {
   test('référence et pas', () {
     expect(
       libelleReference(expositionDeDepart),
-      'Référence$ins: f/8 · 1/125${ins}s · ISO${ins}100',
+      'Référence$ins: f/${gluon}8 · 1/125${ins}s · ISO${ins}100',
     );
     expect(libelleReference(const Exposition(15, 15, 0, 9)), endsWith('· ND8'));
     expect(libellePasTiers, 'Pas de 1/3${ins}d’IL');

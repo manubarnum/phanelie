@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -670,7 +671,7 @@ void main() {
     expect(vivants, isEmpty);
   });
 
-  // Polices de l'appli chargées : dernier test du fichier.
+  // Polices de l'appli chargées : derniers tests du fichier.
   testWidgets('360 dp : chaque créneau sur une ligne, durée à côté du nom '
       '(décision 25)', (tester) async {
     await chargerPolices(tester);
@@ -706,5 +707,51 @@ void main() {
     expect(find.text('Heure dorée · $duree'), findsWidgets);
     // La durée n'est plus seule au bout de la ligne.
     expect(find.text(duree), findsNothing);
+  });
+
+  testWidgets('calendrier à 360 dp, texte du téléphone ×2 : aucun jour '
+      'coupé', (tester) async {
+    await chargerPolices(tester);
+    // Le calendrier s'ouvre au-dessus de l'écran : il suit le texte du
+    // téléphone, pas le `MediaQuery` posé par `ouvrir`.
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await ouvrir(
+      tester,
+      taille: const Size(360, 780),
+      echelle: 2,
+      horloge: () => DateTime(2026, 12, 21, 10),
+    );
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('décembre 2026'), findsOneWidget);
+    for (var jour = 1; jour <= 31; jour++) {
+      final trouve = find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('$jour'),
+      );
+      final texte = tester.renderObject<RenderParagraph>(trouve);
+      final boites = texte.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: '$jour'.length),
+      );
+      // Une seule ligne (« 25 » ne passe pas en « 2 » sur « 5 »), entière
+      // dans son paragraphe, lui-même dans la grille.
+      expect(boites.map((b) => b.top).toSet(), hasLength(1), reason: '$jour');
+      expect(
+        boites.map((b) => b.bottom).reduce(max),
+        lessThanOrEqualTo(texte.size.height),
+        reason: '$jour',
+      );
+      final grille = tester.getRect(
+        find.ancestor(of: trouve, matching: find.byType(GridView)),
+      );
+      final r = tester.getRect(trouve);
+      expect(
+        r.top >= grille.top && r.bottom <= grille.bottom,
+        isTrue,
+        reason: '$jour : $r hors de $grille',
+      );
+    }
   });
 }

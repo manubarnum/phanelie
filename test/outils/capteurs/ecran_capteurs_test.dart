@@ -13,6 +13,9 @@ import '../../commun/aide_widgets.dart';
 
 const ins = '\u00A0';
 
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
+
 Future<List<ObjectifTelephone>> aucunObjectif() async => const [];
 
 Future<List<ObjectifTelephone>> deuxObjectifs() async => const [
@@ -78,7 +81,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('floute l’arrière-plan comme f/4'),
+        find.textContaining('floute l’arrière-plan comme f/${gluon}4'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

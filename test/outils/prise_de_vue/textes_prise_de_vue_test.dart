@@ -6,6 +6,9 @@ import 'package:phanelie/outils/prise_de_vue/textes_prise_de_vue.dart';
 const ins = '\u00A0';
 const fine = '\u202F';
 const moins = '\u2212';
+
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
 const zonesBrulees =
     'Les zones déjà brûlées sur la photo restent sans détail$ins: une vraie '
     'photo moins exposée les garderait.';
@@ -44,7 +47,7 @@ void main() {
     expect(isoReel(1250), 'ISO${ins}1${fine}250');
     expect(
       libelleReglagesPhoto(reel),
-      'f/1.8 · 1/50${ins}s · ISO${ins}1${fine}250',
+      'f/${gluon}1.8 · 1/50${ins}s · ISO${ins}1${fine}250',
     );
   });
 
