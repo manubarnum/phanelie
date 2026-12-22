@@ -22,7 +22,9 @@ String explicationMode(ModeRetouche m) => switch (m) {
   ModeRetouche.degrade =>
     'Glissez du haut du ciel vers l’horizon$_ins: le ciel s’assombrit '
         'au début du geste, puis l’effet s’efface jusqu’à la fin. C’est le '
-        'filtre gris dégradé, posé après coup.',
+        'filtre gris dégradé, posé après coup. Il ne ramène pas un ciel '
+        'brûlé$_ins: là, seul le vrai filtre l’aurait sauvé. Ce qui dépasse '
+        'l’horizon s’assombrit aussi$_ins: regardez les arbres.',
   ModeRetouche.pinceau =>
     'Peignez pour éclaircir une zone dans l’ombre ou assombrir un détail '
         'qui attire trop l’œil. Chaque trait vaut 2/3${_ins}d’IL$_ins; '

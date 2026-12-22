@@ -155,6 +155,15 @@ void main() {
     });
   });
 
+  group('Textes, filtre dégradé', () {
+    test('ses limites : ciel brûlé, ce qui dépasse l’horizon (§ 3)', () {
+      final texte = explicationMode(ModeRetouche.degrade);
+      expect(texte, contains('Il ne ramène pas un ciel brûlé'));
+      expect(texte, contains('seul le vrai filtre l’aurait sauvé'));
+      expect(texte, contains('Ce qui dépasse l’horizon s’assombrit aussi'));
+    });
+  });
+
   group('Trait du pinceau', () {
     test('trait continu : les points manquants sont ajoutés (E2)', () {
       final points = traitContinu(const [Point(0, 0), Point(100, 0)], 5);
