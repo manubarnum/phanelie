@@ -282,7 +282,11 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
             questions: _etape.quiz,
             profil: profil,
             alea: widget.alea,
-            onReussi: () => _depot.modifier((p) => p.avecQuiz(_etape.id)),
+            onReussi: () {
+              // Le quiz reste affiché : « Juste » et la dernière explication.
+              setState(() => _revoirQuiz = true);
+              _depot.modifier((p) => p.avecQuiz(_etape.id));
+            },
           ),
       ],
     );

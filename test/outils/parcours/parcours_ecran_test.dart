@@ -306,6 +306,27 @@ void main() {
       );
     });
 
+    testWidgets('dernière bonne réponse : le quiz et son explication restent '
+        'affichés', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      await ouvrir(tester, EcranParcours(donnees: donnees));
+      await tester.tap(find.text('Commencer'));
+      await tester.pumpAndSettle();
+      final e = etape(EtapeParcoursId.appareilEtModes);
+      expect(e.quiz, hasLength(2));
+      await repondreJuste(tester, e, ProfilAppareil.reflexOuHybride);
+      expect(depot.progression.value.quizReussis, {e.id});
+      expect(find.text(reponseJuste), findsNWidgets(2));
+      for (final q in e.quiz) {
+        expect(
+          find.text(q.explicationPour(ProfilAppareil.reflexOuHybride)),
+          findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('quiz : mauvaise réponse, explication, puis réessai', (
       tester,
     ) async {
