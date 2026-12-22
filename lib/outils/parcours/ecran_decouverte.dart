@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/navigation.dart';
+import '../../calcul/exposition.dart' show Exposition;
 import '../../calcul/fiches.dart';
 import '../../calcul/parcours.dart';
 import '../../calcul/prereglage.dart';
@@ -56,7 +57,23 @@ class EcranDecouverte extends StatelessWidget {
 
   DepotProgression get _depot => depot ?? DepotProgression.instance;
 
-  void _observer(EtatOutil etat) {
+  /// Référence du préréglage. Celle de l'outil change avec « Définir comme
+  /// référence », qui ne doit pas valider une consigne sans rien régler.
+  Exposition? get _reference {
+    final p = prereglageDecouverte(etape, index);
+    if (p == null) return null;
+    if (p.reference case final r?) return r;
+    final o = p.ouverture, v = p.vitesse, i = p.iso;
+    if (o == null || v == null || i == null) return null;
+    return Exposition(o, v, i, p.filtreNd ?? 0);
+  }
+
+  void _observer(EtatOutil recu) {
+    final etat = EtatOutil(
+      exposition: recu.exposition,
+      reference: _reference ?? recu.reference,
+      profondeurChampM: recu.profondeurChampM,
+    );
     for (final i in sousObjectifs(etape, index)) {
       final c = etape.decouvrir[i].conditionDeReussite;
       if (c != null && conditionRemplie(c, etat)) {

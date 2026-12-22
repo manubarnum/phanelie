@@ -438,6 +438,24 @@ void main() {
   });
 
   group('Détection dans les outils', () {
+    testWidgets('étape 10 : « Définir comme référence » ne coche rien ; '
+        'ralentir de 2 IL ramène la jauge à 0', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      final e = etape(EtapeParcoursId.modeManuel);
+      await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+      await toucher(tester, find.text('Définir comme référence'));
+      expect(depot.progression.value.decouvertesReussies[e.id], isNull);
+      expect(find.text(libelleReussi), findsNothing);
+
+      await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+      for (var i = 0; i < 2; i++) {
+        await toucher(tester, find.byTooltip('Plus de lumière$ins: Vitesse'));
+      }
+      expect(depot.progression.value.decouvertesReussies[e.id], {0});
+    });
+
     testWidgets('étape 5 : l’ISO qui monte ramène 1/250 s, cochée à ISO 800', (
       tester,
     ) async {
