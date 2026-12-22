@@ -89,7 +89,7 @@
         },
         {
           "titre": "Contre-jour",
-          "texte": ": visage trop sombre → correction d'exposition +2/3 à +1 IL, ou mesure spot sur le visage."
+          "texte": ": visage trop sombre → correction d'exposition +2/3 à +2 IL, ou mesure spot sur le visage."
         },
         {
           "titre": "Grand-angle de près",
@@ -197,7 +197,7 @@
             },
             {
               "type": "miseAuPoint",
-              "valeur": "hyperfocale (ou au tiers de la scène)"
+              "valeur": "hyperfocale (ou au double de la distance du premier plan)"
             },
             {
               "type": "mesure",
@@ -259,7 +259,11 @@
         },
         {
           "titre": "Stabilisateur",
-          "texte": ": sur certains boîtiers, à couper sur trépied (voir la notice)."
+          "texte": ": sur certains boîtiers ou objectifs, à couper sur trépied (voir la notice)."
+        },
+        {
+          "titre": "Polarisant au grand-angle",
+          "texte": ": ciel assombri par endroits."
         }
       ],
       "variantes": [
@@ -529,7 +533,7 @@
             {
               "type": "autre",
               "libelle": "Déclenchement",
-              "valeur": "rafale, obturateur silencieux"
+              "valeur": "rafale, obturateur silencieux s'il existe"
             },
             {
               "type": "autre",
@@ -680,7 +684,7 @@
             {
               "type": "vitesse",
               "valeur": "au moins 1/250 à main levée",
-              "plage": "plus lent sur trépied (sujet immobile)",
+              "plage": "plus lent sur trépied (sujet immobile) ; avec un flash, 1/200 : c'est l'éclair qui fige",
               "vitesse": 12
             },
             {
@@ -714,7 +718,7 @@
         },
         {
           "titre": "Ouverture effective",
-          "texte": ": au rapport 1:1, l'objectif perd ≈ 2 IL de lumière (f/8 affiché se comporte comme f/16). La vitesse chute → flash ou ISO plus haut."
+          "texte": ": au rapport 1:1, l'objectif perd ≈ 2 IL de lumière (f/8 réglé se comporte comme f/16 ; un Nikon affiche déjà f/16). La vitesse chute → flash ou ISO plus haut."
         },
         {
           "titre": "Focale 100 mm",
@@ -863,7 +867,7 @@
             {
               "type": "autre",
               "libelle": "Balance des blancs",
-              "valeur": "≈ 4 000 K",
+              "valeur": "≈ 4 000 K, à défaut « fluorescent » (réglable après coup en RAW)",
               "plage": "3 500 – 4 500 K"
             }
           ]
@@ -949,8 +953,8 @@
           "texte": ": f/8 – f/11, ISO 100, pose de 2 à 5 s."
         },
         {
-          "titre": "Lune",
-          "texte": ": elle est éclairée par le soleil ! → f/11, 1/125, ISO 100 environ (règle « f/11, 1/ISO »)."
+          "titre": "Pleine lune",
+          "texte": ": elle est éclairée par le soleil ! → f/11, 1/125, ISO 100 environ (règle « f/11, 1/ISO ») ; un quartier demande ≈ 2 IL de plus."
         },
         {
           "titre": "Smartphone",
@@ -1034,7 +1038,7 @@
             },
             {
               "type": "miseAuPoint",
-              "valeur": "hyperfocale (ou au tiers du bâtiment)"
+              "valeur": "hyperfocale (ou au double de la distance du premier plan)"
             },
             {
               "type": "autre",
@@ -1098,7 +1102,7 @@
         },
         {
           "titre": "Règlements",
-          "texte": ": trépied souvent interdit dans les monuments et musées ; bâtiments récents : usage commercial des photos à vérifier."
+          "texte": ": trépied souvent interdit dans les monuments et musées ; bâtiments et sculptures récents : un particulier peut publier ses photos sans but commercial, une association doit vérifier."
         }
       ],
       "variantes": [
@@ -1209,7 +1213,7 @@
             {
               "type": "autre",
               "libelle": "Déclenchement",
-              "valeur": "obturateur silencieux"
+              "valeur": "obturateur silencieux s'il existe"
             },
             {
               "type": "mesure",
@@ -1226,7 +1230,7 @@
         },
         {
           "titre": "35 mm",
-          "texte": ": un champ proche de celui du regard ; il oblige à s'approcher, ce qui donne des images plus vivantes."
+          "texte": ": un champ un peu plus large que le 50 mm, dit « normal » ; il oblige à s'approcher, ce qui donne des images plus vivantes."
         },
         {
           "titre": "1/250",
@@ -1264,7 +1268,7 @@
         },
         {
           "titre": "Droit à l'image",
-          "texte": "(France) : pour **publier** une photo où une personne est reconnaissable et isolée, son accord est en général nécessaire ; les foules et l'actualité obéissent à d'autres règles. Information générale, à vérifier selon l'usage."
+          "texte": "(France) : pour **publier** une photo où une personne est reconnaissable et isolée, son accord est en général nécessaire ; pour un mineur, il faut l'accord écrit des parents. Les foules et l'actualité obéissent à d'autres règles. Information générale, à vérifier selon l'usage."
         }
       ],
       "variantes": [
@@ -1441,7 +1445,7 @@
         },
         {
           "titre": "Filtre ND fort",
-          "texte": ": dominante de couleur → corriger la balance des blancs ; autofocus impossible à travers le filtre."
+          "texte": ": dominante de couleur → corriger la balance des blancs ; autofocus souvent impossible à travers le filtre."
         },
         {
           "titre": "Lumière parasite",

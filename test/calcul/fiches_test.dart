@@ -614,6 +614,68 @@ void main() {
       },
     );
 
+    test('phrases corrigées par la revue finale (§ 3), droit compris', () {
+      String tout(FicheSujetId id) {
+        final f = fiche(id);
+        return [
+          f.objectif,
+          for (final j in f.reglages)
+            for (final l in j.lignes) ...[?l.libelle, l.valeur, ?l.plage],
+          for (final p in [...f.pourquoi, ...f.pieges, ...f.variantes]) ...[
+            p.titre,
+            p.texte,
+            ?p.chiffre,
+          ],
+        ].join('\n');
+      }
+
+      final textes = {for (final id in FicheSujetId.values) id: tout(id)};
+      for (final t in textes.values) {
+        expect(t, isNot(contains('au tiers')));
+        expect(t, isNot(contains('celui du regard')));
+      }
+      expect(
+        textes[FicheSujetId.paysage],
+        contains('au double de la distance du premier plan'),
+      );
+      expect(
+        textes[FicheSujetId.architecture],
+        contains('au double de la distance du premier plan'),
+      );
+      expect(textes[FicheSujetId.portrait], contains('+2/3 à +2\u00A0IL'));
+      expect(
+        textes[FicheSujetId.nuitEtoiles],
+        contains('«\u00A0fluorescent\u00A0»'),
+      );
+      expect(textes[FicheSujetId.nuitEtoiles], contains('Pleine lune'));
+      expect(textes[FicheSujetId.macro], contains('f/\u20608 réglé'));
+      expect(textes[FicheSujetId.macro], contains('avec un flash'));
+      expect(
+        textes[FicheSujetId.filePoseLongue],
+        contains('souvent impossible'),
+      );
+      for (final id in [FicheSujetId.animaux, FicheSujetId.photoDeRue]) {
+        expect(textes[id], contains('obturateur silencieux s’il existe'));
+      }
+      expect(textes[FicheSujetId.paysage], contains('boîtiers ou objectifs'));
+      expect(
+        textes[FicheSujetId.paysage],
+        contains('Polarisant au grand-angle'),
+      );
+      expect(
+        textes[FicheSujetId.photoDeRue],
+        contains('dit «\u00A0normal\u00A0»'),
+      );
+      expect(
+        textes[FicheSujetId.photoDeRue],
+        contains('pour un mineur, il faut l’accord écrit des parents'),
+      );
+      expect(
+        textes[FicheSujetId.architecture],
+        contains('une association doit vérifier'),
+      );
+    });
+
     test('essais Capteurs : focales équivalentes plein format', () {
       double? focale(FicheSujetId id) =>
           fiche(id).essais
