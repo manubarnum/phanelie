@@ -168,7 +168,12 @@ class ReglagesPhoto {
   String toString() => 'ReglagesPhoto(f/$ouverture, $dureeS s, ISO $iso)';
 }
 
-/// Réglages de départ venus d'un autre outil : [ouverture] et [vitesse]
+/// Réglages de départ. Sans consigne, ceux de la photo ; si elle sort des
+/// tables (un téléphone descend à ISO 50 ou 25 en plein jour), l'ouverture
+/// rend la lumière en trop : f/1.8 à ISO 50 devient f/2.5 à ISO 100, même
+/// exposition, et la simulation ne démarre pas surexposée.
+///
+/// Venus d'un autre outil : [ouverture] et [vitesse]
 /// (index des tables) remplacent ceux de la photo quand ils sont donnés, et
 /// l'ISO compense, comme un ISO auto, pour garder l'exposition de la photo
 /// décalée de [ecartEnTiers]. Un filtre ND de [filtreNd] tiers d'IL est
@@ -190,7 +195,12 @@ Exposition departSouhaite(
       vitesse == null &&
       ecartEnTiers == 0 &&
       filtreNd == 0) {
-    return e;
+    final trop = reel.ecartEnTiers(e);
+    return trop <= 0
+        ? e
+        : e.copieAvec(
+            ouverture: math.min(e.ouverture + trop, Reglage.ouverture.indexMax),
+          );
   }
   e = e.copieAvec(filtreNd: filtreNd);
   if (ouverture != null) {

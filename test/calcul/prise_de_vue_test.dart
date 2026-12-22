@@ -108,6 +108,24 @@ void main() {
       expect(departSouhaite(reel), const Exposition(15, 15, 6));
     });
 
+    test(
+      'sous ISO 100 (plein jour) : l\'ouverture rend la lumière en trop',
+      () {
+        // Le départ a l'exposition de la photo : rien n'est surexposé.
+        for (final (dureeS, iso, ouverture) in [
+          (1 / 1264, 50.0, 5), // f/2.5, 1/1250 s
+          (1 / 5057, 50.0, 6), // f/2.8, 1/4000 s
+          (1 / 1307, 25.0, 8), // f/3.5, 1/1250 s
+        ]) {
+          final photo = ReglagesPhoto(ouverture: 1.8, dureeS: dureeS, iso: iso);
+          final e = departSouhaite(photo);
+          expect(e.ouverture, ouverture, reason: '$photo');
+          expect(e.iso, 0, reason: '$photo');
+          expect(photo.ecartEnTiers(e), 0, reason: '$photo');
+        }
+      },
+    );
+
     test('ouverture imposée : l\'ISO compense', () {
       final e = departSouhaite(reel, ouverture: 12);
       expect(e, const Exposition(12, 15, 3));
