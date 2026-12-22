@@ -15,7 +15,8 @@ double hauteurBarre(BuildContext context) => math.max(
 );
 
 /// Barre d'un outil : retour, titre, bouton « Réinitialiser ». Sa hauteur
-/// est [hauteurBarre].
+/// est [hauteurBarre]. Un titre trop long pour la largeur est réduit, jamais
+/// coupé.
 PreferredSizeWidget barreOutil(
   BuildContext context, {
   required String titre,
@@ -33,7 +34,13 @@ PreferredSizeWidget barreOutil(
       tooltip: 'Retour',
       onPressed: () => Navigator.of(context).maybePop(),
     ),
-    title: Text(titre, style: style),
+    // « Du capteur à l'image (RAW) » demande 316 dp ; il en reste 224 sur un
+    // écran de 360 dp.
+    title: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(titre, style: style),
+    ),
     actions: [
       IconButton(
         icon: const Icon(Icons.restart_alt),

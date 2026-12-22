@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/calcul/boussole.dart';
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
@@ -51,6 +52,10 @@ Future<ServiceLieu> ouvrir(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? themes['jour'],
+      // Textes de Flutter en français, comme dans l'appli.
+      locale: langueAppli,
+      supportedLocales: const [langueAppli],
+      localizationsDelegates: traductionsAppli,
       home: Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context)
@@ -135,6 +140,29 @@ void main() {
       find.text(libelleDate(DateTime(2026, 6, 25), matin())),
       findsOneWidget,
     );
+  });
+
+  testWidgets('calendrier en français ; « 05/06/2026 » saisi : le 5 juin', (
+    tester,
+  ) async {
+    await ouvrir(tester, horloge: () => DateTime(2026, 12, 21, 10));
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('décembre 2026'), findsOneWidget);
+    expect(find.text('Annuler'), findsOneWidget);
+    // Saisie au clavier : jour, puis mois.
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.byType(TextField),
+      ),
+      '05/06/2026',
+    );
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vendredi\n5 juin'), findsOneWidget);
   });
 
   testWidgets('régions polaires : soleil absent en décembre', (tester) async {

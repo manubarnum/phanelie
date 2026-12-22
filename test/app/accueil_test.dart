@@ -88,7 +88,8 @@ void main() {
       await tester.tap(find.text(jeDebute));
       await attendre(tester);
       expect(find.byType(EcranParcours), findsOneWidget);
-      await tester.pageBack();
+      // Bouton retour de Flutter, en français (pageBack cherche « Back »).
+      await tester.tap(find.byTooltip('Retour'));
       await attendre(tester);
       expect(find.byType(EcranAccueil), findsOneWidget);
     });
@@ -204,7 +205,7 @@ void main() {
       await tester.tap(find.text(titreConfidentialite));
       await tester.pumpAndSettle();
       expect(find.byType(EcranConfidentialite), findsOneWidget);
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Retour'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Licences'));
       await tester.pumpAndSettle();
