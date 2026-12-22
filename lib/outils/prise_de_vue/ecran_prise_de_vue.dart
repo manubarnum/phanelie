@@ -375,7 +375,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
           child: ColoredBox(color: Colors.black, child: image),
         ),
         paysage
-            ? SizedBox(width: 240, child: SingleChildScrollView(child: panneau))
+            ? SizedBox(width: 256, child: SingleChildScrollView(child: panneau))
             : panneau,
       ],
     );

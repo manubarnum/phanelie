@@ -244,6 +244,14 @@ void main() {
       semantique.dispose();
     });
 
+    testWidgets('paysage 640 × 320 : commandes sans débordement (E8)', (
+      tester,
+    ) async {
+      await ouvrir(tester, taille: const Size(640, 320));
+      expect(tester.takeException(), isNull);
+      expect(find.bySemanticsLabel('Prendre la photo'), findsOneWidget);
+    });
+
     testWidgets('échec de la prise : message', (tester) async {
       await ouvrir(tester);
       await tester.tap(find.bySemanticsLabel('Prendre la photo'));
