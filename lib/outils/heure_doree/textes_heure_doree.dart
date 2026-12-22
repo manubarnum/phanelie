@@ -141,6 +141,12 @@ String? messagePosition(EtatPosition etat) => switch (etat) {
         'commune.',
 };
 
+/// Saisie de moins de 3 caractères : le service la refuse, or Eu et Ry
+/// sont des communes. Il accepte le nom suivi du code postal.
+const String messageNomCourt =
+    'Tapez au moins 3${_ins}caractères. Pour un nom court, ajoutez le code '
+    'postal$_ins: «${_ins}Eu 76260$_ins».';
+
 /// Message d'une recherche de commune ; `null` si des communes sont
 /// trouvées.
 String? messageRecherche(ResultatRecherche r) => switch (r.etat) {

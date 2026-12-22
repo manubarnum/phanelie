@@ -333,6 +333,28 @@ void main() {
       expect(find.text('Forges-les-Eaux'), findsOneWidget);
     });
 
+    testWidgets('« Eu » saisi : message, aucune requête (E6)', (tester) async {
+      final cherches = <String>[];
+      final service = ServiceLieu(
+        chercher: (texte) async {
+          cherches.add(texte);
+          return (etat: EtatRecherche.trouve, lieux: <Lieu>[]);
+        },
+      );
+      await ouvrir(tester, service: service);
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Eu');
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(messageNomCourt), findsOneWidget);
+      expect(cherches, isEmpty);
+      // Champ vidé : plus de message.
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(messageNomCourt), findsNothing);
+      expect(cherches, isEmpty);
+    });
+
     testWidgets('hors ligne : message', (tester) async {
       final service = ServiceLieu(
         chercher: (_) async => (etat: EtatRecherche.horsLigne, lieux: <Lieu>[]),
