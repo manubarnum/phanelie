@@ -282,6 +282,73 @@ void main() {
       expect(recu, courbeIdentite);
     });
 
+    testWidgets('glisser hors d’un point fait défiler la page (E2)', (
+      tester,
+    ) async {
+      var points = courbeIdentite;
+      await tester.pumpWidget(
+        enveloppe(
+          Column(
+            children: [
+              const SizedBox(height: 150),
+              EditeurCourbe(
+                points: const [Point(0, 0), Point(0.3, 0.5), Point(1, 1)],
+                onChanged: (p) => points = p,
+              ),
+              const SizedBox(height: 1500),
+            ],
+          ),
+        ),
+      );
+      final r = tester.getRect(
+        find.descendant(
+          of: find.byType(EditeurCourbe),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      final page = tester.state<ScrollableState>(find.byType(Scrollable));
+      // Glissement vertical de 150 dp, loin du point.
+      await tester.dragFrom(
+        r.topLeft + Offset(r.width * 0.8, r.height * 0.7),
+        const Offset(0, -150),
+      );
+      await tester.pumpAndSettle();
+      expect(page.position.pixels, greaterThan(100));
+      expect(points, courbeIdentite, reason: 'aucun point ajouté');
+      // Parti du point, le glissement le déplace et la page ne bouge pas.
+      final avant = page.position.pixels;
+      final r2 = tester.getRect(
+        find.descendant(
+          of: find.byType(EditeurCourbe),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      await tester.dragFrom(
+        r2.topLeft + Offset(r2.width * 0.3, r2.height * 0.5),
+        const Offset(0, -40),
+      );
+      await tester.pumpAndSettle();
+      expect(page.position.pixels, avant);
+      expect(points, hasLength(3));
+      expect(points[1].y, greaterThan(0.6));
+    });
+
+    testWidgets('gestes expliqués, points comptés pour TalkBack (E2, § 7)', (
+      tester,
+    ) async {
+      await monter(tester, courbeIdentite);
+      expect(find.text(aideCourbe), findsOneWidget);
+      expect(
+        aideCourbe,
+        'Toucher ajoute un point, glisser le déplace, un appui long le '
+        'retire.',
+      );
+      expect(find.bySemanticsLabel(descriptionCourbe(0)), findsOneWidget);
+      expect(descriptionCourbe(0), contains('aucun point ajouté'));
+      expect(descriptionCourbe(1), contains('1 point ajouté.'));
+      expect(descriptionCourbe(2), contains('2 points ajoutés.'));
+    });
+
     testWidgets('un point glissé reste entre ses voisins', (tester) async {
       await monter(tester, const [Point(0, 0), Point(0.5, 0.5), Point(1, 1)]);
       final r = tester.getRect(

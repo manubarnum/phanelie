@@ -21,9 +21,24 @@ const List<Point<double>> courbeEnS = [
   Point(1, 1),
 ];
 
+/// Aide affichée sous la courbe.
+const String aideCourbe =
+    'Toucher ajoute un point, glisser le déplace, un appui long le retire.';
+
+/// Description de la courbe pour TalkBack.
+String descriptionCourbe(int pointsAjoutes) {
+  final nombre = switch (pointsAjoutes) {
+    0 => 'aucun point ajouté',
+    1 => '1 point ajouté',
+    _ => '$pointsAjoutes points ajoutés',
+  };
+  return 'Courbe des tonalités, $nombre. Utilisez les boutons ci-dessous.';
+}
+
 /// Éditeur de la courbe des tonalités : les extrémités (0, 0) et (1, 1)
 /// restent fixes ; toucher ajoute un point, glisser le déplace (abscisses
-/// toujours strictement croissantes), appui long le retire. Les boutons
+/// toujours strictement croissantes), appui long le retire. Un glissement
+/// qui ne part pas d'un point fait défiler la page. Les boutons
 /// « Courbe en S » et « Droite » offrent la même chose sans geste.
 class EditeurCourbe extends StatefulWidget {
   const EditeurCourbe({
@@ -46,6 +61,10 @@ class EditeurCourbe extends StatefulWidget {
 class _EditeurCourbeState extends State<EditeurCourbe> {
   int? _saisi;
   Offset? _depart;
+
+  /// Position de l'appui sur l'écran : la page défile sous le doigt, la
+  /// position locale ne dit pas s'il a glissé.
+  Offset? _departEcran;
   bool _bouge = false;
   Timer? _minuterie;
 
@@ -73,8 +92,9 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
     (1 - o.dy / t.height).clamp(0.0, 1.0),
   );
 
-  void _bas(Offset p, Size taille) {
+  void _bas(Offset p, Offset ecran, Size taille) {
     _depart = p;
+    _departEcran = ecran;
     _bouge = false;
     _saisi = _proche(p, taille);
     _minuterie?.cancel();
@@ -110,10 +130,18 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
     widget.onChanged(pts);
   }
 
-  void _haut(Offset p, Size taille) {
+  void _haut(Offset p, Offset ecran, Size taille) {
     _minuterie?.cancel();
-    if (_saisi == null && !_bouge) _ajouter(_versCourbe(p, taille));
+    // Un doigt qui a glissé (la page a défilé) n'ajoute rien.
+    final touche = (ecran - _departEcran!).distance < kTouchSlop;
+    if (_saisi == null && !_bouge && touche) _ajouter(_versCourbe(p, taille));
     if (_bouge) widget.onFin?.call();
+    _saisi = null;
+    _bouge = false;
+  }
+
+  void _annuler() {
+    _minuterie?.cancel();
     _saisi = null;
     _bouge = false;
   }
@@ -151,9 +179,7 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
       children: [
         Semantics(
           container: true,
-          label:
-              'Courbe des tonalités, ${widget.points.length - 2} point(s) '
-              'ajouté(s). Utilisez les boutons ci-dessous.',
+          label: descriptionCourbe(widget.points.length - 2),
           child: ExcludeSemantics(
             child: Center(
               child: ConstrainedBox(
@@ -164,19 +190,28 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
                     builder: (context, contraintes) {
                       final taille = contraintes.biggest;
                       return RawGestureDetector(
-                        // L'éditeur garde ses gestes : la page ne défile pas
-                        // pendant qu'on déplace un point.
+                        // Un geste parti d'un point reste à l'éditeur : la
+                        // page ne défile pas pendant qu'on le déplace. Les
+                        // autres font défiler la page.
                         gestures: {
-                          EagerGestureRecognizer:
+                          _SaisiePoint:
                               GestureRecognizerFactoryWithHandlers<
-                                EagerGestureRecognizer
-                              >(EagerGestureRecognizer.new, (_) {}),
+                                _SaisiePoint
+                              >(
+                                _SaisiePoint.new,
+                                (r) =>
+                                    r.surUnPoint = (p) =>
+                                        _proche(p, taille) != null,
+                              ),
                         },
                         child: Listener(
-                          onPointerDown: (e) => _bas(e.localPosition, taille),
+                          onPointerDown: (e) =>
+                              _bas(e.localPosition, e.position, taille),
                           onPointerMove: (e) =>
                               _deplacer(e.localPosition, taille),
-                          onPointerUp: (e) => _haut(e.localPosition, taille),
+                          onPointerUp: (e) =>
+                              _haut(e.localPosition, e.position, taille),
+                          onPointerCancel: (_) => _annuler(),
                           child: CustomPaint(
                             size: taille,
                             painter: PeintreCourbe(
@@ -194,6 +229,14 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
                 ),
               ),
             ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: espace8),
+          child: Text(
+            aideCourbe,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
         Wrap(
@@ -219,6 +262,16 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
       ],
     );
   }
+}
+
+/// Prend le geste seulement s'il commence sur un point de la courbe.
+class _SaisiePoint extends EagerGestureRecognizer {
+  bool Function(Offset)? surUnPoint;
+
+  @override
+  bool isPointerAllowed(PointerDownEvent event) =>
+      (surUnPoint?.call(event.localPosition) ?? false) &&
+      super.isPointerAllowed(event);
 }
 
 class PeintreCourbe extends CustomPainter {
