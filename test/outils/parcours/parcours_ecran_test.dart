@@ -11,6 +11,7 @@ import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
+import 'package:phanelie/outils/developpement/photos_developpement.dart';
 import 'package:phanelie/outils/parcours/carte_reprendre_parcours.dart';
 import 'package:phanelie/outils/parcours/depot_progression.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
@@ -353,7 +354,12 @@ void main() {
         ),
       );
       // La photo est développée dans un isolate : attente en temps réel.
-      final photo = find.byType(AvantApres);
+      // (L'avant / après des verticales, plus bas, ne compte pas.)
+      final photo = find.byWidgetPredicate(
+        (w) =>
+            w is AvantApres &&
+            w.description.startsWith(photoDeveloppement.description),
+      );
       for (var i = 0; i < 300 && photo.evaluate().isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
