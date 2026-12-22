@@ -152,6 +152,27 @@ void main() {
     });
   });
 
+  group('Textes, comparaison', () {
+    test(
+      '« Comparer » activé : comment retoucher de nouveau, selon le mode',
+      () {
+        expect(
+          consigneComparer(ModeRetouche.pinceau),
+          'Pour peindre, coupez la comparaison.',
+        );
+        expect(
+          consigneComparer(ModeRetouche.taches),
+          'Pour effacer une poussière, coupez la comparaison.',
+        );
+        expect(
+          consigneComparer(ModeRetouche.degrade),
+          'Pour poser un dégradé, coupez la comparaison.',
+        );
+        expect(consigneComparer(ModeRetouche.limites), isNull);
+      },
+    );
+  });
+
   group('Textes, filtre dégradé', () {
     test('ses limites : ciel brûlé, ce qui dépasse l’horizon (§ 3)', () {
       final texte = explicationMode(ModeRetouche.degrade);
@@ -564,9 +585,7 @@ void main() {
         'geste (décision 12)', (tester) async {
       await ouvrir(tester);
       await choisir(tester, ModeRetouche.pinceau);
-      // Même avec « Assombrir » choisi, le bouton éclaircit, comme il le dit.
-      await tester.tap(find.text('Assombrir'));
-      await tester.pump();
+      expect(find.text(assombrirPremierPlan), findsNothing);
       await toucher(tester, find.text(eclaircirPremierPlan));
       final p = dernieres.single as RetouchePinceau;
       expect(p.gainIL, closeTo(2 / 3, 1e-9));
@@ -582,6 +601,55 @@ void main() {
         luminance(apres, sable),
         greaterThan(luminance(avant, sable) + 10),
       );
+    });
+
+    testWidgets(
+      '« Assombrir » choisi : le bouton tout prêt devient « Assombrir '
+      'le premier plan », avec son icône, et assombrit',
+      (tester) async {
+        await ouvrir(tester);
+        await choisir(tester, ModeRetouche.pinceau);
+        await tester.tap(find.text('Assombrir'));
+        await tester.pump();
+        expect(find.text(eclaircirPremierPlan), findsNothing);
+        final bouton = find.ancestor(
+          of: find.text(assombrirPremierPlan),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        );
+        expect(
+          find.descendant(
+            of: bouton,
+            matching: find.byIcon(Icons.nights_stay_outlined),
+          ),
+          findsOneWidget,
+        );
+        await toucher(tester, find.text(assombrirPremierPlan));
+        final p = dernieres.single as RetouchePinceau;
+        expect(p.gainIL, closeTo(-2 / 3, 1e-9));
+        final avant = calculerRetouche(const DemandeRetouche([]));
+        final apres = calculerRetouche(demandes.last);
+        final sable = Point(512.0, premierPlanRelatif * (hauteurApercu - 1));
+        expect(luminance(apres, sable), lessThan(luminance(avant, sable) - 10));
+      },
+    );
+
+    testWidgets('comparer, pinceau : le geste sur la photo ne peint pas, et '
+        'l’interrupteur le dit', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.pinceau);
+      await tester.tap(find.text('Comparer avant / après'));
+      await tester.pump();
+      expect(
+        find.textContaining('Pour peindre, coupez la comparaison.'),
+        findsOneWidget,
+      );
+      await tester.dragFrom(
+        tester.getCenter(find.byType(AvantApres)),
+        const Offset(150, 0),
+      );
+      await attendre(tester);
+      expect(dernieres, isEmpty);
+      expect(demandes.where((d) => d.operations.isNotEmpty), isEmpty);
     });
 
     testWidgets('comparer : avant / après à la place de la zone', (

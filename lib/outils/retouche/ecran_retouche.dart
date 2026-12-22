@@ -38,8 +38,8 @@ const double gainPinceau = 2 / 3;
 /// Douceur du bord du pinceau.
 const double douceurPinceau = 0.5;
 
-/// Hauteur relative du trait tout prêt « Éclaircir le premier plan » : le
-/// sable ridé, sous l'horizon.
+/// Hauteur relative du trait tout prêt « Éclaircir (ou Assombrir) le premier
+/// plan » : le sable ridé, sous l'horizon.
 const double premierPlanRelatif = 0.8;
 
 /// Gain du filtre dégradé par défaut, en tiers d'IL (−1 IL).
@@ -290,23 +290,23 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   double get _rayonPinceau => taillesPinceau[_taille] * _petitCote;
 
-  void _peindre(List<Point<double>> points, {bool? eclaircir}) => _faire(
+  void _peindre(List<Point<double>> points) => _faire(
     RetouchePinceau(
       points: points,
       rayon: _rayonPinceau,
       douceur: douceurPinceau,
-      gainIL: (eclaircir ?? _eclaircir) ? gainPinceau : -gainPinceau,
+      gainIL: _eclaircir ? gainPinceau : -gainPinceau,
     ),
   );
 
-  /// Trait tout prêt, à la taille choisie, sur le sable du premier plan :
-  /// le pinceau sans geste (TalkBack).
-  void _eclaircirPremierPlan() => _peindre(
+  /// Trait tout prêt, à la taille et dans le sens choisis (Éclaircir /
+  /// Assombrir), sur le sable du premier plan : le pinceau sans geste
+  /// (TalkBack).
+  void _traitPremierPlan() => _peindre(
     traitContinu([
       Point(0.08 * (_l - 1), premierPlanRelatif * (_h - 1)),
       Point(0.92 * (_l - 1), premierPlanRelatif * (_h - 1)),
     ], max(1.0, _rayonPinceau / 4)),
-    eclaircir: true,
   );
 
   // ── Construction ────────────────────────────────────────────────────────
@@ -422,10 +422,13 @@ class _EcranRetoucheState extends State<EcranRetouche> {
   Widget _interrupteurComparer() => SwitchListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: espace16),
     title: Text('Comparer avant / après', style: context.styles.corps),
+    // Les gestes sur la photo déplacent alors le séparateur : le dire, pour
+    // qu'on ne croie pas la retouche en panne.
     subtitle: _comparer
         ? Text(
             'Glissez le séparateur$espaceInsecable; appui long$espaceInsecable: '
-            'photo d’origine.',
+                    'photo d’origine. ${consigneComparer(_mode) ?? ''}'
+                .trimRight(),
             style: context.styles.legende,
           )
         : null,
@@ -617,9 +620,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       ),
     ),
     _BoutonAction(
-      icone: Icons.wb_sunny_outlined,
-      texte: eclaircirPremierPlan,
-      onPressed: _eclaircirPremierPlan,
+      icone: _eclaircir ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined,
+      texte: traitPremierPlan(eclaircir: _eclaircir),
+      onPressed: _traitPremierPlan,
     ),
     _LienOutil(
       OutilId.composition,
