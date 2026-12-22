@@ -1,7 +1,9 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/composition.dart' show FormatCadre;
 import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
@@ -569,6 +571,88 @@ void main() {
             identical(demandes.last.reglages, ReglagesDeveloppement.neutres) &&
             !demandes.last.jpeg,
         'réglages neutres et RAW demandés',
+      );
+    });
+
+    test('taille du cadre : 13 cadres différents pour 13 crans (E7)', () {
+      for (final f in FormatCadre.values) {
+        final cadres = {
+          for (var i = 0; i <= 12; i++) cadreRecadrage(f, 0.4 + i * 0.05),
+        };
+        expect(cadres, hasLength(13), reason: '$f');
+        for (final c in cadres) {
+          expect(c.left, greaterThanOrEqualTo(0));
+          expect(c.top, greaterThanOrEqualTo(0));
+          expect(c.left + c.width, lessThanOrEqualTo(1 + 1e-9));
+          expect(c.top + c.height, lessThanOrEqualTo(1 + 1e-9));
+          expect(
+            c.width * largeurApercu / (c.height * hauteurApercu),
+            closeTo(f.rapport, 0.02),
+            reason: '$f',
+          );
+        }
+      }
+      // À 100 %, le plus grand cadre : toute la hauteur en 1:1.
+      final carre = cadreRecadrage(FormatCadre.carre, 1);
+      expect(carre.height, closeTo(1, 1e-9));
+      expect(carre.width * largeurApercu, closeTo(hauteurApercu, 1e-6));
+      // 1:1 à 70 % et à 85 % : deux cadres différents (même cadre avant).
+      expect(
+        cadreRecadrage(FormatCadre.carre, 0.7),
+        isNot(cadreRecadrage(FormatCadre.carre, 0.85)),
+      );
+    });
+
+    testWidgets('recadré en 1:1 à 60 %, étape 2 : « Avant » au même cadre '
+        '(E4)', (tester) async {
+      await ouvrir(tester);
+      await attendreQue(
+        tester,
+        () => photoPrincipale.evaluate().isNotEmpty,
+        'photo affichée',
+      );
+      await toucher(tester, find.text('1:1'));
+      final taille = find.byWidgetPredicate(
+        (w) => w is Slider && w.min == 0.4 && w.max == 1,
+      );
+      tester.widget<Slider>(taille).onChanged!(0.6);
+      await attendreQue(
+        tester,
+        () =>
+            demandes.last.reglages.cadre != null &&
+            (demandes.last.reglages.cadre!.height - 0.6).abs() < 0.01,
+        'cadre 1:1 à 60 % demandé',
+      );
+      // AvantApres empile « Après », puis « Avant » découpée par-dessus.
+      List<ui.Image> images() => [
+        for (final e
+            in find
+                .descendant(
+                  of: photoPrincipale,
+                  matching: find.byType(RawImage),
+                )
+                .evaluate())
+          (e.widget as RawImage).image!,
+      ];
+      ui.Image apres() => images().first;
+      ui.Image avant() => images().last;
+      // Au recadrage, « Avant » reste la photo entière.
+      await attendreQue(tester, () => apres().width == 204, 'après recadré');
+      expect(avant().width, largeurApercu);
+      await toucher(tester, find.text('Suivant'));
+      await attendreQue(
+        tester,
+        () => avant().width == apres().width,
+        '« Avant » au même cadre que « Après »',
+      );
+      expect(avant().width, 204);
+      expect(avant().height, apres().height);
+      // Retour au recadrage : « Avant » redevient la photo entière.
+      await toucher(tester, find.text('Précédent'));
+      await attendreQue(
+        tester,
+        () => avant().width == largeurApercu,
+        '« Avant » entière au recadrage',
       );
     });
 
