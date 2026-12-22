@@ -75,6 +75,26 @@ void main() {
       expect(c.b, plancherCanal);
     });
 
+    test('contre la loi de Planck, à 1 % près (référence indépendante)', () {
+      // RVB linéaire (sRGB), luminance 1 : intégration directe de la loi de
+      // Planck avec l'observateur CIE 1931 (revue finale, § 3). Le bleu à
+      // 1 900 K, négatif en sRGB, est ramené au plancher.
+      const planck = [
+        (1900.0, 2.639, 0.614, 0.010),
+        (3200.0, 1.680, 0.866, 0.326),
+        (5500.0, 1.144, 0.971, 0.862),
+        (10000.0, 0.872, 0.995, 1.430),
+      ];
+      for (final (k, r, g, b) in planck) {
+        final c = couleurDeLumiere(k);
+        // 1 %, ou une demi-unité du dernier chiffre donné.
+        double tol(double v) => max(0.01 * v, 0.0005);
+        expect(c.r, closeTo(r, tol(r)), reason: '$k K, rouge');
+        expect(c.g, closeTo(g, tol(g)), reason: '$k K, vert');
+        expect(c.b, closeTo(b, tol(b)), reason: '$k K, bleu');
+      }
+    });
+
     test('luminance ≈ 1', () {
       for (final k in [3200.0, 5500.0, 10000.0]) {
         expect(luminance(couleurDeLumiere(k)), closeTo(1, 0.001));
