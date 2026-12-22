@@ -441,6 +441,18 @@ void main() {
       expect(kelvinVoisin(3200, 1), greaterThan(3200));
     });
 
+    test('réglage de l’appareil : sans bougie, à partir de 2 500 K '
+        '(décision 22)', () {
+      expect(prereglagesAppareil, hasLength(6));
+      expect(prereglagesAppareil, isNot(contains(PrereglageLumiere.bougie)));
+      expect(kelvinDeIndex(indexReglageMin), reglageMinK);
+      expect(reglageMinK, 2500);
+      expect(kelvinVoisin(reglageMinK, -1, minK: reglageMinK), isNull);
+      expect(kelvinVoisin(2550, -1, minK: reglageMinK), 2500);
+      // Sans borne (outil RAW), le curseur descend encore.
+      expect(kelvinVoisin(reglageMinK, -1), lessThan(reglageMinK));
+    });
+
     test('cran voisin : aucun cran sauté (E8)', () {
       expect(kelvinVoisin(5500, 1), 5550);
       expect(kelvinVoisin(5500, -1), 5400);

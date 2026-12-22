@@ -345,10 +345,27 @@ int indexDeKelvin(double kelvin) {
       .clamp(0, pasTemperature);
 }
 
+/// Température la plus basse du réglage de l'appareil : le réglage libre
+/// des boîtiers s'arrête à 2 500 K, et aucun n'a de préréglage bougie
+/// (décision 22 du 22/12/2026). La lumière de la scène descend, elle,
+/// jusqu'à [kelvinMin].
+const double reglageMinK = 2500;
+
+/// Préréglages de balance des blancs proposés par l'appareil : tous, sauf
+/// la bougie.
+final List<PrereglageLumiere> prereglagesAppareil = [
+  for (final p in PrereglageLumiere.values)
+    if (p.kelvin >= reglageMinK) p,
+];
+
+/// Index du curseur de température à [reglageMinK] : premier cran du
+/// réglage de l'appareil.
+final int indexReglageMin = indexDeKelvin(reglageMinK);
+
 /// Kelvins du cran voisin de [kelvin] dans le sens [sens] (+1 : plus
 /// chaud en kelvins, −1 : moins), en sautant les crans que l'arrondi à
-/// 50 K confond ; `null` en bout de course.
-double? kelvinVoisin(double kelvin, int sens) {
+/// 50 K confond ; `null` en bout de course ou sous [minK].
+double? kelvinVoisin(double kelvin, int sens, {double minK = kelvinMin}) {
   // On part du cran de [kelvin] lui-même : la comparaison stricte écarte
   // ce cran, et le voisin juste au-dessus d'une valeur entre deux crans
   // n'est plus sauté (5 500 → 5 550, et non 5 750).
@@ -358,6 +375,7 @@ double? kelvinVoisin(double kelvin, int sens) {
     i += sens
   ) {
     final k = kelvinDeIndex(i);
+    if (k < minK) return null;
     if (sens > 0 ? k > kelvin : k < kelvin) return k;
   }
   return null;

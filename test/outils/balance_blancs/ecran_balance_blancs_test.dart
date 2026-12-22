@@ -61,6 +61,23 @@ void main() {
     PreferencesBalanceBlancs.instance.reinitialiser();
   });
 
+  testWidgets('bougie : lumière de la scène, pas réglage de l’appareil '
+      '(décision 22)', (tester) async {
+    await ouvrir(tester);
+    // Sept lumières de scène, six réglages : une seule pastille « Bougie ».
+    expect(find.byType(ChoiceChip), findsNWidgets(13));
+    expect(pastille('Bougie'), findsOneWidget);
+    expect(pastille('Néon'), findsNWidgets(2));
+    // Une fiche à 1 900 K : le réglage commence à 2 500 K, « − » inactif.
+    await tester.pumpWidget(const SizedBox());
+    await ouvrir(tester, prereglage: const Prereglage(reglageK: 1900));
+    expect(find.text('2${fine}500${ins}K'), findsOneWidget);
+    final moins = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.remove),
+    );
+    expect(moins.onPressed, isNull);
+  });
+
   testWidgets('4 000 K demandés par une fiche : réglage libre, pas un néon '
       '(E2)', (tester) async {
     await ouvrir(tester, prereglage: const Prereglage(reglageK: 4000));

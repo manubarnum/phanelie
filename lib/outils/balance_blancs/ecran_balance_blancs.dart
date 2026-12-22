@@ -115,11 +115,15 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   static double _borner(num k) =>
       k.toDouble().clamp(kelvinMin, kelvinMax).toDouble();
 
+  /// Réglage de l'appareil : à partir de [reglageMinK].
+  static double _bornerReglage(num k) =>
+      k.toDouble().clamp(reglageMinK, kelvinMax).toDouble();
+
   void _departDecouverte() {
     final p = widget.prereglage;
     _sceneK = _borner(p?.sceneK ?? PrereglageLumiere.soleil.kelvin);
     _scene = _prereglageDe(_sceneK);
-    _reglageK = _borner(p?.reglageK ?? PrereglageLumiere.soleil.kelvin);
+    _reglageK = _bornerReglage(p?.reglageK ?? PrereglageLumiere.soleil.kelvin);
     _prereglage = _prereglageDe(_reglageK);
     _teinte = _prereglage == null ? 0 : teinteDeLumiere(_prereglage!);
     _teinteOuverte = false;
@@ -137,7 +141,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   });
 
   void _changerKelvin(double k) => setState(() {
-    _reglageK = _borner(k);
+    _reglageK = _bornerReglage(k);
     _prereglage = null;
   });
 
@@ -345,6 +349,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   List<Widget> _reglagesDecouverte() => [
     const _Titre('Lumière de la scène'),
     _Pastilles(
+      prereglages: PrereglageLumiere.values,
       choisie: _scene,
       semantique: (p) =>
           'Lumière de la scène$espaceInsecable: '
@@ -353,6 +358,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
     ),
     const _Titre('Réglage de l’appareil'),
     _Pastilles(
+      prereglages: prereglagesAppareil,
       choisie: _prereglage,
       semantique: (p) => semantiqueReglage(p.kelvin, p),
       onChoix: _choisirPrereglage,
@@ -513,7 +519,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
     _CurseurTemperature(
       kelvin: _reglageDefi,
       actif: !_valide,
-      onKelvin: (k) => setState(() => _reglageDefi = _borner(k)),
+      onKelvin: (k) => setState(() => _reglageDefi = _bornerReglage(k)),
     ),
   ];
 
@@ -744,14 +750,17 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// Pastilles des sept préréglages, avec icône ; [choisie] `null` : aucune.
+/// Pastilles des préréglages, avec icône ; [choisie] `null` : aucune.
 class _Pastilles extends StatelessWidget {
   const _Pastilles({
+    required this.prereglages,
     required this.choisie,
     required this.semantique,
     required this.onChoix,
   });
 
+  /// Les sept lumières de la scène, ou les six réglages de l'appareil.
+  final List<PrereglageLumiere> prereglages;
   final PrereglageLumiere? choisie;
   final String Function(PrereglageLumiere) semantique;
   final ValueChanged<PrereglageLumiere> onChoix;
@@ -763,7 +772,7 @@ class _Pastilles extends StatelessWidget {
       child: Wrap(
         spacing: espace8,
         children: [
-          for (final p in PrereglageLumiere.values)
+          for (final p in prereglages)
             ChoiceChip(
               avatar: Icon(iconeLumiere(p), size: 18),
               label: Text(nomPrereglage(p), semanticsLabel: semantique(p)),
@@ -778,7 +787,7 @@ class _Pastilles extends StatelessWidget {
 }
 
 /// Température de l'appareil : curseur régulier en mireds, kelvins
-/// croissants vers la droite.
+/// croissants vers la droite, de [reglageMinK] à [kelvinMax].
 class _CurseurTemperature extends StatelessWidget {
   const _CurseurTemperature({
     required this.kelvin,
@@ -794,21 +803,21 @@ class _CurseurTemperature extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plusBas = actif ? kelvinVoisin(kelvin, -1) : null;
+    final plusBas = actif ? kelvinVoisin(kelvin, -1, minK: reglageMinK) : null;
     final plusHaut = actif ? kelvinVoisin(kelvin, 1) : null;
     return CurseurGradue(
       nom: 'Température',
       valeur: libelleKelvin(kelvin),
       detail: detail,
-      index: indexDeKelvin(kelvin),
-      indexMax: pasTemperature,
+      index: indexDeKelvin(kelvin) - indexReglageMin,
+      indexMax: pasTemperature - indexReglageMin,
       crans: 10,
       aideMoins: 'Température plus basse',
       aidePlus: 'Température plus haute',
       onMoins: plusBas == null ? null : () => onKelvin(plusBas),
       onPlus: plusHaut == null ? null : () => onKelvin(plusHaut),
       onIndex: (i) {
-        if (actif) onKelvin(kelvinDeIndex(i));
+        if (actif) onKelvin(kelvinDeIndex(i + indexReglageMin));
       },
     );
   }
