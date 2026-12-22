@@ -57,7 +57,7 @@ String explicationEtape(EtapeRaw e) => switch (e) {
         'saturation, sur 16\u202F384 niveaux. Sur une photo trop claire, on '
         'assombrit le RAW au développement et presque toutes les hautes '
         'lumières reviennent$_ins; le JPEG ne rend qu’un aplat uniforme, '
-        'sans détail. Dans les ombres, l’écart est bien plus faible.',
+        'sans détail. Dans les ombres, l’écart est plus discret.',
 };
 
 /// Niveaux d'un codage dans les ombres : « 8 bits sans courbe : 4 niveaux »,
@@ -150,9 +150,9 @@ String legendeCas(CasRawJpeg c) => switch (c) {
     'Assombrie au développement$_ins: le RAW retrouve presque tout le ciel '
         'et ses détails, le JPEG reste écrêté, uniforme et sans détail.',
   CasRawJpeg.ombres =>
-    'Éclaircie au développement$_ins: RAW et JPEG remontent tous deux, avec '
-        'du bruit$_ins; la courbe du JPEG garde assez de niveaux dans les '
-        'ombres.',
+    'Éclaircie au développement$_ins: ici, RAW et JPEG se ressemblent, avec '
+        'le même bruit. Sur une vraie photo, la compression du JPEG efface en '
+        'plus des détails sombres$_ins: le RAW garde l’avantage.',
 };
 
 /// « Prise surexposée de 1 IL 1/3 », « Prise sous-exposée de 2 IL ».

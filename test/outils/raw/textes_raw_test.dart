@@ -70,6 +70,14 @@ void main() {
     expect(nomFormat(FormatFichier.raw), 'RAW (14${ins}bits)');
     expect(nomCas(CasRawJpeg.hautesLumieres), 'Trop claire');
     expect(legendeCas(CasRawJpeg.hautesLumieres), contains('sans détail'));
+    // « Trop sombre » : RAW et JPEG identiques à l'écran, sans compression
+    // simulée ; la légende le dit (E5).
+    expect(legendeCas(CasRawJpeg.ombres), contains('se ressemblent'));
+    expect(legendeCas(CasRawJpeg.ombres), contains('compression'));
+    expect(
+      explicationEtape(EtapeRaw.rawContreJpeg),
+      contains('l’écart est plus discret'),
+    );
     expect(detailPrise(4), 'Prise surexposée de 1${ins}IL${ins}1/3');
     expect(detailPrise(-6), 'Prise sous-exposée de 2${ins}IL');
     expect(detailPrise(0), 'Prise bien exposée');
