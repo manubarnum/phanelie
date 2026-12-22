@@ -349,8 +349,11 @@ int indexDeKelvin(double kelvin) {
 /// chaud en kelvins, −1 : moins), en sautant les crans que l'arrondi à
 /// 50 K confond ; `null` en bout de course.
 double? kelvinVoisin(double kelvin, int sens) {
+  // On part du cran de [kelvin] lui-même : la comparaison stricte écarte
+  // ce cran, et le voisin juste au-dessus d'une valeur entre deux crans
+  // n'est plus sauté (5 500 → 5 550, et non 5 750).
   for (
-    var i = indexDeKelvin(kelvin) + sens;
+    var i = indexDeKelvin(kelvin);
     i >= 0 && i <= pasTemperature;
     i += sens
   ) {

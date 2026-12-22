@@ -440,6 +440,20 @@ void main() {
       expect(kelvinVoisin(5500, -1), lessThan(5500));
       expect(kelvinVoisin(3200, 1), greaterThan(3200));
     });
+
+    test('cran voisin : aucun cran sauté (E8)', () {
+      expect(kelvinVoisin(5500, 1), 5550);
+      expect(kelvinVoisin(5500, -1), 5400);
+      expect(kelvinVoisin(7500, 1), 7600);
+      // Chaque cran du curseur est atteint par « + ».
+      final crans = {
+        for (var i = 0; i <= pasTemperature; i++) kelvinDeIndex(i),
+      }.toList()..sort();
+      for (var i = 0; i + 1 < crans.length; i++) {
+        expect(kelvinVoisin(crans[i], 1), crans[i + 1]);
+        expect(kelvinVoisin(crans[i + 1], -1), crans[i]);
+      }
+    });
   });
 
   group('Défi : lumière cachée', () {
