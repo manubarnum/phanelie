@@ -71,7 +71,11 @@ class FauxService implements ServicePriseDeVue {
 
 /// Atelier sans isolate ni ML Kit : l'aperçu est la photo elle-même.
 class FauxAtelier extends AtelierSimulation {
-  FauxAtelier(PhotoPrise p) : super(jpeg: p.jpeg, rafale: p.rafale);
+  FauxAtelier(PhotoPrise p, {this.calcul})
+    : super(jpeg: p.jpeg, rafale: p.rafale);
+
+  /// Calcul de la pleine définition retenu jusqu'à ce futur.
+  final Future<void>? calcul;
 
   final rendus = <ParametresSimulation>[];
 
@@ -89,7 +93,10 @@ class FauxAtelier extends AtelierSimulation {
   }
 
   @override
-  Future<Uint8List> pleineDefinition(ParametresSimulation p) async => simulee;
+  Future<Uint8List> pleineDefinition(ParametresSimulation p) async {
+    await calcul;
+    return simulee;
+  }
 }
 
 /// Octets de la simulation en pleine définition (≠ photo du téléphone).
@@ -126,6 +133,7 @@ Future<FauxService> ouvrir(
   bool petit = false,
   Size taille = const Size(800, 2400),
   bool attendre = true,
+  AtelierSimulation Function(PhotoPrise photo)? atelier,
 }) async {
   if (petit) {
     petitEcran(tester);
@@ -145,7 +153,7 @@ Future<FauxService> ouvrir(
         ouverture: ouverture,
         vitesse: vitesse,
         filtreNd: filtreNd,
-        atelier: FauxAtelier.new,
+        atelier: atelier ?? FauxAtelier.new,
       ),
     ),
   );
@@ -388,6 +396,30 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('enregistrement : « Calcul de l’image… » pendant le calcul', (
+      tester,
+    ) async {
+      ecouterGalerie(tester);
+      final calcul = Completer<void>();
+      final photo = PhotoPrise(jpeg: jpeg(), reglages: reel());
+      await ouvrir(
+        tester,
+        photo: photo,
+        atelier: (p) => FauxAtelier(p, calcul: calcul.future),
+      );
+      await prendre(tester);
+      await tester.tap(find.byTooltip('Plus de lumière$ins: ISO'));
+      await tester.pumpAndSettle();
+      expect(find.text(calculImage), findsNothing);
+      await tester.ensureVisible(find.text('Enregistrer'));
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pump();
+      expect(find.text(calculImage), findsOneWidget);
+      calcul.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(calculImage), findsNothing);
     });
 
     testWidgets('photo ou simulation', (tester) async {

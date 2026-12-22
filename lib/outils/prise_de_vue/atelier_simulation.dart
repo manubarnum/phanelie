@@ -35,6 +35,11 @@ class AtelierSimulation {
   /// Plus grand côté de l'aperçu, en pixels.
   static const int coteApercu = 1280;
 
+  /// Plus grand côté de la simulation enregistrée ou partagée : assez pour
+  /// un tirage A4 et pour le partage, et un calcul plus court (décision 17
+  /// du 22/12/2026). La photo d'origine garde sa pleine définition.
+  static const int coteExport = 3000;
+
   ImageRgb? _photoApercu;
   int? _rotation;
   final Map<int, ImageRgb> _moyennes = {};
@@ -103,8 +108,9 @@ class AtelierSimulation {
     return floue;
   }
 
-  /// Simulation en pleine définition, en JPEG : la photo entière, ou la
-  /// moyenne de la rafale dans la définition du viseur (réduite, E2).
+  /// Simulation en pleine définition, en JPEG : la photo, réduite à
+  /// [coteExport], ou la moyenne de la rafale dans la définition du viseur
+  /// (réduite, E2).
   Future<Uint8List> pleineDefinition(ParametresSimulation p) async {
     final n = imagesUtilisables(p);
     final masque = await _masque(p, n);
@@ -113,7 +119,7 @@ class AtelierSimulation {
       final photo = jpeg;
       return Isolate.run(
         () => rendreSimulation(
-          decoderPhoto(photo),
+          decoderPhoto(photo, cote: coteExport),
           masque: masque,
           rayon: rayon,
           gain: gain,
@@ -126,7 +132,7 @@ class AtelierSimulation {
     final images = rafale.sublist(0, n);
     return Isolate.run(
       () => rendreSimulation(
-        tourner(moyenneFlux(images), rotation),
+        reduire(tourner(moyenneFlux(images), rotation), coteExport),
         masque: masque,
         rayon: rayon,
         gain: gain,

@@ -228,6 +228,12 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
         ),
         for (final r in remarques) _ligne(r),
         const SizedBox(height: espace8),
+        if (_export)
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: _ligne(calculImage),
+          ),
         _boutons(),
       ],
     );
