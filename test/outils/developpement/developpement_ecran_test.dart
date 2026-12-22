@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/developpement.dart';
+import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
 import 'package:phanelie/outils/developpement/ecran_developpement.dart';
@@ -59,11 +60,14 @@ Future<void> ouvrir(
   await attendre(tester);
 }
 
-/// Fait défiler dans la marge (l'éditeur de courbe garde ses gestes)
-/// jusqu'à ce que [f] soit construit.
+/// Fait défiler dans la marge, en bas de l'écran (la photo est gardée en
+/// haut, l'éditeur de courbe garde ses gestes), jusqu'à ce que [f] soit
+/// construit.
 Future<void> voir(WidgetTester tester, Finder f) async {
+  final bas =
+      tester.view.physicalSize.height / tester.view.devicePixelRatio - 60;
   for (var i = 0; i < 80 && f.evaluate().isEmpty; i++) {
-    await tester.dragFrom(const Offset(4, 300), const Offset(0, -250));
+    await tester.dragFrom(Offset(4, bas), const Offset(0, -250));
     await tester.pump();
   }
 }
@@ -342,6 +346,62 @@ void main() {
         demandes.skip(nbDemandes).map((d) => d.reglages.angleDeg),
         everyElement(0),
       );
+    });
+
+    testWidgets('360 × 780, étape 7 défilée en bas : photo et histogramme '
+        'à l’écran', (tester) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      await attendreQue(
+        tester,
+        () => find.byType(AvantApres).evaluate().isNotEmpty,
+        'photo affichée',
+      );
+      for (var i = 0; i < 6; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      expect(find.text(reperePage(6)), findsOneWidget);
+      await voir(tester, find.text('Suivant'));
+      await tester.ensureVisible(find.text('Suivant'));
+      await tester.pump();
+      for (final f in [find.byType(AvantApres), find.byType(VueHistogramme)]) {
+        expect(
+          find.descendant(of: find.byType(ListView), matching: f),
+          findsNothing,
+        );
+        final r = tester.getRect(f);
+        expect(r.top, greaterThanOrEqualTo(0));
+        expect(r.bottom, lessThanOrEqualTo(780));
+      }
+      // Le dernier curseur de la page se règle sous la photo.
+      final dernier = tester.getRect(find.byType(Slider).last);
+      expect(
+        dernier.top,
+        greaterThan(tester.getRect(find.byType(VueHistogramme)).bottom),
+      );
+      expect(dernier.bottom, lessThanOrEqualTo(780));
+    });
+
+    testWidgets('360 × 780 : « Suivant » ouvre la page par le haut', (
+      tester,
+    ) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      await attendreQue(
+        tester,
+        () => find.byType(AvantApres).evaluate().isNotEmpty,
+        'photo affichée',
+      );
+      final avant = tester.getRect(find.byType(AvantApres));
+      for (var i = 0; i < EtapeDeveloppement.values.length - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+        final repere = tester.getRect(find.text(reperePage(i + 1)));
+        expect(
+          repere.top,
+          greaterThanOrEqualTo(tester.getRect(find.byType(ListView)).top),
+          reason: reperePage(i + 1),
+        );
+        // La photo, gardée en haut, n'a pas bougé.
+        expect(tester.getRect(find.byType(AvantApres)), avant);
+      }
     });
 
     testWidgets('exposition par tiers, puis réinitialisation', (tester) async {

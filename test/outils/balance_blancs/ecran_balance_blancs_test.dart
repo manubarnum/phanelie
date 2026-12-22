@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/photo_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/preferences_balance_blancs.dart';
@@ -73,6 +74,34 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  }
+
+  for (final mode in ModeBalanceBlancs.values) {
+    testWidgets('360 × 780, mode ${mode.name} : la photo reste en haut', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 780)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await ouvrir(
+        tester,
+        grand: false,
+        prereglage: Prereglage(modeBalanceBlancs: mode),
+      );
+      final photo = find.byType(PhotoBalance);
+      final avant = tester.getRect(photo);
+      expect(avant.top, greaterThanOrEqualTo(0));
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(photo), avant);
+      // Le curseur, en bas de page, se règle sous la photo entière.
+      final curseur = find.widgetWithText(CurseurGradue, 'Température');
+      if (mode != ModeBalanceBlancs.pipette) {
+        expect(tester.getRect(curseur).top, greaterThan(avant.bottom));
+        expect(tester.getRect(curseur).bottom, lessThanOrEqualTo(780));
+      }
+    });
   }
 
   testWidgets('départ : soleil sous le soleil, blancs neutres', (tester) async {

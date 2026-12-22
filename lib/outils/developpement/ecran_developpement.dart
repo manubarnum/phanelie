@@ -210,6 +210,11 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     final nom = outils.firstWhere((o) => o.id == OutilId.developpement).nom;
     final libre = _page == EtapeDeveloppement.values.length;
     final etape = libre ? null : EtapeDeveloppement.values[_page];
+    // Texte très grand : l'histogramme défile avec les réglages, sinon la
+    // photo gardée en haut deviendrait minuscule.
+    final taille = context.styles.legende.fontSize ?? 13;
+    final histogrammeFixe =
+        MediaQuery.textScalerOf(context).scale(taille) <= taille * 1.3;
     return Scaffold(
       appBar: barreOutil(
         context,
@@ -218,7 +223,18 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         onReinitialiser: _reinitialiser,
       ),
       body: DispositionOutil(
-        gauche: [_vueImage(), _vueHistogramme()],
+        // Photo et histogramme restent en haut pendant les réglages ; chaque
+        // page s'ouvre par le haut.
+        fixe: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(child: _vueImage()),
+            if (histogrammeFixe) _vueHistogramme(),
+          ],
+        ),
+        page: _page,
+        gauche: [if (!histogrammeFixe) _vueHistogramme()],
         droite: [
           _entete(etape),
           if (etape != null)
@@ -235,24 +251,34 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     );
   }
 
+  /// Avant / après et crédit ; la photo rétrécit si la hauteur manque.
   Widget _vueImage() {
     final avant = _avant, apres = _apres;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: espace16),
       child: avant == null || apres == null
-          ? const AspectRatio(
-              aspectRatio: 3 / 2,
-              child: Center(child: CircularProgressIndicator()),
+          ? const Center(
+              heightFactor: 1,
+              child: AspectRatio(
+                aspectRatio: 3 / 2,
+                child: Center(child: CircularProgressIndicator()),
+              ),
             )
           : Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AvantApres(
-                  description:
-                      '${photoDeveloppement.description} À gauche la photo '
-                      'd’origine, à droite la photo développée.',
-                  avant: RawImage(image: avant, fit: BoxFit.contain),
-                  apres: RawImage(image: apres, fit: BoxFit.contain),
+                Flexible(
+                  child: Center(
+                    heightFactor: 1,
+                    child: AvantApres(
+                      description:
+                          '${photoDeveloppement.description} À gauche la '
+                          'photo d’origine, à droite la photo développée.',
+                      avant: RawImage(image: avant, fit: BoxFit.contain),
+                      apres: RawImage(image: apres, fit: BoxFit.contain),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: espace4),
                 Text(photoDeveloppement.credit, style: context.styles.legende),
