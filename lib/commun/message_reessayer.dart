@@ -25,6 +25,7 @@ class MessageReessayer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
+            container: true,
             liveRegion: true,
             child: Text(
               message,

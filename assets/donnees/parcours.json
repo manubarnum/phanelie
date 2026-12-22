@@ -25,7 +25,7 @@
       "decouvrir": [
         {
           "fiche": "portrait",
-          "consigne": "Fiches « Sur votre boîtier » : associer chaque icône de mode scène à son sujet"
+          "consigne": "Lisez « Sur votre boîtier » : quelle icône choisir, et quel mode fait la même chose à la main ?"
         }
       ],
       "comprendre": [
@@ -87,7 +87,7 @@
             "mode": "equivalence",
             "verrouille": "iso"
           },
-          "consigne": "Outil 1, mode Équivalence : passer de f/8 à f/4 sans changer l'exposition",
+          "consigne": "En mode Équivalence, passez de f/8 à f/4 sans changer l'exposition.",
           "conditionDeReussite": {
             "type": "expositionEquivalente",
             "seuil": 9
@@ -97,7 +97,7 @@
       "comprendre": [
         "L'ouverture, la vitesse et l'ISO se comptent en IL : 1 IL double ou divise par deux la lumière.",
         "Ouvrir de f/8 à f/4 fait entrer 2 IL de plus ; passer de 1/125 à 1/500 en retire 2 : l'exposition reste la même.",
-        "Le couple choisi change pourtant l'image : fond plus flou d'un côté, mouvement plus figé de l'autre."
+        "Le couple choisi change pourtant l'image : à f/4 et 1/500, le fond est plus flou et le mouvement mieux figé ; à f/8 et 1/125, c'est l'inverse."
       ],
       "quiz": [
         {
@@ -160,7 +160,7 @@
             "ouverture": 15,
             "distanceM": 3
           },
-          "consigne": "Outil 2 : obtenir moins de 10 cm de netteté",
+          "consigne": "Obtenez moins de 10 cm de zone nette.",
           "conditionDeReussite": {
             "type": "profondeurInferieureA",
             "seuil": 0.1
@@ -168,7 +168,7 @@
         },
         {
           "outil": "profondeurChamp",
-          "consigne": "Puis plus de 10 m",
+          "consigne": "Puis plus de 10 m.",
           "conditionDeReussite": {
             "type": "profondeurSuperieureA",
             "seuil": 10
@@ -177,7 +177,7 @@
       ],
       "comprendre": [
         "Plus l'ouverture est grande (petit nombre f), plus la zone nette est courte.",
-        "À 50 mm, f/8 et 3 m, la zone nette fait environ 1,85 m ; à 85 mm, f/2.8 et 2 m, moins de 10 cm.",
+        "En plein format, à 50 mm, f/8 et 3 m, la zone nette fait environ 1,85 m ; à 85 mm, f/2.8 et 2 m, moins de 10 cm.",
         "La distance compte aussi : plus on s'approche du sujet, plus la zone nette se réduit."
       ],
       "consigneTelephone": "Votre téléphone a un tout petit capteur : sa zone nette est très profonde. Pour flouter le fond, il utilise le mode Portrait ou le module téléobjectif",
@@ -231,7 +231,7 @@
             "vitesse": 15,
             "iso": 0
           },
-          "consigne": "Outil 1 (vignette) : figer le sujet",
+          "consigne": "Figez le sujet de la vignette : 1/1000 s ou plus rapide.",
           "conditionDeReussite": {
             "type": "vitesseAuPlus",
             "seuil": 6
@@ -239,7 +239,7 @@
         },
         {
           "outil": "exposition",
-          "consigne": "Puis étirer le sujet",
+          "consigne": "Puis étirez-le : 1/15 s ou plus lent.",
           "conditionDeReussite": {
             "type": "vitesseAuMoins",
             "seuil": 24
@@ -248,8 +248,8 @@
       ],
       "comprendre": [
         "La vitesse est le temps pendant lequel le capteur reçoit la lumière.",
-        "À 40 km/h, un cycliste avance d'environ 1 cm en 1/1 000 s : il paraît figé. En 1/30 s, il avance de 37 cm : il devient flou.",
-        "Pour un filé ou une eau soyeuse, on choisit au contraire une vitesse lente, appareil bien calé."
+        "À 40 km/h, un cycliste avance d'environ 1 cm en 1/1000 s : il paraît figé. En 1/30 s, il avance de 37 cm : il devient flou.",
+        "Pour une eau soyeuse, on choisit au contraire une vitesse lente, appareil sur trépied. Pour un filé, elle est lente aussi, mais on suit le sujet avec l'appareil."
       ],
       "quiz": [
         {
@@ -284,7 +284,7 @@
         }
       ],
       "mission": "Une même scène en mouvement à 1/1000 et à 1/15",
-      "missionTelephone": "En mode Pro (s'il existe), une même scène en mouvement à 1/1 000 puis à 1/15"
+      "missionTelephone": "En mode Pro (s'il existe), une même scène en mouvement à 1/1000 puis à 1/15"
     },
     {
       "id": "isoEtBruit",
@@ -296,7 +296,18 @@
       "decouvrir": [
         {
           "outil": "exposition",
-          "consigne": "Outil 1 : garder 1/250 quand la lumière baisse (ISO qui monte) ; voir le grain"
+          "prereglage": {
+            "ouverture": 9,
+            "vitesse": 21,
+            "iso": 0,
+            "mode": "equivalence",
+            "verrouille": "ouverture"
+          },
+          "consigne": "Il fait sombre : 1/30 s, c'est trop lent. Montez l'ISO jusqu'à retrouver 1/250 s, et regardez le grain.",
+          "conditionDeReussite": {
+            "type": "vitesseAuPlus",
+            "seuil": 12
+          }
         }
       ],
       "comprendre": [
@@ -313,7 +324,7 @@
             "de corriger les couleurs"
           ],
           "bonneReponse": 0,
-          "explication": "Un ISO plus élevé rend le capteur plus sensible : la vitesse peut rester rapide quand la lumière baisse."
+          "explication": "Monter l'ISO amplifie le signal du capteur : la vitesse peut rester rapide quand la lumière baisse."
         },
         {
           "enonce": "Quelle est la contrepartie d'un ISO élevé ?",
@@ -349,7 +360,7 @@
       "decouvrir": [
         {
           "fiche": "portrait",
-          "consigne": "Fiche Portrait : du mode Portrait à A/Av f/2.8"
+          "consigne": "Trouvez ce qui remplace le mode Portrait : mode, ouverture, focale."
         }
       ],
       "comprendre": [
@@ -403,15 +414,15 @@
       "decouvrir": [
         {
           "fiche": "sportAction",
-          "consigne": "Fiche Sport et action : du mode Sport à S/Tv 1/1000"
+          "consigne": "Trouvez ce qui remplace le mode Sport : mode, vitesse, autofocus."
         }
       ],
       "comprendre": [
         "En S/Tv, vous choisissez la vitesse ; l'appareil calcule l'ouverture.",
-        "À 1/1 000 s, un coureur est figé ; à 1/60 s, ses jambes deviennent floues.",
+        "À 1/1000 s, un coureur est figé ; à 1/60 s, ses jambes deviennent floues.",
         "Si la lumière manque, l'ouverture atteint sa limite : montez l'ISO pour garder la vitesse."
       ],
-      "consigneTelephone": "En mode Pro, réglez la vitesse ; sans mode Pro, l'outil Prise de vue montre ce que ferait un reflex",
+      "consigneTelephone": "En mode Pro, réglez la vitesse ; sans mode Pro, photographiez en pleine lumière et en rafale : la vitesse sera plus rapide.",
       "quiz": [
         {
           "enonce": "En S/Tv, je choisis la vitesse. L'appareil règle alors :",
@@ -445,7 +456,7 @@
         }
       ],
       "mission": "Un sujet en mouvement figé, en S/Tv",
-      "missionTelephone": "Un sujet en mouvement figé, en mode Pro à 1/1 000 ou en rafale"
+      "missionTelephone": "Un sujet en mouvement figé, en mode Pro à 1/1000 ou en rafale"
     },
     {
       "id": "composerImage",
@@ -457,7 +468,7 @@
       "decouvrir": [
         {
           "outil": "composition",
-          "consigne": "Outil 7 : recadreur (point d'intérêt sur un point fort) et jeu « Où regarde-t-on ? »"
+          "consigne": "Placez le sujet sur un point fort, puis jouez à « Où regarde-t-on ? »."
         }
       ],
       "comprendre": [
@@ -514,11 +525,11 @@
             "modeBalanceBlancs": "defi",
             "manches": 3
           },
-          "consigne": "Outil 4 : mode Défi (3 manches)"
+          "consigne": "Faites les trois manches du Défi."
         },
         {
           "outil": "heureDoree",
-          "consigne": "Outil 6 : trouver la prochaine heure dorée"
+          "consigne": "Trouvez la prochaine heure dorée chez vous."
         }
       ],
       "comprendre": [
@@ -581,7 +592,7 @@
               "iso": 0
             }
           },
-          "consigne": "Outil 1, mode Libre : ramener la jauge à 0",
+          "consigne": "En mode Libre, ramenez la jauge à 0.",
           "conditionDeReussite": {
             "type": "jaugeAZero",
             "seuil": 1
@@ -589,7 +600,7 @@
         },
         {
           "fiche": "filePoseLongue",
-          "consigne": "Filtre ND et pose longue (fiche Filé et pose longue)"
+          "consigne": "Cherchez le filtre qui donne une pose de 8 s en plein jour."
         }
       ],
       "comprendre": [
@@ -610,7 +621,7 @@
           "explication": "L'indicateur compare votre réglage à la mesure de l'appareil : −1 signifie 1 IL de lumière en moins."
         },
         {
-          "enonce": "Pour ramener l'indicateur à 0 sans toucher à l'ouverture ni à l'ISO, je :",
+          "enonce": "L'indicateur affiche −1. Pour le ramener à 0 sans toucher à l'ouverture ni à l'ISO, je :",
           "choix": [
             "ralentis la vitesse de 1 IL (ex. 1/250 → 1/125)",
             "accélère la vitesse de 1 IL",
@@ -653,7 +664,7 @@
       "decouvrir": [
         {
           "outil": "capteurs",
-          "consigne": "Outil 3 : trouver la focale équivalente de son propre appareil (choisir son capteur et sa focale ; version téléphone : carte « Votre téléphone »)"
+          "consigne": "Choisissez le capteur et la focale de votre appareil : quelle est sa focale équivalente ?"
         }
       ],
       "comprendre": [
@@ -674,7 +685,7 @@
           "explication": "50 × 1,5 = 75 : le petit capteur ne garde que le centre de l'image."
         },
         {
-          "enonce": "À cadrage égal, un petit capteur (téléphone) donne :",
+          "enonce": "À cadrage et ouverture égaux, un petit capteur (téléphone) donne :",
           "choix": [
             "plus de profondeur de champ",
             "moins de profondeur de champ",
@@ -710,18 +721,18 @@
           "prereglage": {
             "etapeRaw": "rawContreJpeg"
           },
-          "consigne": "Outil 5 (étape RAW contre JPEG)"
+          "consigne": "Choisissez « Trop claire » et comparez le ciel en RAW et en JPEG."
         },
         {
           "outil": "developpement",
           "prereglage": {
             "etapeDeveloppement": "exposition"
           },
-          "consigne": "Puis outil 9 : rattraper un ciel"
+          "consigne": "Baissez l'exposition jusqu'à retrouver les nuages."
         },
         {
           "outil": "retouche",
-          "consigne": "Outil 10 : une retouche"
+          "consigne": "Effacez les trois poussières du ciel."
         }
       ],
       "comprendre": [
@@ -755,8 +766,8 @@
           "enonce": "Laquelle de ces retouches est en général acceptée dans un concours photo ?",
           "choix": [
             "Effacer une poussière du capteur",
-            "Ajouter une lune dans le ciel",
-            "Assembler deux photos"
+            "Ajouter une lune trouvée sur Internet",
+            "Remplacer le ciel avec une IA"
           ],
           "bonneReponse": 0,
           "explication": "Corriger un défaut n'est pas modifier la scène ; vérifier toujours le règlement."

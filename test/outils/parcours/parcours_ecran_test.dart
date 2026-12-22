@@ -12,11 +12,13 @@ import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
 import 'package:phanelie/outils/developpement/photos_developpement.dart';
+import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/parcours/carte_reprendre_parcours.dart';
 import 'package:phanelie/outils/parcours/depot_progression.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_bilan_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_decouverte.dart';
+import 'package:phanelie/outils/parcours/ecran_etape_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_parcours.dart';
 import 'package:phanelie/outils/parcours/textes_parcours.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
@@ -117,6 +119,24 @@ void main() {
       depot.reinitialiser(); // « redémarrage »
       await depot.charger();
       expect(depot.progression.value, p);
+    });
+
+    test('modifiée avant d’être lue : rien d’enregistré n’est perdu', () async {
+      final p = const ProgressionParcours(profil: ProfilAppareil.telephone)
+          .avecQuiz(EtapeParcoursId.isoEtBruit);
+      await depot.enregistrer(p);
+      depot.reinitialiser(); // « redémarrage », sans charger()
+      await depot.modifier((x) => x.avecMission(EtapeParcoursId.modeManuel));
+      expect(
+        depot.progression.value,
+        p.avecMission(EtapeParcoursId.modeManuel),
+      );
+      depot.reinitialiser();
+      await depot.charger();
+      expect(
+        depot.progression.value,
+        p.avecMission(EtapeParcoursId.modeManuel),
+      );
     });
 
     test('JSON illisible : progression vide, sans exception', () async {
@@ -273,6 +293,31 @@ void main() {
   });
 
   group('Écran d’étape', () {
+    testWidgets('étape 12, tout fait : « Voir le bilan » ; pas encore : '
+        'aucun bouton', (tester) async {
+      // Étapes lues une seconde fois : comparées par identifiant.
+      final copie = etapesDepuisJson(
+        File('assets/donnees/parcours.json').readAsStringSync(),
+      );
+      final ecran = EcranEtapeParcours(
+        donnees: donnees,
+        etape: copie.last,
+        alea: Random(1),
+      );
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      await ouvrir(tester, ecran);
+      expect(find.text('Étape suivante'), findsNothing);
+      expect(find.text('Voir le bilan'), findsNothing);
+
+      await depot.enregistrer(toutFait(ProfilAppareil.reflexOuHybride));
+      await tester.pumpAndSettle();
+      await toucher(tester, find.text('Voir le bilan'));
+      expect(find.byType(EcranBilanParcours), findsOneWidget);
+      expect(find.text('Étapes faites$ins: 12 sur 12'), findsOneWidget);
+    });
+
     testWidgets('étape 1 de bout en bout avec « J’ai fait »', (tester) async {
       await depot.enregistrer(
         const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
@@ -304,6 +349,27 @@ void main() {
         ProgressionParcours.depuisJson(j as Map<String, dynamic>),
         depot.progression.value,
       );
+    });
+
+    testWidgets('dernière bonne réponse : le quiz et son explication restent '
+        'affichés', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      await ouvrir(tester, EcranParcours(donnees: donnees));
+      await tester.tap(find.text('Commencer'));
+      await tester.pumpAndSettle();
+      final e = etape(EtapeParcoursId.appareilEtModes);
+      expect(e.quiz, hasLength(2));
+      await repondreJuste(tester, e, ProfilAppareil.reflexOuHybride);
+      expect(depot.progression.value.quizReussis, {e.id});
+      expect(find.text(reponseJuste), findsNWidgets(2));
+      for (final q in e.quiz) {
+        expect(
+          find.text(q.explicationPour(ProfilAppareil.reflexOuHybride)),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('quiz : mauvaise réponse, explication, puis réessai', (
@@ -416,7 +482,85 @@ void main() {
     expect(find.text('MANCHE 1 SUR 3'), findsOneWidget);
   });
 
+  testWidgets('barre de gestes de 24 dp : aucun vide entre l’outil et le '
+      'bandeau', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 24);
+    addTearDown(tester.view.resetPadding);
+    await depot.enregistrer(
+      const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+    );
+    final e = etape(EtapeParcoursId.vitesseEtMouvement);
+    await ouvrir(
+      tester,
+      EcranDecouverte(etape: e, index: 0),
+      taille: const Size(360, 780),
+    );
+    // L'outil ne garde aucune marge basse : elle est sous le bandeau.
+    final outil = tester.element(find.byType(EcranExposition));
+    expect(MediaQuery.paddingOf(outil).bottom, 0);
+    final bandeau = tester.getRect(find.byType(BandeauConsigne));
+    expect(bandeau.bottom, 780);
+    expect(tester.getRect(find.byType(EcranExposition)).bottom, bandeau.top);
+  });
+
+  testWidgets('état de la consigne : région vivante, détection expliquée', (
+    tester,
+  ) async {
+    final semantique = tester.ensureSemantics();
+    await depot.enregistrer(
+      const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+    );
+    final e = etape(EtapeParcoursId.vitesseEtMouvement);
+    await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+    final etat = find.text(
+      '$libelleAFaire. L’outil cochera cette consigne tout seul.',
+    );
+    expect(etat, findsNWidgets(2));
+    expect(tester.getSemantics(etat.first), isSemantics(isLiveRegion: true));
+    semantique.dispose();
+  });
+
   group('Détection dans les outils', () {
+    testWidgets('étape 10 : « Définir comme référence » ne coche rien ; '
+        'ralentir de 2 IL ramène la jauge à 0', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      final e = etape(EtapeParcoursId.modeManuel);
+      await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+      await toucher(tester, find.text('Définir comme référence'));
+      expect(depot.progression.value.decouvertesReussies[e.id], isNull);
+      expect(find.text(libelleReussi), findsNothing);
+
+      await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+      for (var i = 0; i < 2; i++) {
+        await toucher(tester, find.byTooltip('Plus de lumière$ins: Vitesse'));
+      }
+      expect(depot.progression.value.decouvertesReussies[e.id], {0});
+    });
+
+    testWidgets('étape 5 : l’ISO qui monte ramène 1/250 s, cochée à ISO 800', (
+      tester,
+    ) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      final e = etape(EtapeParcoursId.isoEtBruit);
+      await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+      final plusIso = find.byTooltip('Plus de lumière$ins: ISO');
+      // Un cran d'ISO = 1 IL. Deux crans (ISO 400) : 1/125 s, pas encore.
+      for (var i = 0; i < 2; i++) {
+        await toucher(tester, plusIso);
+      }
+      expect(depot.progression.value.decouvertesReussies[e.id], isNull);
+      expect(find.text(libelleReussi), findsNothing);
+      // Trois crans (ISO 800) : 1/250 s.
+      await toucher(tester, plusIso);
+      expect(find.text('ISO${ins}800'), findsWidgets);
+      expect(depot.progression.value.decouvertesReussies[e.id], {0});
+      expect(find.text(libelleReussi), findsOneWidget);
+    });
+
     testWidgets('étape 4 : figer à 1/1 000 se coche seul et le reste', (
       tester,
     ) async {
@@ -498,6 +642,19 @@ void main() {
       await tester.tap(find.byType(CarteReprendreParcours));
       await tester.pumpAndSettle();
       expect(find.byType(EcranParcours), findsOneWidget);
+    });
+
+    testWidgets('annoncée comme un bouton', (tester) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(
+        tester,
+        Scaffold(body: CarteReprendreParcours(donnees: donnees)),
+      );
+      expect(
+        tester.getSemantics(find.byType(CarteReprendreParcours)),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      semantique.dispose();
     });
   });
 

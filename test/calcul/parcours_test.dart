@@ -579,6 +579,8 @@ void main() {
         for (final t in textes) {
           expect(t, isNot(contains("'")), reason: t);
           expect(t, isNot(contains('f/8 ')), reason: t);
+          // Vitesses comme sur les boîtiers : « 1/1000 », pas « 1/1 000 ».
+          expect(t, isNot(matches(RegExp(r'1/\d+\s\d{3}'))), reason: t);
         }
       }
     });
@@ -602,6 +604,68 @@ void main() {
           OutilId.developpement,
         )?.etapeDeveloppement,
         EtapeDeveloppement.exposition,
+      );
+    });
+
+    test('consignes : aucun numéro d’outil, détection aux étapes 2, 3, 4, 5 '
+        'et 10 seulement', () {
+      final numero = RegExp(r'outil\s*\d', caseSensitive: false);
+      var consignes = 0;
+      for (final e in etapes) {
+        for (final d in e.decouvrir) {
+          consignes++;
+          expect(d.consigne, isNot(matches(numero)), reason: d.consigne);
+        }
+      }
+      expect(consignes, 18);
+      final detectees = {
+        for (final e in etapes)
+          if (e.decouvrir.any((d) => d.conditionDeReussite != null)) e.id,
+      };
+      expect(detectees, {
+        EtapeParcoursId.triangleExposition,
+        EtapeParcoursId.ouvertureEtFlou,
+        EtapeParcoursId.vitesseEtMouvement,
+        EtapeParcoursId.isoEtBruit,
+        EtapeParcoursId.modeManuel,
+      });
+    });
+
+    test('phrases justes : filé, couple d’exposition, ISO, plein format, '
+        'quiz précisé', () {
+      EtapeParcours e(EtapeParcoursId id) =>
+          etapes.firstWhere((x) => x.id == id);
+      expect(
+        e(EtapeParcoursId.vitesseEtMouvement).comprendre.join(' '),
+        contains('on suit le sujet'),
+      );
+      expect(
+        e(EtapeParcoursId.triangleExposition).comprendre.join(' '),
+        contains('le fond est plus flou et le mouvement mieux figé'),
+      );
+      expect(
+        e(EtapeParcoursId.ouvertureEtFlou).comprendre.join(' '),
+        contains('En plein format'),
+      );
+      expect(
+        e(EtapeParcoursId.isoEtBruit).quiz.first.explication,
+        contains('amplifie le signal'),
+      );
+      expect(
+        e(EtapeParcoursId.prioriteVitesse).consigneTelephone,
+        contains('en rafale'),
+      );
+      expect(
+        e(EtapeParcoursId.modeManuel).quiz[1].enonce,
+        startsWith('L’indicateur affiche −1.'),
+      );
+      expect(
+        e(EtapeParcoursId.capteursEtFocales).quiz[1].enonce,
+        contains('À cadrage et ouverture égaux'),
+      );
+      expect(
+        e(EtapeParcoursId.rawImageFinale).quiz[2].choix,
+        isNot(contains('Assembler deux photos')),
       );
     });
 

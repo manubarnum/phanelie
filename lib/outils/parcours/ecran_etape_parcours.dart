@@ -11,6 +11,7 @@ import '../../theme/theme.dart';
 import 'choix_profil.dart';
 import 'depot_progression.dart';
 import 'donnees_parcours.dart';
+import 'ecran_bilan_parcours.dart';
 import 'ecran_decouverte.dart';
 import 'textes_parcours.dart';
 import 'vue_quiz.dart';
@@ -57,7 +58,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
 
   void _suivante() {
     final etapes = widget.donnees.etapes;
-    final i = etapes.indexOf(_etape);
+    final i = etapes.indexWhere((e) => e.id == _etape.id);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => EcranEtapeParcours(
@@ -70,13 +71,23 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
     );
   }
 
+  void _bilan() => Navigator.of(context).pushReplacement(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          EcranBilanParcours(donnees: widget.donnees, depot: widget.depot),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ProgressionParcours>(
       valueListenable: _depot.progression,
       builder: (context, p, _) {
         final profil = p.profil ?? ProfilAppareil.reflexOuHybride;
-        final derniere = _etape == widget.donnees.etapes.last;
+        final etapes = widget.donnees.etapes;
+        final derniere = _etape.id == etapes.last.id;
+        // Tout est fait : « Voir le bilan » à la place de « Étape suivante ».
+        final toutFait = p.nombreFaites(etapes) == etapes.length;
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: hauteurBarre(context),
@@ -107,7 +118,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
             droite: [
               _blocVerifier(p, profil),
               _blocPratiquer(p, profil),
-              if (!derniere)
+              if (!derniere || toutFait)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     espace16,
@@ -121,9 +132,11 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(zoneTactileMin, zoneTactileMin),
                       ),
-                      onPressed: _suivante,
+                      onPressed: toutFait ? _bilan : _suivante,
                       icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Étape suivante'),
+                      label: Text(
+                        toutFait ? 'Voir le bilan' : 'Étape suivante',
+                      ),
                     ),
                   ),
                 ),
@@ -282,7 +295,11 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
             questions: _etape.quiz,
             profil: profil,
             alea: widget.alea,
-            onReussi: () => _depot.modifier((p) => p.avecQuiz(_etape.id)),
+            onReussi: () {
+              // Le quiz reste affiché : « Juste » et la dernière explication.
+              setState(() => _revoirQuiz = true);
+              _depot.modifier((p) => p.avecQuiz(_etape.id));
+            },
           ),
       ],
     );

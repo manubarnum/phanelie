@@ -13,8 +13,9 @@ const String parcoursIllisible = 'Le parcours n’a pas pu être lu.';
 
 const String introParcours =
     'Douze étapes pour apprendre à se servir de son appareil, de la lumière '
-    'au mode manuel. Chaque étape prend 10 à 15${_ins}minutes$_ins: '
-    'découvrir un outil, comprendre, vérifier par un petit quiz, puis '
+    'au mode manuel et au développement. Chaque étape prend 10 à '
+    '15${_ins}minutes$_ins: découvrir un outil, comprendre, vérifier par un '
+    'petit quiz, puis '
     'pratiquer sur le terrain. L’ordre est conseillé, jamais imposé.';
 
 String nomNiveau(NiveauParcours n) => switch (n) {
@@ -66,7 +67,7 @@ const String titrePratiquer = 'Pratiquer';
 String ouvrirCible(String nom, {required bool fiche}) =>
     fiche ? 'Ouvrir la fiche $nom' : 'Ouvrir l’outil $nom';
 
-const String detectionAuto = 'Réussite détectée dans l’outil.';
+const String detectionAuto = 'L’outil cochera cette consigne tout seul.';
 const String libelleReussi = 'Réussi';
 const String libelleAFaire = 'À faire';
 const String jaiFait = 'J’ai fait';
