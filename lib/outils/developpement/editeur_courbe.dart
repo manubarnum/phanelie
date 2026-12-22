@@ -45,14 +45,10 @@ class EditeurCourbe extends StatefulWidget {
     super.key,
     required this.points,
     required this.onChanged,
-    this.onFin,
   });
 
   final List<Point<double>> points;
   final ValueChanged<List<Point<double>>> onChanged;
-
-  /// Fin d'un geste (calcul complet).
-  final VoidCallback? onFin;
 
   @override
   State<EditeurCourbe> createState() => _EditeurCourbeState();
@@ -135,7 +131,6 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
     // Un doigt qui a glissé (la page a défilé) n'ajoute rien.
     final touche = (ecran - _departEcran!).distance < kTouchSlop;
     if (_saisi == null && !_bouge && touche) _ajouter(_versCourbe(p, taille));
-    if (_bouge) widget.onFin?.call();
     _saisi = null;
     _bouge = false;
   }
@@ -155,21 +150,16 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
       return;
     }
     widget.onChanged([...pts.take(i), c, ...pts.skip(i)]);
-    widget.onFin?.call();
   }
 
   void _retirer(Offset p, Size taille) {
     final i = _proche(p, taille);
     if (i == null) return;
     widget.onChanged([...widget.points]..removeAt(i));
-    widget.onFin?.call();
     _saisi = null;
   }
 
-  void _remplacer(List<Point<double>> pts) {
-    widget.onChanged(pts);
-    widget.onFin?.call();
-  }
+  void _remplacer(List<Point<double>> pts) => widget.onChanged(pts);
 
   @override
   Widget build(BuildContext context) {

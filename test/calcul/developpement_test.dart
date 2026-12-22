@@ -403,38 +403,6 @@ void main() {
         EtapeDeveloppement.couleurs,
       ]);
     });
-    test('T25 — matrice de l\'aperçu direct', () {
-      const identite = <double>[
-        1, 0, 0, 0, 0, //
-        0, 1, 0, 0, 0, //
-        0, 0, 1, 0, 0, //
-        0, 0, 0, 1, 0, //
-      ];
-      void attendu(List<double> m, List<double> ref) {
-        expect(m.length, 20);
-        for (var i = 0; i < 20; i++) {
-          expect(m[i], closeTo(ref[i], 1e-6), reason: 'indice $i');
-        }
-      }
-
-      attendu(matriceApercuDirect(r0), identite);
-      attendu(matriceApercuDirect(r0.copieAvec(expositionTiers: 3)), const [
-        2, 0, 0, 0, 0, //
-        0, 2, 0, 0, 0, //
-        0, 0, 2, 0, 0, //
-        0, 0, 0, 1, 0, //
-      ]);
-      attendu(matriceApercuDirect(r0.copieAvec(saturation: 0)), const [
-        0.2126, 0.7152, 0.0722, 0, 0, //
-        0.2126, 0.7152, 0.0722, 0, 0, //
-        0.2126, 0.7152, 0.0722, 0, 0, //
-        0, 0, 0, 1, 0, //
-      ]);
-      expect(
-        () => matriceApercuDirect(r0.copieAvec(expositionTiers: 7)),
-        throwsArgumentError,
-      );
-    });
   });
 
   group('Sens du redressement, netteté et tonalités', () {

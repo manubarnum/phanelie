@@ -732,35 +732,8 @@ Float32List _accentuer(Float32List src, int l, int h, double q) {
 }
 
 // ---------------------------------------------------------------------------
-// Aperçu direct et histogramme
+// Histogramme
 // ---------------------------------------------------------------------------
-
-/// Matrice de couleur 4×5 (20 valeurs, ligne par ligne : R, V, B, A) des
-/// réglages linéaires : balance des blancs × gain d'exposition × saturation.
-/// Sert à l'aperçu immédiat pendant un glissement (approximation : la matrice
-/// est appliquée à des valeurs déjà codées sRGB).
-List<double> matriceApercuDirect(
-  ReglagesDeveloppement r, {
-  double sceneK = 5500,
-}) {
-  final (r: mr, g: mv, b: mb) = _multiplicateurs(sceneK, r);
-  final g = gainExposition(r.expositionTiers);
-  final m = [mr * g, mv * g, mb * g];
-  const y = [_yr, _yv, _yb];
-  final s = r.saturation;
-  return [
-    for (var i = 0; i < 3; i++) ...[
-      for (var j = 0; j < 3; j++) (y[j] * (1 - s) + (i == j ? s : 0)) * m[j],
-      0.0,
-      0.0,
-    ],
-    0.0,
-    0.0,
-    0.0,
-    1.0,
-    0.0,
-  ];
-}
 
 /// Histogramme de [image] : classe = round(valeur codée sRGB bornée × 255),
 /// pour la luminance (Rec. 709, calculée en linéaire) et chaque canal.
