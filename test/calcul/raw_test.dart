@@ -58,6 +58,44 @@ void main() {
       expect(retour, equals(rgba));
     });
 
+    test('table sRGB : un niveau d’écart au plus, sans puissance', () {
+      var ecarts = 0;
+      for (var i = 0; i <= 100000; i++) {
+        final l = i / 100000;
+        final exact = (lineaireVersSrgb(l) * 255).round();
+        final d = (octetSrgb(l) - exact).abs();
+        expect(d, lessThanOrEqualTo(1), reason: 'l = $l');
+        if (d > 0) ecarts++;
+      }
+      // Moins de 1 % des valeurs à un niveau d'écart.
+      expect(ecarts, lessThan(1000));
+      expect(octetSrgb(0), 0);
+      expect(octetSrgb(1), 255);
+      expect(octetSrgb(-0.2), 0);
+      expect(octetSrgb(1.7), 255);
+      // Même image que versRgba8(appliquerGamma(…)), à un niveau près.
+      final image = ImageLineaire(
+        largeur: 3,
+        hauteur: 1,
+        donnees: Float32List.fromList([
+          0,
+          0.002,
+          0.01,
+          0.18,
+          0.5,
+          0.9,
+          1.4,
+          1,
+          -1,
+        ]),
+      );
+      final attendu = versRgba8(appliquerGamma(image));
+      final obtenu = versRgba8Srgb(image);
+      for (var i = 0; i < attendu.length; i++) {
+        expect((obtenu[i] - attendu[i]).abs(), lessThanOrEqualTo(1));
+      }
+    });
+
     test('T5 — dosage de gamma', () {
       final image = gris(0.18);
       expect(appliquerGamma(image, dosage: 0).donnees[0], closeTo(0.18, 1e-5));

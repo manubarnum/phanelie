@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../../calcul/developpement.dart';
-import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
 import '../../commun/photo_illustration.dart';
 import 'images_substitution.dart';
@@ -19,7 +18,8 @@ class DemandeDeveloppement {
 
   final ReglagesDeveloppement reglages;
 
-  /// Vrai : la photo est d'abord réduite à un JPEG 8 bits écrêté.
+  /// Vrai : la photo est d'abord réduite à un JPEG 8 bits écrêté (courbe
+  /// sRGB, puis 8 bits, comme un vrai JPEG sans compression).
   final bool jpeg;
 
   /// Vrai : calcul en grande taille ; sinon aperçu.
@@ -54,10 +54,12 @@ ResultatDeveloppement calculerDeveloppement(DemandeDeveloppement d) {
           hauteur: hauteurGrande,
         )
       : imageSubstitutionDeveloppement();
-  if (d.jpeg) image = quantifier(image, 8);
+  // Les 8 bits se comptent après la courbe sRGB, comme dans un JPEG : les
+  // ombres gardent leurs 64 premiers niveaux.
+  if (d.jpeg) image = lineariser(quantifier(appliquerGamma(image), 8));
   final sortie = developper(image, d.reglages);
   return ResultatDeveloppement(
-    rgba: versRgba8(appliquerGamma(sortie)),
+    rgba: versRgba8Srgb(sortie),
     largeur: sortie.largeur,
     hauteur: sortie.hauteur,
     histogramme: histogramme(sortie),

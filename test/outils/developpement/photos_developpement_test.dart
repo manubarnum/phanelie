@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/developpement.dart';
+import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/photo_illustration.dart';
 import 'package:phanelie/outils/developpement/images_substitution.dart';
@@ -56,6 +57,54 @@ void main() {
         im.donnees.reduce((a, b) => a < b ? a : b),
         greaterThanOrEqualTo(0),
       );
+    });
+  });
+
+  group('défauts simulés (décision 14)', () {
+    // Photo claire traversée par un fil sombre horizontal, au quart haut.
+    PixelsPhoto photoAvecFil() {
+      final l = largeurApercu, h = hauteurApercu;
+      final rgba = Uint8List(l * h * 4);
+      for (var y = 0; y < h; y++) {
+        final v = (y - h / 4).abs() <= 1.5 ? 0 : 200;
+        for (var x = 0; x < l; x++) {
+          final p = (y * l + x) * 4;
+          rgba[p] = rgba[p + 1] = rgba[p + 2] = v;
+          rgba[p + 3] = 255;
+        }
+      }
+      return PixelsPhoto(rgba, l, h);
+    }
+
+    /// Hauteur moyenne du fil (pixels sombres) dans la colonne [x].
+    double hauteurFil(ImageLineaire im, int x) {
+      var somme = 0.0, n = 0;
+      for (var y = 0; y < im.hauteur ~/ 2; y++) {
+        if (im.donnees[(y * im.largeur + x) * 3 + 1] < 0.3) {
+          somme += y;
+          n++;
+        }
+      }
+      expect(n, greaterThan(0), reason: 'fil trouvé en x = $x');
+      return somme / n;
+    }
+
+    test('fil penché, puis droit avec les réglages opposés', () {
+      final brut = imagePhotoDeveloppement(photoAvecFil());
+      final l = brut.largeur;
+      final gauche = hauteurFil(brut, l ~/ 5),
+          droite = hauteurFil(brut, l * 4 ~/ 5);
+      // Penché de 2,5° : une douzaine de pixels d'un côté à l'autre.
+      expect((gauche - droite).abs(), greaterThan(8));
+      final corrige = developper(
+        brut,
+        const ReglagesDeveloppement(angleDeg: 2.5, distorsion: 0.1),
+      );
+      final g = hauteurFil(corrige, l ~/ 5);
+      final m = hauteurFil(corrige, l ~/ 2);
+      final d = hauteurFil(corrige, l * 4 ~/ 5);
+      expect((g - d).abs(), lessThan(1.5), reason: 'horizontal');
+      expect((m - (g + d) / 2).abs(), lessThan(1.5), reason: 'droit');
     });
   });
 

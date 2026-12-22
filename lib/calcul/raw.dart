@@ -3,8 +3,8 @@
 // Conventions :
 // - Les images sont en RVB flottant ; 0 = noir, 1 = blanc du JPEG.
 // - Sauf mention contraire, les valeurs sont LINÉAIRES et peuvent dépasser 1
-//   (marge du RAW jusqu'à 2). Seuls `quantifier`, `simulerJpeg` et
-//   `versRgba8` bornent les valeurs.
+//   (marge du RAW jusqu'à 2). Seuls `quantifier`, `simulerJpeg`, `versRgba8`
+//   et `octetSrgb` bornent les valeurs.
 // - L'exposition se compte en tiers d'IL entiers : +3 tiers = +1 IL = ×2
 //   (signe + : plus de lumière).
 
@@ -46,6 +46,35 @@ double lineaireVersSrgb(double l) {
   final v = l.clamp(0.0, 1.0).toDouble();
   if (v <= 0.0031308) return 12.92 * v;
   return 1.055 * math.pow(v, 1 / 2.4) - 0.055;
+}
+
+/// Pas de la table de [octetSrgb] : valeurs linéaires de 0 à 1 par 1/16 384.
+const int _pasTableSrgb = 16384;
+
+final Uint8List _tableSrgb = Uint8List.fromList([
+  for (var i = 0; i <= _pasTableSrgb; i++)
+    (lineaireVersSrgb(i / _pasTableSrgb) * 255).round(),
+]);
+
+/// Octet codé sRGB (0 – 255) d'une valeur linéaire [l], bornée à [0, 1], lu
+/// dans une table : un niveau d'écart au plus avec
+/// `round(lineaireVersSrgb(l) × 255)`, sans puissance par valeur.
+int octetSrgb(double l) =>
+    _tableSrgb[(l.clamp(0.0, 1.0) * _pasTableSrgb).round()];
+
+/// Octets RVBA codés sRGB d'une image linéaire (alpha 255), par la table de
+/// [octetSrgb] : comme `versRgba8(appliquerGamma(image))`, en plus rapide.
+Uint8List versRgba8Srgb(ImageLineaire image) {
+  final n = image.largeur * image.hauteur;
+  final d = image.donnees;
+  final rgba = Uint8List(n * 4);
+  for (var p = 0; p < n; p++) {
+    rgba[p * 4] = octetSrgb(d[p * 3]);
+    rgba[p * 4 + 1] = octetSrgb(d[p * 3 + 1]);
+    rgba[p * 4 + 2] = octetSrgb(d[p * 3 + 2]);
+    rgba[p * 4 + 3] = 255;
+  }
+  return rgba;
 }
 
 /// Octets RVBA codés sRGB (alpha ignoré) → image linéaire. Une table de

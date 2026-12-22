@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/composition.dart' show FormatCadre;
 import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
@@ -144,6 +147,18 @@ void main() {
       expect(jpeg.reduce(max), greaterThan(raw.reduce(max)));
     });
 
+    test('JPEG 8 bits : les ombres gardent leurs niveaux (§ 3)', () {
+      int classesSombres(bool jpeg) => calculerDeveloppement(
+        DemandeDeveloppement(
+          reglages: ReglagesDeveloppement.neutres,
+          jpeg: jpeg,
+        ),
+      ).histogramme.vert.take(64).where((n) => n > 0).length;
+      // Quantifié en linéaire, il n'en restait que 13 sur 64.
+      expect(classesSombres(true), greaterThanOrEqualTo(60));
+      expect(classesSombres(false), greaterThanOrEqualTo(60));
+    });
+
     test('RVBA aux dimensions du résultat (recadrage compris)', () {
       final r = calculerDeveloppement(
         DemandeDeveloppement(
@@ -167,6 +182,54 @@ void main() {
       expect(libellePourcent(0.8), '80$ins%');
       expect(reperePage(0), 'Étape 1 sur 8');
       expect(reperePage(8), titreLibre);
+    });
+
+    test('explications des étapes (§ 3, décision 15)', () {
+      String e(EtapeDeveloppement x) => explicationEtape(x);
+      final recadrage = e(EtapeDeveloppement.recadrage);
+      expect(recadrage, isNot(contains('perdu')));
+      expect(
+        recadrage,
+        contains(
+          'Ce qui sort du cadre disparaît de l’image finale, avec ses '
+          'pixels$ins: recadrez avec mesure. Le fichier RAW, lui, reste '
+          'entier$ins: on peut toujours revenir en arrière.',
+        ),
+      );
+      final objectif = e(EtapeDeveloppement.correctionsObjectif);
+      expect(
+        objectif,
+        contains(
+          'Le logiciel sait souvent le faire tout seul$ins: il reconnaît '
+          'l’objectif et applique son profil.',
+        ),
+      );
+      expect(
+        objectif,
+        contains('Il efface aussi les franges colorées au bord des branches.'),
+      );
+      expect(
+        e(EtapeDeveloppement.exposition),
+        contains(
+          'retrouve ses nuages, tant que le capteur n’était pas saturé lui '
+          'aussi',
+        ),
+      );
+      final hl = e(EtapeDeveloppement.hautesLumieresOmbres);
+      expect(hl, contains('en touchant peu au reste'));
+      expect(hl, isNot(contains('sans toucher')));
+      expect(
+        e(EtapeDeveloppement.tonalites),
+        'Les points noir et blanc fixent le plus sombre et le plus clair de '
+        'l’image. Le contraste écarte les tons clairs des tons sombres. La '
+        'courbe le dose plus finement.',
+      );
+      expect(
+        e(EtapeDeveloppement.couleurs),
+        endsWith(
+          'Essayez$ins: baissez la luminance des bleus, le ciel se renforce.',
+        ),
+      );
     });
   });
 
@@ -280,6 +343,73 @@ void main() {
       expect(recu, courbeEnS);
       await tester.tap(find.text('Droite'));
       expect(recu, courbeIdentite);
+    });
+
+    testWidgets('glisser hors d’un point fait défiler la page (E2)', (
+      tester,
+    ) async {
+      var points = courbeIdentite;
+      await tester.pumpWidget(
+        enveloppe(
+          Column(
+            children: [
+              const SizedBox(height: 150),
+              EditeurCourbe(
+                points: const [Point(0, 0), Point(0.3, 0.5), Point(1, 1)],
+                onChanged: (p) => points = p,
+              ),
+              const SizedBox(height: 1500),
+            ],
+          ),
+        ),
+      );
+      final r = tester.getRect(
+        find.descendant(
+          of: find.byType(EditeurCourbe),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      final page = tester.state<ScrollableState>(find.byType(Scrollable));
+      // Glissement vertical de 150 dp, loin du point.
+      await tester.dragFrom(
+        r.topLeft + Offset(r.width * 0.8, r.height * 0.7),
+        const Offset(0, -150),
+      );
+      await tester.pumpAndSettle();
+      expect(page.position.pixels, greaterThan(100));
+      expect(points, courbeIdentite, reason: 'aucun point ajouté');
+      // Parti du point, le glissement le déplace et la page ne bouge pas.
+      final avant = page.position.pixels;
+      final r2 = tester.getRect(
+        find.descendant(
+          of: find.byType(EditeurCourbe),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      await tester.dragFrom(
+        r2.topLeft + Offset(r2.width * 0.3, r2.height * 0.5),
+        const Offset(0, -40),
+      );
+      await tester.pumpAndSettle();
+      expect(page.position.pixels, avant);
+      expect(points, hasLength(3));
+      expect(points[1].y, greaterThan(0.6));
+    });
+
+    testWidgets('gestes expliqués, points comptés pour TalkBack (E2, § 7)', (
+      tester,
+    ) async {
+      await monter(tester, courbeIdentite);
+      expect(find.text(aideCourbe), findsOneWidget);
+      expect(
+        aideCourbe,
+        'Toucher ajoute un point, glisser le déplace, un appui long le '
+        'retire.',
+      );
+      expect(find.bySemanticsLabel(descriptionCourbe(0)), findsOneWidget);
+      expect(descriptionCourbe(0), contains('aucun point ajouté'));
+      expect(descriptionCourbe(1), contains('1 point ajouté.'));
+      expect(descriptionCourbe(2), contains('2 points ajoutés.'));
     });
 
     testWidgets('un point glissé reste entre ses voisins', (tester) async {
@@ -505,6 +635,122 @@ void main() {
       );
     });
 
+    test('taille du cadre : 13 cadres différents pour 13 crans (E7)', () {
+      for (final f in FormatCadre.values) {
+        final cadres = {
+          for (var i = 0; i <= 12; i++) cadreRecadrage(f, 0.4 + i * 0.05),
+        };
+        expect(cadres, hasLength(13), reason: '$f');
+        for (final c in cadres) {
+          expect(c.left, greaterThanOrEqualTo(0));
+          expect(c.top, greaterThanOrEqualTo(0));
+          expect(c.left + c.width, lessThanOrEqualTo(1 + 1e-9));
+          expect(c.top + c.height, lessThanOrEqualTo(1 + 1e-9));
+          expect(
+            c.width * largeurApercu / (c.height * hauteurApercu),
+            closeTo(f.rapport, 0.02),
+            reason: '$f',
+          );
+        }
+      }
+      // À 100 %, le plus grand cadre : toute la hauteur en 1:1.
+      final carre = cadreRecadrage(FormatCadre.carre, 1);
+      expect(carre.height, closeTo(1, 1e-9));
+      expect(carre.width * largeurApercu, closeTo(hauteurApercu, 1e-6));
+      // 1:1 à 70 % et à 85 % : deux cadres différents (même cadre avant).
+      expect(
+        cadreRecadrage(FormatCadre.carre, 0.7),
+        isNot(cadreRecadrage(FormatCadre.carre, 0.85)),
+      );
+    });
+
+    testWidgets('recadré en 1:1 à 60 %, étape 2 : « Avant » au même cadre '
+        '(E4)', (tester) async {
+      await ouvrir(tester);
+      await attendreQue(
+        tester,
+        () => photoPrincipale.evaluate().isNotEmpty,
+        'photo affichée',
+      );
+      await toucher(tester, find.text('1:1'));
+      final taille = find.byWidgetPredicate(
+        (w) => w is Slider && w.min == 0.4 && w.max == 1,
+      );
+      tester.widget<Slider>(taille).onChanged!(0.6);
+      await attendreQue(
+        tester,
+        () =>
+            demandes.last.reglages.cadre != null &&
+            (demandes.last.reglages.cadre!.height - 0.6).abs() < 0.01,
+        'cadre 1:1 à 60 % demandé',
+      );
+      // AvantApres empile « Après », puis « Avant » découpée par-dessus.
+      List<ui.Image> images() => [
+        for (final e
+            in find
+                .descendant(
+                  of: photoPrincipale,
+                  matching: find.byType(RawImage),
+                )
+                .evaluate())
+          (e.widget as RawImage).image!,
+      ];
+      ui.Image apres() => images().first;
+      ui.Image avant() => images().last;
+      // Au recadrage, « Avant » reste la photo entière.
+      await attendreQue(tester, () => apres().width == 204, 'après recadré');
+      expect(avant().width, largeurApercu);
+      await toucher(tester, find.text('Suivant'));
+      await attendreQue(
+        tester,
+        () => avant().width == apres().width,
+        '« Avant » au même cadre que « Après »',
+      );
+      expect(avant().width, 204);
+      expect(avant().height, apres().height);
+      // Retour au recadrage : « Avant » redevient la photo entière.
+      await toucher(tester, find.text('Précédent'));
+      await attendreQue(
+        tester,
+        () => avant().width == largeurApercu,
+        '« Avant » entière au recadrage',
+      );
+    });
+
+    testWidgets('JPEG choisi à l’étape 4, puis « Suivant » : retour au RAW '
+        '(E6)', (tester) async {
+      await ouvrir(tester, etape: EtapeDeveloppement.exposition);
+      await attendreQue(
+        tester,
+        () => photoPrincipale.evaluate().isNotEmpty,
+        'photo affichée',
+      );
+      final interrupteur = find.widgetWithText(SwitchListTile, libelleJpeg);
+      await toucher(tester, find.text(libelleJpeg));
+      await attendreQue(tester, () => demandes.last.jpeg, 'JPEG demandé');
+      await toucher(tester, find.text('Suivant'));
+      expect(find.text(reperePage(4)), findsOneWidget);
+      await attendreQue(
+        tester,
+        () => !demandes.last.jpeg,
+        'RAW redemandé à l’étape 5',
+      );
+      await toucher(tester, find.text('Précédent'));
+      expect(tester.widget<SwitchListTile>(interrupteur).value, isFalse);
+      // Développement libre : le départ en JPEG reste possible, et le crédit
+      // de la photo le dit.
+      for (var i = 0; i < 5; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      expect(find.text(titreLibre), findsWidgets);
+      final credit = '${photoDeveloppement.credit}$creditDepartJpeg';
+      expect(find.text(credit), findsNothing);
+      await toucher(tester, find.text(libelleJpeg));
+      await attendreQue(tester, () => demandes.last.jpeg, 'JPEG demandé');
+      expect(find.text(credit), findsOneWidget);
+      expect(creditDepartJpeg, contains('JPEG 8 bits'));
+    });
+
     testWidgets('recadrage : un format donne un cadre valide', (tester) async {
       await ouvrir(tester);
       await toucher(tester, find.text('1:1'));
@@ -553,10 +799,85 @@ void main() {
       );
     });
 
+    testWidgets('« Voir en grand », puis « Précédent » pendant le calcul : '
+        'rien ne s’ouvre (E10)', (tester) async {
+      final grand = Completer<void>();
+      var fini = false;
+      await ouvrir(
+        tester,
+        calcul: (d) async {
+          if (!d.grande) return calculer(d);
+          await grand.future;
+          final r = await calculer(d);
+          fini = true;
+          return r;
+        },
+      );
+      for (var i = 0; i < nombrePages - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      await toucher(tester, find.text('Voir en grand'));
+      await toucher(tester, find.text('Précédent'));
+      grand.complete();
+      await attendreQue(tester, () => fini, 'grande image calculée');
+      // Le temps du décodage : sans la correction, l'écran s'ouvrait ici.
+      for (
+        var i = 0;
+        i < 100 && find.text('En grand').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      expect(find.text('En grand'), findsNothing);
+      expect(find.text(reperePage(7)), findsOneWidget);
+    });
+
+    testWidgets('couleurs ouvertes sur les bleus (E11)', (tester) async {
+      await ouvrir(tester, etape: EtapeDeveloppement.couleurs);
+      await voir(tester, find.text('Bleus$ins: teinte'));
+      expect(find.text('Bleus$ins: teinte'), findsOneWidget);
+      expect(find.text('Rouges$ins: teinte'), findsNothing);
+      final bleus = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Bleus'),
+      );
+      expect(bleus.selected, isTrue);
+    });
+
+    testWidgets('« En grand » : la photo décrite pour TalkBack (§ 7)', (
+      tester,
+    ) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(tester);
+      for (var i = 0; i < nombrePages - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      await toucher(tester, find.text('Voir en grand'));
+      await attendreQue(
+        tester,
+        () => find.text('En grand').evaluate().isNotEmpty,
+        'écran « En grand » ouvert',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel(photoDeveloppement.description),
+        findsOneWidget,
+      );
+      semantique.dispose();
+    });
+
     testWidgets('page Recadrage : avant / après des verticales, crédits', (
       tester,
     ) async {
       await ouvrir(tester);
+      // Le crédit paraît avec la photo, dont le calcul peut être lent.
+      await attendreQue(
+        tester,
+        () => find.text(photoDeveloppement.credit).evaluate().isNotEmpty,
+        'photo affichée',
+      );
       expect(find.text(photoDeveloppement.credit), findsOneWidget);
       await voir(tester, find.text(titreVerticales));
       expect(find.text(titreVerticales), findsOneWidget);

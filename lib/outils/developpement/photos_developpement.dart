@@ -48,11 +48,24 @@ const int gainRawTiers = 2;
 /// éclaircies.
 const double bruitRaw = 0.012;
 
-/// « RAW » simulé à partir de la photo : linéaire, exposé de
-/// [gainRawTiers], vignetage de l'objectif, bruit, quantifié sur 14 bits.
+/// Défauts de la prise de vue simulés sur la photo, que les étapes 1 et 2
+/// corrigent : horizon penché de 2,5° et légère distorsion en barillet
+/// (décision 14). « Redresser » à +2,5° et « Distorsion » à +0,1 les
+/// effacent.
+const defautsPhotoDeveloppement = ReglagesDeveloppement(
+  angleDeg: -2.5,
+  distorsion: -0.1,
+);
+
+/// « RAW » simulé à partir de la photo : linéaire, penché et distordu
+/// ([defautsPhotoDeveloppement]), exposé de [gainRawTiers], vignetage de
+/// l'objectif, bruit, quantifié sur 14 bits.
 ImageLineaire imagePhotoDeveloppement(PixelsPhoto photo) {
   final l = photo.largeur, h = photo.hauteur;
-  final d = lineariserRgba8(photo.rgba, l, h).donnees;
+  final d = developper(
+    lineariserRgba8(photo.rgba, l, h),
+    defautsPhotoDeveloppement,
+  ).donnees;
   final gain = gainTiers(gainRawTiers);
   final hasard = Random(42);
   final sortie = Float32List(d.length);

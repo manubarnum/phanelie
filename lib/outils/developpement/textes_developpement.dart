@@ -21,25 +21,34 @@ String titreEtape(EtapeDeveloppement e) => switch (e) {
 String explicationEtape(EtapeDeveloppement e) => switch (e) {
   EtapeDeveloppement.recadrage =>
     'Choisissez le format et la taille du cadre, puis remettez l’horizon '
-        'droit. Ce qui sort du cadre est perdu$_ins: recadrez avec mesure.',
+        'droit. Ce qui sort du cadre disparaît de l’image finale, avec ses '
+        'pixels$_ins: recadrez avec mesure. Le fichier RAW, lui, reste '
+        'entier$_ins: on peut toujours revenir en arrière.',
   EtapeDeveloppement.correctionsObjectif =>
     'Un objectif assombrit souvent les coins (vignetage) et courbe les '
-        'lignes droites (distorsion). Ces défauts se corrigent ici.',
+        'lignes droites (distorsion). Ces défauts se corrigent ici. Le '
+        'logiciel sait souvent le faire tout seul$_ins: il reconnaît '
+        'l’objectif et applique son profil. Il efface aussi les franges '
+        'colorées au bord des branches.',
   EtapeDeveloppement.balanceBlancs =>
     'Le RAW garde les couleurs telles que le capteur les a reçues$_ins: la '
         'balance des blancs se choisit encore, sans aucune perte.',
   EtapeDeveloppement.exposition =>
     'Le RAW garde une marge au-dessus du blanc. En baissant l’exposition, '
-        'le ciel brûlé retrouve ses nuages$_ins; un JPEG les a perdus.',
+        'le ciel brûlé retrouve ses nuages, tant que le capteur n’était pas '
+        'saturé lui aussi$_ins; un JPEG les a perdus.',
   EtapeDeveloppement.hautesLumieresOmbres =>
     'Baissez les hautes lumières pour retrouver le ciel, relevez les '
-        'ombres pour déboucher les zones sombres, sans toucher au reste.',
+        'ombres pour déboucher les zones sombres, en touchant peu au reste.',
   EtapeDeveloppement.tonalites =>
-    'Les points noir et blanc fixent les extrémités, le contraste '
-        'creuse l’écart entre les deux. La courbe permet tout cela à la main.',
+    'Les points noir et blanc fixent le plus sombre et le plus clair de '
+        'l’image. Le contraste écarte les tons clairs des tons sombres. La '
+        'courbe le dose plus finement.',
   EtapeDeveloppement.couleurs =>
     'La saturation agit sur toutes les couleurs, la vibrance surtout sur '
-        'les plus ternes. Par teinte, on ajuste une seule famille de couleurs.',
+        'les plus ternes. Par teinte, on ajuste une seule famille de '
+        'couleurs. Essayez$_ins: baissez la luminance des bleus, le ciel se '
+        'renforce.',
   EtapeDeveloppement.netteteEtBruit =>
     'Réduisez d’abord le bruit, puis accentuez la netteté$_ins: sinon on '
         'accentue aussi le bruit. Trop de l’un ou de l’autre se voit vite.',
@@ -86,6 +95,10 @@ const String libelleJpeg = 'Partir d’un JPEG 8 bits';
 const String detailJpeg =
     'Le JPEG a écrêté tout ce qui dépassait le blanc$_ins: baisser '
     'l’exposition ne rend que du gris.';
+
+/// Ajouté au crédit de la photo, en développement libre, si l'on part du
+/// JPEG.
+const String creditDepartJpeg = ' · départ$_ins: JPEG 8 bits';
 
 /// Calcul en échec après un réglage (mémoire pleine, par exemple).
 const String reglageNonApplique = 'Réglage non appliqué. Réessayez.';

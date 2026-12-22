@@ -35,6 +35,30 @@ const double hauteurMinHistogrammeFixe = 500;
 /// Nombre de pages : les 8 étapes de la chaîne, puis le développement libre.
 final int nombrePages = EtapeDeveloppement.values.length + 1;
 
+/// Cadre centré au [format] donné, en coordonnées normalisées : [taille]
+/// est la part du plus grand cadre de ce format qui tient dans l'image
+/// (1 = le plus grand), pour que chaque cran du curseur change le cadre.
+Rectangle<double> cadreRecadrage(FormatCadre format, double taille) {
+  const l = largeurApercu * 1.0, h = hauteurApercu * 1.0;
+  final w = min(l, h * format.rapport) * taille;
+  final px = contraindreCadre(
+    Rectangle(
+      l / 2 - w / 2,
+      h / 2 - w / format.rapport / 2,
+      w,
+      w / format.rapport,
+    ),
+    const Rectangle(0, 0, l, h),
+    format,
+  );
+  return Rectangle(
+    px.left / l,
+    px.top / h,
+    min(px.width / l, 1 - px.left / l),
+    min(px.height / h, 1 - px.top / h),
+  );
+}
+
 /// Outil 9, Développer un RAW : 8 pages dans l'ordre de la chaîne, chacune
 /// avec avant / après et histogramme, puis le développement libre.
 class EcranDeveloppement extends StatefulWidget {
@@ -60,9 +84,15 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   FormatCadre? _format;
   double _taille = 1;
 
-  BandeTeinte _bande = BandeTeinte.rouge;
+  // Les bleus et les cyans font le ciel : à fond, « Rouges : teinte »
+  // ne change presque rien à la photo (5,5 % de rouges).
+  BandeTeinte _bande = BandeTeinte.bleu;
 
   ui.Image? _avant, _apres;
+
+  /// Réglages de l'image « Avant » affichée ; « Après » à recalculer.
+  ReglagesDeveloppement _avantCalcule = ReglagesDeveloppement.neutres;
+  bool _apresARefaire = false;
   Histogramme? _histogramme;
   bool _enCours = false, _aRefaire = false, _calculGrand = false;
 
@@ -90,6 +120,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         _apres ??= im.clone();
         _histogramme ??= r.histogramme;
       });
+      _avantCalcule = ReglagesDeveloppement.neutres;
     } catch (_) {
       if (mounted) setState(() => _illisible = true);
     }
@@ -123,9 +154,22 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     return fini.future;
   }
 
+  /// « Avant » : la photo d'origine au même cadre que « Après », pour
+  /// comparer le même endroit (sauf au recadrage). La distorsion n'y est
+  /// pas corrigée à l'étape qui la règle.
+  ReglagesDeveloppement get _reglagesAvant => _page == 0
+      ? ReglagesDeveloppement.neutres
+      : ReglagesDeveloppement(
+          angleDeg: _reglages.angleDeg,
+          cadre: _reglages.cadre,
+          distorsion: _page == 1 ? 0 : _reglages.distorsion,
+        );
+
   /// Un seul calcul à la fois ; s'il y a eu des changements pendant le
-  /// calcul, on recommence avec les derniers réglages.
-  Future<void> _developper() async {
+  /// calcul, on recommence avec les derniers réglages. « Avant » n'est
+  /// recalculée que si son cadre change ; « Après » seulement si [apres].
+  Future<void> _developper({bool apres = true}) async {
+    if (apres) _apresARefaire = true;
     if (_enCours) {
       _aRefaire = true;
       return;
@@ -134,6 +178,23 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     try {
       do {
         _aRefaire = false;
+        final ra = _reglagesAvant;
+        if (_avant != null && ra != _avantCalcule) {
+          final r = await _calculer(DemandeDeveloppement(reglages: ra));
+          final im = await _versImage(r);
+          if (!mounted) {
+            im.dispose();
+            return;
+          }
+          final ancienne = _avant;
+          setState(() => _avant = im);
+          _avantCalcule = ra;
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => ancienne?.dispose(),
+          );
+        }
+        if (!_apresARefaire) continue;
+        _apresARefaire = false;
         final r = await _calculer(
           DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg),
         );
@@ -188,23 +249,23 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       _regler(_reglages.copieAvec(sansCadre: true));
       return;
     }
-    const l = largeurApercu * 1.0, h = hauteurApercu * 1.0;
-    final w = l * _taille;
-    final px = contraindreCadre(
-      Rectangle(l / 2 - w / 2, h / 2 - w / f.rapport / 2, w, w / f.rapport),
-      const Rectangle(0, 0, l, h),
-      f,
-    );
-    _regler(
-      _reglages.copieAvec(
-        cadre: Rectangle(
-          px.left / l,
-          px.top / h,
-          min(px.width / l, 1 - px.left / l),
-          min(px.height / h, 1 - px.top / h),
-        ),
-      ),
-    );
+    _regler(_reglages.copieAvec(cadre: cadreRecadrage(f, _taille)));
+  }
+
+  /// Change de page ; « Avant » suit le cadre de la nouvelle étape. Le
+  /// départ en JPEG ne vaut que pour la page où il a été choisi : l'étape
+  /// suivante promet de retrouver le ciel, ce que le JPEG ne permet pas.
+  void _allerA(int page) {
+    final jpeg = _jpeg;
+    setState(() {
+      _page = page;
+      _jpeg = false;
+    });
+    if (jpeg) {
+      _developper();
+    } else if (_reglagesAvant != _avantCalcule) {
+      _developper(apres: false);
+    }
   }
 
   Future<void> _voirEnGrand() async {
@@ -222,6 +283,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     final im = await _versImage(r);
     if (!mounted) return im.dispose();
     setState(() => _calculGrand = false);
+    // Le calcul prend plusieurs secondes : si l'on a changé de page ou
+    // d'outil entre-temps, l'image ne s'ouvre pas par-dessus.
+    final libre = _page == EtapeDeveloppement.values.length;
+    if (!libre || !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return im.dispose();
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
@@ -231,7 +298,13 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           ),
           body: InteractiveViewer(
             maxScale: 6,
-            child: Center(child: RawImage(image: im)),
+            child: Center(
+              child: Semantics(
+                image: true,
+                label: photoDeveloppement.description,
+                child: RawImage(image: im),
+              ),
+            ),
           ),
         ),
       ),
@@ -338,7 +411,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                   ),
                 ),
                 const SizedBox(height: espace4),
-                Text(photoDeveloppement.credit, style: context.styles.legende),
+                Text(
+                  _jpeg && _page == EtapeDeveloppement.values.length
+                      ? '${photoDeveloppement.credit}$creditDepartJpeg'
+                      : photoDeveloppement.credit,
+                  style: context.styles.legende,
+                ),
               ],
             ),
     );
@@ -695,7 +773,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(zoneTactileMin, zoneTactileMin),
             ),
-            onPressed: () => setState(() => _page--),
+            onPressed: () => _allerA(_page - 1),
             icon: const Icon(Icons.arrow_back),
             label: const Text('Précédent'),
           ),
@@ -704,7 +782,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             style: FilledButton.styleFrom(
               minimumSize: const Size(zoneTactileMin, zoneTactileMin),
             ),
-            onPressed: () => setState(() => _page++),
+            onPressed: () => _allerA(_page + 1),
             icon: const Icon(Icons.arrow_forward),
             label: const Text('Suivant'),
           ),

@@ -10,7 +10,7 @@ import 'dart:typed_data';
 
 import 'balance_blancs.dart' as bdb;
 import 'image_lineaire.dart';
-import 'raw.dart' show lineaireVersSrgb, srgbVersLineaire;
+import 'raw.dart' show lineaireVersSrgb, octetSrgb, srgbVersLineaire;
 
 /// Les 8 étapes du développement, dans l'ordre de la chaîne.
 enum EtapeDeveloppement {
@@ -92,7 +92,8 @@ class ReglagesDeveloppement {
   static const neutres = ReglagesDeveloppement();
 
   /// Redressement, en degrés ; positif = l'image tourne dans le sens horaire
-  /// à l'écran (axe y vers le bas). Bords prolongés, sans recadrage automatique.
+  /// à l'écran (axe y vers le bas). L'image est agrandie juste assez pour ne
+  /// montrer aucun bord vide, comme le recadrage automatique d'un logiciel.
   final double angleDeg;
 
   /// Cadre conservé, en coordonnées normalisées 0–1 de l'image redressée ;
@@ -101,6 +102,7 @@ class ReglagesDeveloppement {
 
   /// Distorsion radiale k : r_source = r·(1 + k·r²). k > 0 resserre les bords
   /// (corrige une distorsion en coussinet), k < 0 l'inverse. 0 = neutre.
+  /// Pour k > 0, l'image est agrandie de 1 + k : aucun bord vide.
   final double distorsion;
 
   /// Vignetage v : gain = 1 + v·r². v > 0 éclaircit les coins. 0 = neutre.
@@ -428,7 +430,10 @@ ImageLineaire developper(
       throw ArgumentError.value(c, 'cadre', 'cadre vide ou hors de 0–1');
     }
     if (r.angleDeg != 0) {
-      final a = r.angleDeg * pi / 180, ca = cos(a), sa = sin(a);
+      final a = r.angleDeg * pi / 180;
+      // Agrandie juste assez pour qu'aucun coin ne sorte de la photo.
+      final e = _echelleRedressement(l, h, a);
+      final ca = e * cos(a), sa = e * sin(a);
       d = _reechantillonner(
         d,
         l,
@@ -461,8 +466,10 @@ ImageLineaire developper(
     double r2(double dx, double dy) =>
         demi2 == 0 ? 0.0 : (dx * dx + dy * dy) / demi2;
     if (r.distorsion != 0) {
+      // k > 0 : les coins liraient hors de la photo ; on agrandit de 1 + k.
+      final k = r.distorsion, e = k > 0 ? 1 / (1 + k) : 1.0;
       d = _reechantillonner(d, l, h, (dx, dy) {
-        final f = 1 + r.distorsion * r2(dx, dy);
+        final f = e * (1 + k * e * e * r2(dx, dy));
         return (dx * f, dy * f);
       });
     }
@@ -548,6 +555,16 @@ Float32List _parPixel(
     s[i + 2] = b;
   }
   return s;
+}
+
+/// Plus grand agrandissement inverse (≤ 1) d'une image [largeur] × [hauteur]
+/// tournée de [a] radians sans bord vide : le cadre de même format qui tient
+/// dans la photo tournée.
+double _echelleRedressement(int largeur, int hauteur, double a) {
+  final w = largeur - 1.0, h = hauteur - 1.0;
+  if (w == 0 || h == 0) return 1;
+  final c = cos(a).abs(), s = sin(a).abs();
+  return min(w / (w * c + h * s), h / (w * s + h * c));
 }
 
 /// Rééchantillonnage bilinéaire : pour chaque pixel de sortie, [source] donne
@@ -715,35 +732,8 @@ Float32List _accentuer(Float32List src, int l, int h, double q) {
 }
 
 // ---------------------------------------------------------------------------
-// Aperçu direct et histogramme
+// Histogramme
 // ---------------------------------------------------------------------------
-
-/// Matrice de couleur 4×5 (20 valeurs, ligne par ligne : R, V, B, A) des
-/// réglages linéaires : balance des blancs × gain d'exposition × saturation.
-/// Sert à l'aperçu immédiat pendant un glissement (approximation : la matrice
-/// est appliquée à des valeurs déjà codées sRGB).
-List<double> matriceApercuDirect(
-  ReglagesDeveloppement r, {
-  double sceneK = 5500,
-}) {
-  final (r: mr, g: mv, b: mb) = _multiplicateurs(sceneK, r);
-  final g = gainExposition(r.expositionTiers);
-  final m = [mr * g, mv * g, mb * g];
-  const y = [_yr, _yv, _yb];
-  final s = r.saturation;
-  return [
-    for (var i = 0; i < 3; i++) ...[
-      for (var j = 0; j < 3; j++) (y[j] * (1 - s) + (i == j ? s : 0)) * m[j],
-      0.0,
-      0.0,
-    ],
-    0.0,
-    0.0,
-    0.0,
-    1.0,
-    0.0,
-  ];
-}
 
 /// Histogramme de [image] : classe = round(valeur codée sRGB bornée × 255),
 /// pour la luminance (Rec. 709, calculée en linéaire) et chaque canal.
@@ -752,7 +742,7 @@ Histogramme histogramme(ImageLineaire image) {
   final rouge = List<int>.filled(256, 0);
   final vert = List<int>.filled(256, 0);
   final bleu = List<int>.filled(256, 0);
-  int classe(double v) => (lineaireVersSrgb(v) * 255).round();
+  const classe = octetSrgb;
   final d = image.donnees;
   for (var i = 0; i < d.length; i += 3) {
     rouge[classe(d[i])]++;
