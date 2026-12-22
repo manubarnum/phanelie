@@ -503,6 +503,23 @@ void main() {
     expect(tester.getRect(find.byType(EcranExposition)).bottom, bandeau.top);
   });
 
+  testWidgets('état de la consigne : région vivante, détection expliquée', (
+    tester,
+  ) async {
+    final semantique = tester.ensureSemantics();
+    await depot.enregistrer(
+      const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+    );
+    final e = etape(EtapeParcoursId.vitesseEtMouvement);
+    await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+    final etat = find.text(
+      '$libelleAFaire. L’outil cochera cette consigne tout seul.',
+    );
+    expect(etat, findsNWidgets(2));
+    expect(tester.getSemantics(etat.first), isSemantics(isLiveRegion: true));
+    semantique.dispose();
+  });
+
   group('Détection dans les outils', () {
     testWidgets('étape 10 : « Définir comme référence » ne coche rien ; '
         'ralentir de 2 IL ramène la jauge à 0', (tester) async {
@@ -625,6 +642,19 @@ void main() {
       await tester.tap(find.byType(CarteReprendreParcours));
       await tester.pumpAndSettle();
       expect(find.byType(EcranParcours), findsOneWidget);
+    });
+
+    testWidgets('annoncée comme un bouton', (tester) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(
+        tester,
+        Scaffold(body: CarteReprendreParcours(donnees: donnees)),
+      );
+      expect(
+        tester.getSemantics(find.byType(CarteReprendreParcours)),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      semantique.dispose();
     });
   });
 

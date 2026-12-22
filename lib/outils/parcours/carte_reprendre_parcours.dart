@@ -73,26 +73,30 @@ class _CarteReprendreParcoursState extends State<CarteReprendreParcours> {
             }
             return Card(
               clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: _ouvrir,
-                child: Padding(
-                  padding: const EdgeInsets.all(espace16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(titre, style: s.sousTitre),
-                      const SizedBox(height: espace4),
-                      Text(detail, style: s.corps),
-                      if (valeur != null) ...[
-                        const SizedBox(height: espace12),
-                        LinearProgressIndicator(
-                          value: valeur,
-                          semanticsLabel: 'Progression du parcours',
-                          semanticsValue:
-                              '${(valeur * 100).round()}$espaceInsecable%',
-                        ),
+              // Annoncée comme un bouton par TalkBack.
+              child: Semantics(
+                button: true,
+                child: InkWell(
+                  onTap: _ouvrir,
+                  child: Padding(
+                    padding: const EdgeInsets.all(espace16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(titre, style: s.sousTitre),
+                        const SizedBox(height: espace4),
+                        Text(detail, style: s.corps),
+                        if (valeur != null) ...[
+                          const SizedBox(height: espace12),
+                          LinearProgressIndicator(
+                            value: valeur,
+                            semanticsLabel: 'Progression du parcours',
+                            semanticsValue:
+                                '${(valeur * 100).round()}$espaceInsecable%',
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

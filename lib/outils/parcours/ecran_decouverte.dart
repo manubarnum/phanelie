@@ -233,15 +233,20 @@ class LigneSousObjectif extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(decouverte.consigne, style: s.corps),
-                  Text(
-                    reussie
-                        ? libelleReussi
-                        : auto
-                        ? '$libelleAFaire. $detectionAuto'
-                        : libelleAFaire,
-                    style: s.legende.copyWith(
-                      color: reussie ? c.accentTexte : c.texteSecondaire,
-                      fontWeight: reussie ? FontWeight.w600 : null,
+                  // Annoncé par TalkBack quand la consigne se coche.
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Text(
+                      reussie
+                          ? libelleReussi
+                          : auto
+                          ? '$libelleAFaire. $detectionAuto'
+                          : libelleAFaire,
+                      style: s.legende.copyWith(
+                        color: reussie ? c.accentTexte : c.texteSecondaire,
+                        fontWeight: reussie ? FontWeight.w600 : null,
+                      ),
                     ),
                   ),
                   if (!reussie && !auto)
