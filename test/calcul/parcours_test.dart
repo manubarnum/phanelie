@@ -629,6 +629,44 @@ void main() {
       });
     });
 
+    test('phrases justes : filé, couple d’exposition, ISO, plein format, '
+        'quiz précisé', () {
+      EtapeParcours e(EtapeParcoursId id) =>
+          etapes.firstWhere((x) => x.id == id);
+      expect(
+        e(EtapeParcoursId.vitesseEtMouvement).comprendre.join(' '),
+        contains('on suit le sujet'),
+      );
+      expect(
+        e(EtapeParcoursId.triangleExposition).comprendre.join(' '),
+        contains('le fond est plus flou et le mouvement mieux figé'),
+      );
+      expect(
+        e(EtapeParcoursId.ouvertureEtFlou).comprendre.join(' '),
+        contains('En plein format'),
+      );
+      expect(
+        e(EtapeParcoursId.isoEtBruit).quiz.first.explication,
+        contains('amplifie le signal'),
+      );
+      expect(
+        e(EtapeParcoursId.prioriteVitesse).consigneTelephone,
+        contains('en rafale'),
+      );
+      expect(
+        e(EtapeParcoursId.modeManuel).quiz[1].enonce,
+        startsWith('L’indicateur affiche −1.'),
+      );
+      expect(
+        e(EtapeParcoursId.capteursEtFocales).quiz[1].enonce,
+        contains('À cadrage et ouverture égaux'),
+      );
+      expect(
+        e(EtapeParcoursId.rawImageFinale).quiz[2].choix,
+        isNot(contains('Assembler deux photos')),
+      );
+    });
+
     test('cas 2 : questions par étape (37)', () {
       final nombres = etapes.map((e) => e.quiz.length).toList();
       expect(nombres, [2, 4, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3]);
