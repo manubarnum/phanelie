@@ -104,6 +104,19 @@ String libelleTeinte(double teinte) {
   return teinte > 0 ? 'Magenta $n' : 'Vert $n';
 }
 
+/// Sous le curseur de l'appareil : les préréglages varient selon les
+/// marques, et certains boîtiers n'ont pas de réglage en kelvins.
+const String aideReglageAppareil =
+    'Valeurs moyennes$_ins: chaque marque a les siennes. Pas de réglage en '
+    'kelvins sur votre appareil$_ins? Photographiez en RAW$_ins: la '
+    'température se choisit au développement.';
+
+/// La balance automatique, réglage de la plupart des débutants.
+const String aideBalanceAuto =
+    'En automatique, l’appareil devine la lumière d’après la photo. Il se '
+    'trompe surtout quand une couleur domine$_ins: coucher de soleil, mur '
+    'orange, forêt.';
+
 // ── Mode Défi ──────────────────────────────────────────────────────────────
 
 /// « Manche 2 sur 5 » ([manches] : 5, ou 3 depuis le parcours).
@@ -147,8 +160,8 @@ const String explicationMireds =
 // ── Mode Pipette ───────────────────────────────────────────────────────────
 
 const String aidePipette =
-    'Touchez une zone qui devrait être blanche ou grise$_ins: nuage, mur, '
-    'pierre, pelage clair…';
+    'Touchez une zone qui devrait être blanche ou grise$_ins: un mur, une '
+    'marche, une pierre.';
 
 /// Après une mesure : « Lumière estimée : environ 6 600 K, si l'appareil
 /// était réglé sur soleil (5 500 K). »
@@ -163,6 +176,14 @@ const String pipetteNeutralisee =
 const String pipetteTropColoree =
     'Cette zone est trop colorée pour être un gris$_ins: la correction '
     'fausse les couleurs. Essayez un blanc ou un gris.';
+
+/// La zone paraît grise sans l'être : la lumière estimée ([estimeK]) est
+/// loin de la vraie ([lumiereK]).
+String pipetteFauxNeutre(double lumiereK, double estimeK) =>
+    'Cette zone paraît grise, mais elle est colorée (un ciel bleu sous une '
+    'lumière chaude, par exemple). La lumière est à '
+    '${libelleKelvin(lumiereK)}, pas à ${libelleKelvin(estimeK)}$_ins: la '
+    'correction fausse toute la photo. Essayez un mur ou une marche.';
 
 const String pipetteBrulee =
     'Zone brûlée (blanc pur)$_ins: sa couleur n’est plus fiable. Essayez un '

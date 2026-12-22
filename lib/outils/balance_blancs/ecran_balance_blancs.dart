@@ -77,12 +77,16 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   final List<double> _ecarts = [];
   bool _record = false;
 
+  /// Numéro de la partie : un record enregistré après « Rejouer » ne
+  /// s'affiche pas dans la partie suivante.
+  int _partie = 0;
+
   bool get _valide => _ecarts.length == _manche;
   bool get _fini => _ecarts.length == widget.manches;
   bool get _partieComplete => widget.manches == manchesDefi;
 
   // ── Pipette ──
-  PhotoPipette _photoPipette = PhotoPipette.interieur;
+  PhotoPipette _photoPipette = PhotoPipette.chaude;
   static final Map<PhotoPipette, PixelsPhoto> _pixels = {};
   Offset? _point;
   MesurePipette? _mesure;
@@ -99,10 +103,11 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   }
 
   // Un préréglage aux mêmes kelvins (soleil et flash) n'est pas deviné :
-  // on garde le premier.
+  // on garde le premier. Un préréglage qui a une teinte (néon) ne l'est
+  // jamais : une fiche qui demande 4 000 K ne demande pas un néon.
   static PrereglageLumiere? _prereglageDe(double k) {
     for (final p in PrereglageLumiere.values) {
-      if (p.kelvin == k) return p;
+      if (p.kelvin == k && teinteDeLumiere(p) == 0) return p;
     }
     return null;
   }
@@ -110,11 +115,15 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   static double _borner(num k) =>
       k.toDouble().clamp(kelvinMin, kelvinMax).toDouble();
 
+  /// Réglage de l'appareil : à partir de [reglageMinK].
+  static double _bornerReglage(num k) =>
+      k.toDouble().clamp(reglageMinK, kelvinMax).toDouble();
+
   void _departDecouverte() {
     final p = widget.prereglage;
     _sceneK = _borner(p?.sceneK ?? PrereglageLumiere.soleil.kelvin);
     _scene = _prereglageDe(_sceneK);
-    _reglageK = _borner(p?.reglageK ?? PrereglageLumiere.soleil.kelvin);
+    _reglageK = _bornerReglage(p?.reglageK ?? PrereglageLumiere.soleil.kelvin);
     _prereglage = _prereglageDe(_reglageK);
     _teinte = _prereglage == null ? 0 : teinteDeLumiere(_prereglage!);
     _teinteOuverte = false;
@@ -132,7 +141,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   });
 
   void _changerKelvin(double k) => setState(() {
-    _reglageK = _borner(k);
+    _reglageK = _bornerReglage(k);
     _prereglage = null;
   });
 
@@ -142,13 +151,16 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   // ── Défi ──
 
   Future<void> _valider() async {
+    // Deux appuis dans la même image : un seul écart.
+    if (_valide) return;
+    final partie = _partie;
     setState(() => _ecarts.add(ecartDefiMired(_sceneDefi, _reglageDefi)));
     if (!_fini) return;
     final score = scoreDefi(_ecarts);
     widget.onDefiTermine?.call(score);
     if (!_partieComplete) return;
     final record = await _prefs.proposerScore(score);
-    if (mounted) setState(() => _record = record);
+    if (mounted && partie == _partie) setState(() => _record = record);
   }
 
   void _mancheSuivante() => setState(() {
@@ -158,6 +170,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   });
 
   void _nouvellePartie() => setState(() {
+    _partie++;
     _manche = 1;
     _ecarts.clear();
     _record = false;
@@ -206,6 +219,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
         x,
         y,
         reglageK: PrereglageLumiere.soleil.kelvin,
+        lumiereK: photoPipette.lumiereK,
       );
       _mesure = m.mesure;
       _correction = m.correction;
@@ -335,6 +349,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   List<Widget> _reglagesDecouverte() => [
     const _Titre('Lumière de la scène'),
     _Pastilles(
+      prereglages: PrereglageLumiere.values,
       choisie: _scene,
       semantique: (p) =>
           'Lumière de la scène$espaceInsecable: '
@@ -343,6 +358,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
     ),
     const _Titre('Réglage de l’appareil'),
     _Pastilles(
+      prereglages: prereglagesAppareil,
       choisie: _prereglage,
       semantique: (p) => semantiqueReglage(p.kelvin, p),
       onChoix: _choisirPrereglage,
@@ -355,6 +371,8 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
           : 'Préréglage ${_prereglage!.nom}',
       onKelvin: _changerKelvin,
     ),
+    const _Aide(aideReglageAppareil),
+    const _Aide(aideBalanceAuto),
     if (!_teinteUtile)
       Align(
         alignment: Alignment.centerLeft,
@@ -503,7 +521,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
     _CurseurTemperature(
       kelvin: _reglageDefi,
       actif: !_valide,
-      onKelvin: (k) => setState(() => _reglageDefi = _borner(k)),
+      onKelvin: (k) => setState(() => _reglageDefi = _bornerReglage(k)),
     ),
   ];
 
@@ -517,6 +535,10 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
       MesurePipette.tropColoree => pipetteTropColoree,
       MesurePipette.brulee => pipetteBrulee,
       MesurePipette.tropSombre => pipetteTropSombre,
+      MesurePipette.fauxNeutre => pipetteFauxNeutre(
+        _photoPipette.lumiereK,
+        _estimeK!,
+      ),
       _ => null,
     };
     return (
@@ -730,14 +752,17 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// Pastilles des sept préréglages, avec icône ; [choisie] `null` : aucune.
+/// Pastilles des préréglages, avec icône ; [choisie] `null` : aucune.
 class _Pastilles extends StatelessWidget {
   const _Pastilles({
+    required this.prereglages,
     required this.choisie,
     required this.semantique,
     required this.onChoix,
   });
 
+  /// Les sept lumières de la scène, ou les six réglages de l'appareil.
+  final List<PrereglageLumiere> prereglages;
   final PrereglageLumiere? choisie;
   final String Function(PrereglageLumiere) semantique;
   final ValueChanged<PrereglageLumiere> onChoix;
@@ -749,7 +774,7 @@ class _Pastilles extends StatelessWidget {
       child: Wrap(
         spacing: espace8,
         children: [
-          for (final p in PrereglageLumiere.values)
+          for (final p in prereglages)
             ChoiceChip(
               avatar: Icon(iconeLumiere(p), size: 18),
               label: Text(nomPrereglage(p), semanticsLabel: semantique(p)),
@@ -764,7 +789,7 @@ class _Pastilles extends StatelessWidget {
 }
 
 /// Température de l'appareil : curseur régulier en mireds, kelvins
-/// croissants vers la droite.
+/// croissants vers la droite, de [reglageMinK] à [kelvinMax].
 class _CurseurTemperature extends StatelessWidget {
   const _CurseurTemperature({
     required this.kelvin,
@@ -780,21 +805,21 @@ class _CurseurTemperature extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plusBas = actif ? kelvinVoisin(kelvin, -1) : null;
+    final plusBas = actif ? kelvinVoisin(kelvin, -1, minK: reglageMinK) : null;
     final plusHaut = actif ? kelvinVoisin(kelvin, 1) : null;
     return CurseurGradue(
       nom: 'Température',
       valeur: libelleKelvin(kelvin),
       detail: detail,
-      index: indexDeKelvin(kelvin),
-      indexMax: pasTemperature,
+      index: indexDeKelvin(kelvin) - indexReglageMin,
+      indexMax: pasTemperature - indexReglageMin,
       crans: 10,
       aideMoins: 'Température plus basse',
       aidePlus: 'Température plus haute',
       onMoins: plusBas == null ? null : () => onKelvin(plusBas),
       onPlus: plusHaut == null ? null : () => onKelvin(plusHaut),
       onIndex: (i) {
-        if (actif) onKelvin(kelvinDeIndex(i));
+        if (actif) onKelvin(kelvinDeIndex(i + indexReglageMin));
       },
     );
   }

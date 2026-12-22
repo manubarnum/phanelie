@@ -75,6 +75,26 @@ void main() {
       expect(c.b, plancherCanal);
     });
 
+    test('contre la loi de Planck, à 1 % près (référence indépendante)', () {
+      // RVB linéaire (sRGB), luminance 1 : intégration directe de la loi de
+      // Planck avec l'observateur CIE 1931 (revue finale, § 3). Le bleu à
+      // 1 900 K, négatif en sRGB, est ramené au plancher.
+      const planck = [
+        (1900.0, 2.639, 0.614, 0.010),
+        (3200.0, 1.680, 0.866, 0.326),
+        (5500.0, 1.144, 0.971, 0.862),
+        (10000.0, 0.872, 0.995, 1.430),
+      ];
+      for (final (k, r, g, b) in planck) {
+        final c = couleurDeLumiere(k);
+        // 1 %, ou une demi-unité du dernier chiffre donné.
+        double tol(double v) => max(0.01 * v, 0.0005);
+        expect(c.r, closeTo(r, tol(r)), reason: '$k K, rouge');
+        expect(c.g, closeTo(g, tol(g)), reason: '$k K, vert');
+        expect(c.b, closeTo(b, tol(b)), reason: '$k K, bleu');
+      }
+    });
+
     test('luminance ≈ 1', () {
       for (final k in [3200.0, 5500.0, 10000.0]) {
         expect(luminance(couleurDeLumiere(k)), closeTo(1, 0.001));
@@ -440,6 +460,32 @@ void main() {
       expect(kelvinVoisin(5500, -1), lessThan(5500));
       expect(kelvinVoisin(3200, 1), greaterThan(3200));
     });
+
+    test('réglage de l’appareil : sans bougie, à partir de 2 500 K '
+        '(décision 22)', () {
+      expect(prereglagesAppareil, hasLength(6));
+      expect(prereglagesAppareil, isNot(contains(PrereglageLumiere.bougie)));
+      expect(kelvinDeIndex(indexReglageMin), reglageMinK);
+      expect(reglageMinK, 2500);
+      expect(kelvinVoisin(reglageMinK, -1, minK: reglageMinK), isNull);
+      expect(kelvinVoisin(2550, -1, minK: reglageMinK), 2500);
+      // Sans borne (outil RAW), le curseur descend encore.
+      expect(kelvinVoisin(reglageMinK, -1), lessThan(reglageMinK));
+    });
+
+    test('cran voisin : aucun cran sauté (E8)', () {
+      expect(kelvinVoisin(5500, 1), 5550);
+      expect(kelvinVoisin(5500, -1), 5400);
+      expect(kelvinVoisin(7500, 1), 7600);
+      // Chaque cran du curseur est atteint par « + ».
+      final crans = {
+        for (var i = 0; i <= pasTemperature; i++) kelvinDeIndex(i),
+      }.toList()..sort();
+      for (var i = 0; i + 1 < crans.length; i++) {
+        expect(kelvinVoisin(crans[i], 1), crans[i + 1]);
+        expect(kelvinVoisin(crans[i + 1], -1), crans[i]);
+      }
+    });
   });
 
   group('Défi : lumière cachée', () {
@@ -454,6 +500,17 @@ void main() {
           greaterThanOrEqualTo(ecartMinDefi),
         );
       }
+    });
+
+    test('1 000 tirages : sur un cran, une lumière froide sur trois (E7)', () {
+      final hasard = Random(11);
+      var froides = 0;
+      for (var i = 0; i < 1000; i++) {
+        final k = lumiereCachee(hasard);
+        expect(kelvinDeIndex(indexDeKelvin(k)), k, reason: 'cran $k');
+        if (k > departDefi) froides++;
+      }
+      expect(froides, inInclusiveRange(280, 390));
     });
 
     test('même graine, même tirage', () {
@@ -525,6 +582,38 @@ void main() {
       expect(
         mesurerPipette(uniforme(8, 8, 0, 80, 80), 8, 8, 4, 4).mesure,
         MesurePipette.tropSombre,
+      );
+    });
+
+    test('lumière connue : un ciel qui paraît gris est un faux gris (E3)', () {
+      // Ciel bleu sous une lumière chaude (3 600 K) : paraît gris, donne
+      // 7 450 K.
+      final ciel = mesurerPipette(
+        uniforme(8, 8, 62, 70, 78),
+        8,
+        8,
+        4,
+        4,
+        lumiereK: 3600,
+      );
+      expect(ciel.mesure, MesurePipette.fauxNeutre);
+      expect(ciel.kelvin, 7450);
+      expect(ciel.correction, isNotNull);
+      // Mur sous la même lumière : vrai gris, 3 550 K.
+      final mur = mesurerPipette(
+        uniforme(8, 8, 194, 164, 121),
+        8,
+        8,
+        4,
+        4,
+        lumiereK: 3600,
+      );
+      expect(mur.mesure, MesurePipette.neutralisee);
+      expect(mur.kelvin, 3550);
+      // Sans lumière connue, rien ne change.
+      expect(
+        mesurerPipette(uniforme(8, 8, 62, 70, 78), 8, 8, 4, 4).mesure,
+        MesurePipette.neutralisee,
       );
     });
 

@@ -112,4 +112,32 @@ void main() {
       'réglé sur soleil (5${fine}500${ins}K).',
     );
   });
+
+  test('aides du réglage : boîtiers sans kelvins, balance automatique '
+      '(§ 3, décision 24)', () {
+    expect(aideReglageAppareil, contains('RAW'));
+    expect(
+      aideReglageAppareil,
+      'Valeurs moyennes$ins: chaque marque a les siennes. Pas de réglage en '
+      'kelvins sur votre appareil$ins? Photographiez en RAW$ins: la '
+      'température se choisit au développement.',
+    );
+    expect(aideBalanceAuto, contains('automatique'));
+    expect(
+      aideBalanceAuto,
+      'En automatique, l’appareil devine la lumière d’après la photo. Il se '
+      'trompe surtout quand une couleur domine$ins: coucher de soleil, mur '
+      'orange, forêt.',
+    );
+  });
+
+  test('aide de la pipette : ni nuage ni pelage (§ 3)', () {
+    expect(aidePipette, isNot(contains('nuage')));
+    expect(aidePipette, isNot(contains('pelage')));
+    expect(
+      aidePipette,
+      'Touchez une zone qui devrait être blanche ou grise$ins: un mur, une '
+      'marche, une pierre.',
+    );
+  });
 }

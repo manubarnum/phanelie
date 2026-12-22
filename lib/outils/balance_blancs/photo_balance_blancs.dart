@@ -24,10 +24,11 @@ const photoBalanceBlancs = PhotoIllustration(
 );
 
 /// Photos de la pipette : la photo prise sous une lumière que l'appareil,
-/// réglé sur soleil, ne compense pas.
+/// réglé sur soleil, ne compense pas. Le bâtiment est dehors, en plein
+/// soleil : les noms disent la lumière, pas le lieu (décision 23).
 enum PhotoPipette {
-  interieur('Intérieur', 3600),
-  ombre('À l’ombre', 8000);
+  chaude('Lumière chaude', 3600),
+  froide('Lumière froide', 8000);
 
   const PhotoPipette(this.nom, this.lumiereK);
 

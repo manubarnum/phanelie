@@ -8,6 +8,7 @@ import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/photo_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/preferences_balance_blancs.dart';
+import 'package:phanelie/outils/balance_blancs/textes_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/visuels_balance_blancs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,6 +60,46 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     PreferencesBalanceBlancs.instance.reinitialiser();
+  });
+
+  testWidgets('bougie : lumière de la scène, pas réglage de l’appareil '
+      '(décision 22)', (tester) async {
+    await ouvrir(tester);
+    // Sept lumières de scène, six réglages : une seule pastille « Bougie ».
+    expect(find.byType(ChoiceChip), findsNWidgets(13));
+    expect(pastille('Bougie'), findsOneWidget);
+    expect(pastille('Néon'), findsNWidgets(2));
+    // Une fiche à 1 900 K : le réglage commence à 2 500 K, « − » inactif.
+    await tester.pumpWidget(const SizedBox());
+    await ouvrir(tester, prereglage: const Prereglage(reglageK: 1900));
+    expect(find.text('2${fine}500${ins}K'), findsOneWidget);
+    final moins = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.remove),
+    );
+    expect(moins.onPressed, isNull);
+  });
+
+  testWidgets('Découverte : aides sous le curseur (§ 3, décision 24)', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    expect(find.text(aideReglageAppareil), findsOneWidget);
+    expect(find.text(aideBalanceAuto), findsOneWidget);
+    // Sous le curseur de température.
+    expect(
+      tester.getTopLeft(find.text(aideReglageAppareil)).dy,
+      greaterThan(tester.getTopLeft(find.byType(CurseurGradue).first).dy),
+    );
+  });
+
+  testWidgets('4 000 K demandés par une fiche : réglage libre, pas un néon '
+      '(E2)', (tester) async {
+    await ouvrir(tester, prereglage: const Prereglage(reglageK: 4000));
+    expect(find.text('Réglage libre'), findsOneWidget);
+    expect(find.textContaining('Dominante magenta'), findsNothing);
+    expect(find.textContaining('Réglage néon'), findsNothing);
+    expect(find.text('Préréglage néon'), findsNothing);
+    expect(tester.widget<ChoiceChip>(pastille('Néon').last).selected, isFalse);
   });
 
   for (final MapEntry(key: nom, value: theme) in themes.entries) {
@@ -219,6 +260,25 @@ void main() {
       expect(PreferencesBalanceBlancs.instance.meilleurScore.value, isNull);
     });
 
+    testWidgets('deux appuis sur « Valider » : la manche se termine (E6)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(modeBalanceBlancs: ModeBalanceBlancs.defi),
+      );
+      await tester.ensureVisible(find.text('Valider'));
+      await tester.pumpAndSettle();
+      // Deux appuis dans la même image.
+      await tester.tap(find.text('Valider'));
+      await tester.tap(find.text('Valider'));
+      await tester.pumpAndSettle();
+      expect(find.text('Manche suivante'), findsOneWidget);
+      expect(find.text('Valider'), findsNothing);
+      await toucher(tester, find.text('Manche suivante'));
+      expect(find.text('MANCHE 2 SUR 5'), findsOneWidget);
+    });
+
     testWidgets('curseur figé après validation', (tester) async {
       await ouvrir(
         tester,
@@ -268,6 +328,28 @@ void main() {
       expect(photo.correction.b, greaterThan(photo.correction.r));
     });
 
+    testWidgets('ciel sous une lumière chaude : faux gris signalé (E3)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      await tester.runAsync(chargerPhotoBalanceBlancs);
+      await toucherPhoto(tester, 0.08, 0.1); // ciel
+      expect(
+        find.textContaining('Cette zone paraît grise, mais elle est colorée'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('La lumière est à 3${fine}600${ins}K'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Lumière estimée'), findsNothing);
+    });
+
     testWidgets('photo illisible une fois : le toucher suivant mesure', (
       tester,
     ) async {
@@ -308,6 +390,49 @@ void main() {
       expect(find.textContaining('trop colorée'), findsOneWidget);
     });
 
+    testWidgets('pastilles « Lumière chaude » et « Lumière froide » '
+        '(décision 23)', (tester) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      expect(
+        [for (final p in PhotoPipette.values) p.nom],
+        ['Lumière chaude', 'Lumière froide'],
+      );
+      expect(pastille('Lumière chaude'), findsOneWidget);
+      expect(pastille('Lumière froide'), findsOneWidget);
+      expect(
+        tester.widget<ChoiceChip>(pastille('Lumière chaude')).selected,
+        isTrue,
+      );
+      expect(find.text('Intérieur'), findsNothing);
+      expect(find.text('À l’ombre'), findsNothing);
+    });
+
+    testWidgets('TalkBack : photo et zone à toucher en un seul élément (§ 7)', (
+      tester,
+    ) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      final noeud = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Photo à corriger')),
+      );
+      expect(noeud, isSemantics(isImage: true, hasTapAction: true));
+      expect(
+        noeud.getSemanticsData().label,
+        contains(photoBalanceBlancs.description),
+      );
+      semantique.dispose();
+    });
+
     testWidgets('changer de photo efface la mesure', (tester) async {
       await ouvrir(
         tester,
@@ -317,7 +442,7 @@ void main() {
       );
       await tester.runAsync(chargerPhotoBalanceBlancs);
       await toucherPhoto(tester, 0.2, 0.75);
-      await toucher(tester, pastille('À l’ombre'));
+      await toucher(tester, pastille('Lumière froide'));
       expect(find.textContaining('Lumière estimée'), findsNothing);
       final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));
       expect(photo.point, isNull);

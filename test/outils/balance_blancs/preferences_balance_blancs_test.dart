@@ -29,6 +29,18 @@ void main() {
     expect(prefs.meilleurScore.value, 8);
   });
 
+  test('préférence illisible : aucun meilleur score, aucune exception '
+      '(E10)', () async {
+    SharedPreferences.setMockInitialValues({
+      ClesPreferences.balanceBlancsMeilleurScoreDefi: 'abîmée',
+    });
+    await prefs.charger();
+    expect(prefs.meilleurScore.value, isNull);
+    // Le score suivant s'enregistre par-dessus.
+    expect(await prefs.proposerScore(10), isTrue);
+    expect(prefs.meilleurScore.value, 10);
+  });
+
   test('relu au redémarrage', () async {
     SharedPreferences.setMockInitialValues({
       ClesPreferences.balanceBlancsMeilleurScoreDefi: 9,

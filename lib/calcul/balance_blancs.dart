@@ -345,16 +345,37 @@ int indexDeKelvin(double kelvin) {
       .clamp(0, pasTemperature);
 }
 
+/// Température la plus basse du réglage de l'appareil : le réglage libre
+/// des boîtiers s'arrête à 2 500 K, et aucun n'a de préréglage bougie
+/// (décision 22 du 22/12/2026). La lumière de la scène descend, elle,
+/// jusqu'à [kelvinMin].
+const double reglageMinK = 2500;
+
+/// Préréglages de balance des blancs proposés par l'appareil : tous, sauf
+/// la bougie.
+final List<PrereglageLumiere> prereglagesAppareil = [
+  for (final p in PrereglageLumiere.values)
+    if (p.kelvin >= reglageMinK) p,
+];
+
+/// Index du curseur de température à [reglageMinK] : premier cran du
+/// réglage de l'appareil.
+final int indexReglageMin = indexDeKelvin(reglageMinK);
+
 /// Kelvins du cran voisin de [kelvin] dans le sens [sens] (+1 : plus
 /// chaud en kelvins, −1 : moins), en sautant les crans que l'arrondi à
-/// 50 K confond ; `null` en bout de course.
-double? kelvinVoisin(double kelvin, int sens) {
+/// 50 K confond ; `null` en bout de course ou sous [minK].
+double? kelvinVoisin(double kelvin, int sens, {double minK = kelvinMin}) {
+  // On part du cran de [kelvin] lui-même : la comparaison stricte écarte
+  // ce cran, et le voisin juste au-dessus d'une valeur entre deux crans
+  // n'est plus sauté (5 500 → 5 550, et non 5 750).
   for (
-    var i = indexDeKelvin(kelvin) + sens;
+    var i = indexDeKelvin(kelvin);
     i >= 0 && i <= pasTemperature;
     i += sens
   ) {
     final k = kelvinDeIndex(i);
+    if (k < minK) return null;
     if (sens > 0 ? k > kelvin : k < kelvin) return k;
   }
   return null;
@@ -373,17 +394,23 @@ const double defiMaxK = 8000;
 /// dominante visible au départ, la manche n'aurait pas d'intérêt.
 const double ecartMinDefi = 25;
 
-/// Lumière cachée d'une manche, tirée uniformément en mireds entre
-/// [defiMinK] et [defiMaxK], arrondie à 50 K, à [ecartMinDefi] au moins du
-/// départ.
+/// Lumière cachée d'une manche : un cran du curseur entre [defiMinK] et
+/// [defiMaxK], à [ecartMinDefi] au moins du départ (le sans-faute est
+/// toujours possible). Une lumière sur trois est plus froide que le départ
+/// (décision 21 du 22/12/2026) : descendre toujours le curseur ne suffit
+/// plus.
 double lumiereCachee(math.Random hasard) {
-  final bas = kelvinVersMired(defiMaxK);
-  final haut = kelvinVersMired(defiMinK);
-  while (true) {
-    final m = bas + hasard.nextDouble() * (haut - bas);
-    final k = (miredVersKelvin(m) / 50).round() * 50.0;
-    if (ecartDefiMired(k, departDefi) >= ecartMinDefi) return k;
-  }
+  final froide = hasard.nextInt(3) == 0;
+  final crans = <double>[
+    for (var i = indexDeKelvin(defiMinK); i <= indexDeKelvin(defiMaxK); i++)
+      if (kelvinDeIndex(i) case final k
+          when k >= defiMinK &&
+              k <= defiMaxK &&
+              (k > departDefi) == froide &&
+              ecartDefiMired(k, departDefi) >= ecartMinDefi)
+        k,
+  ];
+  return crans[hasard.nextInt(crans.length)];
 }
 
 /// Meilleur score mémorisé : arrondi au mired.
@@ -453,14 +480,22 @@ double ecartAuCorpsNoir(Rvb gris, double kelvin, {double reglageK = 5500}) {
   return math.sqrt(dr * dr + db * db);
 }
 
-/// Résultat d'une mesure à la pipette.
-enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre }
+/// Résultat d'une mesure à la pipette. [fauxNeutre] : la zone paraît grise
+/// mais ne l'est pas (un ciel bleu sous une lumière chaude).
+enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre, fauxNeutre }
+
+/// Écart (mireds) entre lumière estimée et lumière réelle au-delà duquel la
+/// zone touchée n'était pas neutre : elle le paraissait seulement. Les zones
+/// vraiment grises de la photo en sont à moins de 22 mireds, le ciel à plus
+/// de 100.
+const double ecartMaxLumiere = 40;
 
 /// Mesure à la pipette au point ([x], [y]) d'une image RVBA 8 bits : la
 /// zone touchée, rendue grise par [correction] (multiplicateurs linéaires),
 /// et la température estimée de la lumière (arrondie à 50 K) si l'appareil
 /// était réglé sur [reglageK]. Zone brûlée ou trop sombre : ni correction
-/// ni température.
+/// ni température. Si la vraie lumière [lumiereK] est connue, une
+/// estimation trop éloignée signale un faux gris.
 ({MesurePipette mesure, Rvb? correction, double? kelvin}) mesurerPipette(
   List<int> rgba,
   int largeur,
@@ -468,6 +503,7 @@ enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre }
   int x,
   int y, {
   double reglageK = 5500,
+  double? lumiereK,
 }) {
   final zone = versLineaire(moyenneZone(rgba, largeur, hauteur, x, y));
   if (luminance(zone) < luminanceMinPipette ||
@@ -483,6 +519,8 @@ enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre }
   return (
     mesure: ecart > ecartMaxPipette
         ? MesurePipette.tropColoree
+        : lumiereK != null && ecartDefiMired(k, lumiereK) > ecartMaxLumiere
+        ? MesurePipette.fauxNeutre
         : MesurePipette.neutralisee,
     correction: correction,
     kelvin: (k / 50).round() * 50.0,
