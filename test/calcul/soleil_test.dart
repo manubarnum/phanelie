@@ -324,6 +324,10 @@ void main() {
     // Avec le décalage d'été (+2 h) la règle se déclencherait à tort
     // (1,90 h) : l'appelant doit passer le décalage hors heure d'été.
     expect(autreFuseauProbable(1.544, const Duration(hours: 2)), isTrue);
+    // Seuil de 1,75 h (E12, décision 26). Saint-Jacques-de-Compostelle :
+    // |−0,57 − 1| = 1,57 h → faux. Mayotte : |3,02 − 1| = 2,02 h → vrai.
+    expect(autreFuseauProbable(-8.54, const Duration(hours: 1)), isFalse);
+    expect(autreFuseauProbable(45.23, const Duration(hours: 1)), isTrue);
   });
 
   group('Lieu', () {

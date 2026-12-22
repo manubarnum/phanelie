@@ -301,13 +301,16 @@ String pointCardinal(double azimutDeg) {
 }
 
 /// Vrai si le lieu est probablement dans un autre fuseau que le téléphone :
-/// |longitude ÷ 15 − décalage UTC en heures| > 1,5 h.
+/// |longitude ÷ 15 − décalage UTC en heures| > 1,75 h. Avec 1,5 h, la
+/// Galice (1,57 h) déclenchait l'avertissement à tort ; à 1,75 h, aucune
+/// commune française ne tombe entre les deux seuils pour un téléphone à
+/// l'heure de Paris (Mayotte, la plus proche : 2,02 h).
 ///
 /// [decalageUtc] doit être le décalage **hors heure d'été** du téléphone (le
 /// plus petit des décalages du 1er janvier et du 1er juillet), sinon la
 /// règle se déclenche à tort en France l'été.
 bool autreFuseauProbable(double longitude, Duration decalageUtc) =>
-    (longitude / 15 - decalageUtc.inMinutes / 60).abs() > 1.5;
+    (longitude / 15 - decalageUtc.inMinutes / 60).abs() > 1.75;
 
 /// Lieu choisi ou enregistré (coordonnées en degrés, nord et est positifs) :
 /// une commune trouvée par la recherche, ou la position du téléphone
