@@ -131,6 +131,26 @@ void main() {
     });
   }
 
+  testWidgets('360 dp : 8 dp entre chacune des cinq cartes (E9)', (
+    tester,
+  ) async {
+    await ouvrir(
+      tester,
+      taille: const Size(360, 3000),
+      lectures: () => Stream.value(
+        const LectureBoussole(disponible: true, cap: 0, precision: 3),
+      ),
+    );
+    final cartes = tester
+        .widgetList(find.byType(Card))
+        .map((c) => tester.getRect(find.byWidget(c)))
+        .toList();
+    expect(cartes, hasLength(5));
+    for (var i = 1; i < cartes.length; i++) {
+      expect(cartes[i].top - cartes[i - 1].bottom, 8, reason: 'carte $i');
+    }
+  });
+
   testWidgets('veille, lendemain et retour à aujourd’hui', (tester) async {
     await ouvrir(tester);
     expect(find.byIcon(Icons.today), findsNothing);

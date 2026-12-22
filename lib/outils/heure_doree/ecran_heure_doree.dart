@@ -175,6 +175,9 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                     _decalageHorsEte(),
                   ),
                 ),
+                // Sur une colonne, la carte « Matin » suit : même écart
+                // qu'entre les autres cartes (E9).
+                const SizedBox(height: espace8),
               ],
               droite: [
                 _CarteMoment(
