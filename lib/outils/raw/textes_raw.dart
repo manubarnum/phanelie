@@ -147,8 +147,9 @@ String nomCas(CasRawJpeg c) => switch (c) {
 /// Ce que montre chaque cas.
 String legendeCas(CasRawJpeg c) => switch (c) {
   CasRawJpeg.hautesLumieres =>
-    'Assombrie au développement$_ins: le RAW retrouve presque tout le ciel '
-        'et ses détails, le JPEG reste écrêté, uniforme et sans détail.',
+    'Assombrie au développement$_ins: le RAW retrouve les zones claires et '
+        'leurs détails. Dans le JPEG, elles restent écrêtées$_ins: aplats '
+        'gris, couleurs faussées.',
   CasRawJpeg.ombres =>
     'Éclaircie au développement$_ins: ici, RAW et JPEG se ressemblent, avec '
         'le même bruit. Sur une vraie photo, la compression du JPEG efface en '

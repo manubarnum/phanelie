@@ -69,7 +69,17 @@ void main() {
   test('RAW contre JPEG', () {
     expect(nomFormat(FormatFichier.raw), 'RAW (14${ins}bits)');
     expect(nomCas(CasRawJpeg.hautesLumieres), 'Trop claire');
-    expect(legendeCas(CasRawJpeg.hautesLumieres), contains('sans détail'));
+    // Les trois extraits, pas seulement le ciel ; rien de « presque » face à
+    // « Aucun pixel écrêté dans le RAW » (E6).
+    expect(legendeCas(CasRawJpeg.hautesLumieres), contains('zones claires'));
+    expect(
+      legendeCas(CasRawJpeg.hautesLumieres),
+      contains('couleurs faussées'),
+    );
+    for (final c in CasRawJpeg.values) {
+      expect(legendeCas(c), isNot(contains('ciel')), reason: c.name);
+      expect(legendeCas(c), isNot(contains('presque')), reason: c.name);
+    }
     // « Trop sombre » : RAW et JPEG identiques à l'écran, sans compression
     // simulée ; la légende le dit (E5).
     expect(legendeCas(CasRawJpeg.ombres), contains('se ressemblent'));
