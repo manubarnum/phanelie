@@ -47,6 +47,14 @@ void main() {
         expect(contraste(c.boutonTexte, c.boutonFond), greaterThan(4.5));
       });
 
+      test('colorScheme.primary ≥ 4,5:1 sur le fond et sur les cartes', () {
+        // Material l'emploie pour les icônes, champs, interrupteurs, sabliers.
+        final primary =
+            (nom == 'jour' ? themeJour : themeNuit).colorScheme.primary;
+        expect(contraste(primary, c.fond), greaterThanOrEqualTo(4.5));
+        expect(contraste(primary, c.surface), greaterThanOrEqualTo(4.5));
+      });
+
       test('graphismes ≥ 3:1 sur le fond et sur les cartes', () {
         for (final couleur in [c.trait, c.accent, c.graphisme]) {
           expect(contraste(couleur, c.fond), greaterThanOrEqualTo(3));
@@ -101,6 +109,19 @@ void main() {
         style.fontVariations!.map((v) => (v.axis, v.value)),
         contains(('wght', 600.0)),
       );
+    }
+  });
+
+  test('olive réservé aux boutons pleins, curseurs réglés en glissant', () {
+    for (final theme in [themeJour, themeNuit]) {
+      final c = theme.extension<CouleursPhanelie>()!;
+      final bouton = theme.filledButtonTheme.style!;
+      expect(bouton.backgroundColor!.resolve({}), c.boutonFond);
+      expect(bouton.foregroundColor!.resolve({}), c.boutonTexte);
+      expect(theme.colorScheme.primary, c.accentTexte);
+      expect(theme.progressIndicatorTheme.color, c.accentTexte);
+      expect(theme.sliderTheme.allowedInteraction, SliderInteraction.slideOnly);
+      expect(theme.sliderTheme.inactiveTrackColor, c.trait);
     }
   });
 

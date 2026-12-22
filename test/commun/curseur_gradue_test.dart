@@ -84,6 +84,34 @@ void main() {
     expect(find.text('index 0'), findsOneWidget);
   });
 
+  testWidgets('doigt posé 120 ms puis page défilée : index inchangé', (
+    tester,
+  ) async {
+    final journal = <String>[];
+    await tester.pumpWidget(
+      enveloppe(
+        Column(
+          children: [
+            _Sonde(journal: journal),
+            const SizedBox(height: 2000),
+          ],
+        ),
+      ),
+    );
+    final piste = tester.getRect(find.byType(Slider));
+    // Loin du curseur (index 15 sur 24) : un toucher le ferait sauter.
+    final geste = await tester.startGesture(
+      Offset(piste.left + piste.width * 0.2, piste.center.dy),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+    await geste.moveBy(const Offset(0, -150));
+    await tester.pump();
+    await geste.up();
+    await tester.pumpAndSettle();
+    expect(journal, isEmpty);
+    expect(find.text('index 15'), findsOneWidget);
+  });
+
   testWidgets('verrouillé : cadenas fermé, boutons et piste figés', (
     tester,
   ) async {
