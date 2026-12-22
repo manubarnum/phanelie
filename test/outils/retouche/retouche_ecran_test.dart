@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/image_lineaire.dart';
+import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/calcul/retouche.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
@@ -179,6 +181,28 @@ void main() {
       expect(traitContinu(const [Point(0, 0), Point(2, 0)], 5), [
         const Point(0.0, 0.0),
       ]);
+    });
+  });
+
+  group('Conversion pour l’écran', () {
+    test('table partagée avec le développement : un niveau d’écart au plus '
+        '(§ 6)', () {
+      const ops = [
+        RetoucheDegrade(
+          arrivee: Point(512, 0),
+          depart: Point(512, 300),
+          gainIL: -1,
+        ),
+      ];
+      final sortie = appliquerRetouches(imageSubstitutionRetouche(), ops);
+      final rgba = calculerRetouche(const DemandeRetouche(ops)).rgba;
+      expect(rgba, versRgba8Srgb(sortie));
+      final exact = versRgba8(appliquerGamma(sortie));
+      var ecart = 0;
+      for (var i = 0; i < rgba.length; i++) {
+        ecart = max(ecart, (rgba[i] - exact[i]).abs());
+      }
+      expect(ecart, lessThanOrEqualTo(1));
     });
   });
 
