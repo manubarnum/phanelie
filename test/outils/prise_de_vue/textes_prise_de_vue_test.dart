@@ -159,6 +159,10 @@ void main() {
       texteOrigine(OrigineReglages.profondeur),
       contains('profondeur de champ'),
     );
+    expect(
+      texteOrigine(OrigineReglages.fiche),
+      'Réglage repris de la fiche, ISO ajusté à l’exposition de la photo.',
+    );
   });
 
   test('aucun « SPIPHOTO » ni « f/1,8 » dans les textes', () {

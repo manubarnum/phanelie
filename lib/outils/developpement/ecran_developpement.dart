@@ -36,7 +36,10 @@ final int nombrePages = EtapeDeveloppement.values.length + 1;
 /// Outil 9, Développer un RAW : 8 pages dans l'ordre de la chaîne, chacune
 /// avec avant / après et histogramme, puis le développement libre.
 class EcranDeveloppement extends StatefulWidget {
-  const EcranDeveloppement({super.key, this.calculer});
+  const EcranDeveloppement({super.key, this.etape, this.calculer});
+
+  /// Étape d'ouverture (depuis le parcours) ; la première si `null`.
+  final EtapeDeveloppement? etape;
 
   /// Calcul d'une image développée (remplacé dans les tests) ; par défaut
   /// dans un isolate.
@@ -47,7 +50,7 @@ class EcranDeveloppement extends StatefulWidget {
 }
 
 class _EcranDeveloppementState extends State<EcranDeveloppement> {
-  int _page = 0;
+  late int _page = widget.etape?.index ?? 0;
   ReglagesDeveloppement _reglages = ReglagesDeveloppement.neutres;
   bool _jpeg = false;
 

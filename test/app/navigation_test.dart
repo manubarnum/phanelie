@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/navigation.dart';
+import 'package:phanelie/calcul/balance_blancs.dart';
+import 'package:phanelie/calcul/developpement.dart';
+import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/calcul/prise_de_vue.dart';
+import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
+import 'package:phanelie/outils/developpement/ecran_developpement.dart';
+import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
+
+void main() {
+  test('Défi : nombre de manches du préréglage, 5 sinon', () {
+    final parcours = ecranOutil(
+      OutilId.balanceBlancs,
+      prereglage: const Prereglage(
+        modeBalanceBlancs: ModeBalanceBlancs.defi,
+        manches: 3,
+      ),
+    );
+    expect((parcours! as EcranBalanceBlancs).manches, 3);
+    final seul = ecranOutil(OutilId.balanceBlancs);
+    expect((seul! as EcranBalanceBlancs).manches, manchesDefi);
+  });
+
+  test('Développement : étape d’ouverture du préréglage', () {
+    final ecran = ecranOutil(
+      OutilId.developpement,
+      prereglage: const Prereglage(
+        etapeDeveloppement: EtapeDeveloppement.exposition,
+      ),
+    );
+    expect((ecran! as EcranDeveloppement).etape, EtapeDeveloppement.exposition);
+    expect(
+      (ecranOutil(OutilId.developpement)! as EcranDeveloppement).etape,
+      isNull,
+    );
+  });
+
+  test('Prise de vue : origine « fiche » quand des réglages sont imposés', () {
+    final fiche = ecranOutil(
+      OutilId.priseDeVue,
+      prereglage: const Prereglage(vitesse: 6),
+    );
+    expect((fiche! as EcranPriseDeVue).origine, OrigineReglages.fiche);
+    final seule = ecranOutil(OutilId.priseDeVue);
+    expect((seule! as EcranPriseDeVue).origine, isNull);
+  });
+}

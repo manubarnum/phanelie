@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../calcul/identifiants.dart';
+import '../calcul/balance_blancs.dart' show manchesDefi;
 import '../calcul/parcours.dart' show EtatOutil;
 import '../calcul/prereglage.dart';
+import '../calcul/prise_de_vue.dart' show OrigineReglages;
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/composition/ecran_composition.dart';
@@ -31,15 +33,24 @@ Widget? ecranOutil(
     surEtat: surEtat,
   ),
   OutilId.capteurs => EcranCapteurs(prereglage: prereglage),
-  OutilId.balanceBlancs => EcranBalanceBlancs(prereglage: prereglage),
+  OutilId.balanceBlancs => EcranBalanceBlancs(
+    prereglage: prereglage,
+    manches: prereglage?.manches ?? manchesDefi,
+  ),
   OutilId.raw => EcranRaw(prereglage: prereglage),
   OutilId.heureDoree => EcranHeureDoree(),
   OutilId.priseDeVue => EcranPriseDeVue(
+    // Seules les fiches ouvrent la Prise de vue avec des réglages.
+    origine: prereglage?.ouverture == null && prereglage?.vitesse == null
+        ? null
+        : OrigineReglages.fiche,
     ouverture: prereglage?.ouverture,
     vitesse: prereglage?.vitesse,
   ),
   OutilId.composition => const EcranComposition(),
-  OutilId.developpement => const EcranDeveloppement(),
+  OutilId.developpement => EcranDeveloppement(
+    etape: prereglage?.etapeDeveloppement,
+  ),
   OutilId.retouche => const EcranRetouche(),
 };
 

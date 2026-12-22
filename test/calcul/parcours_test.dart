@@ -7,6 +7,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/balance_blancs.dart' show ModeBalanceBlancs;
+import 'package:phanelie/calcul/developpement.dart' show EtapeDeveloppement;
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/fiches.dart' show erreursPrereglage;
 import 'package:phanelie/calcul/identifiants.dart';
@@ -579,6 +581,28 @@ void main() {
           expect(t, isNot(contains('f/8 ')), reason: t);
         }
       }
+    });
+
+    test('étape 9 : Défi en 3 manches ; étape 12 : développement ouvert '
+        'sur l’exposition', () {
+      Prereglage? prereglage(EtapeParcoursId id, OutilId outil) => etapes
+          .firstWhere((e) => e.id == id)
+          .decouvrir
+          .firstWhere((d) => d.outil == outil)
+          .prereglage;
+      final defi = prereglage(
+        EtapeParcoursId.couleurLumiere,
+        OutilId.balanceBlancs,
+      );
+      expect(defi?.modeBalanceBlancs, ModeBalanceBlancs.defi);
+      expect(defi?.manches, 3);
+      expect(
+        prereglage(
+          EtapeParcoursId.rawImageFinale,
+          OutilId.developpement,
+        )?.etapeDeveloppement,
+        EtapeDeveloppement.exposition,
+      );
     });
 
     test('cas 2 : questions par étape (37)', () {

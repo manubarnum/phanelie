@@ -356,8 +356,8 @@ String legendePhoto(ReglagesPhoto reel, Exposition choisie) {
   return legendePartage(choisie, simulation: true);
 }
 
-/// Outil d'où viennent les réglages de départ de la simulation.
-enum OrigineReglages { calculateur, profondeur }
+/// Outil (ou fiche) d'où viennent les réglages de départ de la simulation.
+enum OrigineReglages { calculateur, profondeur, fiche }
 
 /// Résultat du détourage du sujet, pour le flou de l'arrière-plan.
 enum EtatDetourage {
