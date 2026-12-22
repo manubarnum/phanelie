@@ -54,7 +54,7 @@ class Detourage {
       final confiance = resultat.foregroundConfidenceMask;
       if (confiance == null ||
           confiance.length != petite.largeur * petite.hauteur) {
-        return const Detourage(EtatDetourage.indisponible);
+        return const Detourage(EtatDetourage.echec);
       }
       final masque = MasqueSujet(
         petite.largeur,
@@ -65,8 +65,10 @@ class Detourage {
           ? const Detourage(EtatDetourage.aucunSujet)
           : Detourage(EtatDetourage.sujet, masque);
     } catch (e) {
+      // Le module à télécharger n'est cité que si ML Kit le dit : une autre
+      // erreur (classe retirée par R8, photo illisible…) est un échec.
       debugPrint('Détourage : $e');
-      return const Detourage(EtatDetourage.indisponible);
+      return Detourage(etatApresErreurDetourage(e));
     } finally {
       segmenteur.close().ignore();
       fichier.delete().ignore();

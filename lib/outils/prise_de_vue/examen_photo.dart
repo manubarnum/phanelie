@@ -98,7 +98,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       // au lieu de rester sur « Détourage du sujet… ».
       onError: (Object e) {
         debugPrint('Détourage : $e');
-        if (mounted) setState(() => _detourage = EtatDetourage.indisponible);
+        if (mounted) setState(() => _detourage = etatApresErreurDetourage(e));
       },
     );
     _atelier.cadreRafaleDifferent().then((d) {

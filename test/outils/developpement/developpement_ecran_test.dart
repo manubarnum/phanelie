@@ -467,6 +467,13 @@ void main() {
     testWidgets('doigt posé 120 ms sur « Redresser », puis page défilée : '
         'réglage inchangé', (tester) async {
       await ouvrir(tester, taille: const Size(360, 780));
+      // Tant que la photo se calcule, l'indicateur d'attente tourne et
+      // pumpAndSettle expire.
+      await attendreQue(
+        tester,
+        () => photoPrincipale.evaluate().isNotEmpty,
+        'photo affichée',
+      );
       final redresser = find.byWidgetPredicate(
         (w) => w is Slider && w.min == -10 && w.max == 10,
       );
