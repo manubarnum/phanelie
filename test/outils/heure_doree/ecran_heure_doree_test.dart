@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/calcul/boussole.dart';
@@ -480,5 +481,43 @@ void main() {
     await ouvrir(tester);
     await tester.pumpWidget(const SizedBox());
     expect(vivants, isEmpty);
+  });
+
+  // Polices de l'appli chargées : dernier test du fichier.
+  testWidgets('360 dp : chaque créneau sur une ligne, durée à côté du nom '
+      '(décision 25)', (tester) async {
+    await chargerPolices(tester);
+    await ouvrir(tester, taille: const Size(360, 3000));
+    final cr = creneaux(
+      DateTime(2026, 6, 21),
+      lieuParDefaut.latitude,
+      lieuParDefaut.longitude,
+      decalageLieu: DateTime(2026, 6, 21, 12).timeZoneOffset,
+    );
+    for (final creneau in [
+      cr.heureBleueMatin!,
+      cr.heureDoreeMatin!,
+      cr.heureDoreeSoir!,
+      cr.heureBleueSoir!,
+    ]) {
+      final heures = libelleCreneau(
+        creneau.debut.toLocal(),
+        creneau.fin.toLocal(),
+      );
+      final texte = tester.renderObject<RenderParagraph>(find.text(heures));
+      final lignes = texte
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: heures.length),
+          )
+          .map((b) => b.top)
+          .toSet();
+      expect(lignes, hasLength(1), reason: heures);
+    }
+    final duree = libelleDuree(
+      Duration(minutes: cr.heureDoreeSoir!.dureeMinutes),
+    );
+    expect(find.text('Heure dorée · $duree'), findsWidgets);
+    // La durée n'est plus seule au bout de la ligne.
+    expect(find.text(duree), findsNothing);
   });
 }

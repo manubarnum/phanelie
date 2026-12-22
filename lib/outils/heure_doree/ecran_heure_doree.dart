@@ -496,7 +496,8 @@ class _CarteMoment extends StatelessWidget {
   }
 }
 
-/// « Heure dorée  7 h 23 – 8 h 43  1 h 20 », ou créneau absent.
+/// « Heure dorée · 1 h 20 », puis « 7 h 23 – 8 h 43 » en 24 sp : sur une
+/// ligne à 360 dp (décision 25). Ou créneau absent.
 class _LigneCreneau extends StatelessWidget {
   const _LigneCreneau({
     required this.nom,
@@ -538,20 +539,18 @@ class _LigneCreneau extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    nom,
+                    duree == null ? nom : '$nom · $duree',
                     style: s.legende.copyWith(color: c.texteSecondaire),
                   ),
                   Text(
                     heures ?? creneauAbsent(nom.toLowerCase()),
                     style: heures == null
                         ? s.corps.copyWith(color: c.texteSecondaire)
-                        : s.valeurReglage,
+                        : s.valeurReglage.copyWith(fontSize: 24),
                   ),
                 ],
               ),
             ),
-            if (duree != null)
-              Text(duree, style: s.corps.copyWith(color: c.texteSecondaire)),
           ],
         ),
       ),
