@@ -158,6 +158,24 @@ void main() {
       expect(rgba.sublist(p2, p2 + 3), [255, 255, 255]);
     });
 
+    test('scène d’origine (appui long) : une seule clé pour les trois '
+        'méthodes (E11)', () {
+      DemandeVue vue(Dematricage? m, {bool avant = true}) => demandeVue(
+        etape: EtapeRaw.dematricage,
+        extrait: ExtraitRaw.briques,
+        methode: m,
+        avant: avant,
+      );
+      final cles = {
+        for (final m in [null, ...Dematricage.values]) vue(m),
+      };
+      expect(cles, hasLength(1));
+      // Sans l'appui long, chaque méthode garde sa vue.
+      expect({
+        for (final m in [null, ...Dematricage.values]) vue(m, avant: false),
+      }, hasLength(3));
+    });
+
     test('dégradés des ombres : une ligne de 256 px', () {
       for (final codage in NiveauxOmbres.values) {
         expect(pixelsDegrade(codage).length, 256 * 4);

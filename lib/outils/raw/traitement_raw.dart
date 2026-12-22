@@ -42,7 +42,8 @@ DemandeVue demandeVue({
     extrait: extrait,
     tiers: e == EtapeRaw.photosites ? tiers : 0,
     filtres: e == EtapeRaw.matriceBayer && filtres,
-    methode: e == EtapeRaw.dematricage ? methode : null,
+    // Scène d'origine (appui long) : la même pour les trois méthodes.
+    methode: e == EtapeRaw.dematricage && !avant ? methode : null,
     avant: e == EtapeRaw.dematricage && avant,
     balance: e == EtapeRaw.balanceEtCouleurs && balance,
     reglageK: e == EtapeRaw.balanceEtCouleurs && balance
