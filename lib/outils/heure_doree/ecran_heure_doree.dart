@@ -60,9 +60,23 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
   void initState() {
     super.initState();
     _service.charger();
-    // Repère de l'heure actuelle sur la frise.
     _horloge = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() => _maintenant = widget.horloge());
+      if (mounted) _battement();
+    });
+  }
+
+  /// Chaque minute : repère de l'heure actuelle sur la frise. À minuit,
+  /// « aujourd'hui » suit, si c'était le jour affiché (E8).
+  void _battement() {
+    final avant = _maintenant;
+    final suivait = _jour == DateTime(avant.year, avant.month, avant.day);
+    setState(() {
+      _maintenant = widget.horloge();
+      final jour = _aujourdhui();
+      if (suivait && jour != _jour) {
+        _jour = jour;
+        _coucherChoisi = null;
+      }
     });
   }
 

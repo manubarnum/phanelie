@@ -147,6 +147,24 @@ void main() {
     expect(find.textContaining('Aujourd’hui'), findsOneWidget);
   });
 
+  testWidgets('minuit passé, l’outil ouvert : « Aujourd’hui » suit (E8)', (
+    tester,
+  ) async {
+    var maintenant = DateTime(2026, 12, 21, 23, 59, 30);
+    await ouvrir(tester, horloge: () => maintenant);
+    expect(find.text('Aujourd’hui\nlundi 21 décembre'), findsOneWidget);
+    maintenant = DateTime(2026, 12, 22, 0, 0, 30);
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('Aujourd’hui\nmardi 22 décembre'), findsOneWidget);
+    // Un autre jour affiché : il reste affiché à minuit.
+    await tester.tap(find.byTooltip('Jour précédent'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lundi\n21 décembre'), findsOneWidget);
+    maintenant = DateTime(2026, 12, 23, 0, 0, 30);
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('Lundi\n21 décembre'), findsOneWidget);
+  });
+
   testWidgets('date choisie au calendrier (D15)', (tester) async {
     await ouvrir(tester);
     await tester.tap(find.byIcon(Icons.calendar_today_outlined));
