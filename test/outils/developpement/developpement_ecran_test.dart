@@ -182,6 +182,54 @@ void main() {
       expect(reperePage(0), 'Étape 1 sur 8');
       expect(reperePage(8), titreLibre);
     });
+
+    test('explications des étapes (§ 3, décision 15)', () {
+      String e(EtapeDeveloppement x) => explicationEtape(x);
+      final recadrage = e(EtapeDeveloppement.recadrage);
+      expect(recadrage, isNot(contains('perdu')));
+      expect(
+        recadrage,
+        contains(
+          'Ce qui sort du cadre disparaît de l’image finale, avec ses '
+          'pixels$ins: recadrez avec mesure. Le fichier RAW, lui, reste '
+          'entier$ins: on peut toujours revenir en arrière.',
+        ),
+      );
+      final objectif = e(EtapeDeveloppement.correctionsObjectif);
+      expect(
+        objectif,
+        contains(
+          'Le logiciel sait souvent le faire tout seul$ins: il reconnaît '
+          'l’objectif et applique son profil.',
+        ),
+      );
+      expect(
+        objectif,
+        contains('Il efface aussi les franges colorées au bord des branches.'),
+      );
+      expect(
+        e(EtapeDeveloppement.exposition),
+        contains(
+          'retrouve ses nuages, tant que le capteur n’était pas saturé lui '
+          'aussi',
+        ),
+      );
+      final hl = e(EtapeDeveloppement.hautesLumieresOmbres);
+      expect(hl, contains('en touchant peu au reste'));
+      expect(hl, isNot(contains('sans toucher')));
+      expect(
+        e(EtapeDeveloppement.tonalites),
+        'Les points noir et blanc fixent le plus sombre et le plus clair de '
+        'l’image. Le contraste écarte les tons clairs des tons sombres. La '
+        'courbe le dose plus finement.',
+      );
+      expect(
+        e(EtapeDeveloppement.couleurs),
+        endsWith(
+          'Essayez$ins: baissez la luminance des bleus, le ciel se renforce.',
+        ),
+      );
+    });
   });
 
   group('VueHistogramme', () {
