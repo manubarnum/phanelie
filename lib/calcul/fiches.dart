@@ -8,10 +8,12 @@
 // - focales en mm équivalent plein format (`focaleEqMm`) ;
 // - distances en mètres dans les données (`distanceM`), en mm dans les calculs.
 // - les textes peuvent contenir `*…*` et `**…**` (mise en valeur), à rendre par
-//   l'écran.
+//   l'écran ;
+// - les textes sont typographiés à la lecture (`typographier`).
 
 import 'dart:convert';
 
+import '../commun/typographie.dart';
 import 'exposition.dart';
 import 'identifiants.dart';
 import 'prereglage.dart';
@@ -481,13 +483,14 @@ List<dynamic> _liste(Map<String, dynamic> j, String cle) {
 
 String _texte(Map<String, dynamic> j, String cle) {
   final valeur = j[cle];
-  if (valeur is String) return valeur;
+  if (valeur is String) return typographier(valeur);
   throw FormatException('Texte requis absent : « $cle »');
 }
 
 String? _texteOpt(Map<String, dynamic> j, String cle) {
   final valeur = j[cle];
-  if (valeur == null || valeur is String) return valeur as String?;
+  if (valeur == null) return null;
+  if (valeur is String) return typographier(valeur);
   throw FormatException('Texte attendu pour « $cle »');
 }
 

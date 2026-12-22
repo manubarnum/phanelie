@@ -154,6 +154,29 @@ void main() {
       }
     }
 
+    testWidgets('« f/8 » en tête d’un essai reste en minuscule', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      var vus = 0;
+      for (final f in fiches) {
+        await afficherFiche(tester, f);
+        for (var i = 0; i < 5; i++) {
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -3000),
+          );
+          await tester.pumpAndSettle();
+        }
+        for (final e in f.essais.where((e) => e.libelle.startsWith('f/'))) {
+          expect(find.text(e.libelle), findsWidgets, reason: e.libelle);
+          vus++;
+        }
+        expect(find.textContaining('F/'), findsNothing, reason: f.id.name);
+      }
+      expect(vus, 9);
+    });
+
     testWidgets('texte système agrandi, petit écran : aucun débordement', (
       tester,
     ) async {

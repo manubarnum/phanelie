@@ -98,9 +98,10 @@ class _Paragraphe extends StatelessWidget {
 }
 
 /// Première lettre en capitale (les textes des données commencent souvent
-/// en minuscule, après un deux-points).
-String _capitale(String texte) =>
-    texte.isEmpty ? texte : texte[0].toUpperCase() + texte.substring(1);
+/// en minuscule, après un deux-points), sauf « f/8 ».
+String _capitale(String texte) => texte.isEmpty || texte.startsWith('f/')
+    ? texte
+    : texte[0].toUpperCase() + texte.substring(1);
 
 class _SurVotreBoitier extends StatelessWidget {
   const _SurVotreBoitier(this.mode);

@@ -15,6 +15,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import '../commun/typographie.dart';
 import 'exposition.dart';
 import 'identifiants.dart';
 import 'prereglage.dart';
@@ -269,7 +270,7 @@ class EtapeParcours {
       comprendre: comprendre == null
           ? const []
           : comprendre is String
-          ? [comprendre]
+          ? [typographier(comprendre)]
           : _textes(comprendre, 'comprendre'),
       quiz: List.unmodifiable([
         for (final q in _liste(j['quiz'], 'quiz'))
@@ -553,7 +554,7 @@ T _enumParNom<T extends Enum>(List<T> valeurs, Object? nom, String champ) {
 
 String _texte(Map<String, dynamic> j, String cle) {
   final v = j[cle];
-  if (v is String) return v;
+  if (v is String) return typographier(v);
   throw FormatException('Texte attendu pour « $cle »');
 }
 
@@ -567,7 +568,7 @@ List<Object?> _liste(Object? v, String cle) {
 
 List<String> _textes(Object? v, String cle) {
   if (v is List && v.every((e) => e is String)) {
-    return List<String>.unmodifiable(v.cast<String>());
+    return List<String>.unmodifiable(v.cast<String>().map(typographier));
   }
   throw FormatException('Liste de textes attendue pour « $cle »');
 }

@@ -555,6 +555,32 @@ void main() {
       }
     });
 
+    test('textes typographiés : aucune apostrophe droite', () {
+      for (final e in etapes) {
+        final textes = [
+          e.titre,
+          e.objectif,
+          ...e.comprendre,
+          e.mission,
+          ?e.missionTelephone,
+          ?e.consigneTelephone,
+          for (final d in e.decouvrir) d.consigne,
+          for (final q in e.quiz) ...[
+            q.enonce,
+            ...q.choix,
+            q.explication,
+            ?q.enonceTelephone,
+            ...?q.choixTelephone,
+            ?q.explicationTelephone,
+          ],
+        ];
+        for (final t in textes) {
+          expect(t, isNot(contains("'")), reason: t);
+          expect(t, isNot(contains('f/8 ')), reason: t);
+        }
+      }
+    });
+
     test('cas 2 : questions par étape (37)', () {
       final nombres = etapes.map((e) => e.quiz.length).toList();
       expect(nombres, [2, 4, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3]);
