@@ -350,6 +350,32 @@ void main() {
       expect(() => Lieu.depuisJson({'nom': 'Test'}), throwsFormatException);
     });
 
+    test('coordonnées hors bornes → FormatException (E10)', () {
+      for (final (latitude, longitude) in [
+        (95, 1.7),
+        (-90.5, 1.7),
+        (49.5, 180.5),
+        (49.5, double.nan),
+      ]) {
+        expect(
+          () => Lieu.depuisJson({
+            'nom': 'Corrompu',
+            'latitude': latitude,
+            'longitude': longitude,
+          }),
+          throwsFormatException,
+          reason: '$latitude ; $longitude',
+        );
+      }
+      // Les bornes elles-mêmes sont acceptées.
+      final pole = Lieu.depuisJson({
+        'nom': 'Pôle',
+        'latitude': 90,
+        'longitude': -180,
+      });
+      expect(pole.latitude, 90);
+    });
+
     test('lieu par défaut : Gournay-en-Bray', () {
       expect(lieuParDefaut.nom, 'Gournay-en-Bray');
       expect(lieuParDefaut.latitude, closeTo(49.482734, 1e-9));

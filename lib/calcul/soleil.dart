@@ -335,12 +335,18 @@ class Lieu {
 
   /// Relit un lieu produit par [versJson].
   /// Lève une [FormatException] si un champ obligatoire manque ou a un
-  /// mauvais type ; un champ facultatif de mauvais type est ignoré.
+  /// mauvais type, ou si les coordonnées sortent des bornes (un lieu
+  /// corrompu mettrait l'écran en erreur à chaque ouverture) ; un champ
+  /// facultatif de mauvais type est ignoré.
   factory Lieu.depuisJson(Map<String, dynamic> json) {
     final nom = json['nom'];
     final latitude = json['latitude'];
     final longitude = json['longitude'];
-    if (nom is! String || latitude is! num || longitude is! num) {
+    if (nom is! String ||
+        latitude is! num ||
+        longitude is! num ||
+        !(latitude.abs() <= 90) ||
+        !(longitude.abs() <= 180)) {
       throw const FormatException('Lieu : JSON invalide');
     }
     final codePostal = json['codePostal'];
