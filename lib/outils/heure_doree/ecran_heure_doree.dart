@@ -108,6 +108,11 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
       // depuis le 31/12) : le calendrier doit s'ouvrir dessus (E11).
       lastDate: DateTime(max(_aujourdhui().year, _jour.year) + 5, 12, 31),
       helpText: 'Choisir la date',
+      // Texte du téléphone très grand : au-delà de ×1,3, les jours à deux
+      // chiffres (« 25 ») passent sur deux lignes et sortent de leur case
+      // (360 dp, texte ×2).
+      builder: (c, w) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: w!),
     );
     if (choisi != null && mounted) {
       setState(() {
