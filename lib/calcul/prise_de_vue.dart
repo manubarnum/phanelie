@@ -444,9 +444,26 @@ enum EtatDetourage {
   /// Aucun sujet au premier plan : pas de flou simulé.
   aucunSujet,
 
-  /// Module de détourage pas encore disponible (téléchargement unique).
+  /// Module de détourage pas encore téléchargé (téléchargement unique par
+  /// les services Google Play) : seulement si l'erreur de ML Kit le dit.
   indisponible,
+
+  /// Autre échec du détourage (photo illisible, ML Kit en erreur…).
+  echec,
 }
+
+/// Début du message de ML Kit tant que son module de détourage n'est pas
+/// téléchargé.
+const String attenteModuleDetourage =
+    'Waiting for the subject segmentation optional module';
+
+/// État du détourage après l'erreur [erreur] : [EtatDetourage.indisponible]
+/// si ML Kit attend son module, [EtatDetourage.echec] pour toute autre
+/// erreur, dont le message ne doit pas parler du module.
+EtatDetourage etatApresErreurDetourage(Object erreur) =>
+    '$erreur'.contains(attenteModuleDetourage)
+    ? EtatDetourage.indisponible
+    : EtatDetourage.echec;
 
 /// État de l'appareil photo de l'outil Prise de vue.
 enum EtatPriseDeVue {

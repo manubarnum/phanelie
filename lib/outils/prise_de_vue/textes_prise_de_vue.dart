@@ -77,6 +77,9 @@ List<String> remarquesSimulation(
           'Détourage indisponible pour l’instant (module Google téléchargé à '
               'la première utilisation, réseau requis)$_ins: le flou de '
               'l’arrière-plan n’est pas simulé.',
+        EtatDetourage.echec =>
+          'Le détourage n’a pas fonctionné$_ins: le flou de l’arrière-plan '
+              'n’est pas simulé.',
       },
     if (p.vitesseNonSimulable)
       'Plus rapide que la photo (${dureeReelle(reel.dureeS)})$_ins: un '

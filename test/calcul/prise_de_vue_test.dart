@@ -443,4 +443,33 @@ void main() {
       );
     });
   });
+
+  group('erreur du détourage', () {
+    test('« Waiting for the subject segmentation optional module » : '
+        'module attendu', () {
+      expect(
+        etatApresErreurDetourage(
+          Exception(
+            'Waiting for the subject segmentation optional module to be '
+            'downloaded. Please wait.',
+          ),
+        ),
+        EtatDetourage.indisponible,
+      );
+    });
+
+    test('toute autre erreur : échec, sans parler du module', () {
+      for (final erreur in [
+        Exception(
+          'java.lang.NoSuchMethodException: com.google.mlkit.common.'
+          'internal.CommonComponentRegistrar.<init> []',
+        ),
+        const FormatException('JPEG illisible'),
+        // Le mot « module » seul ne suffit pas.
+        Exception('Failed to load module'),
+      ]) {
+        expect(etatApresErreurDetourage(erreur), EtatDetourage.echec);
+      }
+    });
+  });
 }

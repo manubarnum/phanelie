@@ -119,7 +119,18 @@ void main() {
       'téléphone presque pas.',
     );
     expect(avec(EtatDetourage.aucunSujet).single, startsWith('Aucun sujet'));
-    expect(avec(EtatDetourage.indisponible).single, contains('réseau requis'));
+    // Le module à télécharger n'est cité que si ML Kit l'attend.
+    expect(
+      avec(EtatDetourage.indisponible).single,
+      'Détourage indisponible pour l’instant (module Google téléchargé à la '
+      'première utilisation, réseau requis)$ins: le flou de l’arrière-plan '
+      'n’est pas simulé.',
+    );
+    expect(
+      avec(EtatDetourage.echec).single,
+      'Le détourage n’a pas fonctionné$ins: le flou de l’arrière-plan n’est '
+      'pas simulé.',
+    );
   });
 
   test('vitesse et pose longue', () {

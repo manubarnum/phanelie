@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:phanelie/calcul/prise_de_vue.dart';
@@ -106,6 +107,21 @@ class AtelierSansDetourage extends FauxAtelier {
   @override
   Future<Detourage> detourage() =>
       Future.error(const FormatException('JPEG illisible'));
+}
+
+/// Atelier dont le détourage attend le module de ML Kit (premier usage).
+class AtelierModuleAttendu extends FauxAtelier {
+  AtelierModuleAttendu(super.p);
+
+  @override
+  Future<Detourage> detourage() => Future.error(
+    PlatformException(
+      code: 'Subject segmentation failure!',
+      message:
+          'Waiting for the subject segmentation optional module to be '
+          'downloaded. Please wait.',
+    ),
+  );
 }
 
 /// Octets de la simulation en pleine définition (≠ photo du téléphone).
@@ -431,9 +447,8 @@ void main() {
       expect(find.text(calculImage), findsNothing);
     });
 
-    testWidgets('détourage en échec : « Détourage indisponible » (E12)', (
-      tester,
-    ) async {
+    testWidgets('détourage en échec : « Le détourage n’a pas fonctionné », '
+        'sans parler du module (E12)', (tester) async {
       await ouvrir(
         tester,
         photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
@@ -442,9 +457,26 @@ void main() {
       await prendre(tester);
       expect(find.textContaining('Détourage du sujet'), findsNothing);
       expect(
+        find.textContaining('Le détourage n’a pas fonctionné'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Détourage indisponible'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('module de ML Kit attendu : « Détourage indisponible pour '
+        'l’instant »', (tester) async {
+      await ouvrir(
+        tester,
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+        atelier: AtelierModuleAttendu.new,
+      );
+      await prendre(tester);
+      expect(
         find.textContaining('Détourage indisponible pour l’instant'),
         findsOneWidget,
       );
+      expect(find.textContaining('n’a pas fonctionné'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
