@@ -44,17 +44,29 @@ void main() {
     });
   }
 
-  testWidgets('« Essayer » ouvre la fiche', (tester) async {
+  testWidgets('« Voir la fiche » ouvre la fiche', (tester) async {
     var ouverte = 0;
     await tester.pumpWidget(
       enveloppe(CarteFicheSujet(fiche: portrait, onEssayer: () => ouverte++)),
     );
-    await tester.tap(find.text('Essayer'));
+    await tester.tap(find.text('Voir la fiche'));
     expect(ouverte, 1);
     expect(
       tester.getSize(find.byType(FilledButton)).height,
       greaterThanOrEqualTo(48),
     );
+  });
+
+  testWidgets('toucher le titre ou les réglages ouvre aussi la fiche', (
+    tester,
+  ) async {
+    var ouverte = 0;
+    await tester.pumpWidget(
+      enveloppe(CarteFicheSujet(fiche: portrait, onEssayer: () => ouverte++)),
+    );
+    await tester.tap(find.text('Portrait'));
+    await tester.tap(find.text(reglagesCles(portrait)));
+    expect(ouverte, 2);
   });
 
   testWidgets('TalkBack : réglages lus sans « point médian », bouton nommé', (
@@ -68,7 +80,12 @@ void main() {
       find.bySemanticsLabel('Réglages clés\u00A0: f/2.8, 85\u00A0mm, 1/250'),
       findsOneWidget,
     );
-    expect(find.bySemanticsLabel('Essayer\u00A0: Portrait'), findsOneWidget);
+    expect(find.bySemanticsLabel('Voir la fiche Portrait'), findsOneWidget);
+    // La carte touchable n'ajoute pas un second bouton pour TalkBack.
+    expect(
+      tester.getSemantics(find.text('Portrait')),
+      isSemantics(hasTapAction: false),
+    );
     expect(
       tester.getSemantics(find.text('Portrait')),
       matchesSemantics(label: 'Portrait', isHeader: true),

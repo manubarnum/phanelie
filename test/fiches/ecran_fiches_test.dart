@@ -98,12 +98,28 @@ void main() {
           home: EcranListeFiches(fiches: fiches),
         ),
       );
-      await tester.tap(find.text('Essayer').at(1));
+      await tester.tap(find.text('Voir la fiche').at(1));
       await tester.pumpAndSettle();
       final ecran = tester.widget<EcranFicheSujet>(
         find.byType(EcranFicheSujet),
       );
       expect(ecran.fiche.id, FicheSujetId.paysage);
+    });
+
+    testWidgets('toucher le titre d’une carte ouvre sa fiche', (tester) async {
+      grandEcran(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: EcranListeFiches(fiches: fiches),
+        ),
+      );
+      await tester.tap(find.text(fiche(FicheSujetId.macro).titre));
+      await tester.pumpAndSettle();
+      final ecran = tester.widget<EcranFicheSujet>(
+        find.byType(EcranFicheSujet),
+      );
+      expect(ecran.fiche.id, FicheSujetId.macro);
     });
 
     testWidgets('lecture en échec une fois : « Réessayer », puis la liste', (
