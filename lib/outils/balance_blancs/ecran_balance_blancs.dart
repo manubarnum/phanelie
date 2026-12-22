@@ -207,6 +207,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
         x,
         y,
         reglageK: PrereglageLumiere.soleil.kelvin,
+        lumiereK: photoPipette.lumiereK,
       );
       _mesure = m.mesure;
       _correction = m.correction;
@@ -518,6 +519,10 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
       MesurePipette.tropColoree => pipetteTropColoree,
       MesurePipette.brulee => pipetteBrulee,
       MesurePipette.tropSombre => pipetteTropSombre,
+      MesurePipette.fauxNeutre => pipetteFauxNeutre(
+        _photoPipette.lumiereK,
+        _estimeK!,
+      ),
       _ => null,
     };
     return (

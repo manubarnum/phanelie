@@ -453,14 +453,22 @@ double ecartAuCorpsNoir(Rvb gris, double kelvin, {double reglageK = 5500}) {
   return math.sqrt(dr * dr + db * db);
 }
 
-/// Résultat d'une mesure à la pipette.
-enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre }
+/// Résultat d'une mesure à la pipette. [fauxNeutre] : la zone paraît grise
+/// mais ne l'est pas (un ciel bleu sous une lumière chaude).
+enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre, fauxNeutre }
+
+/// Écart (mireds) entre lumière estimée et lumière réelle au-delà duquel la
+/// zone touchée n'était pas neutre : elle le paraissait seulement. Les zones
+/// vraiment grises de la photo en sont à moins de 22 mireds, le ciel à plus
+/// de 100.
+const double ecartMaxLumiere = 40;
 
 /// Mesure à la pipette au point ([x], [y]) d'une image RVBA 8 bits : la
 /// zone touchée, rendue grise par [correction] (multiplicateurs linéaires),
 /// et la température estimée de la lumière (arrondie à 50 K) si l'appareil
 /// était réglé sur [reglageK]. Zone brûlée ou trop sombre : ni correction
-/// ni température.
+/// ni température. Si la vraie lumière [lumiereK] est connue, une
+/// estimation trop éloignée signale un faux gris.
 ({MesurePipette mesure, Rvb? correction, double? kelvin}) mesurerPipette(
   List<int> rgba,
   int largeur,
@@ -468,6 +476,7 @@ enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre }
   int x,
   int y, {
   double reglageK = 5500,
+  double? lumiereK,
 }) {
   final zone = versLineaire(moyenneZone(rgba, largeur, hauteur, x, y));
   if (luminance(zone) < luminanceMinPipette ||
@@ -483,6 +492,8 @@ enum MesurePipette { neutralisee, tropColoree, brulee, tropSombre }
   return (
     mesure: ecart > ecartMaxPipette
         ? MesurePipette.tropColoree
+        : lumiereK != null && ecartDefiMired(k, lumiereK) > ecartMaxLumiere
+        ? MesurePipette.fauxNeutre
         : MesurePipette.neutralisee,
     correction: correction,
     kelvin: (k / 50).round() * 50.0,

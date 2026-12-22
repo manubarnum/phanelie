@@ -164,6 +164,14 @@ const String pipetteTropColoree =
     'Cette zone est trop colorée pour être un gris$_ins: la correction '
     'fausse les couleurs. Essayez un blanc ou un gris.';
 
+/// La zone paraît grise sans l'être : la lumière estimée ([estimeK]) est
+/// loin de la vraie ([lumiereK]).
+String pipetteFauxNeutre(double lumiereK, double estimeK) =>
+    'Cette zone paraît grise, mais elle est colorée (un ciel bleu sous une '
+    'lumière chaude, par exemple). La lumière est à '
+    '${libelleKelvin(lumiereK)}, pas à ${libelleKelvin(estimeK)}$_ins: la '
+    'correction fausse toute la photo. Essayez un mur ou une marche.';
+
 const String pipetteBrulee =
     'Zone brûlée (blanc pur)$_ins: sa couleur n’est plus fiable. Essayez un '
     'gris ou un blanc moins lumineux.';

@@ -528,6 +528,37 @@ void main() {
       );
     });
 
+    test('lumière connue : un ciel qui paraît gris est un faux gris (E3)', () {
+      // Ciel bleu sous « Intérieur » (3 600 K) : paraît gris, donne 7 450 K.
+      final ciel = mesurerPipette(
+        uniforme(8, 8, 62, 70, 78),
+        8,
+        8,
+        4,
+        4,
+        lumiereK: 3600,
+      );
+      expect(ciel.mesure, MesurePipette.fauxNeutre);
+      expect(ciel.kelvin, 7450);
+      expect(ciel.correction, isNotNull);
+      // Mur sous la même lumière : vrai gris, 3 550 K.
+      final mur = mesurerPipette(
+        uniforme(8, 8, 194, 164, 121),
+        8,
+        8,
+        4,
+        4,
+        lumiereK: 3600,
+      );
+      expect(mur.mesure, MesurePipette.neutralisee);
+      expect(mur.kelvin, 3550);
+      // Sans lumière connue, rien ne change.
+      expect(
+        mesurerPipette(uniforme(8, 8, 62, 70, 78), 8, 8, 4, 4).mesure,
+        MesurePipette.neutralisee,
+      );
+    });
+
     test('écart au corps noir nul pour un gris éclairé à k', () {
       final l = couleurDeLumiere(4000);
       final ref = couleurDeLumiere(5500);

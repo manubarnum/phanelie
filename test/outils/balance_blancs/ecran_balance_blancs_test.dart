@@ -278,6 +278,28 @@ void main() {
       expect(photo.correction.b, greaterThan(photo.correction.r));
     });
 
+    testWidgets('ciel sous « Intérieur » : faux gris signalé (E3)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      await tester.runAsync(chargerPhotoBalanceBlancs);
+      await toucherPhoto(tester, 0.08, 0.1); // ciel
+      expect(
+        find.textContaining('Cette zone paraît grise, mais elle est colorée'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('La lumière est à 3${fine}600${ins}K'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Lumière estimée'), findsNothing);
+    });
+
     testWidgets('photo illisible une fois : le toucher suivant mesure', (
       tester,
     ) async {
