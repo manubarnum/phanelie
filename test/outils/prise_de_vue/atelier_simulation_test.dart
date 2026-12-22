@@ -56,6 +56,30 @@ void main() {
   AtelierSimulation atelier(List<ImageFlux> rafale) =>
       AtelierSimulation(jpeg: photo(), rafale: rafale, detourer: detourer);
 
+  test(
+    'simulation enregistrée : 3 000 px de grand côté au plus (E11)',
+    () async {
+      final grande = img.encodeJpg(
+        img.Image(width: 3200, height: 100)..clear(img.ColorRgb8(90, 90, 90)),
+      );
+      final a = AtelierSimulation(
+        jpeg: grande,
+        rafale: const [],
+        detourer: detourer,
+      );
+      final sortie = img.decodeJpg(
+        await a.pleineDefinition(parametres(rayon: 0.02)),
+      )!;
+      expect(sortie.width, AtelierSimulation.coteExport);
+      expect(sortie.width, 3000);
+      // Une photo plus petite garde sa taille.
+      final petite = img.decodeJpg(
+        await atelier(const []).pleineDefinition(parametres()),
+      )!;
+      expect(petite.width, 40);
+    },
+  );
+
   test('aperçu sans rafale : la photo réduite, en BMP', () async {
     final a = atelier(const []);
     final bmp = img.decodeBmp(await a.apercu(parametres()))!;

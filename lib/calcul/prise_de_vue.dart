@@ -27,8 +27,20 @@ double _log2(num x) => math.log(x) / math.ln2;
 /// excessifs. 16 images du viseur ≈ 0,53 s de pose.
 const int nombreImagesMax = 16;
 
-/// Durée d'une image du viseur, en secondes (30 images par seconde).
+/// Durée d'une image du viseur, en secondes (30 images par seconde) :
+/// valeur supposée quand elle n'a pas pu être mesurée pendant la rafale.
 const double dureeImageFluxS = 1 / 30;
+
+/// Durée mesurée d'une image du viseur : [ecoule] entre la première et la
+/// dernière des [images], divisé par le nombre d'intervalles. `null` sous
+/// deux images ; bornée de 1/120 à 1/4 s (une mesure aberrante ne fausse
+/// pas la pose simulée). Un téléphone lent peut tomber à 10 ou 15 images
+/// par seconde : le filé serait trop long avec la valeur supposée.
+double? dureeImageMesuree(Duration ecoule, int images) {
+  if (images < 2) return null;
+  final s = ecoule.inMicroseconds / 1e6 / (images - 1);
+  return s.clamp(1 / 120, 0.25).toDouble();
+}
 
 /// Rayon du flou de l'arrière-plan à f/1.4, en fraction du grand côté de
 /// l'image : ordre de grandeur d'un portrait au 50 mm plein format.
@@ -168,7 +180,12 @@ class ReglagesPhoto {
   String toString() => 'ReglagesPhoto(f/$ouverture, $dureeS s, ISO $iso)';
 }
 
-/// Réglages de départ venus d'un autre outil : [ouverture] et [vitesse]
+/// Réglages de départ. Sans consigne, ceux de la photo ; si elle sort des
+/// tables (un téléphone descend à ISO 50 ou 25 en plein jour), l'ouverture
+/// rend la lumière en trop : f/1.8 à ISO 50 devient f/2.5 à ISO 100, même
+/// exposition, et la simulation ne démarre pas surexposée.
+///
+/// Venus d'un autre outil : [ouverture] et [vitesse]
 /// (index des tables) remplacent ceux de la photo quand ils sont donnés, et
 /// l'ISO compense, comme un ISO auto, pour garder l'exposition de la photo
 /// décalée de [ecartEnTiers]. Un filtre ND de [filtreNd] tiers d'IL est
@@ -190,7 +207,12 @@ Exposition departSouhaite(
       vitesse == null &&
       ecartEnTiers == 0 &&
       filtreNd == 0) {
-    return e;
+    final trop = reel.ecartEnTiers(e);
+    return trop <= 0
+        ? e
+        : e.copieAvec(
+            ouverture: math.min(e.ouverture + trop, Reglage.ouverture.indexMax),
+          );
   }
   e = e.copieAvec(filtreNd: filtreNd);
   if (ouverture != null) {
@@ -217,22 +239,38 @@ bool estSimulable(int vitesse, int vitesseReelle) {
 
 /// Nombre d'images du viseur à moyenner avant plafond : 1 tant que la pose
 /// choisie n'est pas plus longue que la réelle ; sinon la durée choisie
-/// divisée par celle d'une image du viseur, arrondie, au moins 1.
-int _imagesRafale(int vitesse, int vitesseReelle) {
+/// divisée par celle d'une image du viseur ([dureeImageS]), arrondie, au
+/// moins 1.
+int _imagesRafale(int vitesse, int vitesseReelle, double dureeImageS) {
   _verifierIndex(vitesse, Reglage.vitesse, 'vitesse');
   _verifierIndex(vitesseReelle, Reglage.vitesse, 'vitesseReelle');
+  _verifierValeur(dureeImageS, 'dureeImageS');
   if (vitesse <= vitesseReelle) return 1;
-  return math.max(1, (dureeExacteS(vitesse) / dureeImageFluxS).round());
+  return math.max(1, (dureeExacteS(vitesse) / dureeImageS).round());
 }
 
 /// Images du viseur à moyenner pour simuler la vitesse [vitesse] sur une
-/// photo prise à [vitesseReelle] (index), bornées à [1, plafond].
-/// Lève [ArgumentError] si un index sort de la table.
+/// photo prise à [vitesseReelle] (index), bornées à [1, plafond] ; chaque
+/// image dure [dureeImageS] secondes. Lève [ArgumentError] si un index sort
+/// de la table.
 int nombreImagesRafale(
   int vitesse,
   int vitesseReelle, {
   int plafond = nombreImagesMax,
-}) => math.min(_imagesRafale(vitesse, vitesseReelle), plafond);
+  double dureeImageS = dureeImageFluxS,
+}) => math.min(_imagesRafale(vitesse, vitesseReelle, dureeImageS), plafond);
+
+/// Vitesse la plus rapide (index) que la rafale peut simuler : au moins deux
+/// images du viseur de [dureeImageS] secondes. À 30 images par seconde,
+/// 1/15 s (index 24) ; plus rapide, la pose tient dans une seule image et
+/// rien ne change à l'écran.
+int vitessePoseLongueMin({double dureeImageS = dureeImageFluxS}) {
+  _verifierValeur(dureeImageS, 'dureeImageS');
+  for (var v = 0; v < Reglage.vitesse.indexMax; v++) {
+    if ((dureeExacteS(v) / dureeImageS).round() >= 2) return v;
+  }
+  return Reglage.vitesse.indexMax;
+}
 
 /// Flou de l'arrière-plan selon l'ouverture, de 1 à f/1.4 à 0 à f/22. Le
 /// diamètre du flou varie comme 1/N (diamètre de la pupille), et non
@@ -281,6 +319,7 @@ class ParametresSimulation {
     required this.vitesseNonSimulable,
     required this.rayonFlou,
     required this.grain,
+    this.dureeImageS = dureeImageFluxS,
   });
 
   /// Écart d'exposition en tiers d'IL (0 = même luminosité).
@@ -290,8 +329,12 @@ class ParametresSimulation {
   final int images;
 
   /// Vrai si la pose choisie dépasse ce que la rafale peut couvrir : le
-  /// filé simulé est celui de [images] × [dureeImageFluxS].
+  /// filé simulé est celui de [images] × [dureeImageS].
   final bool rafalePlafonnee;
+
+  /// Durée d'une image du viseur, en secondes (mesurée pendant la rafale,
+  /// sinon [dureeImageFluxS]).
+  final double dureeImageS;
 
   /// Vrai si la pose choisie est plus courte que celle de la photo.
   final bool vitesseNonSimulable;
@@ -306,27 +349,56 @@ class ParametresSimulation {
   double get gain => gainExposition(ecartEnTiers);
 
   /// Durée de pose simulée par la rafale, en secondes.
-  double get dureeSimuleeS => images * dureeImageFluxS;
+  double get dureeSimuleeS => images * dureeImageS;
 
   /// Vrai si aucun effet n'est à appliquer.
   bool get neutre =>
       ecartEnTiers == 0 && images == 1 && rayonFlou == 0 && grain == 0;
+
+  /// Effets réellement appliqués à l'image : sans [flou] (aucun sujet
+  /// détouré), l'arrière-plan reste net ; [images] du viseur au plus (aucune
+  /// sans rafale). Une photo sans effet n'est pas une simulation.
+  ParametresSimulation effetsAppliques({
+    required bool flou,
+    required int images,
+  }) => ParametresSimulation(
+    ecartEnTiers: ecartEnTiers,
+    images: math.max(1, math.min(this.images, images)),
+    rafalePlafonnee: rafalePlafonnee,
+    vitesseNonSimulable: vitesseNonSimulable,
+    rayonFlou: flou ? rayonFlou : 0,
+    grain: grain,
+    dureeImageS: dureeImageS,
+  );
 }
 
-/// Paramètres pour simuler [choisie] sur une photo prise avec [reel].
+/// Paramètres pour simuler [choisie] sur une photo prise avec [reel] ;
+/// chaque image du viseur dure [dureeImageS] secondes.
 ParametresSimulation parametresSimulation(
   ReglagesPhoto reel,
-  Exposition choisie,
-) {
-  final vitesseReelle = reel.versExposition().vitesse;
+  Exposition choisie, {
+  double dureeImageS = dureeImageFluxS,
+}) {
+  final depart = reel.versExposition();
+  final vitesseReelle = depart.vitesse;
   return ParametresSimulation(
     ecartEnTiers: reel.ecartEnTiers(choisie),
-    images: nombreImagesRafale(choisie.vitesse, vitesseReelle),
+    images: nombreImagesRafale(
+      choisie.vitesse,
+      vitesseReelle,
+      dureeImageS: dureeImageS,
+    ),
     rafalePlafonnee:
-        _imagesRafale(choisie.vitesse, vitesseReelle) > nombreImagesMax,
+        _imagesRafale(choisie.vitesse, vitesseReelle, dureeImageS) >
+        nombreImagesMax,
+    dureeImageS: dureeImageS,
     vitesseNonSimulable: !estSimulable(choisie.vitesse, vitesseReelle),
     rayonFlou: rayonFlou(choisie.ouverture),
-    grain: grainMax * intensiteGrain(choisie.iso, reel.iso),
+    // Rien au cran de la photo ou en dessous : l'arrondi de l'ISO réel à
+    // la table (ISO 250 → 251,98) n'ajoute pas de grain.
+    grain: choisie.iso <= depart.iso
+        ? 0
+        : grainMax * intensiteGrain(choisie.iso, reel.iso),
   );
 }
 
@@ -348,9 +420,14 @@ String legendePartage(Exposition exposition, {bool simulation = false}) {
 
 /// Légende d'une photo partagée : les réglages réels (index les plus
 /// proches) si aucun effet n'est simulé, sinon les réglages choisis suivis
-/// de « (simulation) ».
-String legendePhoto(ReglagesPhoto reel, Exposition choisie) {
-  if (parametresSimulation(reel, choisie).neutre) {
+/// de « (simulation) ». [effets] : ceux réellement appliqués, s'ils sont
+/// connus ([ParametresSimulation.effetsAppliques]).
+String legendePhoto(
+  ReglagesPhoto reel,
+  Exposition choisie, {
+  ParametresSimulation? effets,
+}) {
+  if ((effets ?? parametresSimulation(reel, choisie)).neutre) {
     return legendePartage(reel.versExposition());
   }
   return legendePartage(choisie, simulation: true);

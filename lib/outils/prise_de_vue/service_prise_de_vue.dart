@@ -12,7 +12,12 @@ import 'exif_photo.dart';
 /// d'images du viseur prise juste avant (pour simuler une pose longue).
 class PhotoPrise {
   /// Crée une photo prise.
-  const PhotoPrise({required this.jpeg, this.reglages, this.rafale = const []});
+  const PhotoPrise({
+    required this.jpeg,
+    this.reglages,
+    this.rafale = const [],
+    this.dureeImageS,
+  });
 
   /// JPEG du téléphone.
   final Uint8List jpeg;
@@ -23,6 +28,10 @@ class PhotoPrise {
   /// Images du viseur, dans l'ordre ; vide si le téléphone ne les fournit
   /// pas dans un format connu.
   final List<ImageFlux> rafale;
+
+  /// Durée d'une image du viseur mesurée pendant la rafale, en secondes ;
+  /// `null` si elle n'a pas pu l'être ([dureeImageFluxS] est alors supposée).
+  final double? dureeImageS;
 }
 
 /// Accès à l'appareil photo de l'outil Prise de vue. Version 1 :
@@ -102,7 +111,7 @@ class PriseDeVueCamera implements ServicePriseDeVue {
   Future<PhotoPrise> prendre() async {
     final camera = controleur;
     if (camera == null) throw StateError('Appareil photo non prêt');
-    final rafale = await _rafale(camera);
+    final (rafale, dureeImageS) = await _rafale(camera);
     final fichier = await camera.takePicture();
     final jpeg = await fichier.readAsBytes();
     // Copie temporaire du greffon : la photo reste en mémoire jusqu'à ce
@@ -112,15 +121,24 @@ class PriseDeVueCamera implements ServicePriseDeVue {
       jpeg: jpeg,
       reglages: reglagesDepuisJpeg(jpeg),
       rafale: rafale,
+      dureeImageS: dureeImageS,
     );
   }
 
   // Jusqu'à nombreImagesMax images du viseur (une demi-seconde environ),
   // copiées et réduites (E2) : le greffon réutilise ses tampons. En cas
-  // d'échec, pas de rafale : seule la pose longue n'est pas simulée.
-  static Future<List<ImageFlux>> _rafale(CameraController camera) async {
+  // d'échec, pas de rafale : seule la pose longue n'est pas simulée. La
+  // durée d'une image est mesurée de la première à la dernière (E5 de la
+  // revue finale) et notée dans le journal, pour régler la cadence sur
+  // les téléphones d'essai.
+  static Future<(List<ImageFlux>, double?)> _rafale(
+    CameraController camera,
+  ) async {
     final images = <ImageFlux>[];
     final fini = Completer<void>();
+    final chrono = Stopwatch();
+    var derniere = Duration.zero; // de la première à la dernière image
+    final debut = Stopwatch()..start();
     try {
       await camera.startImageStream((image) {
         if (fini.isCompleted) return;
@@ -129,16 +147,25 @@ class PriseDeVueCamera implements ServicePriseDeVue {
           fini.complete();
           return;
         }
+        if (images.isEmpty) chrono.start();
         images.add(copie);
+        derniere = chrono.elapsed;
         if (images.length >= nombreImagesMax) fini.complete();
       });
       await fini.future.timeout(const Duration(seconds: 2), onTimeout: () {});
       await camera.stopImageStream();
     } catch (e) {
       debugPrint('Prise de vue, rafale : $e');
-      return const [];
+      return (const <ImageFlux>[], null);
     }
-    return images;
+    final duree = dureeImageMesuree(derniere, images.length);
+    debugPrint(
+      'Prise de vue, rafale : ${images.length} images en '
+      '${derniere.inMilliseconds} ms (${debut.elapsedMilliseconds} ms '
+      'depuis l’appui), ${duree == null ? '?' : (duree * 1000).round()} ms '
+      'par image',
+    );
+    return (images, duree);
   }
 
   /// Copie réduite d'une image du viseur YUV 4:2:0 à trois plans ; `null`

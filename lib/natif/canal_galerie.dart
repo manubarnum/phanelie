@@ -31,8 +31,14 @@ Future<ResultatEnregistrement> enregistrerDansGalerie(
 }
 
 /// Nom de fichier daté : « Phanelie_simulation_20261219_154530.jpg ».
-String nomFichierSimulation(DateTime date) {
+String nomFichierSimulation(DateTime date) => _nomDate('simulation', date);
+
+/// Nom de fichier daté de la photo du téléphone, gardée telle quelle :
+/// « Phanelie_photo_20261219_154530.jpg ».
+String nomFichierPhoto(DateTime date) => _nomDate('photo', date);
+
+String _nomDate(String sorte, DateTime date) {
   String d(int n) => n.toString().padLeft(2, '0');
-  return 'Phanelie_simulation_${date.year}${d(date.month)}${d(date.day)}_'
+  return 'Phanelie_${sorte}_${date.year}${d(date.month)}${d(date.day)}_'
       '${d(date.hour)}${d(date.minute)}${d(date.second)}.jpg';
 }

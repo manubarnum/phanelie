@@ -409,6 +409,35 @@ void main() {
       );
     });
 
+    test('arrière-plan : pas de liseré clair autour du sujet (E10)', () {
+      // Sujet clair (235) à gauche, fond sombre (30) à droite ; flou de
+      // 0,0195 × 400 px. À 1 % du bord (4 px), le fond restait à ≈ 69.
+      final image = ImageRgb(
+        400,
+        40,
+        Uint8List.fromList([
+          for (var y = 0; y < 40; y++)
+            for (var x = 0; x < 400; x++)
+              ...(x < 200 ? [235, 235, 235] : [30, 30, 30]),
+        ]),
+      );
+      final masque = MasqueSujet(
+        400,
+        40,
+        Float32List.fromList([
+          for (var y = 0; y < 40; y++)
+            for (var x = 0; x < 400; x++) x < 200 ? 1.0 : 0.0,
+        ]),
+      );
+      final f = flouterArrierePlan(image, masque, 0.0195);
+      int niveau(int x) => f.octets[(20 * 400 + x) * 3];
+      expect(niveau(204), lessThan(35));
+      expect(niveau(208), lessThan(35));
+      expect(niveau(300), 30);
+      // Le sujet reste net loin du bord.
+      expect(niveau(100), 235);
+    });
+
     test('arrière-plan : rayon sous 1 pixel → même image', () {
       final m = motif(30, 20);
       final masque = MasqueSujet(6, 4, Float32List(24));

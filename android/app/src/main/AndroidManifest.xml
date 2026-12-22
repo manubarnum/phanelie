@@ -42,6 +42,16 @@
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             tools:node="remove" />
+        <!-- Statistiques d'utilisation de ML Kit (modèle du téléphone,
+             version de l'appli, identifiant d'installation, mesures de
+             performance) : le service qui leur donne une destination est
+             retiré du manifeste fusionné ; sans lui, elles ne partent pas.
+             Non documenté par Google : à vérifier sur un téléphone (aucune
+             requête vers firebaselogging.googleapis.com après un
+             détourage). Décision 18 du 22/12/2026. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

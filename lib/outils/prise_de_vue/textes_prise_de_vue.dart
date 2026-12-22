@@ -55,13 +55,18 @@ List<String> remarquesSimulation(
     else if (p.ecartEnTiers > 0 && choisie.iso == 0)
       'ISO au minimum$_ins: ${quantiteIL(p.ecartEnTiers)} de lumière en trop '
           'pour ces réglages. Fermez davantage ou posez moins longtemps.',
+    // Un ciel brûlé reste un aplat gris en baissant l'exposition : sans
+    // cette remarque, on croirait que sous-exposer ne sauve rien.
+    if (p.ecartEnTiers < 0)
+      'Les zones déjà brûlées sur la photo restent sans détail$_ins: une '
+          'vraie photo moins exposée les garderait.',
     if (p.rayonFlou > 0)
       switch (detourage) {
         null => 'Détourage du sujet…',
         EtatDetourage.sujet =>
           'Flou de l’arrière-plan simulé comme sur un appareil plein '
-              'format$_ins: le petit capteur du téléphone n’en donne presque '
-              'pas.',
+              'format, en portrait serré. Un reflex APS-C en donne un peu '
+              'moins, et le téléphone presque pas.',
         EtatDetourage.aucunSujet =>
           'Aucun sujet au premier plan$_ins: le flou de l’arrière-plan n’est '
               'pas simulé.',
@@ -73,13 +78,18 @@ List<String> remarquesSimulation(
     if (p.vitesseNonSimulable)
       'Plus rapide que la photo (${dureeReelle(reel.dureeS)})$_ins: un '
           'mouvement déjà flou ne peut pas être figé après coup. Il faut '
-          'régler la vitesse à la prise de vue.',
+          'régler la vitesse à la prise de vue.'
+    else if (p.images == 1 && choisie.vitesse > reel.versExposition().vitesse)
+      // Pose plus longue que la photo, mais d'une seule image du viseur.
+      'Trop court pour être simulé$_ins: essayez '
+          '${libelleVitesse(vitessePoseLongueMin(dureeImageS: p.dureeImageS))} '
+          'ou plus long.',
     if (p.images > 1 && images < 2)
       'Ce téléphone ne fournit pas les images du viseur$_ins: la pose longue '
           'n’est pas simulée.'
     else if (p.images > images || p.rafalePlafonnee)
       'Pose longue simulée sur '
-          '${formaterDecimal(images * dureeImageFluxS)}${_ins}s au plus '
+          '${formaterDecimal(images * p.dureeImageS)}${_ins}s au plus '
           '($images images du viseur).',
     // Les images du viseur écrêtent les lumières fortes : moyennées, leurs
     // traînées sont moins vives que sur une vraie pose (revue du socle, § 3).
@@ -124,18 +134,29 @@ String? messageEtatPriseDeVue(EtatPriseDeVue etat) => switch (etat) {
   EtatPriseDeVue.prete => null,
 };
 
-/// Message après « Enregistrer ».
-String messageEnregistrement(ResultatEnregistrement r) => switch (r) {
-  ResultatEnregistrement.enregistre =>
-    'Simulation enregistrée dans la galerie (Images › Phanelie).',
-  ResultatEnregistrement.ancienAndroid =>
-    'L’enregistrement demande Android 10 ou plus. Utilisez Partager.',
-  ResultatEnregistrement.echec =>
-    'L’enregistrement n’a pas pu se faire. Réessayez.',
-};
+/// Message après « Enregistrer » : de la simulation, ou de la [photo] du
+/// téléphone.
+String messageEnregistrement(ResultatEnregistrement r, {bool photo = false}) =>
+    switch (r) {
+      ResultatEnregistrement.enregistre =>
+        '${photo ? 'Photo enregistrée' : 'Simulation enregistrée'} dans la '
+            'galerie (Images › Phanelie).',
+      ResultatEnregistrement.ancienAndroid =>
+        'L’enregistrement demande Android 10 ou plus. Utilisez Partager.',
+      ResultatEnregistrement.echec =>
+        'L’enregistrement n’a pas pu se faire. Réessayez.',
+    };
 
 /// Message après un partage qui n'a pas abouti.
 const String messagePartageEchec = 'Le partage n’a pas pu se faire. Réessayez.';
+
+/// Pendant le calcul de la simulation à enregistrer ou à partager
+/// (plusieurs secondes sur un téléphone).
+const String calculImage = 'Calcul de l’image…';
+
+/// Pendant la prise : les images du viseur, puis la photo, demandent
+/// jusqu'à deux secondes.
+const String neBougezPas = 'Ne bougez pas…';
 
 /// Message quand la photo n'a pas pu être prise.
 const String messagePriseEchec = 'La photo n’a pas pu être prise. Réessayez.';

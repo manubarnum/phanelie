@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
@@ -5,9 +7,11 @@ import '../../calcul/identifiants.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/grille_composition.dart';
+import '../../natif/canal_galerie.dart';
 import '../../theme/theme.dart';
 import 'atelier_simulation.dart';
 import 'examen_photo.dart';
+import 'partage.dart';
 import 'service_prise_de_vue.dart';
 import 'textes_prise_de_vue.dart';
 
@@ -61,6 +65,10 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
   bool _grille = false;
   PhotoPrise? _photo;
 
+  /// Incrémenté par la flèche de la barre : l'examen revient aux réglages
+  /// de départ, comme dans les autres outils (la photo reste).
+  int _remise = 0;
+
   ServicePriseDeVue get _service => widget.service;
 
   @override
@@ -112,6 +120,32 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
     _changer();
   }
 
+  // Photo sans réglages connus : gardée ou partagée telle quelle.
+  Future<void> _enregistrerPhoto(Uint8List jpeg) async {
+    final messager = ScaffoldMessenger.of(context);
+    final resultat = await enregistrerDansGalerie(
+      jpeg,
+      nomFichierPhoto(DateTime.now()),
+    );
+    messager.showSnackBar(
+      SnackBar(content: Text(messageEnregistrement(resultat, photo: true))),
+    );
+  }
+
+  Future<void> _partagerPhoto(Uint8List jpeg) async {
+    final messager = ScaffoldMessenger.of(context);
+    try {
+      await partagerImage(
+        jpeg,
+        nomFichierPhoto(DateTime.now()),
+        legende: signatureLegende,
+      );
+    } catch (e) {
+      debugPrint('Partage de la photo : $e');
+      messager.showSnackBar(const SnackBar(content: Text(messagePartageEchec)));
+    }
+  }
+
   @override
   void dispose() {
     _cycle.dispose();
@@ -123,17 +157,25 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
   Widget build(BuildContext context) {
     final nom = outils.firstWhere((o) => o.id == OutilId.priseDeVue).nom;
     final photo = _photo;
-    return Scaffold(
-      backgroundColor: context.couleurs.fond,
-      appBar: barreOutil(
-        context,
-        titre: nom,
-        aideReinitialiser: 'Reprendre une photo',
-        onReinitialiser: _reprendre,
-      ),
-      body: SafeArea(
-        top: false,
-        child: photo == null ? _viseur() : _examen(photo),
+    // Pendant l'examen, « retour » rouvre le viseur au lieu de quitter
+    // l'outil et de perdre la photo.
+    return PopScope(
+      canPop: photo == null,
+      onPopInvokedWithResult: (sorti, _) {
+        if (!sorti) _reprendre();
+      },
+      child: Scaffold(
+        backgroundColor: context.couleurs.fond,
+        appBar: barreOutil(
+          context,
+          titre: nom,
+          aideReinitialiser: 'Revenir aux réglages de départ',
+          onReinitialiser: () => setState(() => _remise++),
+        ),
+        body: SafeArea(
+          top: false,
+          child: photo == null ? _viseur() : _examen(photo),
+        ),
       ),
     );
   }
@@ -163,6 +205,26 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
                         ),
                 ),
           commandes: [
+            // Place gardée : le déclencheur ne bouge pas quand le message
+            // paraît ; TalkBack l'annonce.
+            Visibility(
+              visible: _priseEnCours,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: espace8),
+                  child: Text(
+                    neBougezPas,
+                    textAlign: TextAlign.center,
+                    style: context.styles.corps,
+                  ),
+                ),
+              ),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -243,6 +305,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
           filtreNd: widget.filtreNd,
         ),
         origine: widget.origine,
+        remise: _remise,
         onReprendre: _reprendre,
         atelier: widget.atelier?.call(photo),
       );
@@ -265,10 +328,27 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
           ),
         ),
         const SizedBox(height: espace12),
-        OutlinedButton.icon(
-          onPressed: _reprendre,
-          icon: const Icon(Icons.photo_camera_outlined),
-          label: const Text('Reprendre une photo'),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: espace8,
+          runSpacing: espace8,
+          children: [
+            FilledButton.icon(
+              onPressed: () => _enregistrerPhoto(photo.jpeg),
+              icon: const Icon(Icons.save_alt),
+              label: const Text('Enregistrer'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => _partagerPhoto(photo.jpeg),
+              icon: const Icon(Icons.share_outlined),
+              label: const Text('Partager'),
+            ),
+            OutlinedButton.icon(
+              onPressed: _reprendre,
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('Reprendre une photo'),
+            ),
+          ],
         ),
       ],
     );
@@ -295,7 +375,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
           child: ColoredBox(color: Colors.black, child: image),
         ),
         paysage
-            ? SizedBox(width: 240, child: SingleChildScrollView(child: panneau))
+            ? SizedBox(width: 256, child: SingleChildScrollView(child: panneau))
             : panneau,
       ],
     );

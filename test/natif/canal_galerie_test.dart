@@ -59,6 +59,10 @@ void main() {
         nomFichierSimulation(DateTime(2026, 12, 9, 7, 5, 3)),
         'Phanelie_simulation_20261209_070503.jpg',
       );
+      expect(
+        nomFichierPhoto(DateTime(2026, 12, 9, 7, 5, 3)),
+        'Phanelie_photo_20261209_070503.jpg',
+      );
     });
   });
 }

@@ -6,6 +6,9 @@ import 'package:phanelie/outils/prise_de_vue/textes_prise_de_vue.dart';
 const ins = '\u00A0';
 const fine = '\u202F';
 const moins = '\u2212';
+const zonesBrulees =
+    'Les zones déjà brûlées sur la photo restent sans détail$ins: une vraie '
+    'photo moins exposée les garderait.';
 const traineesVives =
     'Une vraie pose longue garde des traînées de lumière plus vives '
     '(phares, lampadaires)$ins: les images du viseur écrêtent les lumières '
@@ -17,6 +20,7 @@ ParametresSimulation parametres({
   bool plafonnee = false,
   bool nonSimulable = false,
   double flou = 0,
+  double dureeImageS = dureeImageFluxS,
 }) => ParametresSimulation(
   ecartEnTiers: ecart,
   images: images,
@@ -24,6 +28,7 @@ ParametresSimulation parametres({
   vitesseNonSimulable: nonSimulable,
   rayonFlou: flou,
   grain: 0,
+  dureeImageS: dureeImageS,
 );
 
 void main() {
@@ -64,6 +69,18 @@ void main() {
     );
   });
 
+  test('exposition baissée : les zones brûlées restent sans détail', () {
+    List<String> pour(int ecart) => remarquesSimulation(
+      parametres(ecart: ecart),
+      reel: reel,
+      choisie: choisie,
+      images: 1,
+    );
+    expect(pour(-2), [zonesBrulees]);
+    expect(pour(0), isEmpty);
+    expect(pour(2), isEmpty);
+  });
+
   test('ISO en butée', () {
     final haut = remarquesSimulation(
       parametres(ecart: -4),
@@ -71,7 +88,9 @@ void main() {
       choisie: Exposition(15, 15, Reglage.iso.indexMax),
       images: 1,
     );
-    expect(haut.single, startsWith('ISO au maximum$ins: il manque 1${ins}IL'));
+    expect(haut, hasLength(2));
+    expect(haut.first, startsWith('ISO au maximum$ins: il manque 1${ins}IL'));
+    expect(haut.last, zonesBrulees);
     final bas = remarquesSimulation(
       parametres(ecart: 3),
       reel: reel,
@@ -90,7 +109,12 @@ void main() {
       detourage: e,
     );
     expect(avec(null).single, 'Détourage du sujet…');
-    expect(avec(EtatDetourage.sujet).single, contains('plein format'));
+    expect(
+      avec(EtatDetourage.sujet).single,
+      'Flou de l’arrière-plan simulé comme sur un appareil plein format, en '
+      'portrait serré. Un reflex APS-C en donne un peu moins, et le '
+      'téléphone presque pas.',
+    );
     expect(avec(EtatDetourage.aucunSujet).single, startsWith('Aucun sujet'));
     expect(avec(EtatDetourage.indisponible).single, contains('réseau requis'));
   });
@@ -125,6 +149,37 @@ void main() {
         'Pose longue simulée sur 0,5${ins}s au plus (16 images du viseur).',
         traineesVives,
       ],
+    );
+    // Pose choisie (1/30 s) plus longue que la photo (1/50 s), mais d'une
+    // seule image du viseur : rien ne change, l'écran le dit (E7).
+    expect(
+      remarquesSimulation(
+        parametres(),
+        reel: reel,
+        choisie: const Exposition(2, 21, 9),
+        images: 1,
+      ),
+      ['Trop court pour être simulé$ins: essayez 1/15${ins}s ou plus long.'],
+    );
+    // Même vitesse que la photo : aucune remarque.
+    expect(
+      remarquesSimulation(
+        parametres(),
+        reel: reel,
+        choisie: const Exposition(2, 19, 9),
+        images: 1,
+      ),
+      isEmpty,
+    );
+    // Téléphone lent, 0,1 s par image mesurée : 16 images couvrent 1,6 s.
+    expect(
+      remarquesSimulation(
+        parametres(images: 16, plafonnee: true, dureeImageS: 0.1),
+        reel: reel,
+        choisie: choisie,
+        images: 16,
+      ).first,
+      'Pose longue simulée sur 1,6${ins}s au plus (16 images du viseur).',
     );
     // Pose longue simulée sans plafond : seule la remarque des traînées.
     expect(
@@ -196,6 +251,14 @@ void main() {
   });
 
   test('enregistrement', () {
+    expect(
+      messageEnregistrement(ResultatEnregistrement.enregistre),
+      'Simulation enregistrée dans la galerie (Images › Phanelie).',
+    );
+    expect(
+      messageEnregistrement(ResultatEnregistrement.enregistre, photo: true),
+      'Photo enregistrée dans la galerie (Images › Phanelie).',
+    );
     expect(
       messageEnregistrement(ResultatEnregistrement.enregistre),
       contains('Images › Phanelie'),

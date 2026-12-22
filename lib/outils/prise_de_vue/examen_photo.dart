@@ -27,6 +27,7 @@ class ExamenPhoto extends StatefulWidget {
     required this.depart,
     required this.onReprendre,
     this.origine,
+    this.remise = 0,
     this.atelier,
   });
 
@@ -37,6 +38,10 @@ class ExamenPhoto extends StatefulWidget {
   final Exposition depart;
   final OrigineReglages? origine;
   final VoidCallback onReprendre;
+
+  /// Change quand l'utilisateur demande les réglages de départ (flèche de
+  /// la barre).
+  final int remise;
 
   /// Atelier de rendu (remplacé dans les tests).
   final AtelierSimulation? atelier;
@@ -60,19 +65,52 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
   bool _cadreDifferent = false;
   EtatDetourage? _detourage;
 
-  ParametresSimulation get _parametres =>
-      parametresSimulation(widget.reel, _choisie);
+  ParametresSimulation get _parametres => parametresSimulation(
+    widget.reel,
+    _choisie,
+    dureeImageS: widget.photo.dureeImageS ?? dureeImageFluxS,
+  );
+
+  /// Effets réellement appliqués : sans sujet détouré (ou en pose longue
+  /// sans le cadre de la photo), pas de flou ; sans rafale, une image.
+  ParametresSimulation get _effets {
+    final p = _parametres;
+    final images = _atelier.imagesUtilisables(p);
+    final detoure = _detourage == null || _detourage == EtatDetourage.sujet;
+    return p.effetsAppliques(
+      flou: detoure && !(images > 1 && _cadreDifferent),
+      images: images,
+    );
+  }
+
+  /// Vrai si l'écran montre la photo du téléphone : « Photo » choisi, ou
+  /// aucun effet à simuler. Elle s'enregistre et se partage telle quelle.
+  bool get _photoChoisie => _avant || _effets.neutre;
 
   @override
   void initState() {
     super.initState();
-    _atelier.detourage().then((d) {
-      if (mounted) setState(() => _detourage = d.etat);
-    });
+    _atelier.detourage().then(
+      (d) {
+        if (mounted) setState(() => _detourage = d.etat);
+      },
+      // Photo illisible, module absent… : pas de flou, et l'écran le dit
+      // au lieu de rester sur « Détourage du sujet… ».
+      onError: (Object e) {
+        debugPrint('Détourage : $e');
+        if (mounted) setState(() => _detourage = EtatDetourage.indisponible);
+      },
+    );
     _atelier.cadreRafaleDifferent().then((d) {
       if (mounted) setState(() => _cadreDifferent = d);
     }, onError: (Object _) {});
     _rendre();
+  }
+
+  @override
+  void didUpdateWidget(ExamenPhoto ancien) {
+    super.didUpdateWidget(ancien);
+    if (widget.remise != ancien.remise) _changer(widget.depart);
   }
 
   // Un seul calcul à la fois ; un réglage changé pendant le calcul en
@@ -106,7 +144,9 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     _rendre();
   }
 
-  Future<Uint8List?> _pleineDefinition() async {
+  Future<Uint8List?> _pleineDefinition({required bool photo}) async {
+    // La photo du téléphone, telle quelle : pleine qualité et données EXIF.
+    if (photo) return widget.photo.jpeg;
     setState(() => _export = true);
     try {
       return await _atelier.pleineDefinition(_parametres);
@@ -118,30 +158,37 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     }
   }
 
-  String get _legende => legendePhoto(widget.reel, _choisie);
+  String _legende({required bool photo}) => photo
+      ? legendePartage(widget.reel.versExposition())
+      : legendePhoto(widget.reel, _choisie, effets: _effets);
+
+  String _nomFichier({required bool photo}) => photo
+      ? nomFichierPhoto(DateTime.now())
+      : nomFichierSimulation(DateTime.now());
 
   void _message(ScaffoldMessengerState messager, String texte) =>
       messager.showSnackBar(SnackBar(content: Text(texte)));
 
   Future<void> _enregistrer() async {
     final messager = ScaffoldMessenger.of(context);
-    final jpeg = await _pleineDefinition();
+    final photo = _photoChoisie;
+    final nom = _nomFichier(photo: photo);
+    final jpeg = await _pleineDefinition(photo: photo);
     final resultat = jpeg == null
         ? ResultatEnregistrement.echec
-        : await enregistrerDansGalerie(
-            jpeg,
-            nomFichierSimulation(DateTime.now()),
-          );
-    _message(messager, messageEnregistrement(resultat));
+        : await enregistrerDansGalerie(jpeg, nom);
+    _message(messager, messageEnregistrement(resultat, photo: photo));
   }
 
   Future<void> _partager() async {
     final messager = ScaffoldMessenger.of(context);
-    final jpeg = await _pleineDefinition();
+    final photo = _photoChoisie;
+    final nom = _nomFichier(photo: photo);
+    final legende = _legende(photo: photo);
+    final jpeg = await _pleineDefinition(photo: photo);
     try {
       if (jpeg == null) throw StateError('Simulation impossible');
-      final nom = nomFichierSimulation(DateTime.now());
-      await partagerImage(jpeg, nom, legende: _legende);
+      await partagerImage(jpeg, nom, legende: legende);
     } catch (e) {
       debugPrint('Partage de la simulation : $e');
       _message(messager, messagePartageEchec);
@@ -189,6 +236,12 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
         ),
         for (final r in remarques) _ligne(r),
         const SizedBox(height: espace8),
+        if (_export)
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: _ligne(calculImage),
+          ),
         _boutons(),
       ],
     );
@@ -196,7 +249,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
 
   Widget _image() {
     final c = context.couleurs;
-    final photo = _avant || _appuiLong || _apercu == null;
+    final photo = _photoChoisie || _appuiLong || _apercu == null;
     final octets = photo ? widget.photo.jpeg : _apercu!;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: espace16),

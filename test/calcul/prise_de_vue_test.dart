@@ -108,6 +108,24 @@ void main() {
       expect(departSouhaite(reel), const Exposition(15, 15, 6));
     });
 
+    test(
+      'sous ISO 100 (plein jour) : l\'ouverture rend la lumière en trop',
+      () {
+        // Le départ a l'exposition de la photo : rien n'est surexposé.
+        for (final (dureeS, iso, ouverture) in [
+          (1 / 1264, 50.0, 5), // f/2.5, 1/1250 s
+          (1 / 5057, 50.0, 6), // f/2.8, 1/4000 s
+          (1 / 1307, 25.0, 8), // f/3.5, 1/1250 s
+        ]) {
+          final photo = ReglagesPhoto(ouverture: 1.8, dureeS: dureeS, iso: iso);
+          final e = departSouhaite(photo);
+          expect(e.ouverture, ouverture, reason: '$photo');
+          expect(e.iso, 0, reason: '$photo');
+          expect(photo.ecartEnTiers(e), 0, reason: '$photo');
+        }
+      },
+    );
+
     test('ouverture imposée : l\'ISO compense', () {
       final e = departSouhaite(reel, ouverture: 12);
       expect(e, const Exposition(12, 15, 3));
@@ -175,6 +193,48 @@ void main() {
       expect(() => nombreImagesRafale(-1, 18), throwsArgumentError);
       expect(() => nombreImagesRafale(52, 18), throwsArgumentError);
       expect(() => estSimulable(18, 52), throwsArgumentError);
+    });
+  });
+
+  group('poses courtes (E7)', () {
+    test('1/8 s : 4 images ; 1/30 s : une seule, rien ne change', () {
+      expect(nombreImagesRafale(27, 6), 4);
+      expect(nombreImagesRafale(21, 6), 1);
+    });
+
+    test('pose simulable la plus courte : 1/15 s, 1/6 s à 0,1 s par image', () {
+      expect(vitessePoseLongueMin(), 24);
+      expect(vitesses[24], '1/15');
+      expect(nombreImagesRafale(24, 6), 2);
+      expect(vitessePoseLongueMin(dureeImageS: 0.1), 28);
+      expect(vitesses[28], '1/6');
+    });
+  });
+
+  group('durée mesurée des images du viseur (E5)', () {
+    test('8 images à 0,1 s pour 0,8 s de pose', () {
+      // 0,8 s = index 35 ; à 30 images par seconde, il en faudrait 24.
+      expect(nombreImagesRafale(35, 15, plafond: 99, dureeImageS: 0.1), 8);
+      expect(nombreImagesRafale(35, 15, plafond: 99), 24);
+      final reel = ReglagesPhoto(ouverture: 8, dureeS: 1 / 125, iso: 100);
+      final p = parametresSimulation(
+        reel,
+        reel.versExposition().copieAvec(vitesse: 35),
+        dureeImageS: 0.1,
+      );
+      expect(p.images, 8);
+      expect(p.dureeSimuleeS, closeTo(0.8, 1e-9));
+      expect(p.rafalePlafonnee, isFalse);
+    });
+
+    test('mesure : 16 images en 1,5 s → 0,1 s ; bornée ; null sous 2', () {
+      expect(
+        dureeImageMesuree(const Duration(milliseconds: 1500), 16),
+        closeTo(0.1, 1e-9),
+      );
+      expect(dureeImageMesuree(const Duration(seconds: 30), 16), 0.25);
+      expect(dureeImageMesuree(Duration.zero, 16), closeTo(1 / 120, 1e-12));
+      expect(dureeImageMesuree(const Duration(seconds: 1), 1), isNull);
     });
   });
 
@@ -266,6 +326,17 @@ void main() {
       expect(p.images, 1);
     });
 
+    test('ISO 250 réel (251,98 dans la table) : aucun grain au départ', () {
+      final r = ReglagesPhoto(ouverture: 8, dureeS: 1 / 125, iso: 250);
+      final depart = r.versExposition();
+      final p = parametresSimulation(r, depart);
+      expect(p.grain, 0);
+      // Sans flou (aucun sujet), rien n'est simulé.
+      expect(p.effetsAppliques(flou: false, images: 1).neutre, isTrue);
+      final plus = depart.copieAvec(iso: depart.iso + 1);
+      expect(parametresSimulation(r, plus).grain, greaterThan(0));
+    });
+
     test('ISO plus haut : grain ajouté', () {
       final p = parametresSimulation(reel, const Exposition(2, 24, 15));
       expect(p.grain, closeTo(grainMax * 0.25, 1e-9));
@@ -340,6 +411,24 @@ void main() {
         legendePhoto(r, choisie),
         'f/8 · 1/15 · ISO${ins}400 · ND8 (simulation)$signature',
       );
+    });
+
+    test('effets appliqués : sans sujet détouré, f/1.8 n’est pas simulé', () {
+      final r = ReglagesPhoto(ouverture: 1.8, dureeS: 1 / 125, iso: 250);
+      final depart = r.versExposition();
+      final p = parametresSimulation(r, depart);
+      expect(p.rayonFlou, greaterThan(0));
+      expect(p.neutre, isFalse);
+      final sansSujet = p.effetsAppliques(flou: false, images: 1);
+      expect(sansSujet.neutre, isTrue);
+      expect(
+        legendePhoto(r, depart, effets: sansSujet),
+        'f/1.8 · 1/125 · ISO${ins}250$signature',
+      );
+      // Sans rafale, une pose plus longue n'est pas simulée non plus.
+      final pose = parametresSimulation(r, depart.copieAvec(vitesse: 27));
+      expect(pose.images, greaterThan(1));
+      expect(pose.effetsAppliques(flou: false, images: 0).images, 1);
     });
 
     test('photo sans effet : réglages réels ; sinon réglages choisis', () {
