@@ -7,12 +7,14 @@ import 'package:flutter/material.dart';
 import '../../app/navigation.dart';
 import '../../calcul/composition.dart';
 import '../../calcul/developpement.dart';
+import '../../calcul/fiches.dart' show FicheSujet;
 import '../../calcul/identifiants.dart';
 import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/message_reessayer.dart';
 import '../../commun/vue_histogramme.dart';
 import '../../fiches/donnees_fiches.dart';
 import '../../fiches/ecran_liste_fiches.dart';
@@ -64,6 +66,9 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   Histogramme? _histogramme;
   bool _enCours = false, _aRefaire = false, _calculGrand = false;
 
+  /// Photo illisible à l'ouverture : message et « Réessayer ».
+  bool _illisible = false;
+
   Future<ResultatDeveloppement> Function(DemandeDeveloppement) get _calculer =>
       widget.calculer ?? developperEnIsolate;
 
@@ -74,17 +79,30 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   }
 
   Future<void> _initialiser() async {
-    final r = await _calculer(
-      const DemandeDeveloppement(reglages: ReglagesDeveloppement.neutres),
-    );
-    final im = await _versImage(r);
-    if (!mounted) return im.dispose();
-    setState(() {
-      _avant = im;
-      _apres ??= im.clone();
-      _histogramme ??= r.histogramme;
-    });
+    try {
+      final r = await _calculer(
+        const DemandeDeveloppement(reglages: ReglagesDeveloppement.neutres),
+      );
+      final im = await _versImage(r);
+      if (!mounted) return im.dispose();
+      setState(() {
+        _avant = im;
+        _apres ??= im.clone();
+        _histogramme ??= r.histogramme;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _illisible = true);
+    }
   }
+
+  void _reessayer() {
+    setState(() => _illisible = false);
+    _initialiser();
+  }
+
+  void _signaler(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   @override
   void dispose() {
@@ -113,24 +131,32 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       return;
     }
     _enCours = true;
-    do {
-      _aRefaire = false;
-      final r = await _calculer(
-        DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg),
-      );
-      final im = await _versImage(r);
-      if (!mounted) {
-        im.dispose();
-        return;
-      }
-      final ancienne = _apres;
-      setState(() {
-        _apres = im;
-        _histogramme = r.histogramme;
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) => ancienne?.dispose());
-    } while (_aRefaire);
-    _enCours = false;
+    try {
+      do {
+        _aRefaire = false;
+        final r = await _calculer(
+          DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg),
+        );
+        final im = await _versImage(r);
+        if (!mounted) {
+          im.dispose();
+          return;
+        }
+        final ancienne = _apres;
+        setState(() {
+          _apres = im;
+          _histogramme = r.histogramme;
+        });
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => ancienne?.dispose(),
+        );
+      } while (_aRefaire);
+    } catch (_) {
+      // L'outil reste utilisable : le réglage suivant relance un calcul.
+      if (mounted) _signaler(reglageNonApplique);
+    } finally {
+      _enCours = false;
+    }
   }
 
   void _regler(ReglagesDeveloppement r) {
@@ -183,9 +209,16 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
 
   Future<void> _voirEnGrand() async {
     setState(() => _calculGrand = true);
-    final r = await _calculer(
-      DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg, grande: true),
-    );
+    final ResultatDeveloppement r;
+    try {
+      r = await _calculer(
+        DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg, grande: true),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _calculGrand = false);
+      return _signaler(messagePhotoIllisible);
+    }
     final im = await _versImage(r);
     if (!mounted) return im.dispose();
     setState(() => _calculGrand = false);
@@ -207,7 +240,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   }
 
   Future<void> _ouvrirFicheArchitecture() async {
-    final fiches = await chargerFiches();
+    final List<FicheSujet> fiches;
+    try {
+      fiches = await chargerFiches();
+    } catch (_) {
+      return; // un nouvel appui relit les fiches
+    }
     if (!mounted) return;
     final f = fiches.firstWhere((f) => f.id == FicheSujetId.architecture);
     await ouvrirFiche(context, f, fiches);
@@ -271,11 +309,16 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: espace16),
       child: avant == null || apres == null
-          ? const Center(
+          ? Center(
               heightFactor: 1,
               child: AspectRatio(
                 aspectRatio: 3 / 2,
-                child: Center(child: CircularProgressIndicator()),
+                child: _illisible
+                    ? MessageReessayer(
+                        message: messagePhotoIllisible,
+                        onReessayer: _reessayer,
+                      )
+                    : const Center(child: CircularProgressIndicator()),
               ),
             )
           : Column(

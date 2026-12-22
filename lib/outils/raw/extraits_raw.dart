@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart' show lineariserRgba8;
+import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
 
 /// Côté des extraits, en pixels (pair, pour la mosaïque de Bayer).
@@ -86,11 +87,10 @@ ImageLineaire sceneExtrait(Uint8List rgba) {
   return scene;
 }
 
-Future<Map<ExtraitRaw, ImageLineaire>>? _scenes;
+final _scenes = LectureMemorisee(_decoderScenes);
 
-/// Lit et décode les extraits, une seule fois.
-Future<Map<ExtraitRaw, ImageLineaire>> chargerScenes() =>
-    _scenes ??= _decoderScenes();
+/// Lit et décode les extraits, une seule fois (de nouveau après un échec).
+Future<Map<ExtraitRaw, ImageLineaire>> chargerScenes() => _scenes();
 
 Future<Map<ExtraitRaw, ImageLineaire>> _decoderScenes() async => {
   for (final e in ExtraitRaw.values)

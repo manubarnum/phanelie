@@ -68,3 +68,6 @@ const List<String> paragraphesLimites = [
       'catégories, comme le reportage ou la nature, sont plus strictes '
       'encore$_ins: lisez toujours le règlement avant d’envoyer une photo.',
 ];
+
+/// Calcul en échec après une retouche (mémoire pleine, par exemple).
+const String retoucheNonAppliquee = 'Retouche non appliquée. Réessayez.';

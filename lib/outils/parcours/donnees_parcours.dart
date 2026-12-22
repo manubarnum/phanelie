@@ -3,16 +3,19 @@ import 'package:flutter/services.dart';
 import '../../calcul/fiches.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/parcours.dart';
+import '../../commun/lecture_memorisee.dart';
 import '../../fiches/donnees_fiches.dart';
 
 /// Emplacement des données du parcours dans les assets.
 const String cheminParcours = 'assets/donnees/parcours.json';
 
-Future<List<EtapeParcours>>? _cache;
+final _etapes = LectureMemorisee(
+  () => rootBundle.loadString(cheminParcours).then(etapesDepuisJson),
+);
 
-/// Les 12 étapes du parcours, lues une seule fois.
-Future<List<EtapeParcours>> chargerEtapes() =>
-    _cache ??= rootBundle.loadString(cheminParcours).then(etapesDepuisJson);
+/// Les 12 étapes du parcours, lues une seule fois (de nouveau après un
+/// échec).
+Future<List<EtapeParcours>> chargerEtapes() => _etapes();
 
 /// Ce dont les écrans du parcours ont besoin : les étapes et les fiches
 /// (pour leurs titres et pour les ouvrir).

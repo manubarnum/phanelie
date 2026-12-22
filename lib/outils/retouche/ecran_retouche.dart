@@ -12,6 +12,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/message_reessayer.dart';
 import '../../theme/theme.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 import 'image_substitution.dart';
@@ -76,6 +77,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
   ui.Image? _avant, _apres;
   bool _enCours = false, _aRefaire = false;
 
+  /// Photo illisible à l'ouverture : message et « Réessayer ».
+  bool _illisible = false;
+
   static const int _l = largeurApercu, _h = hauteurApercu;
   static final double _petitCote = min(_l, _h).toDouble();
 
@@ -89,13 +93,22 @@ class _EcranRetoucheState extends State<EcranRetouche> {
   }
 
   Future<void> _initialiser() async {
-    final r = await _calculer(const DemandeRetouche([]));
-    final im = await _versImage(r);
-    if (!mounted) return im.dispose();
-    setState(() {
-      _avant = im;
-      _apres ??= im.clone();
-    });
+    try {
+      final r = await _calculer(const DemandeRetouche([]));
+      final im = await _versImage(r);
+      if (!mounted) return im.dispose();
+      setState(() {
+        _avant = im;
+        _apres ??= im.clone();
+      });
+    } catch (_) {
+      if (mounted) setState(() => _illisible = true);
+    }
+  }
+
+  void _reessayer() {
+    setState(() => _illisible = false);
+    _initialiser();
   }
 
   @override
@@ -126,19 +139,30 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       return;
     }
     _enCours = true;
-    do {
-      _aRefaire = false;
-      final r = await _calculer(DemandeRetouche(_historique.operations));
-      final im = await _versImage(r);
-      if (!mounted) {
-        im.dispose();
-        return;
+    try {
+      do {
+        _aRefaire = false;
+        final r = await _calculer(DemandeRetouche(_historique.operations));
+        final im = await _versImage(r);
+        if (!mounted) {
+          im.dispose();
+          return;
+        }
+        final ancienne = _apres;
+        setState(() => _apres = im);
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => ancienne?.dispose(),
+        );
+      } while (_aRefaire);
+    } catch (_) {
+      // L'outil reste utilisable : la retouche suivante relance un calcul.
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(retoucheNonAppliquee)));
       }
-      final ancienne = _apres;
-      setState(() => _apres = im);
-      WidgetsBinding.instance.addPostFrameCallback((_) => ancienne?.dispose());
-    } while (_aRefaire);
-    _enCours = false;
+    } finally {
+      _enCours = false;
+    }
   }
 
   /// Après chaque changement de l'historique : recalcul et signalement.
@@ -288,9 +312,14 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     final avant = _avant, apres = _apres;
     final Widget contenu;
     if (avant == null || apres == null) {
-      contenu = const AspectRatio(
+      contenu = AspectRatio(
         aspectRatio: _l / _h,
-        child: Center(child: CircularProgressIndicator()),
+        child: _illisible
+            ? MessageReessayer(
+                message: messagePhotoIllisible,
+                onReessayer: _reessayer,
+              )
+            : const Center(child: CircularProgressIndicator()),
       );
     } else if (_comparer || _mode == ModeRetouche.limites) {
       contenu = AvantApres(

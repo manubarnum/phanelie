@@ -7,6 +7,7 @@ import 'package:phanelie/calcul/fiches.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/prise_de_vue.dart' show OrigineReglages;
 import 'package:phanelie/commun/carte_fiche_sujet.dart';
+import 'package:phanelie/fiches/donnees_fiches.dart';
 import 'package:phanelie/fiches/ecran_fiche_sujet.dart';
 import 'package:phanelie/fiches/ecran_liste_fiches.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
@@ -100,6 +101,31 @@ void main() {
         find.byType(EcranFicheSujet),
       );
       expect(ecran.fiche.id, FicheSujetId.paysage);
+    });
+
+    testWidgets('lecture en échec une fois : « Réessayer », puis la liste', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      var lectures = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: EcranListeFiches(
+            lire: () => lectures++ == 0
+                ? Future.error(const FormatException('JSON illisible'))
+                : Future.value(fiches),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(fichesIllisibles), findsOneWidget);
+      expect(find.byType(CarteFicheSujet), findsNothing);
+      await tester.tap(find.text('Réessayer'));
+      await tester.pumpAndSettle();
+      expect(find.text(fichesIllisibles), findsNothing);
+      expect(find.byType(CarteFicheSujet), findsWidgets);
+      expect(lectures, 2);
     });
 
     testWidgets('lit les fiches dans les assets', (tester) async {

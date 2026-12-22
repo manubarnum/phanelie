@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/retouche.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/retouche/ecran_retouche.dart';
 import 'package:phanelie/outils/retouche/image_substitution.dart';
 import 'package:phanelie/outils/retouche/textes_retouche.dart';
@@ -42,6 +43,7 @@ Future<void> ouvrir(
   ThemeData? theme,
   Size taille = const Size(800, 3000),
   double echelle = 1,
+  Future<ResultatRetouche> Function(DemandeRetouche) calcul = calculer,
 }) async {
   tester.view
     ..physicalSize = taille
@@ -56,7 +58,7 @@ Future<void> ouvrir(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(echelle)),
             child: EcranRetouche(
-              calculer: calculer,
+              calculer: calcul,
               onModifiee: modifications.add,
             ),
           ),
@@ -210,6 +212,45 @@ void main() {
       await attendre(tester);
       expect(dernieres, hasLength(1));
       expect(find.text('Rien à refaire'), findsOneWidget);
+    });
+
+    testWidgets(
+      'photo illisible à l’ouverture : « Réessayer », puis la photo',
+      (tester) async {
+        var appels = 0;
+        await ouvrir(
+          tester,
+          calcul: (d) async {
+            if (++appels == 1) throw StateError('mémoire pleine');
+            return calculer(d);
+          },
+        );
+        expect(find.text(messagePhotoIllisible), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await tester.tap(find.text('Réessayer'));
+        await attendre(tester);
+        expect(find.text(messagePhotoIllisible), findsNothing);
+        expect(find.byType(ZoneRetouche), findsOneWidget);
+      },
+    );
+
+    testWidgets('calcul en échec pendant une retouche : message, puis la '
+        'retouche suivante s’applique', (tester) async {
+      var appels = 0;
+      await ouvrir(
+        tester,
+        calcul: (d) async {
+          if (++appels == 2) throw StateError('mémoire pleine');
+          return calculer(d);
+        },
+      );
+      await tester.tap(find.text('Corriger une poussière'));
+      await attendre(tester);
+      expect(find.text(retoucheNonAppliquee), findsOneWidget);
+      await tester.tap(find.text('Corriger une poussière'));
+      await attendre(tester);
+      expect(appels, 3);
+      expect(dernieres, hasLength(2));
     });
 
     testWidgets('« Corriger une poussière » trois fois : ciel propre', (

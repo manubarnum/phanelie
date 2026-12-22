@@ -8,6 +8,9 @@ const _ins = espaceInsecable;
 
 const String titreParcours = 'Premiers pas';
 
+/// Message quand les étapes du parcours n'ont pas pu être lues.
+const String parcoursIllisible = 'Le parcours n’a pas pu être lu.';
+
 const String introParcours =
     'Douze étapes pour apprendre à se servir de son appareil, de la lumière '
     'au mode manuel. Chaque étape prend 10 à 15${_ins}minutes$_ins: '

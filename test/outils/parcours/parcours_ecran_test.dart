@@ -173,6 +173,26 @@ void main() {
     });
   });
 
+  testWidgets('lecture en échec une fois : « Réessayer », puis le parcours', (
+    tester,
+  ) async {
+    var lectures = 0;
+    await ouvrir(
+      tester,
+      EcranParcours(
+        lire: () => lectures++ == 0
+            ? Future.error(const FormatException('JSON illisible'))
+            : Future.value(donnees),
+      ),
+    );
+    expect(find.text(parcoursIllisible), findsOneWidget);
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text(parcoursIllisible), findsNothing);
+    expect(find.text(introParcours), findsOneWidget);
+    expect(lectures, 2);
+  });
+
   testWidgets('lit les étapes et les fiches dans les assets', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(

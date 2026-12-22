@@ -7,6 +7,7 @@ import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/curseur_gradue.dart';
+import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
@@ -177,6 +178,46 @@ void main() {
     expect(find.text(ExtraitRaw.tissu.photo.credit), findsOneWidget);
     expect(find.text(ExtraitRaw.paysage.photo.credit), findsNothing);
     expect(demandes.last.extrait, ExtraitRaw.tissu);
+  });
+
+  testWidgets('extraits illisibles une fois : « Réessayer », puis l’extrait', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(800, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(chargerScenes);
+    var lectures = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: themes['jour'],
+        home: EcranRaw(
+          calculer: calculer,
+          lireScenes: () => lectures++ == 0
+              ? Future.error(const FormatException('photo illisible'))
+              : chargerScenes(),
+        ),
+      ),
+    );
+    await tester.pump();
+    final sablier = find.descendant(
+      of: find.byType(VueExtrait),
+      matching: find.byType(CircularProgressIndicator),
+    );
+    expect(find.text(messagePhotoIllisible), findsOneWidget);
+    expect(sablier, findsNothing);
+    await tester.tap(find.text('Réessayer'));
+    final vue = find.byType(InteractiveViewer);
+    for (var i = 0; i < 200 && vue.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    expect(vue, findsOneWidget);
+    expect(find.text(messagePhotoIllisible), findsNothing);
+    expect(lectures, 2);
   });
 
   group('extrait gardé en haut', () {

@@ -87,6 +87,9 @@ const String detailJpeg =
     'Le JPEG a écrêté tout ce qui dépassait le blanc$_ins: baisser '
     'l’exposition ne rend que du gris.';
 
+/// Calcul en échec après un réglage (mémoire pleine, par exemple).
+const String reglageNonApplique = 'Réglage non appliqué. Réessayez.';
+
 /// Avant / après des verticales fuyantes (page Recadrage).
 const String titreVerticales = 'Les verticales fuyantes';
 const String texteVerticales =

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
 import 'package:phanelie/outils/developpement/ecran_developpement.dart';
 import 'package:phanelie/outils/developpement/editeur_courbe.dart';
@@ -38,6 +39,8 @@ Future<void> ouvrir(
   Size taille = const Size(800, 3000),
   double echelle = 1,
   EtapeDeveloppement? etape,
+  Future<ResultatDeveloppement> Function(DemandeDeveloppement) calcul =
+      calculer,
 }) async {
   tester.view
     ..physicalSize = taille
@@ -54,7 +57,7 @@ Future<void> ouvrir(
               .copyWith(textScaler: TextScaler.linear(echelle)),
           child: child!,
         ),
-        home: EcranDeveloppement(etape: etape, calculer: calculer),
+        home: EcranDeveloppement(etape: etape, calculer: calcul),
       ),
     );
   });
@@ -421,6 +424,57 @@ void main() {
       expect(reperePage(3), 'Étape 4 sur 8');
       expect(find.byTooltip('Moins de lumière'), findsOneWidget);
     });
+
+    testWidgets(
+      'photo illisible à l’ouverture : « Réessayer », puis la photo',
+      (tester) async {
+        var appels = 0;
+        await ouvrir(
+          tester,
+          calcul: (d) async {
+            if (++appels == 1) throw StateError('mémoire pleine');
+            return calculer(d);
+          },
+        );
+        expect(find.text(messagePhotoIllisible), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await tester.tap(find.text('Réessayer'));
+        await attendreQue(
+          tester,
+          () => photoPrincipale.evaluate().isNotEmpty,
+          'photo affichée après « Réessayer »',
+        );
+        expect(find.text(messagePhotoIllisible), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'calcul en échec pendant un réglage : l’outil reste utilisable',
+      (tester) async {
+        var appels = 0;
+        await ouvrir(
+          tester,
+          etape: EtapeDeveloppement.exposition,
+          calcul: (d) async {
+            if (++appels == 2) throw StateError('mémoire pleine');
+            return calculer(d);
+          },
+        );
+        await toucher(tester, find.byTooltip('Moins de lumière'));
+        await attendreQue(
+          tester,
+          () => find.text(reglageNonApplique).evaluate().isNotEmpty,
+          'échec signalé',
+        );
+        await toucher(tester, find.byTooltip('Moins de lumière'));
+        await attendreQue(
+          tester,
+          () => demandes.last.reglages.expositionTiers == -2,
+          'nouveau calcul demandé après l’échec',
+        );
+        expect(appels, 3);
+      },
+    );
 
     testWidgets('exposition par tiers, puis réinitialisation', (tester) async {
       await ouvrir(tester);

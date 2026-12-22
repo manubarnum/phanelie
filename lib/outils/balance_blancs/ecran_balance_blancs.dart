@@ -27,6 +27,7 @@ class EcranBalanceBlancs extends StatefulWidget {
     this.manches = manchesDefi,
     this.hasard,
     this.onDefiTermine,
+    this.lirePhoto,
   });
 
   /// Réglages de départ : `sceneK`, `reglageK`, `modeBalanceBlancs`.
@@ -41,6 +42,10 @@ class EcranBalanceBlancs extends StatefulWidget {
 
   /// Appelé à la fin d'une partie du Défi, avec son score en mireds.
   final ValueChanged<double>? onDefiTermine;
+
+  /// Lecture de la photo de la pipette (remplacée dans les tests) ;
+  /// `chargerPhotoBalanceBlancs` par défaut.
+  final Future<PixelsPhoto> Function()? lirePhoto;
 
   @override
   State<EcranBalanceBlancs> createState() => _EcranBalanceBlancsState();
@@ -177,7 +182,12 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   Future<void> _mesurer(Offset point) async {
     final photoPipette = _photoPipette;
     // Photo décodée une seule fois, puis ses pixels sous chaque dominante.
-    final photo = await chargerPhotoBalanceBlancs();
+    final PixelsPhoto photo;
+    try {
+      photo = await (widget.lirePhoto ?? chargerPhotoBalanceBlancs)();
+    } catch (_) {
+      return; // lecture en échec : le toucher suivant relit la photo
+    }
     if (!mounted || photoPipette != _photoPipette) return;
     final pixels = _pixels[photoPipette] ??= pixelsSousDominante(
       photo,

@@ -1,5 +1,6 @@
 import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
+import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
 import 'image_substitution.dart';
 
@@ -25,8 +26,10 @@ ImageLineaire imagePhotoRetouche(PixelsPhoto photo) {
   return image;
 }
 
-Future<PixelsPhoto>? _photoChargee;
+final _photo = LectureMemorisee(
+  () => decoderPhoto(photoRetouche, largeurApercu, hauteurApercu),
+);
 
-/// Lit et décode la photo à la taille de l'aperçu, une seule fois.
-Future<PixelsPhoto> chargerPhotoRetouche() =>
-    _photoChargee ??= decoderPhoto(photoRetouche, largeurApercu, hauteurApercu);
+/// Lit et décode la photo à la taille de l'aperçu, une seule fois (de
+/// nouveau après un échec).
+Future<PixelsPhoto> chargerPhotoRetouche() => _photo();

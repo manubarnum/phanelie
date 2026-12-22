@@ -23,6 +23,7 @@ Future<void> ouvrir(
   int manches = manchesDefi,
   ValueChanged<double>? onDefiTermine,
   bool grand = true,
+  Future<PixelsPhoto> Function()? lirePhoto,
 }) async {
   if (grand) {
     tester.view
@@ -38,6 +39,7 @@ Future<void> ouvrir(
         manches: manches,
         hasard: Random(1),
         onDefiTermine: onDefiTermine,
+        lirePhoto: lirePhoto,
       ),
     ),
   );
@@ -264,6 +266,30 @@ void main() {
       final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));
       expect(photo.point, isNotNull);
       expect(photo.correction.b, greaterThan(photo.correction.r));
+    });
+
+    testWidgets('photo illisible une fois : le toucher suivant mesure', (
+      tester,
+    ) async {
+      var lectures = 0;
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+        lirePhoto: () => lectures++ == 0
+            ? Future.error(StateError('mémoire pleine'))
+            : chargerPhotoBalanceBlancs(),
+      );
+      await tester.runAsync(chargerPhotoBalanceBlancs);
+      await toucherPhoto(tester, 0.2, 0.75);
+      expect(find.textContaining('Lumière estimée'), findsNothing);
+      await toucherPhoto(tester, 0.2, 0.75);
+      expect(
+        find.textContaining('Lumière estimée$ins: environ'),
+        findsOneWidget,
+      );
+      expect(lectures, 2);
     });
 
     testWidgets('E13 : une nouvelle mesure efface la précédente', (

@@ -13,6 +13,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/message_reessayer.dart';
 import '../../theme/theme.dart';
 import '../balance_blancs/ecran_balance_blancs.dart';
 import '../balance_blancs/textes_balance_blancs.dart' show libelleKelvin;
@@ -23,13 +24,17 @@ import 'traitement_raw.dart';
 
 /// Outil 5 : du photosite au fichier, en six pages, sur un extrait agrandi.
 class EcranRaw extends StatefulWidget {
-  const EcranRaw({super.key, this.prereglage, this.calculer});
+  const EcranRaw({super.key, this.prereglage, this.calculer, this.lireScenes});
 
   /// Page de départ : `etapeRaw`.
   final Prereglage? prereglage;
 
   /// Calcul d'une vue (dans un isolate par défaut ; direct dans les tests).
   final Future<Uint8List> Function(DemandeVue, ImageLineaire)? calculer;
+
+  /// Lecture des extraits (remplacée dans les tests) ; `chargerScenes` par
+  /// défaut.
+  final Future<Map<ExtraitRaw, ImageLineaire>> Function()? lireScenes;
 
   @override
   State<EcranRaw> createState() => _EcranRawState();
@@ -61,6 +66,9 @@ class _EcranRawState extends State<EcranRaw> {
 
   /// Extraits décodés ; `null` pendant le chargement.
   Map<ExtraitRaw, ImageLineaire>? _scenes;
+
+  /// Lecture des extraits en échec : message et « Réessayer ».
+  bool _illisible = false;
   ImageLineaire? get _scene => _scenes?[_extrait];
 
   /// Vues déjà calculées : revenir sur une page est instantané.
@@ -78,18 +86,32 @@ class _EcranRawState extends State<EcranRaw> {
   @override
   void initState() {
     super.initState();
-    chargerScenes().then((scenes) {
-      if (!mounted) return;
-      // La légende dépend de la scène : la redessiner sans attendre l'image.
-      setState(() => _scenes = scenes);
-      _afficher();
-    });
+    _lireScenes();
     for (final b in _bits) {
       _versImage(pixelsDegrade(b), 256, 1).then((im) {
         if (!mounted) return im.dispose();
         setState(() => _degrades[b] = im);
       });
     }
+  }
+
+  void _lireScenes() {
+    (widget.lireScenes ?? chargerScenes)().then(
+      (scenes) {
+        if (!mounted) return;
+        // La légende dépend de la scène : la redessiner sans attendre l'image.
+        setState(() => _scenes = scenes);
+        _afficher();
+      },
+      onError: (Object _) {
+        if (mounted) setState(() => _illisible = true);
+      },
+    );
+  }
+
+  void _reessayer() {
+    setState(() => _illisible = false);
+    _lireScenes();
   }
 
   @override
@@ -278,6 +300,7 @@ class _EcranRawState extends State<EcranRaw> {
                         ? (v) => _changer(() => _avant = v)
                         : null,
                     onCote: _mesurerCote,
+                    onReessayer: _illisible ? _reessayer : null,
                   ),
                 ),
               ),
@@ -646,6 +669,7 @@ class VueExtrait extends StatelessWidget {
     required this.semantique,
     this.onAvant,
     this.onCote,
+    this.onReessayer,
   });
 
   final ui.Image? image;
@@ -658,9 +682,13 @@ class VueExtrait extends StatelessWidget {
   /// Côté affiché, en dp, à chaque mise en page (pour placer le zoom).
   final ValueChanged<double>? onCote;
 
+  /// Photo illisible, si non null : message et « Réessayer » à la place du
+  /// sablier.
+  final VoidCallback? onReessayer;
+
   @override
   Widget build(BuildContext context) {
-    final avant = onAvant;
+    final avant = onAvant, reessayer = onReessayer;
     return Semantics(
       image: true,
       label: semantique,
@@ -674,7 +702,12 @@ class VueExtrait extends StatelessWidget {
               return ColoredBox(
                 color: context.couleurs.surface,
                 child: image == null
-                    ? const Center(child: CircularProgressIndicator())
+                    ? reessayer != null
+                          ? MessageReessayer(
+                              message: messagePhotoIllisible,
+                              onReessayer: reessayer,
+                            )
+                          : const Center(child: CircularProgressIndicator())
                     : GestureDetector(
                         onLongPressStart: avant == null
                             ? null
