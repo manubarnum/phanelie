@@ -92,8 +92,8 @@ const String legendeNiveaux =
     'JPEG n’a que 8${_ins}bits, mais sa courbe (page 5) en réserve plus aux '
     'ombres.';
 
-const String repartitionBayer =
-    '50$_ins% vert · 25$_ins% rouge · 25$_ins% bleu';
+/// Une couleur par ligne : rien n'est coupé à 360 dp.
+const String repartitionBayer = '50$_ins% vert\n25$_ins% rouge\n25$_ins% bleu';
 
 const String aideZoom = 'Pincez la photo pour voir les pixels.';
 

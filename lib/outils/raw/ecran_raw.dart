@@ -560,13 +560,16 @@ class _EcranRawState extends State<EcranRaw> {
       (v) => _changer(() => _filtres = v),
     ),
     const SizedBox(height: espace8),
-    Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const SchemaBayer(),
-        const SizedBox(width: espace16),
-        Flexible(child: Text(repartitionBayer, style: context.styles.corps)),
-      ],
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: espace16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SchemaBayer(),
+          const SizedBox(width: espace16),
+          Flexible(child: Text(repartitionBayer, style: context.styles.corps)),
+        ],
+      ),
     ),
     const SizedBox(height: espace12),
   ];

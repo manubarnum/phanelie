@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/prereglage.dart';
@@ -13,6 +14,7 @@ import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
+import 'package:phanelie/outils/raw/textes_raw.dart';
 import 'package:phanelie/outils/raw/traitement_raw.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -416,6 +418,34 @@ void main() {
         curseur.bottom,
         lessThanOrEqualTo(tester.getRect(find.byTooltip('Suivant')).top),
       );
+    });
+
+    testWidgets('360 × 640, page 2 : schéma à 16 dp du bord, une couleur '
+        'par ligne (E10)', (tester) async {
+      ecran(tester, const Size(360, 640));
+      await ouvrir(tester, etape: EtapeRaw.matriceBayer, grand: false);
+      await tester.scrollUntilVisible(
+        find.byType(SchemaBayer),
+        100,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(find.byType(SchemaBayer));
+      await finirDefilement(tester);
+      final schema = tester.getRect(find.byType(SchemaBayer));
+      expect(schema.left, greaterThanOrEqualTo(16));
+      final texte = find.text(repartitionBayer);
+      expect(tester.getRect(texte).right, lessThanOrEqualTo(360 - 16));
+      final lignes = tester
+          .renderObject<RenderParagraph>(texte)
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: repartitionBayer.length),
+          )
+          .map((b) => b.top)
+          .toSet();
+      expect(lignes, hasLength(3), reason: '« 25 % bleu » non coupé');
     });
 
     testWidgets('360 × 780 : « Suivant » ouvre la page par le haut', (
