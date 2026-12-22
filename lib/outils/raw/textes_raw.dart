@@ -26,7 +26,8 @@ String explicationEtape(EtapeRaw e) => switch (e) {
         'avant$_ins: c’est la marge du RAW (page 6).',
   EtapeRaw.matriceBayer =>
     'Pour voir les couleurs, chaque photosite est coiffé d’un filtre rouge, '
-        'vert ou bleu, en damier$_ins: la matrice de Bayer. Chaque photosite '
+        'vert ou bleu, en damier$_ins: sur presque tous les appareils, c’est '
+        'la matrice de Bayer. Chaque photosite '
         'ne mesure donc qu’une seule couleur. Le vert compte double, comme '
         'pour l’œil, plus sensible au vert.',
   EtapeRaw.dematricage =>

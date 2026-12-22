@@ -18,6 +18,14 @@ void main() {
     );
   });
 
+  test('matrice de Bayer : presque tous les appareils (décision 20)', () {
+    // La plupart des hybrides Fujifilm ont un autre motif (X-Trans).
+    expect(
+      explicationEtape(EtapeRaw.matriceBayer),
+      contains('sur presque tous les appareils, c’est la matrice de Bayer'),
+    );
+  });
+
   test('niveaux dans les ombres, JPEG compris (§ 3)', () {
     expect(
       libelleNiveaux(NiveauxOmbres.sansCourbe8),
