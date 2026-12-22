@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -103,7 +104,9 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
       context: context,
       initialDate: _jour,
       firstDate: DateTime(_jour.year - 5),
-      lastDate: DateTime(_aujourdhui().year + 5, 12, 31),
+      // Le jour affiché peut dépasser la dernière date (« Jour suivant »
+      // depuis le 31/12) : le calendrier doit s'ouvrir dessus (E11).
+      lastDate: DateTime(max(_aujourdhui().year, _jour.year) + 5, 12, 31),
       helpText: 'Choisir la date',
     );
     if (choisi != null && mounted) {

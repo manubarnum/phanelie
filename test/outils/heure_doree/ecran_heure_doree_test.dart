@@ -221,6 +221,32 @@ void main() {
     expect(find.text('Vendredi\n5 juin'), findsOneWidget);
   });
 
+  testWidgets('calendrier rouvert après sa dernière date, le 01/01/2032 '
+      '(E11)', (tester) async {
+    await ouvrir(tester, horloge: () => DateTime(2026, 12, 21, 10));
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.byType(TextField),
+      ),
+      '31/12/2031',
+    );
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Jour suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jeudi\n1er janvier 2032'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    expect(find.text('janvier 2032'), findsOneWidget);
+  });
+
   testWidgets('régions polaires : soleil absent en décembre', (tester) async {
     final service = ServiceLieu();
     await service.choisir(tromso);
