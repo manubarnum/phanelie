@@ -5,9 +5,13 @@
 import '../../calcul/capteurs.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/objectifs.dart';
+import '../../calcul/profondeur_champ.dart' show focalesMm;
 import '../../commun/format_nombres.dart';
 
 const _ins = espaceInsecable;
+
+/// Titre des pastilles des capteurs.
+const String titreCapteurs = 'Capteur';
 
 /// Nom court d'un capteur, pour les pastilles : « Plein format »,
 /// « APS-C », « Micro 4/3 »…
@@ -43,47 +47,78 @@ String? libelleEquivalente(double focaleMm, Capteur c) =>
 String libelleAngle(double degres) =>
     '${formaterDecimal(degres, decimales: degres < 100 ? 1 : 0)}°';
 
+/// Le téléphone est dessiné plus grand dans le schéma de l'angle : à
+/// l'échelle des boîtiers, son objectif touche presque son capteur.
+const int agrandissementTelephone = 5;
+
 /// Sous le schéma de l'angle :
 /// « Capteur 23,5 × 15,6 mm · 50 mm · 26,4° en largeur ».
 String legendeSchemaAngle(double focaleMm, Capteur c) =>
     'Capteur ${formaterDecimal(c.largeurMm)}$_ins×$_ins'
     '${formaterDecimal(c.hauteurMm)}${_ins}mm'
     ' · ${libelleFocaleMm(focaleMm)} · '
-    '${libelleAngle(angleDeChamp(focaleMm, c).horizontalDeg)} en largeur';
+    '${libelleAngle(angleDeChamp(focaleMm, c).horizontalDeg)} en largeur'
+    '${c.id == CapteurId.smartphone ? ' (capteur et focale dessinés '
+              '$agrandissementTelephone${_ins}fois plus grands)' : ''}';
 
-/// « Un 50 mm sur APS-C cadre comme un 75 mm en plein format. »
+/// « Un 50 mm sur APS-C cadre comme un 75 mm en plein format. » En plein
+/// format, la comparaison avec l'APS-C.
 String phraseEquivalence(double focaleMm, Capteur c) {
   final f = libelleFocaleMm(focaleMm);
   if (c.id == CapteurId.pleinFormat) {
-    return 'Le plein format (24$_ins×${_ins}36) sert de référence$_ins: '
-        'un $f y cadre comme un $f.';
+    final apsc = capteurParId(CapteurId.apscNikon);
+    return 'Le plein format (24$_ins×${_ins}36) sert de référence. Sur '
+        'APS-C, ce $f cadrerait comme un '
+        '${libelleFocaleMm(focaleEquivalente(focaleMm, apsc))}.';
   }
   final eq = libelleFocaleMm(focaleEquivalente(focaleMm, c));
   return 'Un $f ${surCapteur(c.id)} cadre comme un $eq en plein format.';
 }
 
 /// « f/2.8 sur Micro 4/3 floute l'arrière-plan comme f/5.6 en plein
-/// format, à cadrage égal. » L'ouverture équivalente est arrondie à la
-/// table ; au-delà de f/22, la phrase le dit. `null` en plein format.
-/// [ouverture] est un index de la table des ouvertures.
+/// format, à cadrage égal. L'exposition, elle, reste celle de f/2.8. »
+/// L'ouverture équivalente est arrondie à la table ; au-delà de f/22, la
+/// phrase le dit. `null` en plein format. [ouverture] est un index de la
+/// table des ouvertures.
 String? phraseOuvertureEquivalente(int ouverture, Capteur c) {
   if (c.id == CapteurId.pleinFormat) return null;
   final equivalente = ouvertureEquivalente(ouverture, c);
   final libelle = equivalente == null
-      ? 'au-delà de ${libelleOuverture(Reglage.ouverture.indexMax)}'
+      ? 'une ouverture plus fermée que '
+            '${libelleOuverture(Reglage.ouverture.indexMax)}'
       : libelleOuverture(equivalente);
-  return '${libelleOuverture(ouverture)} ${surCapteur(c.id)} floute '
-      'l’arrière-plan comme $libelle en plein format, à cadrage égal.';
+  final f = libelleOuverture(ouverture);
+  return '$f ${surCapteur(c.id)} floute l’arrière-plan comme $libelle en '
+      'plein format, à cadrage égal. L’exposition, elle, reste celle de $f.';
 }
 
-/// Bouton vers l'outil Profondeur de champ, ouvert avec le capteur choisi
-/// ici.
-const String libelleLienProfondeur = 'Voir la profondeur de champ';
+/// En plein format, à la place de l'ouverture équivalente.
+const String phraseFlouPleinFormat =
+    'Le plein format sert de référence$_ins: à cadrage et ouverture égaux, '
+    'un plus petit capteur floute moins l’arrière-plan.';
 
-/// Sous le cadrage : ce que montre la photo, et si le champ la dépasse.
-String legendeCadrage({required bool depasse}) =>
-    'La photo entière est le champ d’un 24${_ins}mm en plein format$_ins; '
-    'avec le même objectif, plus le capteur est petit, plus il recadre.'
+/// Bouton vers l'outil Profondeur de champ, ouvert avec le capteur choisi
+/// ici, à [focaleOutil] (ses crans commencent à 14 mm) : si elle diffère
+/// de [focaleMm], le libellé le dit.
+String libelleLienProfondeur({
+  required double focaleMm,
+  required double focaleOutil,
+}) {
+  const lien = 'Voir la profondeur de champ';
+  if ((focaleOutil - focaleMm).abs() < 0.05) return lien;
+  final f = libelleFocaleMm(focaleOutil);
+  return focaleMm < focaleOutil && focaleOutil == focalesMm.first
+      ? '$lien (à partir de $f)'
+      : '$lien (à $f)';
+}
+
+/// Sous le cadrage : ce que montre la photo, ce que sont les traits fins
+/// (les autres boîtiers ; aucun pour le téléphone, qui a ses propres
+/// modules), et si le champ dépasse la photo.
+String legendeCadrage({required bool depasse, bool telephone = false}) =>
+    'La photo entière représente le champ d’un 24${_ins}mm en plein '
+    'format.'
+    '${telephone ? '' : ' Traits fins$_ins: les autres capteurs, derrière le même objectif. Plus le capteur est petit, plus il recadre.'}'
     '${depasse ? ' À cette focale, le champ choisi dépasse la photo.' : ''}';
 
 /// Nature d'un objectif du téléphone : caméra avant, principal, sinon

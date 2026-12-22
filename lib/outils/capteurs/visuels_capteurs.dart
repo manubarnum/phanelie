@@ -92,9 +92,14 @@ class PeintreAngle extends CustomPainter {
     final droite = size.width - _marge;
 
     // Une seule échelle pour le capteur et la focale : un 100 mm tient
-    // entre le capteur et l'objectif. Au-delà, l'axe est coupé.
+    // entre le capteur et l'objectif. Au-delà, l'axe est coupé. Le
+    // téléphone est dessiné plus grand (l'angle reste exact) : à cette
+    // échelle, son objectif touche presque son capteur.
     final distanceMax = (droite - xCapteur) * 0.45;
-    final echelle = distanceMax / 100; // px par mm
+    final echelle =
+        distanceMax /
+        100 *
+        (capteur.id == CapteurId.smartphone ? agrandissementTelephone : 1);
     final distance = focaleMm * echelle;
     final coupe = distance > distanceMax;
     final xObjectif = xCapteur + min(distance, distanceMax);
@@ -296,8 +301,15 @@ class PeintreCadrage extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = _blanc.withValues(alpha: 0.6);
-    for (final c in capteurs) {
-      if (c.id != capteur.id) canvas.drawRect(cadre(c), contour);
+    // Traits fins : les autres boîtiers derrière le même objectif. Le
+    // téléphone n'en a pas, et n'en est pas un : un plein format à 4,8 mm
+    // ou un téléphone à 50 mm n'existent pas.
+    if (capteur.id != CapteurId.smartphone) {
+      for (final c in capteurs) {
+        if (c.id != capteur.id && c.id != CapteurId.smartphone) {
+          canvas.drawRect(cadre(c), contour);
+        }
+      }
     }
     // Le cadre choisi reste visible même s'il déborde de la scène.
     final visible = r.intersect(scene).deflate(1);

@@ -5,7 +5,8 @@ import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/objectifs.dart';
 import '../../calcul/prereglage.dart';
-import '../../calcul/profondeur_champ.dart' show indexCranLePlusProche;
+import '../../calcul/profondeur_champ.dart'
+    show focalePourMemeCadrage, indexCranLePlusProche;
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
@@ -44,6 +45,10 @@ class _EcranCapteursState extends State<EcranCapteurs> {
   late Capteur _capteur;
   late double _focaleMm;
   late int _ouverture;
+
+  /// Focale du boîtier quitté pour le téléphone : on la retrouve au retour
+  /// si l'on n'a pas changé de module entre-temps.
+  double? _focaleBoitier;
   late final Future<List<ObjectifTelephone>> _objectifs = widget.objectifs();
 
   @override
@@ -54,6 +59,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
 
   void _appliquerDepart() {
     final p = widget.prereglage;
+    _focaleBoitier = null;
     _capteur = capteurParId(p?.capteur ?? _capteurDeDepart);
     final focaleEq = p?.focaleEqMm;
     _focaleMm = focaleEq == null
@@ -69,19 +75,41 @@ class _EcranCapteursState extends State<EcranCapteurs> {
     return crans[indexCranLePlusProche(focaleMm, crans)];
   }
 
+  /// Le même objectif d'un boîtier à l'autre : le cadre change, c'est la
+  /// leçon de l'outil (décision 9 de la revue finale). Le téléphone a ses
+  /// propres modules : vers lui, et depuis lui, la focale est convertie à
+  /// cadrage égal.
   void _changerCapteur(CapteurId id) {
     if (id == _capteur.id) return;
     final vers = capteurParId(id);
+    final versTelephone = id == CapteurId.smartphone;
+    final depuisTelephone = _capteur.id == CapteurId.smartphone;
     setState(() {
-      // À cadrage égal : la focale du nouveau capteur la plus proche de la
-      // même focale équivalente.
-      _focaleMm = _cran(
-        focaleEquivalente(_focaleMm, _capteur) / vers.coefficient,
-        vers,
-      );
+      if (versTelephone) _focaleBoitier = _focaleMm;
+      if (versTelephone || depuisTelephone) {
+        _focaleMm =
+            (depuisTelephone ? _focaleBoitier : null) ??
+            _cran(
+              focaleEquivalente(_focaleMm, _capteur) / vers.coefficient,
+              vers,
+            );
+      }
       _capteur = vers;
     });
   }
+
+  void _changerFocale(double f) => setState(() {
+    _focaleMm = f;
+    _focaleBoitier = null;
+  });
+
+  /// Focale à laquelle l'outil Profondeur de champ s'ouvrira : le cran de
+  /// ses focales le plus proche (14 mm au moins pour un boîtier).
+  double get _focaleProfondeur => focalePourMemeCadrage(
+    focaleEquivalente(_focaleMm, _capteur),
+    capteurParId(CapteurId.pleinFormat),
+    _capteur,
+  );
 
   void _ouvrirProfondeur() {
     Navigator.of(context).push(
@@ -115,29 +143,28 @@ class _EcranCapteursState extends State<EcranCapteurs> {
           gauche: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: espace16),
-              child: Wrap(
-                spacing: espace8,
-                runSpacing: espace4,
-                children: [
-                  for (final c in capteurs)
-                    ChoiceChip(
-                      label: Text(libelleCapteur(c.id)),
-                      selected: c.id == _capteur.id,
-                      onSelected: (_) => _changerCapteur(c.id),
-                    ),
-                ],
+              // Titre commun des pastilles, pour TalkBack : un titre visible
+              // repousserait la photo hors de l'écran à 360 × 640.
+              child: Semantics(
+                label: titreCapteurs,
+                container: true,
+                child: Wrap(
+                  spacing: espace8,
+                  runSpacing: espace4,
+                  children: [
+                    for (final c in capteurs)
+                      ChoiceChip(
+                        label: Text(libelleCapteur(c.id)),
+                        selected: c.id == _capteur.id,
+                        onSelected: (_) => _changerCapteur(c.id),
+                      ),
+                  ],
+                ),
               ),
             ),
             _Resultats(focaleMm: _focaleMm, capteur: _capteur),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                espace16,
-                espace8,
-                espace16,
-                0,
-              ),
-              child: SchemaAngle(capteur: _capteur, focaleMm: _focaleMm),
-            ),
+            // La photo d'abord : visible sans défiler quand on choisit un
+            // capteur ; le schéma de l'angle ensuite.
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 espace16,
@@ -157,18 +184,28 @@ class _EcranCapteursState extends State<EcranCapteurs> {
               child: Text(
                 legendeCadrage(
                   depasse: CadragePhoto.depasse(_focaleMm, _capteur),
+                  telephone: _capteur.id == CapteurId.smartphone,
                 ),
                 style: s.legende.copyWith(
                   color: context.couleurs.texteSecondaire,
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                espace16,
+                espace8,
+                espace16,
+                0,
+              ),
+              child: SchemaAngle(capteur: _capteur, focaleMm: _focaleMm),
+            ),
           ],
           droite: [
             _ReglageFocale(
               capteur: _capteur,
               focaleMm: _focaleMm,
-              onFocale: (f) => setState(() => _focaleMm = f),
+              onFocale: _changerFocale,
             ),
             _ReglageOuverture(
               index: _ouverture,
@@ -179,6 +216,10 @@ class _EcranCapteursState extends State<EcranCapteurs> {
             _FlouEquivalent(
               capteur: _capteur,
               ouverture: _ouverture,
+              lien: libelleLienProfondeur(
+                focaleMm: _focaleMm,
+                focaleOutil: _focaleProfondeur,
+              ),
               onProfondeur: _ouvrirProfondeur,
             ),
             _VotreTelephone(objectifs: _objectifs),
@@ -205,33 +246,36 @@ class _Resultats extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(espace16, espace12, espace16, 0),
       child: Padding(
         padding: const EdgeInsets.all(espace16),
-        child: Semantics(
-          liveRegion: true,
-          child: Column(
-            children: [
-              Text(
+        child: Column(
+          children: [
+            // Seule la phrase est annoncée à chaque cran (son propre
+            // nœud) ; les angles se lisent en parcourant l'écran.
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
                 phraseEquivalence(focaleMm, capteur),
                 textAlign: TextAlign.center,
                 style: s.sousTitre,
               ),
-              const SizedBox(height: espace8),
-              Text(
-                'Angle de champ$espaceInsecable: '
-                '${libelleAngle(angle.diagonalDeg)} en diagonale',
-                textAlign: TextAlign.center,
-                style: s.corps.copyWith(
-                  color: c.accentTexte,
-                  fontWeight: FontWeight.w600,
-                ),
+            ),
+            const SizedBox(height: espace8),
+            Text(
+              'Angle de champ$espaceInsecable: '
+              '${libelleAngle(angle.diagonalDeg)} en diagonale',
+              textAlign: TextAlign.center,
+              style: s.corps.copyWith(
+                color: c.accentTexte,
+                fontWeight: FontWeight.w600,
               ),
-              Text(
-                'horizontal ${libelleAngle(angle.horizontalDeg)} · '
-                'vertical ${libelleAngle(angle.verticalDeg)}',
-                textAlign: TextAlign.center,
-                style: s.legende.copyWith(color: c.texteSecondaire),
-              ),
-            ],
-          ),
+            ),
+            Text(
+              'horizontal ${libelleAngle(angle.horizontalDeg)} · '
+              'vertical ${libelleAngle(angle.verticalDeg)}',
+              textAlign: TextAlign.center,
+              style: s.legende.copyWith(color: c.texteSecondaire),
+            ),
+          ],
         ),
       ),
     );
@@ -303,11 +347,13 @@ class _FlouEquivalent extends StatelessWidget {
   const _FlouEquivalent({
     required this.capteur,
     required this.ouverture,
+    required this.lien,
     required this.onProfondeur,
   });
 
   final Capteur capteur;
   final int ouverture;
+  final String lien;
   final VoidCallback onProfondeur;
 
   @override
@@ -325,17 +371,14 @@ class _FlouEquivalent extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              phrase ??
-                  'Le plein format sert de référence$espaceInsecable: à '
-                      'cadrage égal, un plus petit capteur floute moins '
-                      'l’arrière-plan.',
+              phrase ?? phraseFlouPleinFormat,
               textAlign: TextAlign.center,
               style: context.styles.corps,
             ),
             TextButton.icon(
               onPressed: onProfondeur,
               icon: const Icon(Icons.center_focus_strong_outlined),
-              label: const Text(libelleLienProfondeur),
+              label: Text(lien),
             ),
           ],
         ),

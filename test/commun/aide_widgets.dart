@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/theme/theme.dart';
 
@@ -42,6 +43,25 @@ Set<Object> suivreTextPainters() {
   FlutterMemoryAllocations.instance.addListener(suivre);
   addTearDown(() => FlutterMemoryAllocations.instance.removeListener(suivre));
   return vivants;
+}
+
+/// Charge les polices de l'appli pour des mesures de mise en page proches
+/// d'un vrai téléphone : la police de test, aux glyphes carrés, élargit les
+/// textes. Elles restent chargées pour la suite du fichier : appeler
+/// depuis ses derniers tests.
+Future<void> chargerPolices(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final (famille, fichier) in [
+      ('Fraunces', 'Fraunces'),
+      ('Atkinson Hyperlegible Next', 'AtkinsonHyperlegibleNext'),
+      ('Atkinson Hyperlegible Mono', 'AtkinsonHyperlegibleMono'),
+      ('Caveat', 'Caveat'),
+    ]) {
+      final polices = FontLoader(famille)
+        ..addFont(rootBundle.load('assets/fonts/$fichier.ttf'));
+      await polices.load();
+    }
+  });
 }
 
 /// Simule un petit téléphone (320 × 640 dp) pour le reste du test.

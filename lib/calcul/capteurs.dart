@@ -192,7 +192,7 @@ AngleDeChamp angleDeChamp(double focaleMm, Capteur capteur) {
 /// - Égalité de distance (f/9 × 1,5 = 13,5, entre f/13 et f/14) : index le
 ///   plus grand (diaphragme le plus fermé).
 /// - Butée : renvoie `null` si le produit dépasse 23,5 (f/16 × 2 = f/32) ;
-///   l'écran affiche alors « au-delà de f/22 ».
+///   l'écran affiche alors « une ouverture plus fermée que f/22 ».
 ///
 /// Lève une [ArgumentError] si [ouverture] sort de la table.
 int? ouvertureEquivalente(int ouverture, Capteur capteur) {
@@ -236,29 +236,11 @@ double coefficientDepuisDimensions(double largeurMm, double hauteurMm) {
       sqrt(largeurMm * largeurMm + hauteurMm * hauteurMm);
 }
 
-/// Cadre de [capteur] centré dans celui de [reference], en fractions
-/// (0 à 1) de la largeur et de la hauteur de la référence.
-///
-/// Origine en haut à gauche : `left` et `top` = marges, `width` et `height`
-/// = taille relative. Sert au dessin des capteurs à l'échelle et au cadrage
-/// sur une photo. Si [capteur] est plus grand que [reference], les marges
-/// sont négatives et la taille dépasse 1.
-Rectangle<double> cadreRelatif(Capteur capteur, Capteur reference) {
-  final largeur = capteur.largeurMm / reference.largeurMm;
-  final hauteur = capteur.hauteurMm / reference.hauteurMm;
-  return Rectangle<double>(
-    (1 - largeur) / 2,
-    (1 - hauteur) / 2,
-    largeur,
-    hauteur,
-  );
-}
-
 /// Focales réelles du curseur de l'outil Capteurs (boîtiers), en mm, de 8 à
 /// 600 mm : du fish-eye APS-C au super-téléobjectif.
 const List<double> focalesCapteursMm = [
-  8, 10, 12, 14, 16, 18, 20, 24, 28, 35, 40, 50, //
-  55, 70, 85, 100, 105, 135, 150, 200, 300, 400, 500, 600,
+  8, 10, 12, 14, 16, 18, 20, 24, 25, 28, 35, 40, 50, 55, //
+  70, 75, 85, 100, 105, 135, 150, 200, 250, 300, 400, 500, 600,
 ];
 
 /// Crans de focale de l'outil Capteurs pour [capteur] : les trois modules

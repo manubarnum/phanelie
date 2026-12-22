@@ -33,6 +33,12 @@ void main() {
       legendeSchemaAngle(50, apsc),
       'Capteur 23,5$ins×${ins}15,6${ins}mm · 50${ins}mm · 26,4° en largeur',
     );
+    // Le téléphone, dessiné 5 fois plus grand, et la légende le dit (E4).
+    final telephone = capteurParId(CapteurId.smartphone);
+    expect(
+      legendeSchemaAngle(4.8, telephone),
+      endsWith(' (capteur et focale dessinés 5${ins}fois plus grands)'),
+    );
   });
 
   test('phrase d\'équivalence', () {
@@ -40,29 +46,64 @@ void main() {
       phraseEquivalence(50, apsc),
       'Un 50${ins}mm sur APS-C cadre comme un 75${ins}mm en plein format.',
     );
-    expect(phraseEquivalence(50, pleinFormat), contains('sert de référence'));
+    expect(
+      phraseEquivalence(50, pleinFormat),
+      'Le plein format (24$ins×${ins}36) sert de référence. Sur APS-C, ce '
+      '50${ins}mm cadrerait comme un 75${ins}mm.',
+    );
   });
 
   test('ouverture équivalente arrondie à la table', () {
+    // Le flou change, pas l'exposition (§ 3) : la confusion la plus
+    // courante sur ce sujet.
     expect(
       phraseOuvertureEquivalente(6, micro43),
       'f/2.8 sur Micro 4/3 floute l’arrière-plan comme f/5.6 en plein '
-      'format, à cadrage égal.',
+      'format, à cadrage égal. L’exposition, elle, reste celle de f/2.8.',
     );
     // f/2.8 × 1,5 = 4,2 → f/4
     expect(phraseOuvertureEquivalente(6, apsc), contains('comme f/4 en'));
     // f/16 × 2 = 32 : au-delà de la table
     expect(
       phraseOuvertureEquivalente(21, micro43),
-      contains('comme au-delà de f/22 en'),
+      contains('comme une ouverture plus fermée que f/22 en'),
     );
     expect(phraseOuvertureEquivalente(6, pleinFormat), isNull);
+    expect(phraseFlouPleinFormat, contains('à cadrage et ouverture égaux'));
+  });
+
+  test('lien vers la profondeur de champ : la focale où il ouvre, si elle '
+      'change (E6)', () {
+    expect(
+      libelleLienProfondeur(focaleMm: 50, focaleOutil: 50),
+      'Voir la profondeur de champ',
+    );
+    expect(
+      libelleLienProfondeur(focaleMm: 8, focaleOutil: 14),
+      'Voir la profondeur de champ (à partir de 14${ins}mm)',
+    );
+    // 250 mm : l'outil 2 n'a que 200 et 300 mm.
+    expect(
+      libelleLienProfondeur(focaleMm: 250, focaleOutil: 300),
+      'Voir la profondeur de champ (à 300${ins}mm)',
+    );
   });
 
   test('légende du cadrage', () {
     expect(legendeCadrage(depasse: false), isNot(contains('dépasse')));
     expect(legendeCadrage(depasse: true), contains('dépasse la photo'));
-    expect(legendeCadrage(depasse: true), contains('$ins;'));
+    // Les traits fins expliqués, sauf pour le téléphone, qui n'en a pas
+    // (E3).
+    expect(
+      legendeCadrage(depasse: false),
+      'La photo entière représente le champ d’un 24${ins}mm en plein '
+      'format. Traits fins$ins: les autres capteurs, derrière le même '
+      'objectif. Plus le capteur est petit, plus il recadre.',
+    );
+    expect(
+      legendeCadrage(depasse: false, telephone: true),
+      isNot(contains('Traits fins')),
+    );
   });
 
   test('objectifs du téléphone', () {
