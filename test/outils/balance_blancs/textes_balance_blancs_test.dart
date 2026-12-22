@@ -112,4 +112,14 @@ void main() {
       'réglé sur soleil (5${fine}500${ins}K).',
     );
   });
+
+  test('aide de la pipette : ni nuage ni pelage (§ 3)', () {
+    expect(aidePipette, isNot(contains('nuage')));
+    expect(aidePipette, isNot(contains('pelage')));
+    expect(
+      aidePipette,
+      'Touchez une zone qui devrait être blanche ou grise$ins: un mur, une '
+      'marche, une pierre.',
+    );
+  });
 }

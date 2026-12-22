@@ -147,8 +147,8 @@ const String explicationMireds =
 // ── Mode Pipette ───────────────────────────────────────────────────────────
 
 const String aidePipette =
-    'Touchez une zone qui devrait être blanche ou grise$_ins: nuage, mur, '
-    'pierre, pelage clair…';
+    'Touchez une zone qui devrait être blanche ou grise$_ins: un mur, une '
+    'marche, une pierre.';
 
 /// Après une mesure : « Lumière estimée : environ 6 600 K, si l'appareil
 /// était réglé sur soleil (5 500 K). »
