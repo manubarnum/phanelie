@@ -9,6 +9,7 @@ import '../commun/photo_illustration.dart';
 import '../theme/theme.dart';
 import 'ecran_liste_fiches.dart';
 import 'icone_mode_scene.dart';
+import 'mise_en_valeur.dart';
 import 'photos_fiches.dart';
 
 /// Écran générique d'une fiche « Par sujet » : tout son contenu vient des
@@ -94,7 +95,7 @@ class _Paragraphe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(texte, style: context.styles.corps);
+      TexteMisEnValeur(texte, style: context.styles.corps);
 }
 
 /// Première lettre en capitale (les textes des données commencent souvent
@@ -133,13 +134,13 @@ class _SurVotreBoitier extends StatelessWidget {
               'Ce que fait ce mode$espaceInsecable:',
               style: s.corps.copyWith(fontWeight: FontWeight.w600),
             ),
-            Text(_capitale(mode.ceQuilFait), style: s.corps),
+            TexteMisEnValeur(_capitale(mode.ceQuilFait), style: s.corps),
             const SizedBox(height: espace8),
             Text(
               'Prenez la main$espaceInsecable:',
               style: s.corps.copyWith(fontWeight: FontWeight.w600),
             ),
-            Text(_capitale(mode.prenezLaMain), style: s.corps),
+            TexteMisEnValeur(_capitale(mode.prenezLaMain), style: s.corps),
           ],
         ),
       ),
@@ -212,9 +213,9 @@ class _TableauReglages extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l.valeur, style: mono),
+                          TexteMisEnValeur(l.valeur, style: mono),
                           if (l.plage case final plage?)
-                            Text(
+                            TexteMisEnValeur(
                               'Plage utile$espaceInsecable: $plage',
                               style: s.legende,
                             ),
@@ -271,7 +272,7 @@ class _Point extends StatelessWidget {
                     text: '${point.titre} ',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                TextSpan(text: point.texte),
+                ...misEnValeur(point.texte),
               ],
             ),
             style: s.corps,
@@ -283,7 +284,7 @@ class _Point extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(left: BorderSide(color: c.accent, width: 3)),
               ),
-              child: Text(
+              child: TexteMisEnValeur(
                 chiffre,
                 style: s.corps.copyWith(color: c.accentTexte),
               ),
@@ -326,7 +327,7 @@ class _CarteEssai extends StatelessWidget {
           children: [
             Text(nom, style: s.sousTitre),
             const SizedBox(height: espace4),
-            Text(_capitale(essai.libelle), style: s.corps),
+            TexteMisEnValeur(_capitale(essai.libelle), style: s.corps),
             const SizedBox(height: espace12),
             Align(
               alignment: AlignmentDirectional.centerEnd,

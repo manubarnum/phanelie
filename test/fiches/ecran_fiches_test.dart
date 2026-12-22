@@ -181,6 +181,40 @@ void main() {
       }
     }
 
+    testWidgets('gras et italique mis en forme : aucun astérisque affiché', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      final textes = find.textContaining('*', findRichText: true);
+      for (final f in fiches) {
+        await afficherFiche(tester, f);
+        expect(textes, findsNothing, reason: f.id.name);
+        for (var i = 0; i < 5; i++) {
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -3000),
+          );
+          await tester.pumpAndSettle();
+          expect(textes, findsNothing, reason: f.id.name);
+        }
+      }
+      // Fiche Architecture : « capteur **vertical** » en gras.
+      await afficherFiche(tester, fiche(FicheSujetId.architecture));
+      final gras = tester
+          .widgetList<RichText>(find.byType(RichText))
+          .expand((r) {
+            final morceaux = <TextSpan>[];
+            r.text.visitChildren((s) {
+              if (s is TextSpan) morceaux.add(s);
+              return true;
+            });
+            return morceaux;
+          })
+          .where((s) => s.text == 'vertical');
+      expect(gras, hasLength(1));
+      expect(gras.single.style?.fontWeight, FontWeight.w600);
+    });
+
     testWidgets('« f/8 » en tête d’un essai reste en minuscule', (
       tester,
     ) async {
