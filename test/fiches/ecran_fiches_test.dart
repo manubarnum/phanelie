@@ -408,6 +408,17 @@ void main() {
           greaterThanOrEqualTo(60),
           reason: f.id.name,
         );
+        // Toute la fiche, jusqu'au dernier essai.
+        final liste = find.byType(Scrollable).first;
+        final position = tester.state<ScrollableState>(liste).position;
+        for (var i = 0; i < 300; i++) {
+          if (position.pixels >= position.maxScrollExtent) break;
+          await tester.drag(liste, const Offset(0, -400));
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: f.id.name);
+        }
+        expect(position.pixels, position.maxScrollExtent, reason: f.id.name);
+        expect(find.text('Essayer'), findsWidgets, reason: f.id.name);
       }
     });
 
