@@ -61,6 +61,16 @@ void main() {
     PreferencesBalanceBlancs.instance.reinitialiser();
   });
 
+  testWidgets('4 000 K demandés par une fiche : réglage libre, pas un néon '
+      '(E2)', (tester) async {
+    await ouvrir(tester, prereglage: const Prereglage(reglageK: 4000));
+    expect(find.text('Réglage libre'), findsOneWidget);
+    expect(find.textContaining('Dominante magenta'), findsNothing);
+    expect(find.textContaining('Réglage néon'), findsNothing);
+    expect(find.text('Préréglage néon'), findsNothing);
+    expect(tester.widget<ChoiceChip>(pastille('Néon').last).selected, isFalse);
+  });
+
   for (final MapEntry(key: nom, value: theme) in themes.entries) {
     for (final mode in ModeBalanceBlancs.values) {
       testWidgets('petit écran, mode ${mode.name} ($nom)', (tester) async {

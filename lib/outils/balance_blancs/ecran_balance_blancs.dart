@@ -99,10 +99,11 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   }
 
   // Un préréglage aux mêmes kelvins (soleil et flash) n'est pas deviné :
-  // on garde le premier.
+  // on garde le premier. Un préréglage qui a une teinte (néon) ne l'est
+  // jamais : une fiche qui demande 4 000 K ne demande pas un néon.
   static PrereglageLumiere? _prereglageDe(double k) {
     for (final p in PrereglageLumiere.values) {
-      if (p.kelvin == k) return p;
+      if (p.kelvin == k && teinteDeLumiere(p) == 0) return p;
     }
     return null;
   }
