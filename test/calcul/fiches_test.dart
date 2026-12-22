@@ -289,6 +289,21 @@ void main() {
       );
     });
 
+    test('profondeur de champ : ouverture exigée', () {
+      // Sans ouverture, l'outil garderait la sienne : chiffres faux.
+      expect(
+        erreursPrereglage(
+          OutilId.profondeurChamp,
+          p({'focaleEqMm': 85, 'distanceM': 2}),
+        ),
+        ['ouverture absente'],
+      );
+      expect(
+        erreursPrereglage(OutilId.profondeurChamp, p({'grossissement': 1})),
+        ['ouverture absente'],
+      );
+    });
+
     test('profondeur de champ : focale absente ou hors liste', () {
       expect(
         erreursPrereglage(
@@ -525,14 +540,16 @@ void main() {
     });
 
     test('essais Profondeur de champ : préréglages des fiches', () {
-      // (focale mm, index d'ouverture, distance m) ; distance null = hyperfocale.
-      const attendus = <FicheSujetId, (double, int, double?)>{
+      // (focale mm, index d'ouverture, distance m). Paysage, Nuit et
+      // Architecture s'ouvrent avec le point au loin : « Y faire le point »
+      // reste à toucher.
+      const attendus = <FicheSujetId, (double, int, double)>{
         FicheSujetId.portrait: (85, 6, 2),
-        FicheSujetId.paysage: (24, 18, null),
+        FicheSujetId.paysage: (24, 18, 100),
         FicheSujetId.sportAction: (200, 9, 20),
         FicheSujetId.animaux: (400, 12, 15),
-        FicheSujetId.nuitEtoiles: (20, 6, null),
-        FicheSujetId.architecture: (24, 15, null),
+        FicheSujetId.nuitEtoiles: (20, 6, 100),
+        FicheSujetId.architecture: (24, 15, 100),
         FicheSujetId.photoDeRue: (35, 15, 3),
       };
       for (final f in fiches) {
@@ -553,12 +570,125 @@ void main() {
         final (focale, ouverture, distance) = attendus[f.id]!;
         expect(p.focaleEqMm, closeTo(focale, 1e-9), reason: f.titre);
         expect(p.ouverture, ouverture, reason: f.titre);
-        if (distance == null) {
-          expect(p.faireLePointHyperfocale, isTrue, reason: f.titre);
-        } else {
-          expect(p.distanceM, closeTo(distance, 1e-9), reason: f.titre);
+        expect(p.distanceM, closeTo(distance, 1e-9), reason: f.titre);
+        expect(p.faireLePointHyperfocale, isNull, reason: f.titre);
+      }
+    });
+
+    test('Nuit : une seule mise au point conseillée, sur une étoile', () {
+      final nuit = fiche(FicheSujetId.nuitEtoiles);
+      final titres = nuit.pourquoi.map((p) => p.titre);
+      expect(titres, isNot(contains('Hyperfocale pour le premier plan')));
+      final premierPlan = nuit.pourquoi.singleWhere(
+        (p) => p.titre == 'Premier plan net',
+      );
+      expect(premierPlan.chiffre, contains('net dès ≈\u00A04,5\u00A0m'));
+      expect(premierPlan.chiffre, contains('net dès ≈\u00A02,4\u00A0m'));
+    });
+
+    test('libellés d’essai : rien de promis pour une « version » à venir', () {
+      for (final f in fiches) {
+        for (final e in f.essais) {
+          expect(e.libelle, isNot(contains('version')), reason: f.titre);
         }
       }
+      // Filé : la rafale du viseur étire le mouvement dès 1/8 s.
+      final file = fiche(FicheSujetId.filePoseLongue).essais
+          .singleWhere((e) => e.outil == OutilId.priseDeVue);
+      expect(file.prereglage!.vitesse, 27);
+      expect(vitesses[27], '1/8');
+    });
+
+    test(
+      'objectif du kit (18-55 mm) : Portrait et Nuit, en tête des variantes',
+      () {
+        const titre = 'Objectif du kit (18-55\u00A0mm)';
+        for (final id in [FicheSujetId.portrait, FicheSujetId.nuitEtoiles]) {
+          expect(fiche(id).variantes.first.titre, titre, reason: id.name);
+        }
+        // Portrait : à 55 mm, f/5.6 au mieux ; éloigner le modèle du fond.
+        final portrait = fiche(FicheSujetId.portrait).variantes.first;
+        expect(portrait.texte, contains('f/\u20605.6'));
+        // Flou du fond ∝ (1/N)(1 − s/D) : modèle à 2 m, fond à 1 m puis à 4 m
+        // derrière lui → deux fois plus flou, comme f/5.6 → f/2.8.
+        double flou(double s, double d) => 1 - s / d;
+        expect(flou(2, 6) / flou(2, 3), closeTo(2, 1e-9));
+        expect(
+          nombreOuvertureExact(12) / nombreOuvertureExact(6),
+          closeTo(2, 1e-9),
+        );
+        // Nuit : 18 mm, f/3.5, 15 s, ISO 6 400 = f/2.8, 20 s, ISO 3 200.
+        expect(
+          const Exposition(8, 48, 18).ecartEnTiers(const Exposition(6, 49, 15)),
+          0,
+        );
+        expect(
+          fiche(FicheSujetId.nuitEtoiles).variantes.first.texte,
+          contains('f/\u20603.5, 15\u00A0s, ISO\u00A06\u202F400'),
+        );
+      },
+    );
+
+    test('phrases corrigées par la revue finale (§ 3), droit compris', () {
+      String tout(FicheSujetId id) {
+        final f = fiche(id);
+        return [
+          f.objectif,
+          for (final j in f.reglages)
+            for (final l in j.lignes) ...[?l.libelle, l.valeur, ?l.plage],
+          for (final p in [...f.pourquoi, ...f.pieges, ...f.variantes]) ...[
+            p.titre,
+            p.texte,
+            ?p.chiffre,
+          ],
+        ].join('\n');
+      }
+
+      final textes = {for (final id in FicheSujetId.values) id: tout(id)};
+      for (final t in textes.values) {
+        expect(t, isNot(contains('au tiers')));
+        expect(t, isNot(contains('celui du regard')));
+      }
+      expect(
+        textes[FicheSujetId.paysage],
+        contains('au double de la distance du premier plan'),
+      );
+      expect(
+        textes[FicheSujetId.architecture],
+        contains('au double de la distance du premier plan'),
+      );
+      expect(textes[FicheSujetId.portrait], contains('+2/3 à +2\u00A0IL'));
+      expect(
+        textes[FicheSujetId.nuitEtoiles],
+        contains('«\u00A0fluorescent\u00A0»'),
+      );
+      expect(textes[FicheSujetId.nuitEtoiles], contains('Pleine lune'));
+      expect(textes[FicheSujetId.macro], contains('f/\u20608 réglé'));
+      expect(textes[FicheSujetId.macro], contains('avec un flash'));
+      expect(
+        textes[FicheSujetId.filePoseLongue],
+        contains('souvent impossible'),
+      );
+      for (final id in [FicheSujetId.animaux, FicheSujetId.photoDeRue]) {
+        expect(textes[id], contains('obturateur silencieux s’il existe'));
+      }
+      expect(textes[FicheSujetId.paysage], contains('boîtiers ou objectifs'));
+      expect(
+        textes[FicheSujetId.paysage],
+        contains('Polarisant au grand-angle'),
+      );
+      expect(
+        textes[FicheSujetId.photoDeRue],
+        contains('dit «\u00A0normal\u00A0»'),
+      );
+      expect(
+        textes[FicheSujetId.photoDeRue],
+        contains('pour un mineur, il faut l’accord écrit des parents'),
+      );
+      expect(
+        textes[FicheSujetId.architecture],
+        contains('une association doit vérifier'),
+      );
     });
 
     test('essais Capteurs : focales équivalentes plein format', () {
@@ -687,6 +817,19 @@ void main() {
       expect(z.procheMm, closeTo(1956, 1));
       expect(z.lointaineMm, closeTo(2046, 1));
       expect(z.totaleMm, closeTo(90, 1));
+    });
+
+    test('point au loin (100 m) : net dès ≈ 1,7 m, ≈ 2,3 m et ≈ 4,5 m', () {
+      // Paysage, Architecture, Nuit : avant « Y faire le point ».
+      for (final (focale, ouverture, proche) in [
+        (24.0, 18, 1669.0),
+        (24.0, 15, 2343.0),
+        (20.0, 6, 4503.0),
+      ]) {
+        final z = _zone(focale, ouverture, 100000);
+        expect(z.procheMm, closeTo(proche, 2), reason: '$focale mm');
+        expect(z.lointaineMm, double.infinity);
+      }
     });
 
     test('2 Paysage : 24 mm, f/11, hyperfocale → ≈ 0,86 m à l\'infini', () {

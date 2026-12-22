@@ -5,7 +5,8 @@ import '../theme/theme.dart';
 import 'format_nombres.dart';
 
 /// Carte d'une fiche « Par sujet » : titre, réglages clés en Mono
-/// (« f/2.8 · 85 mm · 1/250 ») et bouton « Essayer ».
+/// (« f/2.8 · 85 mm · 1/250 ») et bouton « Voir la fiche ». Toute la carte
+/// ouvre la fiche, comme les cartes d'outils de l'accueil.
 class CarteFicheSujet extends StatelessWidget {
   const CarteFicheSujet({
     super.key,
@@ -23,50 +24,57 @@ class CarteFicheSujet extends StatelessWidget {
     final s = context.styles;
     final cles = reglagesCles(fiche);
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(espace16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(fiche.titre, style: s.sousTitre),
-            ),
-            if (cles.isNotEmpty) ...[
-              const SizedBox(height: espace8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onEssayer,
+        // Le bouton suffit à TalkBack et au clavier.
+        excludeFromSemantics: true,
+        canRequestFocus: false,
+        child: Padding(
+          padding: const EdgeInsets.all(espace16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Semantics(
-                // Lu « f/2.8, 85 mm, 1/250 » plutôt que « point médian ».
-                container: true,
-                label:
-                    'Réglages clés$espaceInsecable: '
-                    '${cles.replaceAll(' · ', ', ')}',
-                child: ExcludeSemantics(
-                  child: Text(
-                    cles,
-                    style: s.corps.copyWith(
-                      fontFamily: s.valeurReglage.fontFamily,
-                      fontVariations: s.valeurReglage.fontVariations,
+                header: true,
+                child: Text(fiche.titre, style: s.sousTitre),
+              ),
+              if (cles.isNotEmpty) ...[
+                const SizedBox(height: espace8),
+                Semantics(
+                  // Lu « f/2.8, 85 mm, 1/250 » plutôt que « point médian ».
+                  container: true,
+                  label:
+                      'Réglages clés$espaceInsecable: '
+                      '${cles.replaceAll(' · ', ', ')}',
+                  child: ExcludeSemantics(
+                    child: Text(
+                      cles,
+                      style: s.corps.copyWith(
+                        fontFamily: s.valeurReglage.fontFamily,
+                        fontVariations: s.valeurReglage.fontVariations,
+                      ),
                     ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: espace12),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Semantics(
+                  container: true,
+                  label: 'Voir la fiche ${fiche.titre}',
+                  excludeSemantics: true,
+                  button: true,
+                  onTap: onEssayer,
+                  child: FilledButton(
+                    onPressed: onEssayer,
+                    child: const Text('Voir la fiche'),
                   ),
                 ),
               ),
             ],
-            const SizedBox(height: espace12),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Semantics(
-                container: true,
-                label: 'Essayer$espaceInsecable: ${fiche.titre}',
-                excludeSemantics: true,
-                button: true,
-                onTap: onEssayer,
-                child: FilledButton(
-                  onPressed: onEssayer,
-                  child: const Text('Essayer'),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -16,6 +16,7 @@ import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
+import 'package:phanelie/theme/styles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../commun/aide_widgets.dart';
@@ -60,6 +61,9 @@ Future<void> defilerEtToucher(WidgetTester tester, Finder cible) async {
     200,
     scrollable: find.byType(Scrollable).first,
   );
+  // Une carte construite d'avance peut rester sous le bord de l'écran.
+  await tester.ensureVisible(cible);
+  await tester.pumpAndSettle();
   await tester.tap(cible);
   await tester.pumpAndSettle();
 }
@@ -95,12 +99,28 @@ void main() {
           home: EcranListeFiches(fiches: fiches),
         ),
       );
-      await tester.tap(find.text('Essayer').at(1));
+      await tester.tap(find.text('Voir la fiche').at(1));
       await tester.pumpAndSettle();
       final ecran = tester.widget<EcranFicheSujet>(
         find.byType(EcranFicheSujet),
       );
       expect(ecran.fiche.id, FicheSujetId.paysage);
+    });
+
+    testWidgets('toucher le titre d’une carte ouvre sa fiche', (tester) async {
+      grandEcran(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: EcranListeFiches(fiches: fiches),
+        ),
+      );
+      await tester.tap(find.text(fiche(FicheSujetId.macro).titre));
+      await tester.pumpAndSettle();
+      final ecran = tester.widget<EcranFicheSujet>(
+        find.byType(EcranFicheSujet),
+      );
+      expect(ecran.fiche.id, FicheSujetId.macro);
     });
 
     testWidgets('lecture en échec une fois : « Réessayer », puis la liste', (
@@ -181,6 +201,177 @@ void main() {
       }
     }
 
+    testWidgets('gras et italique mis en forme : aucun astérisque affiché', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      final textes = find.textContaining('*', findRichText: true);
+      for (final f in fiches) {
+        await afficherFiche(tester, f);
+        expect(textes, findsNothing, reason: f.id.name);
+        for (var i = 0; i < 5; i++) {
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -3000),
+          );
+          await tester.pumpAndSettle();
+          expect(textes, findsNothing, reason: f.id.name);
+        }
+      }
+      // Fiche Architecture : « capteur **vertical** » en gras.
+      await afficherFiche(tester, fiche(FicheSujetId.architecture));
+      final gras = tester
+          .widgetList<RichText>(find.byType(RichText))
+          .expand((r) {
+            final morceaux = <TextSpan>[];
+            r.text.visitChildren((s) {
+              if (s is TextSpan) morceaux.add(s);
+              return true;
+            });
+            return morceaux;
+          })
+          .where((s) => s.text == 'vertical');
+      expect(gras, hasLength(1));
+      expect(gras.single.style?.fontWeight, FontWeight.w600);
+    });
+
+    testWidgets('« Y faire le point » : le bouton attend l’adhérent', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      final avecBouton = [
+        for (final f in fiches)
+          for (final e in f.essais)
+            if (e.libelle.contains('Y faire le point')) (f, e),
+      ];
+      expect(avecBouton, hasLength(3));
+      for (final (f, e) in avecBouton) {
+        // Nouvel arbre : l'outil ouvert au tour précédent ne reste pas dessus.
+        await tester.pumpWidget(const SizedBox());
+        await afficherFiche(tester, f);
+        final carte = find.ancestor(
+          of: find.text(e.libelle),
+          matching: find.byType(Card),
+        );
+        await defilerEtToucher(
+          tester,
+          find.descendant(of: carte, matching: find.byType(FilledButton)),
+        );
+        expect(
+          find.byType(EcranProfondeurChamp),
+          findsOneWidget,
+          reason: f.titre,
+        );
+        expect(find.text('Y faire le point'), findsOneWidget, reason: f.titre);
+        if (f.id == FicheSujetId.paysage) {
+          // 24 mm, f/11 : net dès 1,67 m, puis dès 86 cm.
+          expect(find.text('Net de 1,67\u00A0m à l’infini'), findsOneWidget);
+          await tester.tap(find.text('Y faire le point'));
+          await tester.pumpAndSettle();
+          expect(find.text('Net de 86\u00A0cm à l’infini'), findsOneWidget);
+        }
+      }
+    });
+
+    testWidgets(
+      'Filé, essai Exposition : le ND1000 mène à f/11, 8 s, ISO 100',
+      (tester) async {
+        grandEcran(tester);
+        final f = fiche(FicheSujetId.filePoseLongue);
+        final e = f.essais.singleWhere((e) => e.outil == OutilId.exposition);
+        await afficherFiche(tester, f);
+        final carte = find.ancestor(
+          of: find.text(e.libelle),
+          matching: find.byType(Card),
+        );
+        await defilerEtToucher(
+          tester,
+          find.descendant(of: carte, matching: find.byType(FilledButton)),
+        );
+        expect(find.byType(EcranExposition), findsOneWidget);
+        await tester.tap(find.text('ND1000'));
+        await tester.pumpAndSettle();
+        // ISO verrouillé, ouverture inchangée : seule la vitesse compense.
+        expect(
+          find.text(
+            'Sans filtre → ND1000\u00A0: −10\u00A0IL · donc 1/125 → 8\u00A0s'
+            '\u00A0: +10\u00A0IL',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('f/11'), findsWidgets);
+        expect(find.text('ISO\u00A0100'), findsWidgets);
+      },
+    );
+
+    testWidgets('« Titre : texte » : deux-points remis, retenu au titre', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      await afficherFiche(tester, fiche(FicheSujetId.sportAction));
+      expect(
+        find.text('Vitesse rapide\u00A0: c’est elle qui fige.'),
+        findsOneWidget,
+      );
+      // Sans deux-points dans les données : une espace simple.
+      await afficherFiche(tester, fiche(FicheSujetId.portrait));
+      expect(
+        find.text('Mise au point sur le nez ou les cils au lieu de l’œil.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('cartes d’essai espacées de 12 dp', (tester) async {
+      grandEcran(tester);
+      final f = fiche(FicheSujetId.portrait);
+      await afficherFiche(tester, f);
+      Rect carte(Essai e) => tester.getRect(
+        find.ancestor(of: find.text(e.libelle), matching: find.byType(Card)),
+      );
+      await tester.scrollUntilVisible(
+        find.text(f.essais[1].libelle),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(carte(f.essais[1]).top - carte(f.essais[0]).bottom, 12);
+    });
+
+    testWidgets('tableau : Mono pour les valeurs, pas pour les phrases', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      final f = fiche(FicheSujetId.nuitEtoiles);
+      await afficherFiche(tester, f);
+      String? police(String debut) => tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byType(Table),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Text &&
+                    (w.textSpan?.toPlainText() ?? w.data ?? '').startsWith(
+                      debut,
+                    ),
+              ),
+            ),
+          )
+          .style
+          ?.fontFamily;
+      expect(police('f/\u20602.8 (pleine ouverture)'), policeValeurs);
+      expect(police('20\u00A0s'), policeValeurs);
+      expect(police('≈\u00A04\u202F000\u00A0K'), policeValeurs);
+      expect(police('trépied, retardateur'), isNot(policeValeurs));
+      expect(police('manuelle, sur une étoile'), isNot(policeValeurs));
+    });
+
+    test('estValeurReglage : chiffre, « ≈ » ou « f/ » en tête', () {
+      expect(estValeurReglage('1/250'), isTrue);
+      expect(estValeurReglage('≈\u00A02\u00A0m'), isTrue);
+      expect(estValeurReglage('f/\u20608'), isTrue);
+      expect(estValeurReglage('trépied, télécommande'), isFalse);
+      expect(estValeurReglage('au moins 1/500'), isFalse);
+    });
+
     testWidgets('« f/8 » en tête d’un essai reste en minuscule', (
       tester,
     ) async {
@@ -217,6 +408,17 @@ void main() {
           greaterThanOrEqualTo(60),
           reason: f.id.name,
         );
+        // Toute la fiche, jusqu'au dernier essai.
+        final liste = find.byType(Scrollable).first;
+        final position = tester.state<ScrollableState>(liste).position;
+        for (var i = 0; i < 300; i++) {
+          if (position.pixels >= position.maxScrollExtent) break;
+          await tester.drag(liste, const Offset(0, -400));
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: f.id.name);
+        }
+        expect(position.pixels, position.maxScrollExtent, reason: f.id.name);
+        expect(find.text('Essayer'), findsWidgets, reason: f.id.name);
       }
     });
 

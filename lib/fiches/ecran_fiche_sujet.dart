@@ -9,6 +9,7 @@ import '../commun/photo_illustration.dart';
 import '../theme/theme.dart';
 import 'ecran_liste_fiches.dart';
 import 'icone_mode_scene.dart';
+import 'mise_en_valeur.dart';
 import 'photos_fiches.dart';
 
 /// Écran générique d'une fiche « Par sujet » : tout son contenu vient des
@@ -63,7 +64,11 @@ class EcranFicheSujet extends StatelessWidget {
             ],
             if (fiche.essais.isNotEmpty) ...[
               const _Titre('Essayer'),
-              for (final e in fiche.essais) _CarteEssai(e),
+              for (final e in fiche.essais)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: espace12),
+                  child: _CarteEssai(e),
+                ),
             ],
           ],
         ),
@@ -94,7 +99,7 @@ class _Paragraphe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(texte, style: context.styles.corps);
+      TexteMisEnValeur(texte, style: context.styles.corps);
 }
 
 /// Première lettre en capitale (les textes des données commencent souvent
@@ -133,13 +138,13 @@ class _SurVotreBoitier extends StatelessWidget {
               'Ce que fait ce mode$espaceInsecable:',
               style: s.corps.copyWith(fontWeight: FontWeight.w600),
             ),
-            Text(_capitale(mode.ceQuilFait), style: s.corps),
+            TexteMisEnValeur(_capitale(mode.ceQuilFait), style: s.corps),
             const SizedBox(height: espace8),
             Text(
               'Prenez la main$espaceInsecable:',
               style: s.corps.copyWith(fontWeight: FontWeight.w600),
             ),
-            Text(_capitale(mode.prenezLaMain), style: s.corps),
+            TexteMisEnValeur(_capitale(mode.prenezLaMain), style: s.corps),
           ],
         ),
       ),
@@ -212,9 +217,12 @@ class _TableauReglages extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l.valeur, style: mono),
+                          TexteMisEnValeur(
+                            l.valeur,
+                            style: estValeurReglage(l.valeur) ? mono : s.corps,
+                          ),
                           if (l.plage case final plage?)
-                            Text(
+                            TexteMisEnValeur(
                               'Plage utile$espaceInsecable: $plage',
                               style: s.legende,
                             ),
@@ -230,6 +238,13 @@ class _TableauReglages extends StatelessWidget {
     );
   }
 }
+
+/// Vrai si [valeur] est une valeur (« 1/250 », « ≈ 2 m », « f/8 ») : la
+/// police Mono, qui garde les chiffres alignés, lui est réservée ; une
+/// phrase (« trépied, télécommande… ») reste dans la police du texte.
+bool estValeurReglage(String valeur) => _debutValeur.hasMatch(valeur);
+
+final _debutValeur = RegExp(r'^(?:\d|≈|f/)');
 
 class _Cellule extends StatelessWidget {
   const _Cellule(this.enfant);
@@ -268,10 +283,14 @@ class _Point extends StatelessWidget {
               children: [
                 if (point.titre.isNotEmpty)
                   TextSpan(
-                    text: '${point.titre} ',
+                    // « Titre : texte » : le deux-points ne passe jamais seul
+                    // à la ligne.
+                    text: point.texte.startsWith(':')
+                        ? '${point.titre}$espaceInsecable'
+                        : '${point.titre} ',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                TextSpan(text: point.texte),
+                ...misEnValeur(point.texte),
               ],
             ),
             style: s.corps,
@@ -283,7 +302,7 @@ class _Point extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(left: BorderSide(color: c.accent, width: 3)),
               ),
-              child: Text(
+              child: TexteMisEnValeur(
                 chiffre,
                 style: s.corps.copyWith(color: c.accentTexte),
               ),
@@ -326,7 +345,7 @@ class _CarteEssai extends StatelessWidget {
           children: [
             Text(nom, style: s.sousTitre),
             const SizedBox(height: espace4),
-            Text(_capitale(essai.libelle), style: s.corps),
+            TexteMisEnValeur(_capitale(essai.libelle), style: s.corps),
             const SizedBox(height: espace12),
             Align(
               alignment: AlignmentDirectional.centerEnd,
