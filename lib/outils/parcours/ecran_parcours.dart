@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/message_reessayer.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
 import 'depot_progression.dart';
@@ -18,10 +19,20 @@ import 'textes_parcours.dart';
 /// étapes. Toute étape s'ouvre à tout moment ; la suivante n'est qu'une
 /// suggestion.
 class EcranParcours extends StatefulWidget {
-  const EcranParcours({super.key, this.donnees, this.depot, this.alea});
+  const EcranParcours({
+    super.key,
+    this.donnees,
+    this.depot,
+    this.alea,
+    this.lire,
+  });
 
   /// Étapes et fiches ; lues dans les assets si absentes.
   final DonneesParcours? donnees;
+
+  /// Lecture des étapes et des fiches (remplacée dans les tests) ;
+  /// `chargerDonneesParcours` par défaut.
+  final Future<DonneesParcours> Function()? lire;
 
   final DepotProgression? depot;
 
@@ -33,9 +44,11 @@ class EcranParcours extends StatefulWidget {
 }
 
 class _EcranParcoursState extends State<EcranParcours> {
-  late final Future<DonneesParcours> _donnees = widget.donnees != null
+  late Future<DonneesParcours> _donnees = _lire();
+
+  Future<DonneesParcours> _lire() => widget.donnees != null
       ? Future.value(widget.donnees)
-      : chargerDonneesParcours();
+      : (widget.lire ?? chargerDonneesParcours)();
 
   DepotProgression get _depot => widget.depot ?? DepotProgression.instance;
 
@@ -87,6 +100,14 @@ class _EcranParcoursState extends State<EcranParcours> {
         initialData: widget.donnees,
         builder: (context, instantane) {
           final d = instantane.data;
+          if (d == null && instantane.hasError) {
+            return MessageReessayer(
+              message: parcoursIllisible,
+              onReessayer: () => setState(() {
+                _donnees = _lire();
+              }),
+            );
+          }
           if (d == null) {
             return const Center(child: CircularProgressIndicator());
           }

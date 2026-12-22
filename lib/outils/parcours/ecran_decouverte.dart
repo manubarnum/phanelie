@@ -4,6 +4,7 @@ import '../../app/navigation.dart';
 import '../../calcul/fiches.dart';
 import '../../calcul/parcours.dart';
 import '../../calcul/prereglage.dart';
+import '../../commun/message_reessayer.dart';
 import '../../fiches/donnees_fiches.dart';
 import '../../fiches/ecran_fiche_sujet.dart';
 import '../../theme/theme.dart';
@@ -78,20 +79,28 @@ class EcranDecouverte extends StatelessWidget {
           ) ??
           const SizedBox.shrink();
     } else {
-      contenu = FutureBuilder<List<FicheSujet>>(
-        future: chargerFiches(),
-        builder: (context, instantane) {
-          final fiches = instantane.data;
-          if (fiches == null) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
+      // « Réessayer » reconstruit : `chargerFiches` relit après un échec.
+      contenu = StatefulBuilder(
+        builder: (context, reconstruire) => FutureBuilder<List<FicheSujet>>(
+          future: chargerFiches(),
+          builder: (context, instantane) {
+            final fiches = instantane.data;
+            if (fiches == null) {
+              return Scaffold(
+                body: instantane.hasError
+                    ? MessageReessayer(
+                        message: fichesIllisibles,
+                        onReessayer: () => reconstruire(() {}),
+                      )
+                    : const Center(child: CircularProgressIndicator()),
+              );
+            }
+            return EcranFicheSujet(
+              fiche: fiches.firstWhere((f) => f.id == d.fiche),
+              fiches: fiches,
             );
-          }
-          return EcranFicheSujet(
-            fiche: fiches.firstWhere((f) => f.id == d.fiche),
-            fiches: fiches,
-          );
-        },
+          },
+        ),
       );
     }
     return Column(
