@@ -71,11 +71,11 @@
         },
         {
           "titre": "Vitesse ≥ 1/125",
-          "texte": "un modèle bouge un peu, même immobile ; la règle « 1/focale » ne suffit pas pour un sujet vivant."
+          "texte": ": un modèle bouge un peu, même immobile ; la règle « 1/focale » ne suffit pas pour un sujet vivant."
         },
         {
           "titre": "Point sur l'œil",
-          "texte": "c'est là que le regard du spectateur va en premier ; un œil flou rate la photo."
+          "texte": ": c'est là que le regard du spectateur va en premier ; un œil flou rate la photo."
         }
       ],
       "pieges": [
@@ -89,21 +89,21 @@
         },
         {
           "titre": "Contre-jour",
-          "texte": "visage trop sombre → correction d'exposition +2/3 à +1 IL, ou mesure spot sur le visage."
+          "texte": ": visage trop sombre → correction d'exposition +2/3 à +1 IL, ou mesure spot sur le visage."
         },
         {
           "titre": "Grand-angle de près",
-          "texte": "visage déformé."
+          "texte": ": visage déformé."
         },
         {
           "titre": "Intérieur sombre",
-          "texte": "vitesse qui chute → flou de bougé ; laisser l'ISO auto monter."
+          "texte": ": vitesse qui chute → flou de bougé ; laisser l'ISO auto monter."
         }
       ],
       "variantes": [
         {
           "titre": "Groupe",
-          "texte": "f/5.6 – f/8, tout le monde sur le même plan."
+          "texte": ": f/5.6 – f/8, tout le monde sur le même plan."
         },
         {
           "titre": "Portrait environnemental",
@@ -111,11 +111,11 @@
         },
         {
           "titre": "Extérieur, lumière douce",
-          "texte": "heure dorée ou ciel couvert ; éviter le soleil de midi (ombres dures sous les yeux)."
+          "texte": ": heure dorée ou ciel couvert ; éviter le soleil de midi (ombres dures sous les yeux)."
         },
         {
           "titre": "Smartphone",
-          "texte": "mode « Portrait » (flou simulé par le logiciel), module ×2 ou ×3 plutôt que le grand-angle."
+          "texte": ": mode « Portrait » (flou simulé par le logiciel), module ×2 ou ×3 plutôt que le grand-angle."
         }
       ],
       "essais": [
@@ -210,39 +210,39 @@
       "pourquoi": [
         {
           "titre": "f/8 – f/11",
-          "texte": "grande profondeur de champ, et c'est là que la plupart des objectifs sont les plus nets."
+          "texte": ": grande profondeur de champ, et c'est là que la plupart des objectifs sont les plus nets."
         },
         {
           "titre": "Grand-angle",
-          "texte": "il embrasse la scène et accentue le premier plan.",
+          "texte": ": il embrasse la scène et accentue le premier plan.",
           "chiffre": "24 mm plein format : ≈ 84° de champ en diagonale."
         },
         {
           "titre": "Point à l'hyperfocale",
-          "texte": "tout est net de la moitié de cette distance jusqu'à l'infini.",
+          "texte": ": tout est net de la moitié de cette distance jusqu'à l'infini.",
           "chiffre": "24 mm à f/11, plein format : hyperfocale ≈ 1,7 m → net de ≈ 0,86 m à l'infini."
         },
         {
           "titre": "ISO 100",
-          "texte": "le moins de bruit possible ; le paysage ne bouge pas, on peut poser plus longtemps."
+          "texte": ": le moins de bruit possible ; le paysage ne bouge pas, on peut poser plus longtemps."
         },
         {
           "titre": "Heure dorée",
-          "texte": "lumière rasante, ombres longues → relief."
+          "texte": ": lumière rasante, ombres longues → relief."
         }
       ],
       "pieges": [
         {
           "titre": "Point à l'infini",
-          "texte": "premier plan flou alors qu'il porte la composition."
+          "texte": ": premier plan flou alors qu'il porte la composition."
         },
         {
           "titre": "Fermer à f/22",
-          "texte": "la diffraction rend l'image moins nette, pas plus."
+          "texte": ": la diffraction rend l'image moins nette, pas plus."
         },
         {
           "titre": "Ciel blanc, « brûlé »",
-          "texte": "exposer pour le ciel (correction −1/3 à −1 IL), ou filtre dégradé, ou bracketing."
+          "texte": ": exposer pour le ciel (correction −1/3 à −1 IL), ou filtre dégradé, ou bracketing."
         },
         {
           "titre": "Horizon penché",
@@ -250,11 +250,11 @@
         },
         {
           "titre": "Vent",
-          "texte": "herbes et feuilles floues si la vitesse est trop lente."
+          "texte": ": herbes et feuilles floues si la vitesse est trop lente."
         },
         {
           "titre": "Stabilisateur",
-          "texte": "sur certains boîtiers, à couper sur trépied (voir la notice)."
+          "texte": ": sur certains boîtiers, à couper sur trépied (voir la notice)."
         }
       ],
       "variantes": [
@@ -264,20 +264,20 @@
         },
         {
           "titre": "Eau soyeuse",
-          "texte": "pose longue de 1 à 30 s avec filtre gris neutre → fiche « Filé et pose longue ».",
+          "texte": ": pose longue de 1 à 30 s avec filtre gris neutre → fiche « Filé et pose longue ».",
           "ficheLiee": "filePoseLongue"
         },
         {
           "titre": "Neige, brume, plage",
-          "texte": "la mesure assombrit la scène → correction +1 à +1 2/3 IL."
+          "texte": ": la mesure assombrit la scène → correction +1 à +1 2/3 IL."
         },
         {
           "titre": "Panoramique",
-          "texte": "plusieurs vues à réglages manuels identiques."
+          "texte": ": plusieurs vues à réglages manuels identiques."
         },
         {
           "titre": "Smartphone",
-          "texte": "HDR automatique, module grand-angle ; toucher l'écran sur le ciel pour baisser l'exposition."
+          "texte": ": HDR automatique, module grand-angle ; toucher l'écran sur le ciel pour baisser l'exposition."
         }
       ],
       "essais": [
@@ -374,52 +374,52 @@
       "pourquoi": [
         {
           "titre": "Vitesse rapide",
-          "texte": "c'est elle qui fige.",
+          "texte": ": c'est elle qui fige.",
           "chiffre": "Un cycliste à 40 km/h avance d'environ 1 cm en 1/1000 s, mais d'environ 19 cm en 1/60 s."
         },
         {
           "titre": "Grande ouverture",
-          "texte": "elle laisse entrer assez de lumière pour tenir la vitesse sans faire grimper l'ISO, et détache le sujet du public."
+          "texte": ": elle laisse entrer assez de lumière pour tenir la vitesse sans faire grimper l'ISO, et détache le sujet du public."
         },
         {
           "titre": "Longue focale",
-          "texte": "on ne peut pas s'approcher du terrain.",
+          "texte": ": on ne peut pas s'approcher du terrain.",
           "chiffre": "Sur APS-C (×1,5), un 200 mm cadre comme un 300 mm."
         },
         {
           "titre": "AF continu",
-          "texte": "le sujet change de distance pendant qu'on vise ; l'AF ponctuel ferait le point là où il *était*.",
+          "texte": ": le sujet change de distance pendant qu'on vise ; l'AF ponctuel ferait le point là où il *était*.",
           "chiffre": "200 mm à f/4, plein format, sujet à 20 m : net sur ≈ 2,4 m seulement."
         },
         {
           "titre": "ISO auto",
-          "texte": "en S/Tv, si la lumière baisse, mieux vaut du grain qu'une photo floue."
+          "texte": ": en S/Tv, si la lumière baisse, mieux vaut du grain qu'une photo floue."
         }
       ],
       "pieges": [
         {
           "titre": "Confondre deux règles",
-          "texte": "« 1/focale » évite le flou de *bougé du photographe*, pas le flou du *sujet*."
+          "texte": ": « 1/focale » évite le flou de *bougé du photographe*, pas le flou du *sujet*."
         },
         {
           "titre": "AF ponctuel",
-          "texte": "sujet flou alors que le fond est net."
+          "texte": ": sujet flou alors que le fond est net."
         },
         {
           "titre": "Plafond ISO trop bas",
-          "texte": "photos sous-exposées en fin de journée ou en salle."
+          "texte": ": photos sous-exposées en fin de journée ou en salle."
         },
         {
           "titre": "Salle éclairée en LED",
-          "texte": "bandes et couleurs qui varient → option anti-scintillement du boîtier si elle existe."
+          "texte": ": bandes et couleurs qui varient → option anti-scintillement du boîtier si elle existe."
         },
         {
           "titre": "Déclencher trop tard",
-          "texte": "anticiper l'action, suivre le sujet avant, rafale."
+          "texte": ": anticiper l'action, suivre le sujet avant, rafale."
         },
         {
           "titre": "Cadrage trop serré",
-          "texte": "laisser de l'espace *devant* le sujet, dans le sens du mouvement."
+          "texte": ": laisser de l'espace *devant* le sujet, dans le sens du mouvement."
         }
       ],
       "variantes": [
@@ -430,19 +430,19 @@
         },
         {
           "titre": "Sport en salle",
-          "texte": "f/2.8, 1/500, ISO 3 200 – 6 400."
+          "texte": ": f/2.8, 1/500, ISO 3 200 – 6 400."
         },
         {
           "titre": "Enfants qui jouent",
-          "texte": "1/500, 50 – 85 mm, AF continu."
+          "texte": ": 1/500, 50 – 85 mm, AF continu."
         },
         {
           "titre": "Oiseaux en vol",
-          "texte": "1/2000 ou plus, 400 mm et au-delà."
+          "texte": ": 1/2000 ou plus, 400 mm et au-delà."
         },
         {
           "titre": "Smartphone",
-          "texte": "bonne lumière indispensable ; mode rafale ou « action » ; éviter le zoom numérique."
+          "texte": ": bonne lumière indispensable ; mode rafale ou « action » ; éviter le zoom numérique."
         }
       ],
       "essais": [
@@ -537,56 +537,56 @@
       "pourquoi": [
         {
           "titre": "À hauteur des yeux",
-          "texte": "on entre dans le monde de l'animal ; vu de haut, il paraît petit et lointain."
+          "texte": ": on entre dans le monde de l'animal ; vu de haut, il paraît petit et lointain."
         },
         {
           "titre": "Longue focale",
-          "texte": "elle permet de rester à distance, pour ne pas faire fuir ni stresser l'animal."
+          "texte": ": elle permet de rester à distance, pour ne pas faire fuir ni stresser l'animal."
         },
         {
           "titre": "Point sur l'œil",
-          "texte": "même règle que le portrait.",
+          "texte": ": même règle que le portrait.",
           "chiffre": "400 mm à f/5.6, plein format, à 15 m : net sur ≈ 46 cm seulement."
         },
         {
           "titre": "Vitesse ≥ 1/500",
-          "texte": "à 400 mm, le moindre tremblement se voit (règle « 1/focale » → 1/400 minimum), et l'animal peut bouger à tout instant."
+          "texte": ": à 400 mm, le moindre tremblement se voit (règle « 1/focale » → 1/400 minimum), et l'animal peut bouger à tout instant."
         },
         {
           "titre": "Obturateur silencieux",
-          "texte": "le bruit du déclencheur suffit à alerter un animal sauvage."
+          "texte": ": le bruit du déclencheur suffit à alerter un animal sauvage."
         }
       ],
       "pieges": [
         {
           "titre": "Branches au premier plan",
-          "texte": "l'autofocus s'y accroche → petite zone AF, ou mise au point manuelle."
+          "texte": ": l'autofocus s'y accroche → petite zone AF, ou mise au point manuelle."
         },
         {
           "titre": "Animal sur fond de ciel",
-          "texte": "il ressort sombre → correction +1 à +1 2/3 IL."
+          "texte": ": il ressort sombre → correction +1 à +1 2/3 IL."
         },
         {
           "titre": "Animal blanc ou noir",
-          "texte": "la mesure le rend gris → +2/3 IL pour un animal blanc, −2/3 IL pour un animal noir."
+          "texte": ": la mesure le rend gris → +2/3 IL pour un animal blanc, −2/3 IL pour un animal noir."
         },
         {
           "titre": "Œil dans l'ombre",
-          "texte": "attendre que l'animal tourne la tête vers la lumière."
+          "texte": ": attendre que l'animal tourne la tête vers la lumière."
         },
         {
           "titre": "Déranger la faune",
-          "texte": "garder ses distances, ne pas appâter, respecter les périodes de nidification et les règles des réserves."
+          "texte": ": garder ses distances, ne pas appâter, respecter les périodes de nidification et les règles des réserves."
         }
       ],
       "variantes": [
         {
           "titre": "Animaux domestiques",
-          "texte": "50 – 85 mm, f/2.8, 1/500 ; une friandise ou un bruit pour attirer le regard."
+          "texte": ": 50 – 85 mm, f/2.8, 1/500 ; une friandise ou un bruit pour attirer le regard."
         },
         {
           "titre": "Oiseaux en vol",
-          "texte": "réglages de la fiche « Sport et action » (1/2000, AF continu).",
+          "texte": ": réglages de la fiche « Sport et action » (1/2000, AF continu).",
           "ficheLiee": "sportAction"
         },
         {
@@ -595,7 +595,7 @@
         },
         {
           "titre": "Zoo",
-          "texte": "objectif collé au grillage, grande ouverture → le grillage disparaît dans le flou."
+          "texte": ": objectif collé au grillage, grande ouverture → le grillage disparaît dans le flou."
         },
         {
           "titre": "Insectes",
@@ -604,7 +604,7 @@
         },
         {
           "titre": "Smartphone",
-          "texte": "s'approcher plutôt que zoomer ; les animaux domestiques s'y prêtent bien, la faune sauvage beaucoup moins."
+          "texte": ": s'approcher plutôt que zoomer ; les animaux domestiques s'y prêtent bien, la faune sauvage beaucoup moins."
         }
       ],
       "essais": [
@@ -704,38 +704,38 @@
       "pourquoi": [
         {
           "titre": "Profondeur de champ minuscule",
-          "texte": "D'où f/8 – f/11 plutôt que la pleine ouverture.",
+          "texte": ": D'où f/8 – f/11 plutôt que la pleine ouverture.",
           "chiffre": "au rapport 1:1, à f/8, plein format : ≈ 1 mm de netteté."
         },
         {
           "titre": "Ouverture effective",
-          "texte": "au rapport 1:1, l'objectif perd ≈ 2 IL de lumière (f/8 affiché se comporte comme f/16). La vitesse chute → flash ou ISO plus haut."
+          "texte": ": au rapport 1:1, l'objectif perd ≈ 2 IL de lumière (f/8 affiché se comporte comme f/16). La vitesse chute → flash ou ISO plus haut."
         },
         {
           "titre": "Focale 100 mm",
-          "texte": "on garde ≈ 15 cm entre l'objectif et le sujet : l'insecte fuit moins et l'objectif ne lui fait pas d'ombre."
+          "texte": ": on garde ≈ 15 cm entre l'objectif et le sujet : l'insecte fuit moins et l'objectif ne lui fait pas d'ombre."
         },
         {
           "titre": "Mise au point manuelle",
-          "texte": "l'autofocus hésite à si courte distance ; bouger légèrement le corps est plus précis que tourner la bague."
+          "texte": ": l'autofocus hésite à si courte distance ; bouger légèrement le corps est plus précis que tourner la bague."
         },
         {
           "titre": "Sujet parallèle au capteur",
-          "texte": "on place la mince tranche nette sur toute la longueur du sujet (l'aile d'un papillon, par exemple)."
+          "texte": ": on place la mince tranche nette sur toute la longueur du sujet (l'aile d'un papillon, par exemple)."
         }
       ],
       "pieges": [
         {
           "titre": "Fermer à f/22",
-          "texte": "avec l'ouverture effective, on est vers f/45 → diffraction, image molle."
+          "texte": ": avec l'ouverture effective, on est vers f/45 → diffraction, image molle."
         },
         {
           "titre": "Vent",
-          "texte": "à 1:1, une fleur qui bouge d'un millimètre est floue → s'abriter, attendre une accalmie, pince de maintien."
+          "texte": ": à 1:1, une fleur qui bouge d'un millimètre est floue → s'abriter, attendre une accalmie, pince de maintien."
         },
         {
           "titre": "Bougé du photographe",
-          "texte": "il est grossi autant que le sujet → vitesse rapide ou flash."
+          "texte": ": il est grossi autant que le sujet → vitesse rapide ou flash."
         },
         {
           "titre": "Ombre du photographe",
@@ -743,11 +743,11 @@
         },
         {
           "titre": "Fond chargé",
-          "texte": "choisir un angle où l'arrière-plan est loin, donc fondu."
+          "texte": ": choisir un angle où l'arrière-plan est loin, donc fondu."
         },
         {
           "titre": "Flash direct",
-          "texte": "reflets durs → diffuseur."
+          "texte": ": reflets durs → diffuseur."
         }
       ],
       "variantes": [
@@ -757,11 +757,11 @@
         },
         {
           "titre": "Petit budget",
-          "texte": "bonnette (lentille de proximité) ou bagues allonges sur un objectif classique."
+          "texte": ": bonnette (lentille de proximité) ou bagues allonges sur un objectif classique."
         },
         {
           "titre": "Insectes au petit matin",
-          "texte": "engourdis par le froid, ils bougent peu."
+          "texte": ": engourdis par le froid, ils bougent peu."
         },
         {
           "titre": "Proxi",
@@ -769,7 +769,7 @@
         },
         {
           "titre": "Smartphone",
-          "texte": "mode macro (souvent le module ultra grand-angle) ou lentille à clipser ; bonne lumière nécessaire."
+          "texte": ": mode macro (souvent le module ultra grand-angle) ou lentille à clipser ; bonne lumière nécessaire."
         }
       ],
       "essais": [
@@ -867,29 +867,29 @@
       "pourquoi": [
         {
           "titre": "Pleine ouverture et ISO élevé",
-          "texte": "il y a très peu de lumière ; on en capte le plus possible."
+          "texte": ": il y a très peu de lumière ; on en capte le plus possible."
         },
         {
           "titre": "Pose limitée",
-          "texte": "la Terre tourne, les étoiles « filent ».",
+          "texte": ": la Terre tourne, les étoiles « filent ».",
           "chiffre": "Règle des 500 : pose maximale ≈ 500 / focale équivalente → 20 mm : 25 s ; 14 mm : ≈ 36 s. Règle approximative, à raccourcir sur les capteurs très définis."
         },
         {
           "titre": "Grand-angle",
-          "texte": "plus de ciel, et une pose possible plus longue."
+          "texte": ": plus de ciel, et une pose possible plus longue."
         },
         {
           "titre": "Mise au point sur une étoile",
-          "texte": "la butée « infini » de la bague va souvent *au-delà* de l'infini réel."
+          "texte": ": la butée « infini » de la bague va souvent *au-delà* de l'infini réel."
         },
         {
           "titre": "Premier plan net",
-          "texte": "avec le point sur une étoile, tout est net au-delà de quelques mètres. Le point à l'hyperfocale gagne encore un peu, mais les étoiles sont moins fines.",
+          "texte": ": avec le point sur une étoile, tout est net au-delà de quelques mètres. Le point à l'hyperfocale gagne encore un peu, mais les étoiles sont moins fines.",
           "chiffre": "20 mm à f/2.8, plein format : point sur une étoile, net dès ≈ 4,5 m ; point à l'hyperfocale (≈ 4,7 m), net dès ≈ 2,4 m."
         },
         {
           "titre": "≈ 4 000 K",
-          "texte": "le ciel reste bleu nuit et l'orangé de la pollution lumineuse est atténué."
+          "texte": ": le ciel reste bleu nuit et l'orangé de la pollution lumineuse est atténué."
         }
       ],
       "pieges": [
@@ -899,11 +899,11 @@
         },
         {
           "titre": "Pollution lumineuse",
-          "texte": "s'éloigner des villes, tourner le dos aux halos."
+          "texte": ": s'éloigner des villes, tourner le dos aux halos."
         },
         {
           "titre": "Pleine lune",
-          "texte": "elle efface les étoiles faibles → choisir une nuit sans lune."
+          "texte": ": elle efface les étoiles faibles → choisir une nuit sans lune."
         },
         {
           "titre": "Buée",
@@ -911,7 +911,7 @@
         },
         {
           "titre": "Écran trop lumineux",
-          "texte": "on perd sa vision nocturne → luminosité au minimum."
+          "texte": ": on perd sa vision nocturne → luminosité au minimum."
         },
         {
           "titre": "Pose trop longue",
@@ -919,33 +919,33 @@
         },
         {
           "titre": "JPEG",
-          "texte": "bruit et ciel difficiles à rattraper → RAW."
+          "texte": ": bruit et ciel difficiles à rattraper → RAW."
         },
         {
           "titre": "Sécurité",
-          "texte": "prévenir quelqu'un, repérer le lieu de jour, lampe frontale."
+          "texte": ": prévenir quelqu'un, repérer le lieu de jour, lampe frontale."
         }
       ],
       "variantes": [
         {
           "titre": "Ville de nuit, heure bleue",
-          "texte": "f/8 – f/11, 2 à 10 s, ISO 100, trépied ; à f/11 les lampadaires dessinent des étoiles."
+          "texte": ": f/8 – f/11, 2 à 10 s, ISO 100, trépied ; à f/11 les lampadaires dessinent des étoiles."
         },
         {
           "titre": "Filé d'étoiles",
-          "texte": "série de poses de 30 s cumulées par logiciel (une heure ou plus)."
+          "texte": ": série de poses de 30 s cumulées par logiciel (une heure ou plus)."
         },
         {
           "titre": "Feux d'artifice",
-          "texte": "f/8 – f/11, ISO 100, pose de 2 à 5 s."
+          "texte": ": f/8 – f/11, ISO 100, pose de 2 à 5 s."
         },
         {
           "titre": "Lune",
-          "texte": "elle est éclairée par le soleil ! → f/11, 1/125, ISO 100 environ (règle « f/11, 1/ISO »)."
+          "texte": ": elle est éclairée par le soleil ! → f/11, 1/125, ISO 100 environ (règle « f/11, 1/ISO »)."
         },
         {
           "titre": "Smartphone",
-          "texte": "mode nuit ou astro, téléphone posé ou sur trépied."
+          "texte": ": mode nuit ou astro, téléphone posé ou sur trépied."
         }
       ],
       "essais": [
@@ -1043,11 +1043,11 @@
       "pourquoi": [
         {
           "titre": "Capteur vertical",
-          "texte": "si on lève l'appareil vers le haut, les verticales convergent et le bâtiment semble basculer en arrière. Mieux vaut reculer, garder l'appareil droit et recadrer."
+          "texte": ": si on lève l'appareil vers le haut, les verticales convergent et le bâtiment semble basculer en arrière. Mieux vaut reculer, garder l'appareil droit et recadrer."
         },
         {
           "titre": "Grand-angle",
-          "texte": "on manque souvent de recul en ville."
+          "texte": ": on manque souvent de recul en ville."
         },
         {
           "titre": "f/8 et hyperfocale",
@@ -1059,7 +1059,7 @@
         },
         {
           "titre": "Bracketing en intérieur",
-          "texte": "l'écart entre les fenêtres et la pièce dépasse ce que le capteur enregistre en une seule photo."
+          "texte": ": l'écart entre les fenêtres et la pièce dépasse ce que le capteur enregistre en une seule photo."
         }
       ],
       "pieges": [
@@ -1085,21 +1085,21 @@
         },
         {
           "titre": "Passants",
-          "texte": "attendre, ou pose longue avec filtre gris pour les effacer."
+          "texte": ": attendre, ou pose longue avec filtre gris pour les effacer."
         },
         {
           "titre": "Règlements",
-          "texte": "trépied souvent interdit dans les monuments et musées ; bâtiments récents : usage commercial des photos à vérifier."
+          "texte": ": trépied souvent interdit dans les monuments et musées ; bâtiments récents : usage commercial des photos à vérifier."
         }
       ],
       "variantes": [
         {
           "titre": "Détails et motifs",
-          "texte": "téléobjectif, cadrages serrés, presque abstraits."
+          "texte": ": téléobjectif, cadrages serrés, presque abstraits."
         },
         {
           "titre": "Intérieur d'église",
-          "texte": "trépied, ISO 100, poses de 1 à 4 s, bracketing."
+          "texte": ": trépied, ISO 100, poses de 1 à 4 s, bracketing."
         },
         {
           "titre": "De nuit, à l'heure bleue",
@@ -1112,11 +1112,11 @@
         },
         {
           "titre": "Objectif à décentrement",
-          "texte": "corrige les verticales à la prise de vue (matériel spécialisé)."
+          "texte": ": corrige les verticales à la prise de vue (matériel spécialisé)."
         },
         {
           "titre": "Smartphone",
-          "texte": "grille activée, HDR ; éviter de coller les lignes droites aux bords avec l'ultra grand-angle."
+          "texte": ": grille activée, HDR ; éviter de coller les lignes droites aux bords avec l'ultra grand-angle."
         }
       ],
       "essais": [
@@ -1212,24 +1212,24 @@
       "pourquoi": [
         {
           "titre": "Mise au point de zone",
-          "texte": "on règle la netteté à l'avance et on déclenche sans attendre l'autofocus.",
+          "texte": ": on règle la netteté à l'avance et on déclenche sans attendre l'autofocus.",
           "chiffre": "35 mm à f/8, plein format, point à 3 m : net de ≈ 1,9 m à ≈ 7,2 m."
         },
         {
           "titre": "35 mm",
-          "texte": "un champ proche de celui du regard ; il oblige à s'approcher, ce qui donne des images plus vivantes."
+          "texte": ": un champ proche de celui du regard ; il oblige à s'approcher, ce qui donne des images plus vivantes."
         },
         {
           "titre": "1/250",
-          "texte": "fige un passant qui marche, et le geste en cours."
+          "texte": ": fige un passant qui marche, et le geste en cours."
         },
         {
           "titre": "ISO auto",
-          "texte": "la lumière change d'une rue à l'autre ; ouverture et vitesse restent fixes."
+          "texte": ": la lumière change d'une rue à l'autre ; ouverture et vitesse restent fixes."
         },
         {
           "titre": "Obturateur silencieux",
-          "texte": "on reste discret, les gens ne changent pas d'attitude."
+          "texte": ": on reste discret, les gens ne changent pas d'attitude."
         }
       ],
       "pieges": [
@@ -1239,19 +1239,19 @@
         },
         {
           "titre": "Hésiter",
-          "texte": "l'instant passe ; anticiper et déclencher."
+          "texte": ": l'instant passe ; anticiper et déclencher."
         },
         {
           "titre": "Fond chargé",
-          "texte": "choisir le décor avant le sujet."
+          "texte": ": choisir le décor avant le sujet."
         },
         {
           "titre": "Soleil de midi",
-          "texte": "ombres dures sur les visages… ou s'en servir comme motif."
+          "texte": ": ombres dures sur les visages… ou s'en servir comme motif."
         },
         {
           "titre": "Respect",
-          "texte": "si une personne refuse, effacer la photo devant elle."
+          "texte": ": si une personne refuse, effacer la photo devant elle."
         },
         {
           "titre": "Droit à l'image",
@@ -1261,27 +1261,27 @@
       "variantes": [
         {
           "titre": "Jeux d'ombre et de lumière",
-          "texte": "exposer pour les hautes lumières (−2/3 à −1 IL), laisser les ombres noires."
+          "texte": ": exposer pour les hautes lumières (−2/3 à −1 IL), laisser les ombres noires."
         },
         {
           "titre": "La pêche",
-          "texte": "choisir un décor (affiche, lumière, porche) et attendre le passant qui complète l'image."
+          "texte": ": choisir un décor (affiche, lumière, porche) et attendre le passant qui complète l'image."
         },
         {
           "titre": "Rue de nuit",
-          "texte": "f/2.8, 1/125, ISO 3 200 – 6 400 ; vitrines et lampadaires comme sources de lumière."
+          "texte": ": f/2.8, 1/125, ISO 3 200 – 6 400 ; vitrines et lampadaires comme sources de lumière."
         },
         {
           "titre": "Flou de mouvement volontaire",
-          "texte": "1/15 sur des passants, appareil immobile."
+          "texte": ": 1/15 sur des passants, appareil immobile."
         },
         {
           "titre": "Noir et blanc",
-          "texte": "met l'accent sur la lumière et les formes."
+          "texte": ": met l'accent sur la lumière et les formes."
         },
         {
           "titre": "Smartphone",
-          "texte": "le plus discret ; verrouiller l'exposition et la mise au point, mode rafale."
+          "texte": ": le plus discret ; verrouiller l'exposition et la mise au point, mode rafale."
         }
       ],
       "essais": [
@@ -1396,31 +1396,31 @@
       "pourquoi": [
         {
           "titre": "Filé",
-          "texte": "l'appareil suit le sujet pendant la pose ; le sujet reste à peu près net, le décor défile.",
+          "texte": ": l'appareil suit le sujet pendant la pose ; le sujet reste à peu près net, le décor défile.",
           "chiffre": "Un cycliste à 40 km/h parcourt ≈ 37 cm en 1/30 s : le fond est fortement étiré."
         },
         {
           "titre": "Geste du filé",
-          "texte": "pivoter depuis les hanches, accompagner le sujet avant, pendant et **après** le déclenchement."
+          "texte": ": pivoter depuis les hanches, accompagner le sujet avant, pendant et **après** le déclenchement."
         },
         {
           "titre": "Pose longue",
-          "texte": "tout ce qui est fixe reste net (trépied), tout ce qui bouge se lisse."
+          "texte": ": tout ce qui est fixe reste net (trépied), tout ce qui bouge se lisse."
         },
         {
           "titre": "Filtre gris neutre",
-          "texte": "il retire de la lumière, compté en IL.",
+          "texte": ": il retire de la lumière, compté en IL.",
           "chiffre": "ND8 = 3 IL, ND64 = 6 IL, ND1000 ≈ 10 IL. En plein jour, f/11, 1/125, ISO 100 : avec un ND1000, la pose passe à ≈ 8 s."
         }
       ],
       "pieges": [
         {
           "titre": "Filé trop lent",
-          "texte": "le sujet devient flou lui aussi → raccourcir la pose ou mieux suivre."
+          "texte": ": le sujet devient flou lui aussi → raccourcir la pose ou mieux suivre."
         },
         {
           "titre": "S'arrêter en déclenchant",
-          "texte": "le mouvement doit continuer."
+          "texte": ": le mouvement doit continuer."
         },
         {
           "titre": "Fond uniforme",
@@ -1428,11 +1428,11 @@
         },
         {
           "titre": "Pose longue sans trépied",
-          "texte": "tout est flou."
+          "texte": ": tout est flou."
         },
         {
           "titre": "Filtre ND fort",
-          "texte": "dominante de couleur → corriger la balance des blancs ; autofocus impossible à travers le filtre."
+          "texte": ": dominante de couleur → corriger la balance des blancs ; autofocus impossible à travers le filtre."
         },
         {
           "titre": "Lumière parasite",
@@ -1440,7 +1440,7 @@
         },
         {
           "titre": "Plus de 30 s",
-          "texte": "mode B (pose libre) et télécommande."
+          "texte": ": mode B (pose libre) et télécommande."
         }
       ],
       "variantes": [
@@ -1451,19 +1451,19 @@
         },
         {
           "titre": "Foule fantôme",
-          "texte": "pose de plusieurs minutes avec un ND fort ; les passants disparaissent."
+          "texte": ": pose de plusieurs minutes avec un ND fort ; les passants disparaissent."
         },
         {
           "titre": "Fête foraine, manèges",
-          "texte": "1 à 4 s à l'heure bleue."
+          "texte": ": 1 à 4 s à l'heure bleue."
         },
         {
           "titre": "Zoom pendant la pose",
-          "texte": "effet d'explosion vers le centre."
+          "texte": ": effet d'explosion vers le centre."
         },
         {
           "titre": "Smartphone",
-          "texte": "modes « pose longue » ou « filé » sur certains téléphones (assemblage de plusieurs images)."
+          "texte": ": modes « pose longue » ou « filé » sur certains téléphones (assemblage de plusieurs images)."
         }
       ],
       "essais": [

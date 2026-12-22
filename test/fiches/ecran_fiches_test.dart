@@ -287,6 +287,23 @@ void main() {
       },
     );
 
+    testWidgets('« Titre : texte » : deux-points remis, retenu au titre', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      await afficherFiche(tester, fiche(FicheSujetId.sportAction));
+      expect(
+        find.text('Vitesse rapide\u00A0: c’est elle qui fige.'),
+        findsOneWidget,
+      );
+      // Sans deux-points dans les données : une espace simple.
+      await afficherFiche(tester, fiche(FicheSujetId.portrait));
+      expect(
+        find.text('Mise au point sur le nez ou les cils au lieu de l’œil.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('« f/8 » en tête d’un essai reste en minuscule', (
       tester,
     ) async {

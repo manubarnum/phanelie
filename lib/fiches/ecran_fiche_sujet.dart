@@ -269,7 +269,11 @@ class _Point extends StatelessWidget {
               children: [
                 if (point.titre.isNotEmpty)
                   TextSpan(
-                    text: '${point.titre} ',
+                    // « Titre : texte » : le deux-points ne passe jamais seul
+                    // à la ligne.
+                    text: point.texte.startsWith(':')
+                        ? '${point.titre}$espaceInsecable'
+                        : '${point.titre} ',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ...misEnValeur(point.texte),
