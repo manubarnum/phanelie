@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/textes_accueil.dart' show versionAppli;
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
@@ -205,12 +206,15 @@ void main() {
     }
   });
 
-  test('version de l\'appli égale à celle de pubspec.yaml', () {
+  test('version de l\'appli égale à celle de pubspec.yaml, dans le '
+      'User-Agent', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
+    // Tout ce qui précède le numéro de compilation : « 1.0.0-beta.1 ».
     final version = RegExp(
-      r'^version:\s*([0-9.]+)',
+      r'^version:\s*([^+\s]+)',
       multiLine: true,
     ).firstMatch(pubspec)!.group(1);
     expect(versionAppli, version);
+    expect(userAgentPhanelie, 'Phanelie/$version (phanelie.spiphoto.fr)');
   });
 }
