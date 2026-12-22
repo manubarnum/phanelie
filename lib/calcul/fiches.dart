@@ -315,7 +315,7 @@ List<String> erreursFiche(FicheSujet f) {
 /// vitesse, et omet les valeurs sans index (ou sans focale).
 ///
 /// Vitesse sans unité jusqu'à 1/4 ; au-delà, « 20 s » (« 20 » seul serait
-/// ambigu).
+/// ambigu). Typographiés : « f/2.8 » ne se coupe pas en fin de ligne.
 String reglagesCles(FicheSujet f) {
   if (f.reglages.isEmpty) return '';
   int? ouverture, vitesse;
@@ -325,12 +325,14 @@ String reglagesCles(FicheSujet f) {
     focale ??= ligne.focaleEqMm;
     vitesse ??= ligne.vitesse;
   }
-  return [
-    if (ouverture != null) libelleOuverture(ouverture),
-    if (focale != null) '${_nombre(focale)}\u00A0mm',
-    if (vitesse != null)
-      libelleVitesse(vitesse, court: vitesse < _indexPremiereDuree),
-  ].join(' · ');
+  return typographier(
+    [
+      if (ouverture != null) libelleOuverture(ouverture),
+      if (focale != null) '${_nombre(focale)}\u00A0mm',
+      if (vitesse != null)
+        libelleVitesse(vitesse, court: vitesse < _indexPremiereDuree),
+    ].join(' · '),
+  );
 }
 
 // --- Validation -----------------------------------------------------------

@@ -7,6 +7,7 @@ import '../../calcul/exposition.dart';
 import '../../calcul/objectifs.dart';
 import '../../calcul/profondeur_champ.dart' show focalesMm;
 import '../../commun/format_nombres.dart';
+import '../../commun/typographie.dart';
 
 const _ins = espaceInsecable;
 
@@ -79,7 +80,8 @@ String phraseEquivalence(double focaleMm, Capteur c) {
 /// format, à cadrage égal. L'exposition, elle, reste celle de f/2.8. »
 /// L'ouverture équivalente est arrondie à la table ; au-delà de f/22, la
 /// phrase le dit. `null` en plein format. [ouverture] est un index de la
-/// table des ouvertures.
+/// table des ouvertures. Typographiée : « f/2.8 » ne se coupe pas en fin
+/// de ligne.
 String? phraseOuvertureEquivalente(int ouverture, Capteur c) {
   if (c.id == CapteurId.pleinFormat) return null;
   final equivalente = ouvertureEquivalente(ouverture, c);
@@ -88,8 +90,10 @@ String? phraseOuvertureEquivalente(int ouverture, Capteur c) {
             '${libelleOuverture(Reglage.ouverture.indexMax)}'
       : libelleOuverture(equivalente);
   final f = libelleOuverture(ouverture);
-  return '$f ${surCapteur(c.id)} floute l’arrière-plan comme $libelle en '
-      'plein format, à cadrage égal. L’exposition, elle, reste celle de $f.';
+  return typographier(
+    '$f ${surCapteur(c.id)} floute l’arrière-plan comme $libelle en '
+    'plein format, à cadrage égal. L’exposition, elle, reste celle de $f.',
+  );
 }
 
 /// En plein format, à la place de l'ouverture équivalente.

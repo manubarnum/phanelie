@@ -77,7 +77,9 @@ void main() {
       enveloppe(CarteFicheSujet(fiche: portrait, onEssayer: () {})),
     );
     expect(
-      find.bySemanticsLabel('Réglages clés\u00A0: f/2.8, 85\u00A0mm, 1/250'),
+      find.bySemanticsLabel(
+        'Réglages clés\u00A0: f/\u20602.8, 85\u00A0mm, 1/250',
+      ),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Voir la fiche Portrait'), findsOneWidget);

@@ -10,6 +10,9 @@ const ins = '\u00A0';
 const fine = '\u202F';
 const moins = '\u2212';
 
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
+
 /// Raccourci : (ouverture, vitesse, ISO[, filtre]) en index.
 Exposition e(int o, int v, int i, [int nd = 0]) => Exposition(o, v, i, nd);
 
@@ -507,12 +510,12 @@ void main() {
     test('T26 : messageCompensation', () {
       expect(
         messageCompensation(e(15, 12, 0), e(18, 15, 0)),
-        'f/8 → f/11$ins: ${moins}1${ins}IL · donc '
+        'f/${gluon}8 → f/${gluon}11$ins: ${moins}1${ins}IL · donc '
         '1/250 → 1/125$ins: +1${ins}IL',
       );
       expect(
         messageCompensation(e(15, 12, 0), e(16, 13, 0)),
-        'f/8 → f/9$ins: ${moins}1/3${ins}IL · donc '
+        'f/${gluon}8 → f/${gluon}9$ins: ${moins}1/3${ins}IL · donc '
         '1/250 → 1/200$ins: +1/3${ins}IL',
       );
     });
@@ -522,12 +525,12 @@ void main() {
       expect(
         messageCompensation(e(15, 12, 0), e(9, 6, 0), modifie: Reglage.vitesse),
         '1/250 → 1/1000$ins: ${moins}2${ins}IL · donc '
-        'f/8 → f/4$ins: +2${ins}IL',
+        'f/${gluon}8 → f/${gluon}4$ins: +2${ins}IL',
       );
       // ISO qui compense.
       expect(
         messageCompensation(e(15, 12, 0), e(18, 12, 3)),
-        'f/8 → f/11$ins: ${moins}1${ins}IL · donc '
+        'f/${gluon}8 → f/${gluon}11$ins: ${moins}1${ins}IL · donc '
         'ISO${ins}100 → ISO${ins}200$ins: +1${ins}IL',
       );
     });

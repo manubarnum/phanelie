@@ -8,6 +8,7 @@ import '../../calcul/capteurs.dart';
 import '../../calcul/profondeur_champ.dart';
 import '../../calcul/exposition.dart' show libelleOuverture, ouvertures;
 import '../../commun/format_nombres.dart';
+import '../../commun/typographie.dart';
 
 const _ins = espaceInsecable;
 
@@ -115,8 +116,11 @@ String libellePerteLumiere(double il) =>
 /// Résultats du mode macro.
 String libelleProfondeurMacro(double mm) =>
     'Profondeur de champ$_ins: ${libelleLongueur(mm)}';
+
+/// « Ouverture effective : f/16 », typographiée : « f/16 » ne se coupe pas
+/// en fin de ligne.
 String libelleOuvertureEffectiveComplete(double n) =>
-    'Ouverture effective$_ins: ${libelleOuvertureEffective(n)}';
+    typographier('Ouverture effective$_ins: ${libelleOuvertureEffective(n)}');
 
 const String aideMacro =
     'En macro, la profondeur de champ ne dépend presque plus de la '

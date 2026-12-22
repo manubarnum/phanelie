@@ -6,6 +6,9 @@ import 'package:phanelie/outils/profondeur_champ/textes_profondeur_champ.dart';
 
 const ins = '\u00A0';
 
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
+
 void main() {
   final pleinFormat = capteurParId(CapteurId.pleinFormat);
   final apsc = capteurParId(CapteurId.apscNikon);
@@ -132,7 +135,7 @@ void main() {
     );
     expect(
       libelleOuvertureEffectiveComplete(16),
-      'Ouverture effective$ins: f/16',
+      'Ouverture effective$ins: f/${gluon}16',
     );
   });
 }

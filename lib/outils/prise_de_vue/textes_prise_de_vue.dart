@@ -5,6 +5,7 @@
 import '../../calcul/exposition.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/typographie.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 
 const _ins = espaceInsecable;
@@ -20,10 +21,12 @@ String dureeReelle(double t) => t < 0.3
 /// Sensibilité réelle : « ISO 1 250 ».
 String isoReel(num iso) => 'ISO$_ins${formaterEntier(iso.round())}';
 
-/// Réglages réels d'une photo sur une ligne : « f/1.8 · 1/50 s · ISO 1 250 ».
-String libelleReglagesPhoto(ReglagesPhoto r) =>
-    '${ouvertureReelle(r.ouverture)} · ${dureeReelle(r.dureeS)} · '
-    '${isoReel(r.iso)}';
+/// Réglages réels d'une photo sur une ligne : « f/1.8 · 1/50 s · ISO 1 250 »,
+/// typographiés : « f/1.8 » ne se coupe pas en fin de ligne.
+String libelleReglagesPhoto(ReglagesPhoto r) => typographier(
+  '${ouvertureReelle(r.ouverture)} · ${dureeReelle(r.dureeS)} · '
+  '${isoReel(r.iso)}',
+);
 
 /// Sous la photo quand ses données ne donnent pas les réglages.
 const String reglagesInconnus =

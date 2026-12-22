@@ -1,4 +1,5 @@
-// Typographie des textes venus des données (fiches, parcours). Dart pur.
+// Typographie des textes venus des données (fiches, parcours) et des
+// phrases du code qui citent une ouverture. Dart pur.
 
 import 'format_nombres.dart';
 

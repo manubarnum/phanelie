@@ -14,6 +14,7 @@
 import 'dart:math' as math;
 
 import '../commun/format_nombres.dart';
+import '../commun/typographie.dart';
 
 /// Ouvertures nominales (nombre f), par tiers d'IL. Position = index.
 /// Index 0 = f/1.4, 15 = f/8, 24 = f/22. Affichage seulement.
@@ -450,6 +451,8 @@ String _libelleCourt(Reglage r, Exposition e) => switch (r) {
 /// Deux états ne disent pas lequel des deux réglages a été modifié : le
 /// préciser avec [modifie] dès qu'il est connu. Un changement de filtre ND
 /// n'est pas cité : à l'écran de l'ajouter.
+///
+/// Typographié : « f/11 » ne se coupe pas en fin de ligne.
 String messageCompensation(
   Exposition avant,
   Exposition apres, {
@@ -464,14 +467,16 @@ String messageCompensation(
       ? modifie
       : changes.first;
   final ordre = [premier, ...changes.where((r) => r != premier)];
-  return ordre
-      .map((r) {
-        final effet = r.sensLumiere * (apres.indexDe(r) - avant.indexDe(r));
-        final signe = effet < 0 ? signeMoins : '+';
-        return '${_libelleCourt(r, avant)} → ${_libelleCourt(r, apres)}'
-            '$espaceInsecable: $signe${quantiteIL(effet.abs())}';
-      })
-      .join(' · donc ');
+  return typographier(
+    ordre
+        .map((r) {
+          final effet = r.sensLumiere * (apres.indexDe(r) - avant.indexDe(r));
+          final signe = effet < 0 ? signeMoins : '+';
+          return '${_libelleCourt(r, avant)} → ${_libelleCourt(r, apres)}'
+              '$espaceInsecable: $signe${quantiteIL(effet.abs())}';
+        })
+        .join(' · donc '),
+  );
 }
 
 /// Nombre d'ouverture exact (√2 par IL) : N = 2^((index + 3) / 6).

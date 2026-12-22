@@ -4,6 +4,7 @@
 
 import '../../calcul/exposition.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/typographie.dart';
 
 /// Nom d'un réglage : « Ouverture », « Vitesse », « ISO ».
 String nomReglage(Reglage r) => switch (r) {
@@ -119,11 +120,12 @@ String messageFiltreNd(Exposition avant, Exposition apres) {
 }
 
 /// « Référence : f/8 · 1/125 s · ISO 100 », filtre ND compris s'il y en a.
+/// Typographiée : « f/8 » ne se coupe pas en fin de ligne.
 String libelleReference(Exposition r) {
   final valeurs = [
     for (final reglage in Reglage.values)
       libelleReglage(reglage, r.indexDe(reglage)),
     if (r.filtreNd > 0) libelleFiltreNd(r.filtreNd),
   ];
-  return 'Référence$espaceInsecable: ${valeurs.join(' · ')}';
+  return typographier('Référence$espaceInsecable: ${valeurs.join(' · ')}');
 }

@@ -12,6 +12,9 @@ import '../../commun/aide_widgets.dart';
 
 const ins = '\u00A0';
 
+/// Gluon après la barre de « f/8 » : pas de retour à la ligne.
+const gluon = '\u2060';
+
 Future<void> ouvrir(
   WidgetTester tester, {
   Prereglage? prereglage,
@@ -164,7 +167,7 @@ void main() {
   testWidgets('macro 1:1 à f/8 en plein format', (tester) async {
     await ouvrir(tester, prereglage: const Prereglage(grossissement: 1));
     expect(find.text('Profondeur de champ$ins: 0,96${ins}mm'), findsOneWidget);
-    expect(find.text('Ouverture effective$ins: f/16'), findsOneWidget);
+    expect(find.text('Ouverture effective$ins: f/${gluon}16'), findsOneWidget);
     expect(find.text('Perte de lumière$ins: ≈${ins}2${ins}IL'), findsOneWidget);
     expect(find.byType(SchemaProfil), findsNothing);
     await tester.tap(find.text('Mode macro'));
