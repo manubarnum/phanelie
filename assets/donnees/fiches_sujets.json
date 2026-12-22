@@ -283,11 +283,11 @@
       "essais": [
         {
           "outil": "profondeurChamp",
-          "libelle": "24 mm, f/11, puis « Y faire le point » → net de ≈ 0,86 m à l'infini ; comparer avec f/4.",
+          "libelle": "24 mm, f/11, point au loin (100 m) : net à partir de ≈ 1,7 m. Toucher « Y faire le point » : net dès ≈ 86 cm, toujours jusqu'à l'infini. Comparer avec f/4.",
           "prereglage": {
             "focaleEqMm": 24,
             "ouverture": 18,
-            "faireLePointHyperfocale": true
+            "distanceM": 100
           }
         },
         {
@@ -883,8 +883,9 @@
           "texte": "la butée « infini » de la bague va souvent *au-delà* de l'infini réel."
         },
         {
-          "titre": "Hyperfocale pour le premier plan",
-          "chiffre": "20 mm à f/2.8, plein format : hyperfocale ≈ 4,7 m → net de ≈ 2,4 m à l'infini."
+          "titre": "Premier plan net",
+          "texte": "avec le point sur une étoile, tout est net au-delà de quelques mètres. Le point à l'hyperfocale gagne encore un peu, mais les étoiles sont moins fines.",
+          "chiffre": "20 mm à f/2.8, plein format : point sur une étoile, net dès ≈ 4,5 m ; point à l'hyperfocale (≈ 4,7 m), net dès ≈ 2,4 m."
         },
         {
           "titre": "≈ 4 000 K",
@@ -961,11 +962,11 @@
         },
         {
           "outil": "profondeurChamp",
-          "libelle": "20 mm, f/2.8, puis « Y faire le point » → net de ≈ 2,4 m à l'infini.",
+          "libelle": "20 mm, f/2.8, point au loin (100 m), comme sur une étoile : premier plan net à partir de ≈ 4,5 m. « Y faire le point » le rend net dès ≈ 2,4 m, mais les étoiles sont un peu moins fines.",
           "prereglage": {
             "focaleEqMm": 20,
             "ouverture": 6,
-            "faireLePointHyperfocale": true
+            "distanceM": 100
           }
         },
         {
@@ -1121,11 +1122,11 @@
       "essais": [
         {
           "outil": "profondeurChamp",
-          "libelle": "24 mm, f/8, puis « Y faire le point » → net de ≈ 1,2 m à l'infini.",
+          "libelle": "24 mm, f/8, point au loin (100 m) : net à partir de ≈ 2,3 m. Toucher « Y faire le point » : net dès ≈ 1,2 m.",
           "prereglage": {
             "focaleEqMm": 24,
             "ouverture": 15,
-            "faireLePointHyperfocale": true
+            "distanceM": 100
           }
         },
         {

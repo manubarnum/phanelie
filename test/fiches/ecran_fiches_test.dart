@@ -60,6 +60,9 @@ Future<void> defilerEtToucher(WidgetTester tester, Finder cible) async {
     200,
     scrollable: find.byType(Scrollable).first,
   );
+  // Une carte construite d'avance peut rester sous le bord de l'écran.
+  await tester.ensureVisible(cible);
+  await tester.pumpAndSettle();
   await tester.tap(cible);
   await tester.pumpAndSettle();
 }
@@ -213,6 +216,44 @@ void main() {
           .where((s) => s.text == 'vertical');
       expect(gras, hasLength(1));
       expect(gras.single.style?.fontWeight, FontWeight.w600);
+    });
+
+    testWidgets('« Y faire le point » : le bouton attend l’adhérent', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      final avecBouton = [
+        for (final f in fiches)
+          for (final e in f.essais)
+            if (e.libelle.contains('Y faire le point')) (f, e),
+      ];
+      expect(avecBouton, hasLength(3));
+      for (final (f, e) in avecBouton) {
+        // Nouvel arbre : l'outil ouvert au tour précédent ne reste pas dessus.
+        await tester.pumpWidget(const SizedBox());
+        await afficherFiche(tester, f);
+        final carte = find.ancestor(
+          of: find.text(e.libelle),
+          matching: find.byType(Card),
+        );
+        await defilerEtToucher(
+          tester,
+          find.descendant(of: carte, matching: find.byType(FilledButton)),
+        );
+        expect(
+          find.byType(EcranProfondeurChamp),
+          findsOneWidget,
+          reason: f.titre,
+        );
+        expect(find.text('Y faire le point'), findsOneWidget, reason: f.titre);
+        if (f.id == FicheSujetId.paysage) {
+          // 24 mm, f/11 : net dès 1,67 m, puis dès 86 cm.
+          expect(find.text('Net de 1,67\u00A0m à l’infini'), findsOneWidget);
+          await tester.tap(find.text('Y faire le point'));
+          await tester.pumpAndSettle();
+          expect(find.text('Net de 86\u00A0cm à l’infini'), findsOneWidget);
+        }
+      }
     });
 
     testWidgets('« f/8 » en tête d’un essai reste en minuscule', (

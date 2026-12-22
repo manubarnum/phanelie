@@ -525,14 +525,16 @@ void main() {
     });
 
     test('essais Profondeur de champ : préréglages des fiches', () {
-      // (focale mm, index d'ouverture, distance m) ; distance null = hyperfocale.
-      const attendus = <FicheSujetId, (double, int, double?)>{
+      // (focale mm, index d'ouverture, distance m). Paysage, Nuit et
+      // Architecture s'ouvrent avec le point au loin : « Y faire le point »
+      // reste à toucher.
+      const attendus = <FicheSujetId, (double, int, double)>{
         FicheSujetId.portrait: (85, 6, 2),
-        FicheSujetId.paysage: (24, 18, null),
+        FicheSujetId.paysage: (24, 18, 100),
         FicheSujetId.sportAction: (200, 9, 20),
         FicheSujetId.animaux: (400, 12, 15),
-        FicheSujetId.nuitEtoiles: (20, 6, null),
-        FicheSujetId.architecture: (24, 15, null),
+        FicheSujetId.nuitEtoiles: (20, 6, 100),
+        FicheSujetId.architecture: (24, 15, 100),
         FicheSujetId.photoDeRue: (35, 15, 3),
       };
       for (final f in fiches) {
@@ -553,12 +555,20 @@ void main() {
         final (focale, ouverture, distance) = attendus[f.id]!;
         expect(p.focaleEqMm, closeTo(focale, 1e-9), reason: f.titre);
         expect(p.ouverture, ouverture, reason: f.titre);
-        if (distance == null) {
-          expect(p.faireLePointHyperfocale, isTrue, reason: f.titre);
-        } else {
-          expect(p.distanceM, closeTo(distance, 1e-9), reason: f.titre);
-        }
+        expect(p.distanceM, closeTo(distance, 1e-9), reason: f.titre);
+        expect(p.faireLePointHyperfocale, isNull, reason: f.titre);
       }
+    });
+
+    test('Nuit : une seule mise au point conseillée, sur une étoile', () {
+      final nuit = fiche(FicheSujetId.nuitEtoiles);
+      final titres = nuit.pourquoi.map((p) => p.titre);
+      expect(titres, isNot(contains('Hyperfocale pour le premier plan')));
+      final premierPlan = nuit.pourquoi.singleWhere(
+        (p) => p.titre == 'Premier plan net',
+      );
+      expect(premierPlan.chiffre, contains('net dès ≈\u00A04,5\u00A0m'));
+      expect(premierPlan.chiffre, contains('net dès ≈\u00A02,4\u00A0m'));
     });
 
     test('essais Capteurs : focales équivalentes plein format', () {
@@ -687,6 +697,19 @@ void main() {
       expect(z.procheMm, closeTo(1956, 1));
       expect(z.lointaineMm, closeTo(2046, 1));
       expect(z.totaleMm, closeTo(90, 1));
+    });
+
+    test('point au loin (100 m) : net dès ≈ 1,7 m, ≈ 2,3 m et ≈ 4,5 m', () {
+      // Paysage, Architecture, Nuit : avant « Y faire le point ».
+      for (final (focale, ouverture, proche) in [
+        (24.0, 18, 1669.0),
+        (24.0, 15, 2343.0),
+        (20.0, 6, 4503.0),
+      ]) {
+        final z = _zone(focale, ouverture, 100000);
+        expect(z.procheMm, closeTo(proche, 2), reason: '$focale mm');
+        expect(z.lointaineMm, double.infinity);
+      }
     });
 
     test('2 Paysage : 24 mm, f/11, hyperfocale → ≈ 0,86 m à l\'infini', () {
