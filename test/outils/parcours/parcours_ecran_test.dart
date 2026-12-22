@@ -438,6 +438,28 @@ void main() {
   });
 
   group('Détection dans les outils', () {
+    testWidgets('étape 5 : l’ISO qui monte ramène 1/250 s, cochée à ISO 800', (
+      tester,
+    ) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      final e = etape(EtapeParcoursId.isoEtBruit);
+      await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
+      final plusIso = find.byTooltip('Plus de lumière$ins: ISO');
+      // Un cran d'ISO = 1 IL. Deux crans (ISO 400) : 1/125 s, pas encore.
+      for (var i = 0; i < 2; i++) {
+        await toucher(tester, plusIso);
+      }
+      expect(depot.progression.value.decouvertesReussies[e.id], isNull);
+      expect(find.text(libelleReussi), findsNothing);
+      // Trois crans (ISO 800) : 1/250 s.
+      await toucher(tester, plusIso);
+      expect(find.text('ISO${ins}800'), findsWidgets);
+      expect(depot.progression.value.decouvertesReussies[e.id], {0});
+      expect(find.text(libelleReussi), findsOneWidget);
+    });
+
     testWidgets('étape 4 : figer à 1/1 000 se coche seul et le reste', (
       tester,
     ) async {

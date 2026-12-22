@@ -25,7 +25,7 @@
       "decouvrir": [
         {
           "fiche": "portrait",
-          "consigne": "Fiches « Sur votre boîtier » : associer chaque icône de mode scène à son sujet"
+          "consigne": "Lisez « Sur votre boîtier » : quelle icône choisir, et quel mode fait la même chose à la main ?"
         }
       ],
       "comprendre": [
@@ -87,7 +87,7 @@
             "mode": "equivalence",
             "verrouille": "iso"
           },
-          "consigne": "Outil 1, mode Équivalence : passer de f/8 à f/4 sans changer l'exposition",
+          "consigne": "En mode Équivalence, passez de f/8 à f/4 sans changer l'exposition.",
           "conditionDeReussite": {
             "type": "expositionEquivalente",
             "seuil": 9
@@ -160,7 +160,7 @@
             "ouverture": 15,
             "distanceM": 3
           },
-          "consigne": "Outil 2 : obtenir moins de 10 cm de netteté",
+          "consigne": "Obtenez moins de 10 cm de zone nette.",
           "conditionDeReussite": {
             "type": "profondeurInferieureA",
             "seuil": 0.1
@@ -168,7 +168,7 @@
         },
         {
           "outil": "profondeurChamp",
-          "consigne": "Puis plus de 10 m",
+          "consigne": "Puis plus de 10 m.",
           "conditionDeReussite": {
             "type": "profondeurSuperieureA",
             "seuil": 10
@@ -231,7 +231,7 @@
             "vitesse": 15,
             "iso": 0
           },
-          "consigne": "Outil 1 (vignette) : figer le sujet",
+          "consigne": "Figez le sujet de la vignette : 1/1000 s ou plus rapide.",
           "conditionDeReussite": {
             "type": "vitesseAuPlus",
             "seuil": 6
@@ -239,7 +239,7 @@
         },
         {
           "outil": "exposition",
-          "consigne": "Puis étirer le sujet",
+          "consigne": "Puis étirez-le : 1/15 s ou plus lent.",
           "conditionDeReussite": {
             "type": "vitesseAuMoins",
             "seuil": 24
@@ -296,7 +296,18 @@
       "decouvrir": [
         {
           "outil": "exposition",
-          "consigne": "Outil 1 : garder 1/250 quand la lumière baisse (ISO qui monte) ; voir le grain"
+          "prereglage": {
+            "ouverture": 9,
+            "vitesse": 21,
+            "iso": 0,
+            "mode": "equivalence",
+            "verrouille": "ouverture"
+          },
+          "consigne": "Il fait sombre : 1/30 s, c'est trop lent. Montez l'ISO jusqu'à retrouver 1/250 s, et regardez le grain.",
+          "conditionDeReussite": {
+            "type": "vitesseAuPlus",
+            "seuil": 12
+          }
         }
       ],
       "comprendre": [
@@ -349,7 +360,7 @@
       "decouvrir": [
         {
           "fiche": "portrait",
-          "consigne": "Fiche Portrait : du mode Portrait à A/Av f/2.8"
+          "consigne": "Trouvez ce qui remplace le mode Portrait : mode, ouverture, focale."
         }
       ],
       "comprendre": [
@@ -403,7 +414,7 @@
       "decouvrir": [
         {
           "fiche": "sportAction",
-          "consigne": "Fiche Sport et action : du mode Sport à S/Tv 1/1000"
+          "consigne": "Trouvez ce qui remplace le mode Sport : mode, vitesse, autofocus."
         }
       ],
       "comprendre": [
@@ -457,7 +468,7 @@
       "decouvrir": [
         {
           "outil": "composition",
-          "consigne": "Outil 7 : recadreur (point d'intérêt sur un point fort) et jeu « Où regarde-t-on ? »"
+          "consigne": "Placez le sujet sur un point fort, puis jouez à « Où regarde-t-on ? »."
         }
       ],
       "comprendre": [
@@ -514,11 +525,11 @@
             "modeBalanceBlancs": "defi",
             "manches": 3
           },
-          "consigne": "Outil 4 : mode Défi (3 manches)"
+          "consigne": "Faites les trois manches du Défi."
         },
         {
           "outil": "heureDoree",
-          "consigne": "Outil 6 : trouver la prochaine heure dorée"
+          "consigne": "Trouvez la prochaine heure dorée chez vous."
         }
       ],
       "comprendre": [
@@ -581,7 +592,7 @@
               "iso": 0
             }
           },
-          "consigne": "Outil 1, mode Libre : ramener la jauge à 0",
+          "consigne": "En mode Libre, ramenez la jauge à 0.",
           "conditionDeReussite": {
             "type": "jaugeAZero",
             "seuil": 1
@@ -589,7 +600,7 @@
         },
         {
           "fiche": "filePoseLongue",
-          "consigne": "Filtre ND et pose longue (fiche Filé et pose longue)"
+          "consigne": "Cherchez le filtre qui donne une pose de 8 s en plein jour."
         }
       ],
       "comprendre": [
@@ -653,7 +664,7 @@
       "decouvrir": [
         {
           "outil": "capteurs",
-          "consigne": "Outil 3 : trouver la focale équivalente de son propre appareil (choisir son capteur et sa focale ; version téléphone : carte « Votre téléphone »)"
+          "consigne": "Choisissez le capteur et la focale de votre appareil : quelle est sa focale équivalente ?"
         }
       ],
       "comprendre": [
@@ -710,18 +721,18 @@
           "prereglage": {
             "etapeRaw": "rawContreJpeg"
           },
-          "consigne": "Outil 5 (étape RAW contre JPEG)"
+          "consigne": "Choisissez « Trop claire » et comparez le ciel en RAW et en JPEG."
         },
         {
           "outil": "developpement",
           "prereglage": {
             "etapeDeveloppement": "exposition"
           },
-          "consigne": "Puis outil 9 : rattraper un ciel"
+          "consigne": "Baissez l'exposition jusqu'à retrouver les nuages."
         },
         {
           "outil": "retouche",
-          "consigne": "Outil 10 : une retouche"
+          "consigne": "Effacez les trois poussières du ciel."
         }
       ],
       "comprendre": [

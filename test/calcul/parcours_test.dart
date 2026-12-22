@@ -605,6 +605,30 @@ void main() {
       );
     });
 
+    test('consignes : aucun numéro d’outil, détection aux étapes 2, 3, 4, 5 '
+        'et 10 seulement', () {
+      final numero = RegExp(r'outil\s*\d', caseSensitive: false);
+      var consignes = 0;
+      for (final e in etapes) {
+        for (final d in e.decouvrir) {
+          consignes++;
+          expect(d.consigne, isNot(matches(numero)), reason: d.consigne);
+        }
+      }
+      expect(consignes, 18);
+      final detectees = {
+        for (final e in etapes)
+          if (e.decouvrir.any((d) => d.conditionDeReussite != null)) e.id,
+      };
+      expect(detectees, {
+        EtapeParcoursId.triangleExposition,
+        EtapeParcoursId.ouvertureEtFlou,
+        EtapeParcoursId.vitesseEtMouvement,
+        EtapeParcoursId.isoEtBruit,
+        EtapeParcoursId.modeManuel,
+      });
+    });
+
     test('cas 2 : questions par étape (37)', () {
       final nombres = etapes.map((e) => e.quiz.length).toList();
       expect(nombres, [2, 4, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3]);
