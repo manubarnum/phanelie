@@ -173,6 +173,17 @@ void main() {
   group('erreursPrereglage', () {
     Prereglage p(Map<String, dynamic> j) => Prereglage.depuisJson(j);
 
+    test('Défi : au moins une manche', () {
+      expect(
+        erreursPrereglage(OutilId.balanceBlancs, p({'manches': 3})),
+        isEmpty,
+      );
+      expect(
+        erreursPrereglage(OutilId.balanceBlancs, p({'manches': 0})),
+        hasLength(1),
+      );
+    });
+
     test('bornes valides : aucune erreur', () {
       expect(
         erreursPrereglage(

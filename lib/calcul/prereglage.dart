@@ -1,5 +1,6 @@
 import 'balance_blancs.dart' show ModeBalanceBlancs;
 import 'capteurs.dart' show CapteurId;
+import 'developpement.dart' show EtapeDeveloppement;
 import 'exposition.dart' show Exposition, ModeExposition, Reglage;
 import 'raw.dart' show EtapeRaw;
 
@@ -23,7 +24,9 @@ class Prereglage {
     this.sceneK,
     this.reglageK,
     this.modeBalanceBlancs,
+    this.manches,
     this.etapeRaw,
+    this.etapeDeveloppement,
   });
 
   /// Lit un préréglage ; les enums sont désignés par leur nom.
@@ -52,7 +55,13 @@ class Prereglage {
         'modeBalanceBlancs',
         ModeBalanceBlancs.values,
       ),
+      manches: _lire(j, 'manches'),
       etapeRaw: _lireEnum(j, 'etapeRaw', EtapeRaw.values),
+      etapeDeveloppement: _lireEnum(
+        j,
+        'etapeDeveloppement',
+        EtapeDeveloppement.values,
+      ),
     );
   }
 
@@ -89,7 +98,14 @@ class Prereglage {
   final int? sceneK, reglageK;
 
   final ModeBalanceBlancs? modeBalanceBlancs;
+
+  /// Nombre de manches d'une partie du Défi (3 depuis le parcours).
+  final int? manches;
+
   final EtapeRaw? etapeRaw;
+
+  /// Étape d'ouverture de l'outil Développement.
+  final EtapeDeveloppement? etapeDeveloppement;
 }
 
 T? _lire<T extends Object>(Map<String, dynamic> j, String cle) {

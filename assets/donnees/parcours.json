@@ -511,7 +511,8 @@
         {
           "outil": "balanceBlancs",
           "prereglage": {
-            "modeBalanceBlancs": "defi"
+            "modeBalanceBlancs": "defi",
+            "manches": 3
           },
           "consigne": "Outil 4 : mode Défi (3 manches)"
         },
@@ -713,6 +714,9 @@
         },
         {
           "outil": "developpement",
+          "prereglage": {
+            "etapeDeveloppement": "exposition"
+          },
           "consigne": "Puis outil 9 : rattraper un ciel"
         },
         {

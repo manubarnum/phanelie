@@ -259,6 +259,9 @@ List<String> erreursPrereglage(OutilId outil, Prereglage p) {
       erreurs.add('température $k K hors de $_kelvinMin – $_kelvinMax K');
     }
   }
+  if (p.manches case final m? when m < 1) {
+    erreurs.add('$m manche(s) : au moins une');
+  }
   if (outil == OutilId.profondeurChamp) {
     erreurs.addAll(_erreursProfondeurChamp(p));
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/calcul/capteurs.dart';
+import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/raw.dart';
@@ -23,7 +24,9 @@ void main() {
       'sceneK': 3200,
       'reglageK': 5500,
       'modeBalanceBlancs': 'defi',
+      'manches': 3,
       'etapeRaw': 'matriceBayer',
+      'etapeDeveloppement': 'exposition',
     });
     expect((p.ouverture, p.vitesse, p.iso, p.filtreNd), (15, 9, 0, 30));
     expect(p.mode, ModeExposition.libre);
@@ -35,7 +38,9 @@ void main() {
     expect(p.faireLePointHyperfocale, isTrue);
     expect((p.sceneK, p.reglageK), (3200, 5500));
     expect(p.modeBalanceBlancs, ModeBalanceBlancs.defi);
+    expect(p.manches, 3);
     expect(p.etapeRaw, EtapeRaw.matriceBayer);
+    expect(p.etapeDeveloppement, EtapeDeveloppement.exposition);
   });
 
   test('champs absents → null', () {
@@ -44,6 +49,8 @@ void main() {
     expect(p.mode, isNull);
     expect(p.reference, isNull);
     expect(p.focaleEqMm, isNull);
+    expect(p.manches, isNull);
+    expect(p.etapeDeveloppement, isNull);
   });
 
   test('type faux, enum inconnu ou référence incomplète → FormatException', () {
@@ -54,6 +61,8 @@ void main() {
       {'mode': 'automatique'},
       {'mode': 1},
       {'capteur': 'apsc'},
+      {'manches': '3'},
+      {'etapeDeveloppement': 'contraste'},
       {'reference': 15},
       {
         'reference': {'ouverture': 15},

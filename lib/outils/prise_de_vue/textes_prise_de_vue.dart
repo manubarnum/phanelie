@@ -104,6 +104,8 @@ String texteOrigine(OrigineReglages origine) => switch (origine) {
   OrigineReglages.profondeur =>
     'Ouverture reprise de la profondeur de champ, ISO ajusté à l’exposition '
         'de la photo.',
+  OrigineReglages.fiche =>
+    'Réglage repris de la fiche, ISO ajusté à l’exposition de la photo.',
 };
 
 /// Message à la place du viseur ; `null` quand le viseur s'affiche.

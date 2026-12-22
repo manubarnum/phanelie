@@ -386,6 +386,16 @@ void main() {
     }
   });
 
+  testWidgets('étape 9 : le Défi se joue en 3 manches', (tester) async {
+    await depot.enregistrer(
+      const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+    );
+    final e = etape(EtapeParcoursId.couleurLumiere);
+    final i = e.decouvrir.indexWhere((d) => d.outil == OutilId.balanceBlancs);
+    await ouvrir(tester, EcranDecouverte(etape: e, index: i));
+    expect(find.text('MANCHE 1 SUR 3'), findsOneWidget);
+  });
+
   group('Détection dans les outils', () {
     testWidgets('étape 4 : figer à 1/1 000 se coche seul et le reste', (
       tester,

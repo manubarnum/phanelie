@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/navigation.dart';
 import 'package:phanelie/calcul/fiches.dart';
 import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/calcul/prise_de_vue.dart' show OrigineReglages;
 import 'package:phanelie/commun/carte_fiche_sujet.dart';
 import 'package:phanelie/fiches/ecran_fiche_sujet.dart';
 import 'package:phanelie/fiches/ecran_liste_fiches.dart';
@@ -275,9 +276,20 @@ void main() {
                   EcranCapteurs(:final prereglage) ||
                   EcranBalanceBlancs(:final prereglage):
                 expect(prereglage, same(e.prereglage));
-              case EcranPriseDeVue(:final ouverture, :final vitesse):
+              case EcranPriseDeVue(
+                :final ouverture,
+                :final vitesse,
+                :final origine,
+              ):
                 expect(ouverture, e.prereglage?.ouverture);
                 expect(vitesse, e.prereglage?.vitesse);
+                // L'écran dit que les réglages viennent de la fiche.
+                expect(
+                  origine,
+                  ouverture == null && vitesse == null
+                      ? isNull
+                      : OrigineReglages.fiche,
+                );
               case EcranHeureDoree():
                 expect(e.prereglage, isNull);
               default:

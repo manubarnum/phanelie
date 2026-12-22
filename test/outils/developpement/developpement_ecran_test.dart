@@ -37,6 +37,7 @@ Future<void> ouvrir(
   ThemeData? theme,
   Size taille = const Size(800, 3000),
   double echelle = 1,
+  EtapeDeveloppement? etape,
 }) async {
   tester.view
     ..physicalSize = taille
@@ -53,7 +54,7 @@ Future<void> ouvrir(
               .copyWith(textScaler: TextScaler.linear(echelle)),
           child: child!,
         ),
-        home: const EcranDeveloppement(calculer: calculer),
+        home: EcranDeveloppement(etape: etape, calculer: calculer),
       ),
     );
   });
@@ -410,6 +411,15 @@ void main() {
         // La photo, gardée en haut, n'a pas bougé.
         expect(tester.getRect(photoPrincipale), avant);
       }
+    });
+
+    testWidgets('ouvert sur l’exposition (parcours) : « Étape 4 sur 8 »', (
+      tester,
+    ) async {
+      await ouvrir(tester, etape: EtapeDeveloppement.exposition);
+      expect(find.text(reperePage(3)), findsOneWidget);
+      expect(reperePage(3), 'Étape 4 sur 8');
+      expect(find.byTooltip('Moins de lumière'), findsOneWidget);
     });
 
     testWidgets('exposition par tiers, puis réinitialisation', (tester) async {
