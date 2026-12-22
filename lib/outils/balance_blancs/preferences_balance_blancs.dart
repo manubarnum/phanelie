@@ -16,13 +16,20 @@ class PreferencesBalanceBlancs {
 
   bool _charge = false;
 
+  /// Lit le meilleur score. Préférences illisibles : aucun meilleur score,
+  /// et une nouvelle lecture à l'appel suivant.
   Future<void> charger() async {
     if (_charge) return;
-    final prefs = await SharedPreferences.getInstance();
-    meilleurScore.value = prefs.getInt(
-      ClesPreferences.balanceBlancsMeilleurScoreDefi,
-    );
-    _charge = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      meilleurScore.value = prefs.getInt(
+        ClesPreferences.balanceBlancsMeilleurScoreDefi,
+      );
+      _charge = true;
+    } catch (e) {
+      debugPrint('Préférences de la balance des blancs illisibles : $e');
+      meilleurScore.value = null;
+    }
   }
 
   /// Enregistre [score] (arrondi) s'il bat strictement le meilleur ; vrai
