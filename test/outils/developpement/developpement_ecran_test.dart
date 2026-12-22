@@ -708,6 +708,12 @@ void main() {
       tester,
     ) async {
       await ouvrir(tester);
+      // Le crédit paraît avec la photo, dont le calcul peut être lent.
+      await attendreQue(
+        tester,
+        () => find.text(photoDeveloppement.credit).evaluate().isNotEmpty,
+        'photo affichée',
+      );
       expect(find.text(photoDeveloppement.credit), findsOneWidget);
       await voir(tester, find.text(titreVerticales));
       expect(find.text(titreVerticales), findsOneWidget);
