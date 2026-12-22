@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/commun/barre_outil.dart';
 import 'package:phanelie/theme/couleurs.dart';
 import 'package:phanelie/theme/styles.dart';
@@ -11,6 +13,7 @@ import 'aide_widgets.dart';
 Widget appli({
   ThemeData? theme,
   double echelle = 1,
+  String titre = 'Profondeur de champ',
   required VoidCallback onReinitialiser,
 }) => MaterialApp(
   theme: theme ?? themeJour,
@@ -27,7 +30,7 @@ Widget appli({
             builder: (context) => Scaffold(
               appBar: barreOutil(
                 context,
-                titre: 'Profondeur de champ',
+                titre: titre,
                 aideReinitialiser: 'Revenir aux réglages de départ',
                 onReinitialiser: onReinitialiser,
               ),
@@ -54,6 +57,55 @@ void main() {
       final appBar = tester.widget<AppBar>(find.byType(AppBar));
       expect(appBar.backgroundColor, c.fond);
       expect(appBar.foregroundColor, c.textePrincipal);
+    });
+  }
+
+  for (final echelle in [1.0, 2.0]) {
+    testWidgets('les dix noms d’outils à 360 dp, texte ×$echelle : titre '
+        'entier, jamais coupé', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      expect(outils, hasLength(10));
+      for (final outil in outils) {
+        // Appli neuve à chaque outil : la page ouverte au tour précédent
+        // resterait au-dessus.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          appli(titre: outil.nom, echelle: echelle, onReinitialiser: () {}),
+        );
+        await tester.tap(find.text('Ouvrir'));
+        await tester.pumpAndSettle();
+        final titre = find.text(outil.nom);
+        // Tout le texte, sur une ligne, sans points de suspension…
+        final ligne = tester.renderObject<RenderParagraph>(titre);
+        expect(ligne.didExceedMaxLines, isFalse, reason: outil.nom);
+        expect(
+          ligne.size.width,
+          greaterThanOrEqualTo(
+            ligne.getMaxIntrinsicWidth(double.infinity) - 0.01,
+          ),
+          reason: outil.nom,
+        );
+        // … affiché entre le bouton retour et « Réinitialiser ».
+        final place = tester.getRect(titre);
+        expect(
+          place.left,
+          greaterThanOrEqualTo(tester.getRect(find.byTooltip('Retour')).right),
+          reason: outil.nom,
+        );
+        expect(
+          place.right,
+          lessThanOrEqualTo(
+            tester
+                .getRect(find.byTooltip('Revenir aux réglages de départ'))
+                .left,
+          ),
+          reason: outil.nom,
+        );
+        expect(tester.takeException(), isNull, reason: outil.nom);
+      }
     });
   }
 

@@ -37,6 +37,22 @@ void main() {
     expect(couleurs(tester).fond, CouleursPhanelie.nuit.fond);
   });
 
+  testWidgets('textes de Flutter en français, dates en jj/mm/aaaa', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const AppliPhanelie());
+    await tester.pumpAndSettle();
+    final contexte = tester.element(find.byType(Scaffold).first);
+    expect(Localizations.localeOf(contexte), langueAppli);
+    final textes = MaterialLocalizations.of(contexte);
+    expect(textes.cancelButtonLabel, 'Annuler');
+    expect(textes.backButtonTooltip, 'Retour');
+    expect(textes.firstDayOfWeekIndex, 1, reason: 'semaine du lundi');
+    expect(textes.formatMonthYear(DateTime(2026, 12)), 'décembre 2026');
+    expect(textes.formatCompactDate(DateTime(2026, 6, 5)), '05/06/2026');
+    expect(textes.parseCompactDate('05/06/2026'), DateTime(2026, 6, 5));
+  });
+
   testWidgets('le thème choisi est relu et prime sur le téléphone', (
     tester,
   ) async {
