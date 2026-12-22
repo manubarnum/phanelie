@@ -560,6 +560,30 @@ void main() {
       }
     });
 
+    testWidgets('« Éclaircir le premier plan » : un trait tout prêt, sans '
+        'geste (décision 12)', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.pinceau);
+      // Même avec « Assombrir » choisi, le bouton éclaircit, comme il le dit.
+      await tester.tap(find.text('Assombrir'));
+      await tester.pump();
+      await toucher(tester, find.text(eclaircirPremierPlan));
+      final p = dernieres.single as RetouchePinceau;
+      expect(p.gainIL, closeTo(2 / 3, 1e-9));
+      expect(p.rayon, closeTo(0.04 * hauteurApercu, 1e-9));
+      expect(p.points.length, greaterThan(50));
+      for (final q in p.points) {
+        expect(q.y, closeTo(premierPlanRelatif * (hauteurApercu - 1), 1e-9));
+      }
+      final avant = calculerRetouche(const DemandeRetouche([]));
+      final apres = calculerRetouche(demandes.last);
+      final sable = Point(512.0, premierPlanRelatif * (hauteurApercu - 1));
+      expect(
+        luminance(apres, sable),
+        greaterThan(luminance(avant, sable) + 10),
+      );
+    });
+
     testWidgets('comparer : avant / après à la place de la zone', (
       tester,
     ) async {

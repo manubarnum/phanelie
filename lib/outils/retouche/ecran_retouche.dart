@@ -38,6 +38,10 @@ const double gainPinceau = 2 / 3;
 /// Douceur du bord du pinceau.
 const double douceurPinceau = 0.5;
 
+/// Hauteur relative du trait tout prêt « Éclaircir le premier plan » : le
+/// sable ridé, sous l'horizon.
+const double premierPlanRelatif = 0.8;
+
 /// Gain du filtre dégradé par défaut, en tiers d'IL (−1 IL).
 const int tiersDegradeDefaut = -3;
 
@@ -286,13 +290,23 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   double get _rayonPinceau => taillesPinceau[_taille] * _petitCote;
 
-  void _peindre(List<Point<double>> points) => _faire(
+  void _peindre(List<Point<double>> points, {bool? eclaircir}) => _faire(
     RetouchePinceau(
       points: points,
       rayon: _rayonPinceau,
       douceur: douceurPinceau,
-      gainIL: _eclaircir ? gainPinceau : -gainPinceau,
+      gainIL: (eclaircir ?? _eclaircir) ? gainPinceau : -gainPinceau,
     ),
+  );
+
+  /// Trait tout prêt, à la taille choisie, sur le sable du premier plan :
+  /// le pinceau sans geste (TalkBack).
+  void _eclaircirPremierPlan() => _peindre(
+    traitContinu([
+      Point(0.08 * (_l - 1), premierPlanRelatif * (_h - 1)),
+      Point(0.92 * (_l - 1), premierPlanRelatif * (_h - 1)),
+    ], max(1.0, _rayonPinceau / 4)),
+    eclaircir: true,
   );
 
   // ── Construction ────────────────────────────────────────────────────────
@@ -601,6 +615,11 @@ class _EcranRetoucheState extends State<EcranRetouche> {
           ],
         ),
       ),
+    ),
+    _BoutonAction(
+      icone: Icons.wb_sunny_outlined,
+      texte: eclaircirPremierPlan,
+      onPressed: _eclaircirPremierPlan,
     ),
     _LienOutil(
       OutilId.composition,
