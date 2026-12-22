@@ -98,16 +98,41 @@ void main() {
     });
   }
 
-  testWidgets('changer de capteur garde le cadrage', (tester) async {
+  testWidgets('changer de boîtier garde l’objectif : le cadre change '
+      '(décision 9)', (tester) async {
     await ouvrir(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Plein format'));
     await tester.pumpAndSettle();
-    // 50 mm sur APS-C ≈ 75 mm éq. : le cran le plus proche est 70 mm.
-    expect(find.text('70${ins}mm'), findsWidgets);
+    // Le même 50 mm, derrière un plus grand capteur.
+    expect(find.text('50${ins}mm'), findsWidgets);
     expect(
       find.textContaining('Le plein format sert de référence'),
       findsWidgets,
     );
+  });
+
+  testWidgets('APS-C → Micro 4/3 → APS-C → Smartphone → APS-C : toujours '
+      '50 mm (décision 9)', (tester) async {
+    await ouvrir(tester);
+    Future<void> capteur(String nom) async {
+      await tester.tap(find.widgetWithText(ChoiceChip, nom));
+      await tester.pumpAndSettle();
+    }
+
+    for (final nom in ['Micro 4/3', 'APS-C', 'Smartphone', 'APS-C']) {
+      await capteur(nom);
+      if (nom != 'Smartphone') {
+        expect(find.text('50${ins}mm'), findsWidgets, reason: nom);
+      }
+    }
+    // Module changé sur le téléphone : au retour, le même cadrage.
+    await capteur('Smartphone');
+    await tester.tap(find.byTooltip('Focale plus courte'));
+    await tester.pumpAndSettle();
+    expect(find.text('4,8${ins}mm'), findsOneWidget);
+    await capteur('APS-C');
+    // 4,8 mm sur le téléphone ≈ 26 mm éq. → 18 mm sur APS-C (27 mm éq.).
+    expect(find.text('18${ins}mm'), findsWidgets);
   });
 
   testWidgets('smartphone : les modules du téléphone', (tester) async {

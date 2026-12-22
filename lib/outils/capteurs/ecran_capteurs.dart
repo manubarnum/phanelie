@@ -44,6 +44,10 @@ class _EcranCapteursState extends State<EcranCapteurs> {
   late Capteur _capteur;
   late double _focaleMm;
   late int _ouverture;
+
+  /// Focale du boîtier quitté pour le téléphone : on la retrouve au retour
+  /// si l'on n'a pas changé de module entre-temps.
+  double? _focaleBoitier;
   late final Future<List<ObjectifTelephone>> _objectifs = widget.objectifs();
 
   @override
@@ -54,6 +58,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
 
   void _appliquerDepart() {
     final p = widget.prereglage;
+    _focaleBoitier = null;
     _capteur = capteurParId(p?.capteur ?? _capteurDeDepart);
     final focaleEq = p?.focaleEqMm;
     _focaleMm = focaleEq == null
@@ -69,19 +74,33 @@ class _EcranCapteursState extends State<EcranCapteurs> {
     return crans[indexCranLePlusProche(focaleMm, crans)];
   }
 
+  /// Le même objectif d'un boîtier à l'autre : le cadre change, c'est la
+  /// leçon de l'outil (décision 9 de la revue finale). Le téléphone a ses
+  /// propres modules : vers lui, et depuis lui, la focale est convertie à
+  /// cadrage égal.
   void _changerCapteur(CapteurId id) {
     if (id == _capteur.id) return;
     final vers = capteurParId(id);
+    final versTelephone = id == CapteurId.smartphone;
+    final depuisTelephone = _capteur.id == CapteurId.smartphone;
     setState(() {
-      // À cadrage égal : la focale du nouveau capteur la plus proche de la
-      // même focale équivalente.
-      _focaleMm = _cran(
-        focaleEquivalente(_focaleMm, _capteur) / vers.coefficient,
-        vers,
-      );
+      if (versTelephone) _focaleBoitier = _focaleMm;
+      if (versTelephone || depuisTelephone) {
+        _focaleMm =
+            (depuisTelephone ? _focaleBoitier : null) ??
+            _cran(
+              focaleEquivalente(_focaleMm, _capteur) / vers.coefficient,
+              vers,
+            );
+      }
       _capteur = vers;
     });
   }
+
+  void _changerFocale(double f) => setState(() {
+    _focaleMm = f;
+    _focaleBoitier = null;
+  });
 
   void _ouvrirProfondeur() {
     Navigator.of(context).push(
@@ -168,7 +187,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
             _ReglageFocale(
               capteur: _capteur,
               focaleMm: _focaleMm,
-              onFocale: (f) => setState(() => _focaleMm = f),
+              onFocale: _changerFocale,
             ),
             _ReglageOuverture(
               index: _ouverture,
