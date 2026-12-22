@@ -6,6 +6,9 @@ import 'package:phanelie/outils/prise_de_vue/textes_prise_de_vue.dart';
 const ins = '\u00A0';
 const fine = '\u202F';
 const moins = '\u2212';
+const zonesBrulees =
+    'Les zones déjà brûlées sur la photo restent sans détail$ins: une vraie '
+    'photo moins exposée les garderait.';
 const traineesVives =
     'Une vraie pose longue garde des traînées de lumière plus vives '
     '(phares, lampadaires)$ins: les images du viseur écrêtent les lumières '
@@ -66,6 +69,18 @@ void main() {
     );
   });
 
+  test('exposition baissée : les zones brûlées restent sans détail', () {
+    List<String> pour(int ecart) => remarquesSimulation(
+      parametres(ecart: ecart),
+      reel: reel,
+      choisie: choisie,
+      images: 1,
+    );
+    expect(pour(-2), [zonesBrulees]);
+    expect(pour(0), isEmpty);
+    expect(pour(2), isEmpty);
+  });
+
   test('ISO en butée', () {
     final haut = remarquesSimulation(
       parametres(ecart: -4),
@@ -73,7 +88,9 @@ void main() {
       choisie: Exposition(15, 15, Reglage.iso.indexMax),
       images: 1,
     );
-    expect(haut.single, startsWith('ISO au maximum$ins: il manque 1${ins}IL'));
+    expect(haut, hasLength(2));
+    expect(haut.first, startsWith('ISO au maximum$ins: il manque 1${ins}IL'));
+    expect(haut.last, zonesBrulees);
     final bas = remarquesSimulation(
       parametres(ecart: 3),
       reel: reel,
@@ -92,7 +109,12 @@ void main() {
       detourage: e,
     );
     expect(avec(null).single, 'Détourage du sujet…');
-    expect(avec(EtatDetourage.sujet).single, contains('plein format'));
+    expect(
+      avec(EtatDetourage.sujet).single,
+      'Flou de l’arrière-plan simulé comme sur un appareil plein format, en '
+      'portrait serré. Un reflex APS-C en donne un peu moins, et le '
+      'téléphone presque pas.',
+    );
     expect(avec(EtatDetourage.aucunSujet).single, startsWith('Aucun sujet'));
     expect(avec(EtatDetourage.indisponible).single, contains('réseau requis'));
   });

@@ -55,13 +55,18 @@ List<String> remarquesSimulation(
     else if (p.ecartEnTiers > 0 && choisie.iso == 0)
       'ISO au minimum$_ins: ${quantiteIL(p.ecartEnTiers)} de lumière en trop '
           'pour ces réglages. Fermez davantage ou posez moins longtemps.',
+    // Un ciel brûlé reste un aplat gris en baissant l'exposition : sans
+    // cette remarque, on croirait que sous-exposer ne sauve rien.
+    if (p.ecartEnTiers < 0)
+      'Les zones déjà brûlées sur la photo restent sans détail$_ins: une '
+          'vraie photo moins exposée les garderait.',
     if (p.rayonFlou > 0)
       switch (detourage) {
         null => 'Détourage du sujet…',
         EtatDetourage.sujet =>
           'Flou de l’arrière-plan simulé comme sur un appareil plein '
-              'format$_ins: le petit capteur du téléphone n’en donne presque '
-              'pas.',
+              'format, en portrait serré. Un reflex APS-C en donne un peu '
+              'moins, et le téléphone presque pas.',
         EtatDetourage.aucunSujet =>
           'Aucun sujet au premier plan$_ins: le flou de l’arrière-plan n’est '
               'pas simulé.',
