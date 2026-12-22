@@ -581,9 +581,16 @@ class _EcranRawState extends State<EcranRaw> {
     ),
   ];
 
+  /// Régler la température, c'est appliquer la balance : le curseur
+  /// n'est jamais sans effet.
+  void _reglerBalance(double k) => _changer(() {
+    _reglageK = k;
+    _balance = true;
+  });
+
   List<Widget> _reglagesBalance() {
-    final plusBas = _balance ? kelvinVoisin(_reglageK, -1) : null;
-    final plusHaut = _balance ? kelvinVoisin(_reglageK, 1) : null;
+    final plusBas = kelvinVoisin(_reglageK, -1);
+    final plusHaut = kelvinVoisin(_reglageK, 1);
     return [
       _segments(
         const [(false, 'Brut'), (true, 'Balance appliquée')],
@@ -601,15 +608,9 @@ class _EcranRawState extends State<EcranRaw> {
         crans: 10,
         aideMoins: 'Température plus basse',
         aidePlus: 'Température plus haute',
-        onMoins: plusBas == null
-            ? null
-            : () => _changer(() => _reglageK = plusBas),
-        onPlus: plusHaut == null
-            ? null
-            : () => _changer(() => _reglageK = plusHaut),
-        onIndex: (i) {
-          if (_balance) _changer(() => _reglageK = kelvinDeIndex(i));
-        },
+        onMoins: plusBas == null ? null : () => _reglerBalance(plusBas),
+        onPlus: plusHaut == null ? null : () => _reglerBalance(plusHaut),
+        onIndex: (i) => _reglerBalance(kelvinDeIndex(i)),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(

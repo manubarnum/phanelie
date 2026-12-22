@@ -156,6 +156,19 @@ void main() {
     expect(find.byType(EcranBalanceBlancs), findsOneWidget);
   });
 
+  testWidgets('page 4 : régler la température dès l’ouverture applique la '
+      'balance (E7)', (tester) async {
+    await ouvrir(tester, etape: EtapeRaw.balanceEtCouleurs);
+    SegmentedButton<bool> choix() => tester.widget<SegmentedButton<bool>>(
+      find.byType(SegmentedButton<bool>),
+    );
+    expect(choix().selected, {false}, reason: 'Brut à l’ouverture');
+    await toucher(tester, find.byTooltip('Température plus basse'));
+    expect(choix().selected, {true});
+    expect(demandes.last.balance, isTrue);
+    expect(demandes.last.reglageK, lessThan(lumiereExtraitsK));
+  });
+
   testWidgets('page 5 : dosage de la courbe', (tester) async {
     await ouvrir(tester, etape: EtapeRaw.courbeGamma);
     expect(find.text('Aucune (linéaire)'), findsOneWidget);
