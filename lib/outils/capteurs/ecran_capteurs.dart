@@ -344,10 +344,7 @@ class _FlouEquivalent extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              phrase ??
-                  'Le plein format sert de référence$espaceInsecable: à '
-                      'cadrage égal, un plus petit capteur floute moins '
-                      'l’arrière-plan.',
+              phrase ?? phraseFlouPleinFormat,
               textAlign: TextAlign.center,
               style: context.styles.corps,
             ),

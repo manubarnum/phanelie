@@ -192,7 +192,7 @@ AngleDeChamp angleDeChamp(double focaleMm, Capteur capteur) {
 /// - Égalité de distance (f/9 × 1,5 = 13,5, entre f/13 et f/14) : index le
 ///   plus grand (diaphragme le plus fermé).
 /// - Butée : renvoie `null` si le produit dépasse 23,5 (f/16 × 2 = f/32) ;
-///   l'écran affiche alors « au-delà de f/22 ».
+///   l'écran affiche alors « une ouverture plus fermée que f/22 ».
 ///
 /// Lève une [ArgumentError] si [ouverture] sort de la table.
 int? ouvertureEquivalente(int ouverture, Capteur capteur) {

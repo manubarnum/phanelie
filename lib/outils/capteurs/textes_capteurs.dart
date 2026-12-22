@@ -51,30 +51,41 @@ String legendeSchemaAngle(double focaleMm, Capteur c) =>
     ' · ${libelleFocaleMm(focaleMm)} · '
     '${libelleAngle(angleDeChamp(focaleMm, c).horizontalDeg)} en largeur';
 
-/// « Un 50 mm sur APS-C cadre comme un 75 mm en plein format. »
+/// « Un 50 mm sur APS-C cadre comme un 75 mm en plein format. » En plein
+/// format, la comparaison avec l'APS-C.
 String phraseEquivalence(double focaleMm, Capteur c) {
   final f = libelleFocaleMm(focaleMm);
   if (c.id == CapteurId.pleinFormat) {
-    return 'Le plein format (24$_ins×${_ins}36) sert de référence$_ins: '
-        'un $f y cadre comme un $f.';
+    final apsc = capteurParId(CapteurId.apscNikon);
+    return 'Le plein format (24$_ins×${_ins}36) sert de référence. Sur '
+        'APS-C, ce $f cadrerait comme un '
+        '${libelleFocaleMm(focaleEquivalente(focaleMm, apsc))}.';
   }
   final eq = libelleFocaleMm(focaleEquivalente(focaleMm, c));
   return 'Un $f ${surCapteur(c.id)} cadre comme un $eq en plein format.';
 }
 
 /// « f/2.8 sur Micro 4/3 floute l'arrière-plan comme f/5.6 en plein
-/// format, à cadrage égal. » L'ouverture équivalente est arrondie à la
-/// table ; au-delà de f/22, la phrase le dit. `null` en plein format.
-/// [ouverture] est un index de la table des ouvertures.
+/// format, à cadrage égal. L'exposition, elle, reste celle de f/2.8. »
+/// L'ouverture équivalente est arrondie à la table ; au-delà de f/22, la
+/// phrase le dit. `null` en plein format. [ouverture] est un index de la
+/// table des ouvertures.
 String? phraseOuvertureEquivalente(int ouverture, Capteur c) {
   if (c.id == CapteurId.pleinFormat) return null;
   final equivalente = ouvertureEquivalente(ouverture, c);
   final libelle = equivalente == null
-      ? 'au-delà de ${libelleOuverture(Reglage.ouverture.indexMax)}'
+      ? 'une ouverture plus fermée que '
+            '${libelleOuverture(Reglage.ouverture.indexMax)}'
       : libelleOuverture(equivalente);
-  return '${libelleOuverture(ouverture)} ${surCapteur(c.id)} floute '
-      'l’arrière-plan comme $libelle en plein format, à cadrage égal.';
+  final f = libelleOuverture(ouverture);
+  return '$f ${surCapteur(c.id)} floute l’arrière-plan comme $libelle en '
+      'plein format, à cadrage égal. L’exposition, elle, reste celle de $f.';
 }
+
+/// En plein format, à la place de l'ouverture équivalente.
+const String phraseFlouPleinFormat =
+    'Le plein format sert de référence$_ins: à cadrage et ouverture égaux, '
+    'un plus petit capteur floute moins l’arrière-plan.';
 
 /// Bouton vers l'outil Profondeur de champ, ouvert avec le capteur choisi
 /// ici.
