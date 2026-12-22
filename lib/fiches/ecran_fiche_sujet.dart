@@ -64,7 +64,11 @@ class EcranFicheSujet extends StatelessWidget {
             ],
             if (fiche.essais.isNotEmpty) ...[
               const _Titre('Essayer'),
-              for (final e in fiche.essais) _CarteEssai(e),
+              for (final e in fiche.essais)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: espace12),
+                  child: _CarteEssai(e),
+                ),
             ],
           ],
         ),
@@ -213,7 +217,10 @@ class _TableauReglages extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          TexteMisEnValeur(l.valeur, style: mono),
+                          TexteMisEnValeur(
+                            l.valeur,
+                            style: estValeurReglage(l.valeur) ? mono : s.corps,
+                          ),
                           if (l.plage case final plage?)
                             TexteMisEnValeur(
                               'Plage utile$espaceInsecable: $plage',
@@ -231,6 +238,13 @@ class _TableauReglages extends StatelessWidget {
     );
   }
 }
+
+/// Vrai si [valeur] est une valeur (« 1/250 », « ≈ 2 m », « f/8 ») : la
+/// police Mono, qui garde les chiffres alignés, lui est réservée ; une
+/// phrase (« trépied, télécommande… ») reste dans la police du texte.
+bool estValeurReglage(String valeur) => _debutValeur.hasMatch(valeur);
+
+final _debutValeur = RegExp(r'^(?:\d|≈|f/)');
 
 class _Cellule extends StatelessWidget {
   const _Cellule(this.enfant);

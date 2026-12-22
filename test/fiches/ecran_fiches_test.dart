@@ -16,6 +16,7 @@ import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
+import 'package:phanelie/theme/styles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../commun/aide_widgets.dart';
@@ -318,6 +319,57 @@ void main() {
         find.text('Mise au point sur le nez ou les cils au lieu de l’œil.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('cartes d’essai espacées de 12 dp', (tester) async {
+      grandEcran(tester);
+      final f = fiche(FicheSujetId.portrait);
+      await afficherFiche(tester, f);
+      Rect carte(Essai e) => tester.getRect(
+        find.ancestor(of: find.text(e.libelle), matching: find.byType(Card)),
+      );
+      await tester.scrollUntilVisible(
+        find.text(f.essais[1].libelle),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(carte(f.essais[1]).top - carte(f.essais[0]).bottom, 12);
+    });
+
+    testWidgets('tableau : Mono pour les valeurs, pas pour les phrases', (
+      tester,
+    ) async {
+      grandEcran(tester);
+      final f = fiche(FicheSujetId.nuitEtoiles);
+      await afficherFiche(tester, f);
+      String? police(String debut) => tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byType(Table),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Text &&
+                    (w.textSpan?.toPlainText() ?? w.data ?? '').startsWith(
+                      debut,
+                    ),
+              ),
+            ),
+          )
+          .style
+          ?.fontFamily;
+      expect(police('f/\u20602.8 (pleine ouverture)'), policeValeurs);
+      expect(police('20\u00A0s'), policeValeurs);
+      expect(police('≈\u00A04\u202F000\u00A0K'), policeValeurs);
+      expect(police('trépied, retardateur'), isNot(policeValeurs));
+      expect(police('manuelle, sur une étoile'), isNot(policeValeurs));
+    });
+
+    test('estValeurReglage : chiffre, « ≈ » ou « f/ » en tête', () {
+      expect(estValeurReglage('1/250'), isTrue);
+      expect(estValeurReglage('≈\u00A02\u00A0m'), isTrue);
+      expect(estValeurReglage('f/\u20608'), isTrue);
+      expect(estValeurReglage('trépied, télécommande'), isFalse);
+      expect(estValeurReglage('au moins 1/500'), isFalse);
     });
 
     testWidgets('« f/8 » en tête d’un essai reste en minuscule', (
