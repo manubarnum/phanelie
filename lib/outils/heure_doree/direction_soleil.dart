@@ -117,15 +117,20 @@ class BoussoleDirecte extends StatefulWidget {
     super.key,
     required this.azimutLeverDeg,
     required this.azimutCoucherDeg,
-    required this.coucherAuDepart,
+    required this.coucher,
+    required this.onChoix,
     this.lectures = lecturesBoussole,
   });
 
   final double? azimutLeverDeg;
   final double? azimutCoucherDeg;
 
-  /// Coucher choisi au départ (l'après-midi), sinon lever.
-  final bool coucherAuDepart;
+  /// Coucher (vrai) ou lever. Le choix est tenu par l'écran : la carte est
+  /// détruite quand la liste défile loin d'elle (E3).
+  final bool coucher;
+
+  /// Lever (faux) ou coucher (vrai) choisi par l'utilisateur.
+  final ValueChanged<bool> onChoix;
 
   /// Source des lectures (remplacée dans les tests).
   final Stream<LectureBoussole> Function() lectures;
@@ -135,7 +140,6 @@ class BoussoleDirecte extends StatefulWidget {
 }
 
 class _BoussoleDirecteState extends State<BoussoleDirecte> {
-  late bool _coucher = widget.coucherAuDepart;
   LectureBoussole? _lecture;
   StreamSubscription<LectureBoussole>? _abonnement;
   late final AppLifecycleListener _cycle;
@@ -155,14 +159,6 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _changer(visible: TickerMode.valuesOf(context).enabled);
-  }
-
-  @override
-  void didUpdateWidget(BoussoleDirecte ancien) {
-    super.didUpdateWidget(ancien);
-    if (ancien.coucherAuDepart != widget.coucherAuDepart) {
-      _coucher = widget.coucherAuDepart;
-    }
   }
 
   void _changer({bool? visible, bool? premierPlan}) {
@@ -197,7 +193,7 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
         (lever == null && coucher == null)) {
       return const SizedBox.shrink();
     }
-    final surCoucher = coucher != null && (_coucher || lever == null);
+    final surCoucher = coucher != null && (widget.coucher || lever == null);
     final cible = surCoucher ? coucher : lever!;
     final cap = lecture?.cap;
     final consigne = cap == null
@@ -250,14 +246,14 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
                       selected: !surCoucher,
                       onSelected: lever == null
                           ? null
-                          : (_) => setState(() => _coucher = false),
+                          : (_) => widget.onChoix(false),
                     ),
                     ChoiceChip(
                       label: const Text('Coucher'),
                       selected: surCoucher,
                       onSelected: coucher == null
                           ? null
-                          : (_) => setState(() => _coucher = true),
+                          : (_) => widget.onChoix(true),
                     ),
                   ],
                 ),

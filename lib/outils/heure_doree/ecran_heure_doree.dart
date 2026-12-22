@@ -43,6 +43,11 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
   late DateTime _jour = _aujourdhui();
   Timer? _horloge;
 
+  /// Coucher (vrai) ou lever choisi sur la boussole ; `null` : choix
+  /// automatique. Tenu ici et non par la carte, que la liste détruit quand
+  /// on remonte lire les horaires (E3). Oublié quand la date change.
+  bool? _coucherChoisi;
+
   ServiceLieu get _service => widget.service;
 
   DateTime _aujourdhui() {
@@ -68,13 +73,15 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
     super.dispose();
   }
 
-  void _changerJour(int ecart) => setState(
-    () => _jour = DateTime(_jour.year, _jour.month, _jour.day + ecart),
-  );
+  void _changerJour(int ecart) => setState(() {
+    _jour = DateTime(_jour.year, _jour.month, _jour.day + ecart);
+    _coucherChoisi = null;
+  });
 
   void _revenirAujourdhui() => setState(() {
     _maintenant = widget.horloge();
     _jour = _aujourdhui();
+    _coucherChoisi = null;
   });
 
   /// D15 : choix d'une date quelconque.
@@ -87,7 +94,10 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
       helpText: 'Choisir la date',
     );
     if (choisi != null && mounted) {
-      setState(() => _jour = DateTime(choisi.year, choisi.month, choisi.day));
+      setState(() {
+        _jour = DateTime(choisi.year, choisi.month, choisi.day);
+        _coucherChoisi = null;
+      });
     }
   }
 
@@ -202,9 +212,13 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                 BoussoleDirecte(
                   azimutLeverDeg: cr.azimutLeverDeg,
                   azimutCoucherDeg: cr.azimutCoucherDeg,
-                  // L'après-midi, le coucher ; un autre jour, le lever.
-                  coucherAuDepart:
-                      _estAujourdhui && _maintenant.isAfter(cr.midiSolaire),
+                  // Au départ : l'après-midi, le coucher ; un autre jour,
+                  // le lever.
+                  coucher:
+                      _coucherChoisi ??
+                      (_estAujourdhui && _maintenant.isAfter(cr.midiSolaire)),
+                  onChoix: (coucher) =>
+                      setState(() => _coucherChoisi = coucher),
                   lectures: widget.lectures,
                 ),
               ],

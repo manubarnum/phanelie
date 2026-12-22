@@ -39,12 +39,13 @@ Future<ServiceLieu> ouvrir(
   Stream<LectureBoussole> Function() lectures = sansBoussole,
   double echelle = 1,
   bool petit = false,
+  Size taille = const Size(800, 3000),
 }) async {
   if (petit) {
     petitEcran(tester);
   } else {
     tester.view
-      ..physicalSize = const Size(800, 3000)
+      ..physicalSize = taille
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
@@ -248,6 +249,56 @@ void main() {
         find.widgetWithText(ChoiceChip, 'Coucher'),
       );
       expect(coucher.selected, isTrue);
+    });
+
+    testWidgets('« Coucher » choisi, aller-retour en haut de page : '
+        'toujours choisi (E3)', (tester) async {
+      await ouvrir(
+        tester,
+        taille: const Size(360, 780),
+        lectures: () => Stream.value(
+          const LectureBoussole(disponible: true, cap: 0, precision: 3),
+        ),
+      );
+      final liste = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Boussole'),
+        300,
+        scrollable: liste,
+      );
+      await tester.pumpAndSettle();
+      // Le matin, le lever est choisi au départ.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Coucher'));
+      await tester.pumpAndSettle();
+      // En haut de page, la liste détruit la carte de la boussole.
+      await tester.drag(liste, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      expect(find.byType(BoussoleDirecte, skipOffstage: false), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Boussole'),
+        300,
+        scrollable: liste,
+      );
+      await tester.pumpAndSettle();
+      final coucher = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Coucher'),
+      );
+      expect(coucher.selected, isTrue);
+      // Un autre jour : de nouveau le choix automatique (le lever).
+      await tester.drag(liste, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Jour suivant'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Boussole'),
+        300,
+        scrollable: liste,
+      );
+      await tester.pumpAndSettle();
+      final lever = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Lever'),
+      );
+      expect(lever.selected, isTrue);
     });
   });
 
