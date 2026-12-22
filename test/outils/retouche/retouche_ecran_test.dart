@@ -214,6 +214,33 @@ void main() {
       expect(find.text('Rien à refaire'), findsOneWidget);
     });
 
+    testWidgets('360 × 780 : un toucher à 8 dp d’une poussière l’efface ; '
+        'loin des poussières, la retouche est à l’endroit touché (E1)', (
+      tester,
+    ) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      final p = poussieres()[1];
+      await tester.tapAt(ecran(tester, p) - const Offset(8, 0));
+      await attendre(tester);
+      expect((dernieres.single as RetoucheTache).centre, p);
+      // Sur le sable, loin de toute poussière : à l'endroit exact.
+      const sable = Point(512.0, 600.0);
+      await tester.tapAt(ecran(tester, sable));
+      await attendre(tester);
+      final t = dernieres.last as RetoucheTache;
+      expect(t.centre.distanceTo(sable), lessThan(2));
+      final compteur = find.text(etatPoussieres(2, 3));
+      await tester.scrollUntilVisible(
+        compteur,
+        100,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(compteur, findsOneWidget);
+    });
+
     testWidgets(
       'photo illisible à l’ouverture : « Réessayer », puis la photo',
       (tester) async {

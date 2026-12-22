@@ -24,6 +24,11 @@ import 'zone_retouche.dart';
 /// Rayon du correcteur de taches, en fraction du petit côté.
 const double rayonTacheRelatif = 0.02;
 
+/// Rayon d'accrochage d'un toucher à la poussière la plus proche, en
+/// fraction du petit côté : environ 24 dp sur un téléphone (la cible de
+/// 48 dp de la charte). Les poussières sont bien plus loin l'une de l'autre.
+const double accrochageRelatif = 0.11;
+
 /// Tailles du pinceau, en fraction du petit côté.
 const List<double> taillesPinceau = [0.02, 0.04, 0.08];
 
@@ -209,13 +214,26 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   double get _rayonTache => rayonTacheRelatif * _petitCote;
 
-  void _corrigerTache(Point<double> centre) => _faire(
-    RetoucheTache(
-      centre: centre,
-      rayon: _rayonTache,
-      source: sourceParDefaut(centre, _rayonTache, _l, _h),
-    ),
-  );
+  /// Corrige autour de [touche] ; près d'une poussière restante, sur
+  /// elle : une poussière fait 3 dp de large, bien moins qu'un doigt.
+  void _corrigerTache(Point<double> touche) {
+    var centre = touche;
+    var dMin = accrochageRelatif * _petitCote;
+    for (final p in _poussieresRestantes) {
+      final d = p.distanceTo(touche);
+      if (d < dMin) {
+        dMin = d;
+        centre = p;
+      }
+    }
+    _faire(
+      RetoucheTache(
+        centre: centre,
+        rayon: _rayonTache,
+        source: sourceParDefaut(centre, _rayonTache, _l, _h),
+      ),
+    );
+  }
 
   /// Poussières pas encore effacées : aucune correction n'a son cœur
   /// (plein effet) sur elles.
