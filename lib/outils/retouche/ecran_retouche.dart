@@ -267,9 +267,15 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     _dernierGeste = (debut, fin);
   }
 
-  /// Dégradé tout prêt : du haut de l'image à l'horizon.
-  void _assombrirCiel() =>
-      _poserDegrade(Point(_l / 2, 0), Point(_l / 2, horizonRelatif * (_h - 1)));
+  /// Geste du dégradé tout prêt : du haut de l'image à l'horizon.
+  (Point<double>, Point<double>) get _gesteCiel =>
+      (Point(_l / 2, 0), Point(_l / 2, horizonRelatif * (_h - 1)));
+
+  /// Le dégradé tout prêt est la dernière opération : les curseurs le
+  /// règlent, un second s'ajouterait à lui (−2 IL pour −1 IL affiché).
+  bool get _cielAssombri => _dernierGeste == _gesteCiel;
+
+  void _assombrirCiel() => _poserDegrade(_gesteCiel.$1, _gesteCiel.$2);
 
   void _reglerDegrade({int? tiers, int? transition}) {
     setState(() {
@@ -557,8 +563,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     ),
     _BoutonAction(
       icone: Icons.gradient,
-      texte: 'Assombrir le ciel',
-      onPressed: _assombrirCiel,
+      // Bouton désactivé : libellé changé en plus de l'estompage.
+      texte: _cielAssombri ? cielAssombri : 'Assombrir le ciel',
+      onPressed: _cielAssombri ? null : _assombrirCiel,
     ),
   ];
 
@@ -624,7 +631,7 @@ class _BoutonAction extends StatelessWidget {
 
   final IconData icone;
   final String texte;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => Padding(

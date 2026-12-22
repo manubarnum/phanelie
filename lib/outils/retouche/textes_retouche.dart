@@ -48,6 +48,9 @@ String etatPoussieres(int restantes, int total) => switch (restantes) {
 /// Libellé d'une taille de pinceau (2 %, 4 %, 8 % du petit côté).
 String nomTaillePinceau(int index) => const ['Petit', 'Moyen', 'Grand'][index];
 
+/// « Assombrir le ciel » déjà fait, tant qu'il est la dernière opération.
+const String cielAssombri = 'Ciel assombri$_ins: réglez l’effet';
+
 /// Facteur de transition du dégradé, en pourcentage du geste.
 String libelleTransition(double facteur) => '${(facteur * 100).round()}$_ins%';
 

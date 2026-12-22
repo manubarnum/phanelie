@@ -372,6 +372,34 @@ void main() {
       expect(luminance(apres, haut), lessThan(luminance(avant, haut) - 20));
     });
 
+    testWidgets('« Assombrir le ciel » une seule fois : bouton désactivé, un '
+        'seul dégradé (E5)', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.degrade);
+      await toucher(tester, find.text('Assombrir le ciel'));
+      expect(dernieres.single, isA<RetoucheDegrade>());
+      final bouton = find.ancestor(
+        of: find.text(cielAssombri),
+        matching: find.byType(OutlinedButton),
+      );
+      expect(tester.widget<OutlinedButton>(bouton).onPressed, isNull);
+      await tester.tap(find.text(cielAssombri));
+      await attendre(tester);
+      expect(dernieres.single, isA<RetoucheDegrade>());
+      // L'effet se règle au curseur, sur ce même dégradé.
+      await tester.tap(find.byTooltip('Assombrir davantage'));
+      await attendre(tester);
+      expect(
+        (dernieres.single as RetoucheDegrade).gainIL,
+        closeTo(-4 / 3, 1e-9),
+      );
+      expect(find.text(cielAssombri), findsOneWidget);
+      // Annulé : le bouton revient.
+      await tester.tap(find.text('Annuler'));
+      await attendre(tester);
+      expect(find.text('Assombrir le ciel'), findsOneWidget);
+    });
+
     testWidgets('pinceau : éclaircir puis assombrir, 2/3 d’IL par trait', (
       tester,
     ) async {
