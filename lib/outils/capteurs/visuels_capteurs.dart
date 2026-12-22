@@ -296,8 +296,15 @@ class PeintreCadrage extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = _blanc.withValues(alpha: 0.6);
-    for (final c in capteurs) {
-      if (c.id != capteur.id) canvas.drawRect(cadre(c), contour);
+    // Traits fins : les autres boîtiers derrière le même objectif. Le
+    // téléphone n'en a pas, et n'en est pas un : un plein format à 4,8 mm
+    // ou un téléphone à 50 mm n'existent pas.
+    if (capteur.id != CapteurId.smartphone) {
+      for (final c in capteurs) {
+        if (c.id != capteur.id && c.id != CapteurId.smartphone) {
+          canvas.drawRect(cadre(c), contour);
+        }
+      }
     }
     // Le cadre choisi reste visible même s'il déborde de la scène.
     final visible = r.intersect(scene).deflate(1);

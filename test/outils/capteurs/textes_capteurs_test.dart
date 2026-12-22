@@ -69,7 +69,18 @@ void main() {
   test('légende du cadrage', () {
     expect(legendeCadrage(depasse: false), isNot(contains('dépasse')));
     expect(legendeCadrage(depasse: true), contains('dépasse la photo'));
-    expect(legendeCadrage(depasse: true), contains('$ins;'));
+    // Les traits fins expliqués, sauf pour le téléphone, qui n'en a pas
+    // (E3).
+    expect(
+      legendeCadrage(depasse: false),
+      'La photo entière représente le champ d’un 24${ins}mm en plein '
+      'format. Traits fins$ins: les autres capteurs, derrière le même '
+      'objectif. Plus le capteur est petit, plus il recadre.',
+    );
+    expect(
+      legendeCadrage(depasse: false, telephone: true),
+      isNot(contains('Traits fins')),
+    );
   });
 
   test('objectifs du téléphone', () {

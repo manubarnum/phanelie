@@ -194,6 +194,25 @@ void main() {
     expect(find.text('≈${ins}75${ins}mm éq.'), findsOneWidget);
   });
 
+  testWidgets('traits fins : les autres boîtiers, jamais le téléphone (E3)', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    RenderObject dessin() => tester.renderObject(
+      find.descendant(
+        of: find.byType(CadragePhoto),
+        matching: find.byType(CustomPaint),
+      ),
+    );
+    // APS-C : 4 autres boîtiers en traits fins, le cadre choisi et le fond
+    // de son nom.
+    expect(dessin(), paintsExactlyCountTimes(#drawRect, 6));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Smartphone'));
+    await tester.pumpAndSettle();
+    expect(dessin(), paintsExactlyCountTimes(#drawRect, 2));
+    expect(find.textContaining('Traits fins'), findsNothing);
+  });
+
   test('le cadre dépasse la scène sous 24 mm éq.', () {
     final pf = capteurParId(CapteurId.pleinFormat);
     expect(CadragePhoto.depasse(24, pf), isFalse);

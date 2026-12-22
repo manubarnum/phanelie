@@ -91,10 +91,13 @@ const String phraseFlouPleinFormat =
 /// ici.
 const String libelleLienProfondeur = 'Voir la profondeur de champ';
 
-/// Sous le cadrage : ce que montre la photo, et si le champ la dépasse.
-String legendeCadrage({required bool depasse}) =>
-    'La photo entière est le champ d’un 24${_ins}mm en plein format$_ins; '
-    'avec le même objectif, plus le capteur est petit, plus il recadre.'
+/// Sous le cadrage : ce que montre la photo, ce que sont les traits fins
+/// (les autres boîtiers ; aucun pour le téléphone, qui a ses propres
+/// modules), et si le champ dépasse la photo.
+String legendeCadrage({required bool depasse, bool telephone = false}) =>
+    'La photo entière représente le champ d’un 24${_ins}mm en plein '
+    'format.'
+    '${telephone ? '' : ' Traits fins$_ins: les autres capteurs, derrière le même objectif. Plus le capteur est petit, plus il recadre.'}'
     '${depasse ? ' À cette focale, le champ choisi dépasse la photo.' : ''}';
 
 /// Nature d'un objectif du téléphone : caméra avant, principal, sinon

@@ -169,6 +169,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
               child: Text(
                 legendeCadrage(
                   depasse: CadragePhoto.depasse(_focaleMm, _capteur),
+                  telephone: _capteur.id == CapteurId.smartphone,
                 ),
                 style: s.legende.copyWith(
                   color: context.couleurs.texteSecondaire,
