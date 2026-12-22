@@ -153,7 +153,6 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                 12,
               ).timeZoneOffset,
             );
-            final absent = soleilSansLeverNiCoucher(cr);
             return DispositionOutil(
               gauche: [
                 _CarteLieuDate(
@@ -190,17 +189,19 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                       nom: 'Heure bleue',
                       bleue: true,
                       creneau: cr.heureBleueMatin,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneCreneau(
                       nom: 'Heure dorée',
                       bleue: false,
                       creneau: cr.heureDoreeMatin,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneSoleil(
                       nom: 'Lever',
                       instant: cr.lever,
                       azimutDeg: cr.azimutLeverDeg,
-                      absent: absent,
+                      absent: soleilSansLeverNiCoucher(cr, lever: true),
                     ),
                   ],
                 ),
@@ -212,17 +213,19 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                       nom: 'Heure dorée',
                       bleue: false,
                       creneau: cr.heureDoreeSoir,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneSoleil(
                       nom: 'Coucher',
                       instant: cr.coucher,
                       azimutDeg: cr.azimutCoucherDeg,
-                      absent: absent,
+                      absent: soleilSansLeverNiCoucher(cr),
                     ),
                     _LigneCreneau(
                       nom: 'Heure bleue',
                       bleue: true,
                       creneau: cr.heureBleueSoir,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                   ],
                 ),
@@ -523,11 +526,15 @@ class _LigneCreneau extends StatelessWidget {
     required this.nom,
     required this.bleue,
     required this.creneau,
+    required this.hauteurMidiDeg,
   });
 
   final String nom;
   final bool bleue;
   final Creneau? creneau;
+
+  /// Hauteur du soleil à midi : message du créneau absent.
+  final double hauteurMidiDeg;
 
   @override
   Widget build(BuildContext context) {
@@ -563,7 +570,7 @@ class _LigneCreneau extends StatelessWidget {
                     style: s.legende.copyWith(color: c.texteSecondaire),
                   ),
                   Text(
-                    heures ?? creneauAbsent(nom.toLowerCase()),
+                    heures ?? creneauAbsent(nom.toLowerCase(), hauteurMidiDeg),
                     style: heures == null
                         ? s.corps.copyWith(color: c.texteSecondaire)
                         : s.valeurReglage.copyWith(fontSize: 24),

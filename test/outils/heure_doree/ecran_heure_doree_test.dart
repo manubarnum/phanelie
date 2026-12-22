@@ -17,6 +17,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
 
+/// Espace insécable des textes.
+const ins = '\u00A0';
+
 /// Le 21 juin 2026 à 10 h, heure du téléphone : avant le midi solaire.
 DateTime matin() => DateTime(2026, 6, 21, 10);
 
@@ -259,6 +262,36 @@ void main() {
     expect(find.byType(FlecheDirection), findsNothing);
     expect(find.byType(BoussoleDirecte), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('soleil à 2,4° à midi : lumière dorée toute la journée '
+      '(E13)', (tester) async {
+    final service = ServiceLieu();
+    await service.choisir(const Lieu('Reykjavik', 64.15, -21.94));
+    await ouvrir(
+      tester,
+      service: service,
+      horloge: () => DateTime(2026, 12, 21, 10),
+    );
+    expect(
+      find.text(
+        'Soleil bas toute la journée$ins: lumière dorée sans interruption',
+      ),
+      findsNWidgets(2),
+    );
+  });
+
+  testWidgets('dernier jour du soleil de minuit : déjà levé, puis un '
+      'coucher (E13)', (tester) async {
+    final service = ServiceLieu();
+    await service.choisir(tromso);
+    await ouvrir(
+      tester,
+      service: service,
+      horloge: () => DateTime(2026, 7, 25, 10),
+    );
+    expect(find.text('Déjà levé$ins: soleil de minuit.'), findsOneWidget);
+    expect(find.text('Le soleil ne se couche pas ce jour-là.'), findsNothing);
   });
 
   testWidgets('créneau absent : message du créneau', (tester) async {

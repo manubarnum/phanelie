@@ -89,11 +89,15 @@ const String avertissementFuseau =
     'Heures données à l’heure du téléphone, qui n’est sans doute pas celle '
     'de ce lieu.';
 
-/// Message quand le lever ou le coucher manque (régions polaires).
-String soleilSansLeverNiCoucher(CreneauxLumiere c) =>
-    c.hauteurMidiDeg < hauteurLeverDeg
-    ? 'Le soleil ne se lève pas ce jour-là.'
-    : 'Le soleil ne se couche pas ce jour-là.';
+/// Message quand le lever ou le coucher manque (régions polaires). Sur la
+/// ligne du [lever], le dernier jour du soleil de minuit, le soleil se
+/// couche ce jour-là : il était déjà levé (E13).
+String soleilSansLeverNiCoucher(CreneauxLumiere c, {bool lever = false}) {
+  if (lever && c.coucher != null) return 'Déjà levé$_ins: soleil de minuit.';
+  return c.hauteurMidiDeg < hauteurLeverDeg
+      ? 'Le soleil ne se lève pas ce jour-là.'
+      : 'Le soleil ne se couche pas ce jour-là.';
+}
 
 /// Aide sur l'heure dorée et l'heure bleue. Soleil couché, plus de
 /// lumière rasante ; et les horaires supposent un horizon dégagé.
@@ -168,5 +172,12 @@ const String aideCapMagnetique =
     'boussole vise le nord géographique. Sans cette correction, l’écart '
     'atteindrait 4° en France métropolitaine, et de 9 à 19° outre-mer.';
 
-/// « Pas d'heure dorée complète ce jour-là » (régions polaires).
-String creneauAbsent(String nom) => 'Pas d’$nom complète ce jour-là';
+/// « Pas d'heure dorée complète ce jour-là » (régions polaires). Mais si
+/// le soleil reste sous +6° à midi ([midiDeg]) sans descendre sous −4°,
+/// la lumière est dorée sans interruption (Reykjavik en décembre, E13).
+String creneauAbsent(String nom, double midiDeg) =>
+    nom == 'heure dorée' &&
+        midiDeg > hauteurDoreeBasDeg &&
+        midiDeg < hauteurDoreeHautDeg
+    ? 'Soleil bas toute la journée$_ins: lumière dorée sans interruption'
+    : 'Pas d’$nom complète ce jour-là';

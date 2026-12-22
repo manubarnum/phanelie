@@ -66,6 +66,21 @@ void main() {
     );
     expect(soleilSansLeverNiCoucher(jour(-5)), contains('ne se lève pas'));
     expect(soleilSansLeverNiCoucher(jour(20)), contains('ne se couche pas'));
+    // Dernier jour du soleil de minuit : pas de lever, mais un coucher
+    // (E13).
+    final dernierJour = CreneauxLumiere(
+      midiSolaire: DateTime.utc(2026, 7, 25, 10, 45),
+      hauteurMidiDeg: 39.9,
+      coucher: DateTime.utc(2026, 7, 25, 22, 38),
+    );
+    expect(
+      soleilSansLeverNiCoucher(dernierJour, lever: true),
+      'Déjà levé$ins: soleil de minuit.',
+    );
+    expect(
+      soleilSansLeverNiCoucher(jour(20), lever: true),
+      contains('ne se couche pas'),
+    );
   });
 
   test('boussole', () {
@@ -133,8 +148,18 @@ void main() {
 
   test('créneau absent', () {
     expect(
-      creneauAbsent('heure dorée'),
+      creneauAbsent('heure dorée', 40),
       'Pas d’heure dorée complète ce jour-là',
+    );
+    // Soleil à 2,4° à midi (Reykjavik, 21/12) : dorée du lever au coucher
+    // (E13).
+    expect(
+      creneauAbsent('heure dorée', 2.4),
+      'Soleil bas toute la journée$ins: lumière dorée sans interruption',
+    );
+    expect(
+      creneauAbsent('heure bleue', 2.4),
+      'Pas d’heure bleue complète ce jour-là',
     );
   });
 }
