@@ -40,7 +40,8 @@ class ObjectifTelephone {
   /// Caméra logique, qui regroupe des caméras physiques.
   final bool logique;
 
-  /// Objectif principal : la première caméra arrière retenue.
+  /// Objectif principal : celui de la caméra logique arrière, sinon la
+  /// première caméra arrière retenue.
   final bool principal;
 
   /// Coefficient réel, calculé sur les dimensions
@@ -100,10 +101,11 @@ class ObjectifTelephone {
 }
 
 /// Objectifs lus sur le canal : caméras logiques retirées quand des caméras
-/// physiques du même côté sont listées, doublons retirés ; la première
-/// caméra arrière restante est la principale. Arrière d'abord, puis avant,
-/// puis externe, chacun du plus court au plus long. Les entrées illisibles
-/// sont ignorées.
+/// physiques du même côté sont listées, doublons retirés. La principale est
+/// la caméra physique identique à la caméra logique arrière (l'ordre des
+/// caméras physiques n'est pas garanti par Android), sinon la première
+/// caméra arrière restante. Arrière d'abord, puis avant, puis externe,
+/// chacun du plus court au plus long. Les entrées illisibles sont ignorées.
 List<ObjectifTelephone> objectifsDepuisCanal(List<Object?> brut) {
   final lus = brut
       .whereType<Map<Object?, Object?>>()
@@ -116,7 +118,11 @@ List<ObjectifTelephone> objectifsDepuisCanal(List<Object?> brut) {
     if (retenus.any(o._memeQue)) continue;
     retenus.add(o);
   }
-  final i = retenus.indexWhere((o) => o.sens == SensObjectif.arriere);
+  final logique = lus
+      .where((o) => o.logique && o.sens == SensObjectif.arriere)
+      .firstOrNull;
+  var i = logique == null ? -1 : retenus.indexWhere(logique._memeQue);
+  if (i < 0) i = retenus.indexWhere((o) => o.sens == SensObjectif.arriere);
   if (i >= 0) retenus[i] = retenus[i]._commePrincipal();
   retenus.sort((a, b) {
     final s = a.sens.index.compareTo(b.sens.index);

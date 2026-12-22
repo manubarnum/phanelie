@@ -76,6 +76,20 @@ void main() {
       expect(objectifs.where((o) => o.principal).map((o) => o.id), ['2']);
     });
 
+    test('principal : la caméra physique identique à la logique, quel que '
+        'soit l’ordre (E5)', () {
+      final objectifs = objectifsDepuisCanal([
+        carte('0', 'arriere', 4.8, logique: true),
+        carte('3', 'arriere', 2.6),
+        carte('2', 'arriere', 4.8),
+      ]);
+      expect(objectifs.where((o) => o.principal).map((o) => o.id), ['2']);
+      expect(
+        objectifs.singleWhere((o) => o.principal).focaleEqMm,
+        closeTo(26, 0.5),
+      );
+    });
+
     test('logique seule de son côté : gardée', () {
       final objectifs = objectifsDepuisCanal([
         carte('0', 'arriere', 4.8, logique: true),
