@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../../calcul/balance_blancs.dart';
 import '../../calcul/raw.dart' show lineaireVersSrgb, srgbVersLineaire;
+import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
 
 export '../../commun/photo_illustration.dart' show PixelsPhoto;
@@ -64,12 +65,14 @@ PixelsPhoto pixelsSousDominante(PixelsPhoto photo, Rvb dominante) {
   return PixelsPhoto(rgba, photo.largeur, photo.hauteur);
 }
 
-Future<PixelsPhoto>? _photoChargee;
+final _photo = LectureMemorisee(
+  () => decoderPhoto(
+    photoBalanceBlancs,
+    largeurPixelsPipette,
+    hauteurPixelsPipette,
+  ),
+);
 
-/// Lit et décode la photo à la taille de la pipette, une seule fois.
-Future<PixelsPhoto> chargerPhotoBalanceBlancs() =>
-    _photoChargee ??= decoderPhoto(
-      photoBalanceBlancs,
-      largeurPixelsPipette,
-      hauteurPixelsPipette,
-    );
+/// Lit et décode la photo à la taille de la pipette, une seule fois (de
+/// nouveau après un échec).
+Future<PixelsPhoto> chargerPhotoBalanceBlancs() => _photo();

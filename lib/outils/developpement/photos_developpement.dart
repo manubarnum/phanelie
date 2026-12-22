@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../../calcul/developpement.dart';
 import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
+import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
 import 'images_substitution.dart';
 
@@ -74,13 +75,14 @@ ImageLineaire imagePhotoDeveloppement(PixelsPhoto photo) {
   );
 }
 
-Future<PixelsPhoto>? _apercu, _grande;
+final _apercu = LectureMemorisee(
+  () => decoderPhoto(photoDeveloppement, largeurApercu, hauteurApercu),
+);
+final _grande = LectureMemorisee(
+  () => decoderPhoto(photoDeveloppement, largeurGrande, hauteurGrande),
+);
 
-/// Lit et décode la photo, à la taille de l'aperçu ou en grand, une fois.
-Future<PixelsPhoto> chargerPhotoDeveloppement({bool grande = false}) => grande
-    ? _grande ??= decoderPhoto(photoDeveloppement, largeurGrande, hauteurGrande)
-    : _apercu ??= decoderPhoto(
-        photoDeveloppement,
-        largeurApercu,
-        hauteurApercu,
-      );
+/// Lit et décode la photo, à la taille de l'aperçu ou en grand, une fois
+/// (de nouveau après un échec).
+Future<PixelsPhoto> chargerPhotoDeveloppement({bool grande = false}) =>
+    grande ? _grande() : _apercu();
