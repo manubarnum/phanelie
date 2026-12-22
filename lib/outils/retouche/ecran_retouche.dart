@@ -41,9 +41,10 @@ const double douceurPinceau = 0.5;
 /// Gain du filtre dégradé par défaut, en tiers d'IL (−1 IL).
 const int tiersDegradeDefaut = -3;
 
-/// Transitions du dégradé, en fraction de la longueur du geste.
-const List<double> transitions = [0.25, 0.5, 1, 1.5, 2];
-const int _transitionDefaut = 2;
+/// Transitions du dégradé, en fraction de la longueur du geste : 100 % au
+/// plus, pour que l'effet atteigne la valeur affichée au début du geste.
+const List<double> transitions = [0.25, 0.5, 0.75, 1];
+const int _transitionDefaut = 3;
 
 /// Outil 10, Retouches élémentaires : correcteur de taches, filtre dégradé,
 /// pinceau éclaircir / assombrir, annuler / refaire, et page « Limites ».
@@ -547,7 +548,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         detail: 'Part du geste occupée par le fondu',
         index: _transition,
         indexMax: transitions.length - 1,
-        crans: 2,
+        crans: 1,
         aideMoins: 'Transition plus courte',
         aidePlus: 'Transition plus longue',
         onMoins: _transition > 0

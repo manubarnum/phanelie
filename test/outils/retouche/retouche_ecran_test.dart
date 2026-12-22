@@ -344,10 +344,26 @@ void main() {
       await attendre(tester);
       final d2 = dernieres.single as RetoucheDegrade;
       expect(d2.gainIL, closeTo(-4 / 3, 1e-9));
+      // Transition de 100 % à 75 % du geste (E6) : jamais plus de 100 %.
+      expect(find.text('100$ins%'), findsOneWidget);
+      expect(find.byTooltip('Transition plus longue'), findsOneWidget);
+      expect(
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byTooltip('Transition plus longue'),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+        reason: '100 % : la plus longue',
+      );
       await tester.tap(find.byTooltip('Transition plus courte'));
       await attendre(tester);
       final d3 = dernieres.single as RetoucheDegrade;
-      expect(d3.depart.y - d3.arrivee.y, closeTo(290 / 2, 3));
+      expect(d3.depart.y - d3.arrivee.y, closeTo(217.5, 3));
+      expect(find.text('75$ins%'), findsOneWidget);
     });
 
     testWidgets('un glissement de moins de 8 px est ignoré', (tester) async {
