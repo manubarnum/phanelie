@@ -95,11 +95,14 @@ String soleilSansLeverNiCoucher(CreneauxLumiere c) =>
     ? 'Le soleil ne se lève pas ce jour-là.'
     : 'Le soleil ne se couche pas ce jour-là.';
 
-/// Aide sur l'heure dorée et l'heure bleue.
+/// Aide sur l'heure dorée et l'heure bleue. Soleil couché, plus de
+/// lumière rasante ; et les horaires supposent un horizon dégagé.
 const String aideLumieres =
     'Heure dorée$_ins: soleil bas, de 6° au-dessus de l’horizon à 4° '
-    'au-dessous, lumière chaude et rasante. Heure bleue$_ins: soleil de 4° '
-    'à 6° sous l’horizon, ciel bleu profond et lumières de la ville.';
+    'au-dessous. Lumière chaude et rasante tant qu’il est levé, puis douce '
+    'et colorée. Heure bleue$_ins: soleil de 4° à 6° sous l’horizon, ciel '
+    'bleu profond et lumières de la ville. Horaires pour un horizon '
+    'dégagé$_ins: une colline ou un immeuble cache le soleil plus tôt.';
 
 /// Consigne de la boussole d'après l'angle [relatif] (degrés, de −180 à
 /// +180, positif à droite) du lever ([lever] vrai) ou du coucher.

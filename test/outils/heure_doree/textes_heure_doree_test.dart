@@ -99,6 +99,12 @@ void main() {
     expect(aideLumieres, contains('4° au-dessous'));
   });
 
+  test('aide : lumière rasante tant que le soleil est levé, horizon '
+      'dégagé (§ 3)', () {
+    expect(aideLumieres, contains('rasante tant qu’il est levé'));
+    expect(aideLumieres, contains('horizon dégagé'));
+  });
+
   test('messages de position : Phanélie, réglages', () {
     expect(messagePosition(EtatPosition.obtenue), isNull);
     expect(
