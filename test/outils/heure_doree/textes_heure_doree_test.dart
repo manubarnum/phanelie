@@ -84,6 +84,16 @@ void main() {
     );
   });
 
+  test('aide de la boussole : nord géographique, écarts en métropole et '
+      'outre-mer (§ 3)', () {
+    expect(aideCapMagnetique, contains('nord géographique'));
+    expect(aideCapMagnetique, contains('métropolitaine'));
+    expect(aideCapMagnetique, contains('outre-mer'));
+    // L'ancien texte annonçait « moins de 2° » en France : faux à
+    // Strasbourg (3,5°) et outre-mer (jusqu'à 19°).
+    expect(aideCapMagnetique, isNot(contains('moins de 2°')));
+  });
+
   test('aide : bornes du calcul (−4° et +6°)', () {
     expect(aideLumieres, contains('de 6° au-dessus'));
     expect(aideLumieres, contains('4° au-dessous'));

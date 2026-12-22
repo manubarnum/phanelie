@@ -6,6 +6,7 @@ import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/calcul/boussole.dart';
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
+import 'package:phanelie/natif/boussole.dart';
 import 'package:phanelie/outils/heure_doree/direction_soleil.dart';
 import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
 import 'package:phanelie/outils/heure_doree/frise_journee.dart';
@@ -37,6 +38,7 @@ Future<ServiceLieu> ouvrir(
   ServiceLieu? service,
   DateTime Function() horloge = matin,
   Stream<LectureBoussole> Function() lectures = sansBoussole,
+  SourceBoussole? source,
   double echelle = 1,
   bool petit = false,
   Size taille = const Size(800, 3000),
@@ -64,7 +66,9 @@ Future<ServiceLieu> ouvrir(
           child: EcranHeureDoree(
             service: s,
             horloge: horloge,
-            lectures: lectures,
+            lectures:
+                source ??
+                ({required latitude, required longitude}) => lectures(),
           ),
         ),
       ),
@@ -249,6 +253,29 @@ void main() {
         find.widgetWithText(ChoiceChip, 'Coucher'),
       );
       expect(coucher.selected, isTrue);
+    });
+
+    testWidgets('le lieu est transmis à l’écoute, pour la déclinaison ; '
+        'autre lieu : nouvelle écoute (décision 27)', (tester) async {
+      final ecoutes = <(double, double)>[];
+      final service = ServiceLieu();
+      await ouvrir(
+        tester,
+        service: service,
+        source: ({required latitude, required longitude}) {
+          ecoutes.add((latitude, longitude));
+          return Stream.value(
+            const LectureBoussole(disponible: true, cap: 0, precision: 3),
+          );
+        },
+      );
+      expect(ecoutes, [(lieuParDefaut.latitude, lieuParDefaut.longitude)]);
+      await service.choisir(forges);
+      await tester.pumpAndSettle();
+      expect(ecoutes, [
+        (lieuParDefaut.latitude, lieuParDefaut.longitude),
+        (forges.latitude, forges.longitude),
+      ]);
     });
 
     testWidgets('« Coucher » choisi, aller-retour en haut de page : '

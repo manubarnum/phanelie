@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../calcul/boussole.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/barre_outil.dart';
@@ -32,7 +31,7 @@ class EcranHeureDoree extends StatefulWidget {
   final DateTime Function() horloge;
 
   /// Lectures de la boussole (remplacées dans les tests).
-  final Stream<LectureBoussole> Function() lectures;
+  final SourceBoussole lectures;
 
   @override
   State<EcranHeureDoree> createState() => _EcranHeureDoreeState();
@@ -219,6 +218,8 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                       (_estAujourdhui && _maintenant.isAfter(cr.midiSolaire)),
                   onChoix: (coucher) =>
                       setState(() => _coucherChoisi = coucher),
+                  latitude: lieu.latitude,
+                  longitude: lieu.longitude,
                   lectures: widget.lectures,
                 ),
               ],

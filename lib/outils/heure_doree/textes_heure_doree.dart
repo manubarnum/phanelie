@@ -158,11 +158,12 @@ String? messageRecherche(ResultatRecherche r) => switch (r.etat) {
     'La recherche n’a pas abouti. Réessayez dans un instant.',
 };
 
-/// Info-bulle de la direction du soleil : le cap n'est pas corrigé de la
-/// déclinaison magnétique.
+/// Info-bulle de la boussole : le cap est corrigé de la déclinaison
+/// magnétique du lieu choisi (modèle WMM de 2027 pour les écarts cités).
 const String aideCapMagnetique =
-    'Cap magnétique, sans correction$_ins: en France, le nord magnétique '
-    's’écarte de moins de 2° du nord géographique.';
+    'Cap corrigé de la déclinaison magnétique du lieu choisi$_ins: la '
+    'boussole vise le nord géographique. Sans cette correction, l’écart '
+    'atteindrait 4° en France métropolitaine, et de 9 à 19° outre-mer.';
 
 /// « Pas d'heure dorée complète ce jour-là » (régions polaires).
 String creneauAbsent(String nom) => 'Pas d’$nom complète ce jour-là';

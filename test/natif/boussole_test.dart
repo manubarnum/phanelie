@@ -29,6 +29,35 @@ void main() {
     expect(lecture.aEtalonner, isTrue);
   });
 
+  test('le lieu est transmis à l’écoute, pour la déclinaison '
+      '(décision 27)', () async {
+    final messager =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final appels = <MethodCall>[];
+    messager.setMockMethodCallHandler(const MethodChannel(nomCanalBoussole), (
+      appel,
+    ) async {
+      appels.add(appel);
+      return null;
+    });
+    addTearDown(
+      () => messager.setMockMethodCallHandler(
+        const MethodChannel(nomCanalBoussole),
+        null,
+      ),
+    );
+    // Saint-Denis de La Réunion : déclinaison de −19°.
+    final abonnement = lecturesBoussole(
+      latitude: -20.88,
+      longitude: 55.45,
+    ).listen((_) {});
+    await pumpEventQueue();
+    expect(appels.single.method, 'listen');
+    expect(appels.single.arguments, {'latitude': -20.88, 'longitude': 55.45});
+    await abonnement.cancel();
+    expect(appels.last.method, 'cancel');
+  });
+
   test('erreur du canal : lecture indisponible', () async {
     final messager =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

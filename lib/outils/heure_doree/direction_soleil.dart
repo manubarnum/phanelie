@@ -119,11 +119,18 @@ class BoussoleDirecte extends StatefulWidget {
     required this.azimutCoucherDeg,
     required this.coucher,
     required this.onChoix,
+    required this.latitude,
+    required this.longitude,
     this.lectures = lecturesBoussole,
   });
 
   final double? azimutLeverDeg;
   final double? azimutCoucherDeg;
+
+  /// Lieu choisi : transmis à l'écoute, pour corriger le cap de la
+  /// déclinaison magnétique.
+  final double latitude;
+  final double longitude;
 
   /// Coucher (vrai) ou lever. Le choix est tenu par l'écran : la carte est
   /// détruite quand la liste défile loin d'elle (E3).
@@ -133,7 +140,7 @@ class BoussoleDirecte extends StatefulWidget {
   final ValueChanged<bool> onChoix;
 
   /// Source des lectures (remplacée dans les tests).
-  final Stream<LectureBoussole> Function() lectures;
+  final SourceBoussole lectures;
 
   @override
   State<BoussoleDirecte> createState() => _BoussoleDirecteState();
@@ -161,14 +168,29 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
     _changer(visible: TickerMode.valuesOf(context).enabled);
   }
 
+  @override
+  void didUpdateWidget(BoussoleDirecte ancien) {
+    super.didUpdateWidget(ancien);
+    // Autre lieu : nouvelle écoute, avec sa déclinaison.
+    if (_abonnement != null &&
+        (ancien.latitude != widget.latitude ||
+            ancien.longitude != widget.longitude)) {
+      _abonnement!.cancel();
+      _abonnement = null;
+      _changer();
+    }
+  }
+
   void _changer({bool? visible, bool? premierPlan}) {
     _visible = visible ?? _visible;
     _premierPlan = premierPlan ?? _premierPlan;
     final ecouter = _visible && _premierPlan;
     if (ecouter && _abonnement == null) {
-      _abonnement = widget.lectures().listen((l) {
-        if (mounted) setState(() => _lecture = l);
-      });
+      _abonnement = widget
+          .lectures(latitude: widget.latitude, longitude: widget.longitude)
+          .listen((l) {
+            if (mounted) setState(() => _lecture = l);
+          });
     } else if (!ecouter && _abonnement != null) {
       _abonnement!.cancel();
       _abonnement = null;
