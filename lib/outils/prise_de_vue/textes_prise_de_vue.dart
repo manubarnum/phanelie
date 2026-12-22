@@ -79,7 +79,7 @@ List<String> remarquesSimulation(
           'n’est pas simulée.'
     else if (p.images > images || p.rafalePlafonnee)
       'Pose longue simulée sur '
-          '${formaterDecimal(images * dureeImageFluxS)}${_ins}s au plus '
+          '${formaterDecimal(images * p.dureeImageS)}${_ins}s au plus '
           '($images images du viseur).',
     // Les images du viseur écrêtent les lumières fortes : moyennées, leurs
     // traînées sont moins vives que sur une vraie pose (revue du socle, § 3).

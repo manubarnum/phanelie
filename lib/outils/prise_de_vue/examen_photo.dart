@@ -65,8 +65,11 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
   bool _cadreDifferent = false;
   EtatDetourage? _detourage;
 
-  ParametresSimulation get _parametres =>
-      parametresSimulation(widget.reel, _choisie);
+  ParametresSimulation get _parametres => parametresSimulation(
+    widget.reel,
+    _choisie,
+    dureeImageS: widget.photo.dureeImageS ?? dureeImageFluxS,
+  );
 
   /// Effets réellement appliqués : sans sujet détouré (ou en pose longue
   /// sans le cadre de la photo), pas de flou ; sans rafale, une image.

@@ -17,6 +17,7 @@ ParametresSimulation parametres({
   bool plafonnee = false,
   bool nonSimulable = false,
   double flou = 0,
+  double dureeImageS = dureeImageFluxS,
 }) => ParametresSimulation(
   ecartEnTiers: ecart,
   images: images,
@@ -24,6 +25,7 @@ ParametresSimulation parametres({
   vitesseNonSimulable: nonSimulable,
   rayonFlou: flou,
   grain: 0,
+  dureeImageS: dureeImageS,
 );
 
 void main() {
@@ -125,6 +127,16 @@ void main() {
         'Pose longue simulée sur 0,5${ins}s au plus (16 images du viseur).',
         traineesVives,
       ],
+    );
+    // Téléphone lent, 0,1 s par image mesurée : 16 images couvrent 1,6 s.
+    expect(
+      remarquesSimulation(
+        parametres(images: 16, plafonnee: true, dureeImageS: 0.1),
+        reel: reel,
+        choisie: choisie,
+        images: 16,
+      ).first,
+      'Pose longue simulée sur 1,6${ins}s au plus (16 images du viseur).',
     );
     // Pose longue simulée sans plafond : seule la remarque des traînées.
     expect(

@@ -196,6 +196,33 @@ void main() {
     });
   });
 
+  group('durée mesurée des images du viseur (E5)', () {
+    test('8 images à 0,1 s pour 0,8 s de pose', () {
+      // 0,8 s = index 35 ; à 30 images par seconde, il en faudrait 24.
+      expect(nombreImagesRafale(35, 15, plafond: 99, dureeImageS: 0.1), 8);
+      expect(nombreImagesRafale(35, 15, plafond: 99), 24);
+      final reel = ReglagesPhoto(ouverture: 8, dureeS: 1 / 125, iso: 100);
+      final p = parametresSimulation(
+        reel,
+        reel.versExposition().copieAvec(vitesse: 35),
+        dureeImageS: 0.1,
+      );
+      expect(p.images, 8);
+      expect(p.dureeSimuleeS, closeTo(0.8, 1e-9));
+      expect(p.rafalePlafonnee, isFalse);
+    });
+
+    test('mesure : 16 images en 1,5 s → 0,1 s ; bornée ; null sous 2', () {
+      expect(
+        dureeImageMesuree(const Duration(milliseconds: 1500), 16),
+        closeTo(0.1, 1e-9),
+      );
+      expect(dureeImageMesuree(const Duration(seconds: 30), 16), 0.25);
+      expect(dureeImageMesuree(Duration.zero, 16), closeTo(1 / 120, 1e-12));
+      expect(dureeImageMesuree(const Duration(seconds: 1), 1), isNull);
+    });
+  });
+
   group('flou, gain et grain', () {
     test('intensité du flou : 1 à f/1.4, 0,78 à f/1.8, 0 à f/22', () {
       expect(intensiteFlouOptique(0), closeTo(1, 1e-9));
