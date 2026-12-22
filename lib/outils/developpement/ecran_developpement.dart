@@ -250,10 +250,20 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     _regler(_reglages.copieAvec(cadre: cadreRecadrage(f, _taille)));
   }
 
-  /// Change de page ; « Avant » suit le cadre de la nouvelle étape.
+  /// Change de page ; « Avant » suit le cadre de la nouvelle étape. Le
+  /// départ en JPEG ne vaut que pour la page où il a été choisi : l'étape
+  /// suivante promet de retrouver le ciel, ce que le JPEG ne permet pas.
   void _allerA(int page) {
-    setState(() => _page = page);
-    if (_reglagesAvant != _avantCalcule) _developper(apres: false);
+    final jpeg = _jpeg;
+    setState(() {
+      _page = page;
+      _jpeg = false;
+    });
+    if (jpeg) {
+      _developper();
+    } else if (_reglagesAvant != _avantCalcule) {
+      _developper(apres: false);
+    }
   }
 
   Future<void> _voirEnGrand() async {
@@ -387,7 +397,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                   ),
                 ),
                 const SizedBox(height: espace4),
-                Text(photoDeveloppement.credit, style: context.styles.legende),
+                Text(
+                  _jpeg && _page == EtapeDeveloppement.values.length
+                      ? '${photoDeveloppement.credit}$creditDepartJpeg'
+                      : photoDeveloppement.credit,
+                  style: context.styles.legende,
+                ),
               ],
             ),
     );

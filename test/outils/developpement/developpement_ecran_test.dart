@@ -668,6 +668,40 @@ void main() {
       );
     });
 
+    testWidgets('JPEG choisi à l’étape 4, puis « Suivant » : retour au RAW '
+        '(E6)', (tester) async {
+      await ouvrir(tester, etape: EtapeDeveloppement.exposition);
+      await attendreQue(
+        tester,
+        () => photoPrincipale.evaluate().isNotEmpty,
+        'photo affichée',
+      );
+      final interrupteur = find.widgetWithText(SwitchListTile, libelleJpeg);
+      await toucher(tester, find.text(libelleJpeg));
+      await attendreQue(tester, () => demandes.last.jpeg, 'JPEG demandé');
+      await toucher(tester, find.text('Suivant'));
+      expect(find.text(reperePage(4)), findsOneWidget);
+      await attendreQue(
+        tester,
+        () => !demandes.last.jpeg,
+        'RAW redemandé à l’étape 5',
+      );
+      await toucher(tester, find.text('Précédent'));
+      expect(tester.widget<SwitchListTile>(interrupteur).value, isFalse);
+      // Développement libre : le départ en JPEG reste possible, et le crédit
+      // de la photo le dit.
+      for (var i = 0; i < 5; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      expect(find.text(titreLibre), findsWidgets);
+      final credit = '${photoDeveloppement.credit}$creditDepartJpeg';
+      expect(find.text(credit), findsNothing);
+      await toucher(tester, find.text(libelleJpeg));
+      await attendreQue(tester, () => demandes.last.jpeg, 'JPEG demandé');
+      expect(find.text(credit), findsOneWidget);
+      expect(creditDepartJpeg, contains('JPEG 8 bits'));
+    });
+
     testWidgets('recadrage : un format donne un cadre valide', (tester) async {
       await ouvrir(tester);
       await toucher(tester, find.text('1:1'));

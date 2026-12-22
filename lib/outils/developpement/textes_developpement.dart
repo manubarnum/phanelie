@@ -87,6 +87,10 @@ const String detailJpeg =
     'Le JPEG a écrêté tout ce qui dépassait le blanc$_ins: baisser '
     'l’exposition ne rend que du gris.';
 
+/// Ajouté au crédit de la photo, en développement libre, si l'on part du
+/// JPEG.
+const String creditDepartJpeg = ' · départ$_ins: JPEG 8 bits';
+
 /// Calcul en échec après un réglage (mémoire pleine, par exemple).
 const String reglageNonApplique = 'Réglage non appliqué. Réessayez.';
 
