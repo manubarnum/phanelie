@@ -191,6 +191,22 @@ void main() {
       expect(px(res, 2, 0)[0], closeTo(0.5, 1e-5)); // r² = 4/8 → × 1,25
       expect(px(res, 0, 0)[0], closeTo(0.6, 1e-5)); // coin, r = 1 → × 1,5
     });
+    test('aucun bord étiré : redressement et distorsion agrandissent (E5)', () {
+      // Rampe horizontale de 60 × 40 : valeur x / 59.
+      final rampe = img(60, 40, (x, _) => [x / 59, x / 59, x / 59]);
+      final penchee = developper(rampe, r0.copieAvec(angleDeg: 10));
+      // Avant : coin lu hors de la photo, ramené au bord (0 et 0).
+      expect(px(penchee, 0, 0)[0], closeTo(0.0593, 1e-4));
+      expect(px(penchee, 1, 0)[0], closeTo(0.0727, 1e-4));
+      final distordue = developper(rampe, r0.copieAvec(distorsion: 0.3));
+      // Avant : 0 et 1 (bords étirés).
+      expect(px(distordue, 0, 0)[0], closeTo(0.0471, 1e-4));
+      expect(px(distordue, 59, 0)[0], closeTo(0.9529, 1e-4));
+      // Distorsion négative : rien ne sort, rien n'est agrandi.
+      final barillet = developper(rampe, r0.copieAvec(distorsion: -0.3));
+      expect(px(barillet, 30, 20)[0], closeTo(30 / 59, 1e-5));
+    });
+
     test('T14 — distorsion et rotation d\'une image uniforme', () {
       final src = gris(8, 6, 0.3);
       attenduUniforme(developper(src, r0.copieAvec(distorsion: 0.2)), 0.3);

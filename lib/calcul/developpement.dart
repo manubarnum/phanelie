@@ -92,7 +92,8 @@ class ReglagesDeveloppement {
   static const neutres = ReglagesDeveloppement();
 
   /// Redressement, en degrés ; positif = l'image tourne dans le sens horaire
-  /// à l'écran (axe y vers le bas). Bords prolongés, sans recadrage automatique.
+  /// à l'écran (axe y vers le bas). L'image est agrandie juste assez pour ne
+  /// montrer aucun bord vide, comme le recadrage automatique d'un logiciel.
   final double angleDeg;
 
   /// Cadre conservé, en coordonnées normalisées 0–1 de l'image redressée ;
@@ -101,6 +102,7 @@ class ReglagesDeveloppement {
 
   /// Distorsion radiale k : r_source = r·(1 + k·r²). k > 0 resserre les bords
   /// (corrige une distorsion en coussinet), k < 0 l'inverse. 0 = neutre.
+  /// Pour k > 0, l'image est agrandie de 1 + k : aucun bord vide.
   final double distorsion;
 
   /// Vignetage v : gain = 1 + v·r². v > 0 éclaircit les coins. 0 = neutre.
@@ -428,7 +430,10 @@ ImageLineaire developper(
       throw ArgumentError.value(c, 'cadre', 'cadre vide ou hors de 0–1');
     }
     if (r.angleDeg != 0) {
-      final a = r.angleDeg * pi / 180, ca = cos(a), sa = sin(a);
+      final a = r.angleDeg * pi / 180;
+      // Agrandie juste assez pour qu'aucun coin ne sorte de la photo.
+      final e = _echelleRedressement(l, h, a);
+      final ca = e * cos(a), sa = e * sin(a);
       d = _reechantillonner(
         d,
         l,
@@ -461,8 +466,10 @@ ImageLineaire developper(
     double r2(double dx, double dy) =>
         demi2 == 0 ? 0.0 : (dx * dx + dy * dy) / demi2;
     if (r.distorsion != 0) {
+      // k > 0 : les coins liraient hors de la photo ; on agrandit de 1 + k.
+      final k = r.distorsion, e = k > 0 ? 1 / (1 + k) : 1.0;
       d = _reechantillonner(d, l, h, (dx, dy) {
-        final f = 1 + r.distorsion * r2(dx, dy);
+        final f = e * (1 + k * e * e * r2(dx, dy));
         return (dx * f, dy * f);
       });
     }
@@ -548,6 +555,16 @@ Float32List _parPixel(
     s[i + 2] = b;
   }
   return s;
+}
+
+/// Plus grand agrandissement inverse (≤ 1) d'une image [largeur] × [hauteur]
+/// tournée de [a] radians sans bord vide : le cadre de même format qui tient
+/// dans la photo tournée.
+double _echelleRedressement(int largeur, int hauteur, double a) {
+  final w = largeur - 1.0, h = hauteur - 1.0;
+  if (w == 0 || h == 0) return 1;
+  final c = cos(a).abs(), s = sin(a).abs();
+  return min(w / (w * c + h * s), h / (w * s + h * c));
 }
 
 /// Rééchantillonnage bilinéaire : pour chaque pixel de sortie, [source] donne
