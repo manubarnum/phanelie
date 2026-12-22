@@ -54,8 +54,11 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
     // sortirait de la palette.
     colorScheme: ColorScheme(
       brightness: luminosite,
-      primary: c.boutonFond,
-      onPrimary: c.boutonTexte,
+      // Material emploie `primary` bien au-delà des boutons (icônes, champs,
+      // interrupteurs, sabliers…) : l'accent mauve, lisible dans les deux
+      // thèmes. L'olive reste aux boutons pleins (filledButtonTheme).
+      primary: c.accentTexte,
+      onPrimary: c.fond,
       secondary: c.accentTexte,
       onSecondary: c.fond,
       error: c.etatLimite,
@@ -105,7 +108,21 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
     ),
     dividerTheme: DividerThemeData(color: c.trait, thickness: epaisseurTrait),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: tailleBouton),
+      style: FilledButton.styleFrom(
+        backgroundColor: c.boutonFond,
+        foregroundColor: c.boutonTexte,
+        minimumSize: tailleBouton,
+      ),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: c.accentTexte,
+      linearTrackColor: c.trait.withValues(alpha: 0.3),
+    ),
+    sliderTheme: SliderThemeData(
+      // Réglage en glissant (ou par − et +) : un doigt posé pour faire
+      // défiler la page ne doit pas changer la valeur.
+      allowedInteraction: SliderInteraction.slideOnly,
+      inactiveTrackColor: c.trait,
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(

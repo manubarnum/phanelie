@@ -318,6 +318,32 @@ void main() {
       });
     }
 
+    testWidgets('doigt posé 120 ms sur « Redresser », puis page défilée : '
+        'réglage inchangé', (tester) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      final redresser = find.byWidgetPredicate(
+        (w) => w is Slider && w.min == -10 && w.max == 10,
+      );
+      await voir(tester, redresser);
+      await tester.ensureVisible(redresser);
+      await tester.pumpAndSettle();
+      final piste = tester.getRect(redresser);
+      final nbDemandes = demandes.length;
+      final geste = await tester.startGesture(
+        Offset(piste.left + piste.width * 0.8, piste.center.dy),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      await geste.moveBy(const Offset(0, -150));
+      await tester.pump();
+      await geste.up();
+      await attendre(tester);
+      expect(tester.widget<Slider>(redresser).value, 0);
+      expect(
+        demandes.skip(nbDemandes).map((d) => d.reglages.angleDeg),
+        everyElement(0),
+      );
+    });
+
     testWidgets('exposition par tiers, puis réinitialisation', (tester) async {
       await ouvrir(tester);
       for (var i = 0; i < 3; i++) {

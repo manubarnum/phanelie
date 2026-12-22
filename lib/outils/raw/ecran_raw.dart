@@ -370,6 +370,11 @@ class _EcranRawState extends State<EcranRaw> {
                   ),
                   if (etroit)
                     IconButton.filled(
+                      // Bouton principal : olive, comme les FilledButton.
+                      style: IconButton.styleFrom(
+                        backgroundColor: c.boutonFond,
+                        foregroundColor: c.boutonTexte,
+                      ),
                       onPressed: suivant,
                       tooltip: 'Suivant',
                       icon: const Icon(Icons.arrow_forward),
