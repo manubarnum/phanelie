@@ -19,7 +19,6 @@ import '../../commun/aide_widgets.dart';
 const ins = espaceInsecable;
 
 final List<DemandeRetouche> demandes = [];
-final List<bool> modifications = [];
 
 Future<ResultatRetouche> calculer(DemandeRetouche d) async {
   demandes.add(d);
@@ -59,10 +58,7 @@ Future<void> ouvrir(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(echelle)),
-            child: EcranRetouche(
-              calculer: calcul,
-              onModifiee: modifications.add,
-            ),
+            child: EcranRetouche(calculer: calcul),
           ),
         ),
       ),
@@ -111,7 +107,6 @@ double luminance(ResultatRetouche r, Point<double> p) {
 void main() {
   setUp(() {
     demandes.clear();
-    modifications.clear();
   });
 
   group('Conversion écran → image', () {
@@ -265,13 +260,11 @@ void main() {
       await attendre(tester);
       expect(dernieres.single, isA<RetoucheTache>());
       expect(find.text(etatPoussieres(2, 3)), findsOneWidget);
-      expect(modifications, [true]);
 
       await tester.tap(find.text('Annuler'));
       await attendre(tester);
       expect(dernieres, isEmpty);
       expect(find.text(etatPoussieres(3, 3)), findsOneWidget);
-      expect(modifications, [true, false]);
 
       await tester.tap(find.text('Refaire'));
       await attendre(tester);

@@ -49,15 +49,11 @@ const int _transitionDefaut = 3;
 /// Outil 10, Retouches élémentaires : correcteur de taches, filtre dégradé,
 /// pinceau éclaircir / assombrir, annuler / refaire, et page « Limites ».
 class EcranRetouche extends StatefulWidget {
-  const EcranRetouche({super.key, this.calculer, this.onModifiee});
+  const EcranRetouche({super.key, this.calculer});
 
   /// Calcul de l'image retouchée (remplacé dans les tests) ; par défaut
   /// dans un isolate.
   final Future<ResultatRetouche> Function(DemandeRetouche)? calculer;
-
-  /// Appelé quand la photo passe de « non retouchée » à « retouchée » ou
-  /// l'inverse (parcours guidé, étape 12).
-  final ValueChanged<bool>? onModifiee;
 
   @override
   State<EcranRetouche> createState() => _EcranRetoucheState();
@@ -66,7 +62,6 @@ class EcranRetouche extends StatefulWidget {
 class _EcranRetoucheState extends State<EcranRetouche> {
   ModeRetouche _mode = ModeRetouche.taches;
   HistoriqueRetouches _historique = HistoriqueRetouches();
-  bool _modifiee = false;
 
   int _tiersDegrade = tiersDegradeDefaut;
   int _transition = _transitionDefaut;
@@ -171,14 +166,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     }
   }
 
-  /// Après chaque changement de l'historique : recalcul et signalement.
+  /// Après chaque changement de l'historique : recalcul.
   void _apresChangement() {
     setState(() {});
-    final modifiee = _historique.operations.isNotEmpty;
-    if (modifiee != _modifiee) {
-      _modifiee = modifiee;
-      widget.onModifiee?.call(modifiee);
-    }
     _retoucher();
   }
 
