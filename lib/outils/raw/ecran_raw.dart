@@ -41,8 +41,6 @@ class EcranRaw extends StatefulWidget {
 }
 
 class _EcranRawState extends State<EcranRaw> {
-  static const List<int> _bits = [8, 12, 14];
-
   late EtapeRaw _etape = widget.prereglage?.etapeRaw ?? EtapeRaw.photosites;
   ExtraitRaw _extrait = ExtraitRaw.paysage;
 
@@ -71,11 +69,17 @@ class _EcranRawState extends State<EcranRaw> {
   bool _illisible = false;
   ImageLineaire? get _scene => _scenes?[_extrait];
 
-  /// Vues déjà calculées : revenir sur une page est instantané.
+  /// Vues déjà calculées : revenir sur une page est instantané. Au plus
+  /// [_vuesGardees] (256 Ko chacune) : les plus anciennes sont oubliées.
   final Map<DemandeVue, ui.Image> _cache = {};
-  final Map<int, ui.Image> _degrades = {};
+  static const int _vuesGardees = 48;
+  final Map<NiveauxOmbres, ui.Image> _degrades = {};
   ui.Image? _image;
   DemandeVue? _attendue;
+
+  /// Un seul calcul à la fois : la boucle de [_afficher] prend toujours la
+  /// dernière demande.
+  bool _calculEnCours = false;
 
   final TransformationController _zoom = TransformationController();
   double _cote = 0;
@@ -87,10 +91,10 @@ class _EcranRawState extends State<EcranRaw> {
   void initState() {
     super.initState();
     _lireScenes();
-    for (final b in _bits) {
-      _versImage(pixelsDegrade(b), 256, 1).then((im) {
+    for (final codage in NiveauxOmbres.values) {
+      _versImage(pixelsDegrade(codage), 256, 1).then((im) {
         if (!mounted) return im.dispose();
-        setState(() => _degrades[b] = im);
+        setState(() => _degrades[codage] = im);
       });
     }
   }
@@ -154,23 +158,47 @@ class _EcranRawState extends State<EcranRaw> {
   );
 
   Future<void> _afficher() async {
-    final scene = _scene;
-    if (scene == null) return;
-    final d = _demande;
-    _attendue = d;
-    final deja = _cache[d];
+    final scenes = _scenes;
+    if (scenes == null) return;
+    final demande = _demande;
+    _attendue = demande;
+    final deja = _cache[demande];
     if (deja != null) {
       setState(() => _image = deja);
       return;
     }
-    final rgba = await _calculer(d, scene);
-    final im = await _versImage(rgba, coteExtrait, coteExtrait);
-    if (!mounted) return im.dispose();
-    final ancienne = _cache[d];
+    // Un calcul tourne déjà : sa boucle prendra cette demande ensuite.
+    if (_calculEnCours) return;
+    _calculEnCours = true;
+    try {
+      while (mounted) {
+        final d = _attendue!;
+        var im = _cache[d];
+        if (im == null) {
+          final rgba = await _calculer(d, scenes[d.extrait]!);
+          final nouvelle = await _versImage(rgba, coteExtrait, coteExtrait);
+          if (!mounted) return nouvelle.dispose();
+          _garder(d, nouvelle);
+          im = nouvelle;
+        }
+        if (_attendue == d) {
+          setState(() => _image = im);
+          return;
+        }
+      }
+    } finally {
+      _calculEnCours = false;
+    }
+  }
+
+  /// Met [im] en cache ; au-delà de [_vuesGardees], oublie la plus ancienne
+  /// vue, jamais celle qui est affichée.
+  void _garder(DemandeVue d, ui.Image im) {
+    if (_cache.length >= _vuesGardees) {
+      final k = _cache.keys.firstWhere((k) => _cache[k] != _image);
+      _cache.remove(k)!.dispose();
+    }
     _cache[d] = im;
-    ancienne?.dispose();
-    // Un résultat plus ancien reste en cache mais ne s'affiche pas.
-    if (_attendue == d) setState(() => _image = im);
   }
 
   void _changer(VoidCallback modification) {
@@ -252,9 +280,9 @@ class _EcranRawState extends State<EcranRaw> {
 
   String get _legende => switch ((_etape, _scene)) {
     (_, null) => aideZoom,
-    (EtapeRaw.photosites, final scene?) =>
-      '${libelleSaturation(partSatureeGris(scene, _tiers))} (hachurés). '
-          '$aideZoom',
+    (EtapeRaw.photosites, final scene?) => legendePhotosites(
+      partSatureeGris(scene, _tiers),
+    ),
     (EtapeRaw.dematricage, _) => '${legendeMethode(_methode)} $aideAvantApres',
     (EtapeRaw.rawContreJpeg, final scene?) =>
       '${legendeCas(_cas)} '
@@ -293,8 +321,7 @@ class _EcranRawState extends State<EcranRaw> {
                     image: _image,
                     zoom: _zoom,
                     semantique:
-                        '${titreEtape(_etape)}$espaceInsecable: '
-                        '${_extrait.nom.toLowerCase()} agrandi. '
+                        '${semantiqueExtrait(_etape, _extrait.nom)} '
                         '${_extrait.photo.description}',
                     onAvant: _etape == EtapeRaw.dematricage
                         ? (v) => _changer(() => _avant = v)
@@ -485,7 +512,7 @@ class _EcranRawState extends State<EcranRaw> {
           ),
         ),
       ),
-      for (final b in _bits)
+      for (final b in NiveauxOmbres.values)
         Padding(
           padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
           child: Column(
@@ -532,13 +559,16 @@ class _EcranRawState extends State<EcranRaw> {
       (v) => _changer(() => _filtres = v),
     ),
     const SizedBox(height: espace8),
-    Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const SchemaBayer(),
-        const SizedBox(width: espace16),
-        Flexible(child: Text(repartitionBayer, style: context.styles.corps)),
-      ],
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: espace16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SchemaBayer(),
+          const SizedBox(width: espace16),
+          Flexible(child: Text(repartitionBayer, style: context.styles.corps)),
+        ],
+      ),
     ),
     const SizedBox(height: espace12),
   ];
@@ -553,9 +583,16 @@ class _EcranRawState extends State<EcranRaw> {
     ),
   ];
 
+  /// Régler la température, c'est appliquer la balance : le curseur
+  /// n'est jamais sans effet.
+  void _reglerBalance(double k) => _changer(() {
+    _reglageK = k;
+    _balance = true;
+  });
+
   List<Widget> _reglagesBalance() {
-    final plusBas = _balance ? kelvinVoisin(_reglageK, -1) : null;
-    final plusHaut = _balance ? kelvinVoisin(_reglageK, 1) : null;
+    final plusBas = kelvinVoisin(_reglageK, -1);
+    final plusHaut = kelvinVoisin(_reglageK, 1);
     return [
       _segments(
         const [(false, 'Brut'), (true, 'Balance appliquée')],
@@ -573,15 +610,9 @@ class _EcranRawState extends State<EcranRaw> {
         crans: 10,
         aideMoins: 'Température plus basse',
         aidePlus: 'Température plus haute',
-        onMoins: plusBas == null
-            ? null
-            : () => _changer(() => _reglageK = plusBas),
-        onPlus: plusHaut == null
-            ? null
-            : () => _changer(() => _reglageK = plusHaut),
-        onIndex: (i) {
-          if (_balance) _changer(() => _reglageK = kelvinDeIndex(i));
-        },
+        onMoins: plusBas == null ? null : () => _reglerBalance(plusBas),
+        onPlus: plusHaut == null ? null : () => _reglerBalance(plusHaut),
+        onIndex: (i) => _reglerBalance(kelvinDeIndex(i)),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -619,8 +650,18 @@ class _EcranRawState extends State<EcranRaw> {
       onIndex: (i) => _doser(i / 20),
     ),
     Padding(
-      padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace12),
+      padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace4),
       child: Center(child: GraphiqueCourbe(dosage: _dosage)),
+    ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace12),
+      child: Text(
+        lectureCourbe,
+        textAlign: TextAlign.center,
+        style: context.styles.legende.copyWith(
+          color: context.couleurs.texteSecondaire,
+        ),
+      ),
     ),
   ];
 

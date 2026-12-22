@@ -42,7 +42,8 @@ DemandeVue demandeVue({
     extrait: extrait,
     tiers: e == EtapeRaw.photosites ? tiers : 0,
     filtres: e == EtapeRaw.matriceBayer && filtres,
-    methode: e == EtapeRaw.dematricage ? methode : null,
+    // Scène d'origine (appui long) : la même pour les trois méthodes.
+    methode: e == EtapeRaw.dematricage && !avant ? methode : null,
     avant: e == EtapeRaw.dematricage && avant,
     balance: e == EtapeRaw.balanceEtCouleurs && balance,
     reglageK: e == EtapeRaw.balanceEtCouleurs && balance
@@ -95,6 +96,6 @@ Future<Uint8List> calculerEnIsolate(DemandeVue d, ImageLineaire scene) =>
 Uint8List _calculerVue((DemandeVue, ImageLineaire) entree) =>
     calculerVue(entree.$1, entree.$2);
 
-/// Pixels RVBA d'un dégradé des ombres sur [bits] bits (une ligne).
-Uint8List pixelsDegrade(int bits) =>
-    versRgba8(appliquerGamma(degradeOmbres(bits)));
+/// Pixels RVBA du dégradé des ombres selon [codage] (une ligne).
+Uint8List pixelsDegrade(NiveauxOmbres codage) =>
+    versRgba8(appliquerGamma(codage.degrade()));

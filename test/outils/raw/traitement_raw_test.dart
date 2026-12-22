@@ -76,6 +76,16 @@ void main() {
       expect(raw, lessThan(jpeg / 2));
     });
 
+    test('paysage à +4 tiers : ni photosite saturé ni pixel écrêté dans le '
+        'RAW, comme à la page 6 (E1)', () {
+      final s = scenes[ExtraitRaw.paysage]!;
+      expect(tiersPrise(CasRawJpeg.hautesLumieres), 4);
+      expect(partSatureeGris(s, 4), 0);
+      expect(partEcretee(s, CasRawJpeg.hautesLumieres, FormatFichier.raw), 0);
+      // Au-delà, la page 1 montre bien la saturation.
+      expect(partSatureeGris(s, 9), greaterThan(0.3));
+    });
+
     test('paysage : une zone d’ombre très sombre', () {
       final s = scenes[ExtraitRaw.paysage]!;
       final (x, y) = ExtraitRaw.paysage.zoneOmbres!;
@@ -148,8 +158,28 @@ void main() {
       expect(rgba.sublist(p2, p2 + 3), [255, 255, 255]);
     });
 
+    test('scène d’origine (appui long) : une seule clé pour les trois '
+        'méthodes (E11)', () {
+      DemandeVue vue(Dematricage? m, {bool avant = true}) => demandeVue(
+        etape: EtapeRaw.dematricage,
+        extrait: ExtraitRaw.briques,
+        methode: m,
+        avant: avant,
+      );
+      final cles = {
+        for (final m in [null, ...Dematricage.values]) vue(m),
+      };
+      expect(cles, hasLength(1));
+      // Sans l'appui long, chaque méthode garde sa vue.
+      expect({
+        for (final m in [null, ...Dematricage.values]) vue(m, avant: false),
+      }, hasLength(3));
+    });
+
     test('dégradés des ombres : une ligne de 256 px', () {
-      expect(pixelsDegrade(8).length, 256 * 4);
+      for (final codage in NiveauxOmbres.values) {
+        expect(pixelsDegrade(codage).length, 256 * 4);
+      }
     });
   });
 }

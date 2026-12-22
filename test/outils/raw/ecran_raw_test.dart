@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/prereglage.dart';
@@ -11,6 +14,7 @@ import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
+import 'package:phanelie/outils/raw/textes_raw.dart';
 import 'package:phanelie/outils/raw/traitement_raw.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,10 +30,13 @@ Future<Uint8List> calculer(DemandeVue d, ImageLineaire scene) async {
   return calculerVue(d, scene);
 }
 
-/// Laisse le décodage des pixels se faire (hors du temps simulé).
+/// Laisse finir le calcul en cours et le décodage des pixels (hors du
+/// temps simulé) : un seul calcul à la fois, la dernière demande ensuite.
 Future<void> attendre(WidgetTester tester) async {
-  for (var i = 0; i < 3; i++) {
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
     await tester.pump();
   }
 }
@@ -90,16 +97,43 @@ void main() {
   testWidgets('page 1 : l’image s’affiche, exposition et saturation', (
     tester,
   ) async {
+    final semantique = tester.ensureSemantics();
     await ouvrir(tester);
     expect(find.text('1. LES PHOTOSITES'), findsOneWidget);
     expect(find.byType(RawImage), findsWidgets);
     expect(find.textContaining('Aucun photosite saturé'), findsOneWidget);
+    expect(find.textContaining('(hachurés)'), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp('extrait «${ins}Paysage$ins» agrandi')),
+      findsOneWidget,
+    );
+    semantique.dispose();
     for (var i = 0; i < 6; i++) {
       await toucher(tester, find.byTooltip('Plus de lumière'));
     }
     expect(find.text('+2${ins}IL'), findsOneWidget);
     expect(find.textContaining('des photosites saturés'), findsOneWidget);
+    expect(find.textContaining('(hachurés)'), findsOneWidget);
     expect(demandes.last.tiers, 6);
+  });
+
+  testWidgets('page 1 : quatre bandes des ombres, dont celle du JPEG (§ 3)', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    for (final libelle in [
+      '8${ins}bits sans courbe$ins: 4 niveaux',
+      'JPEG, 8${ins}bits avec courbe$ins: 34 niveaux',
+      'RAW 12${ins}bits$ins: 64 niveaux',
+      'RAW 14${ins}bits$ins: 256 niveaux',
+    ]) {
+      expect(find.text(libelle), findsOneWidget, reason: libelle);
+    }
+    // Une bande décodée sous chaque libellé.
+    final bandes = find.byWidgetPredicate(
+      (w) => w is RawImage && w.fit == BoxFit.fill && w.image?.height == 1,
+    );
+    expect(bandes, findsNWidgets(4));
   });
 
   testWidgets('Suivant / Précédent, et cache au retour', (tester) async {
@@ -132,9 +166,23 @@ void main() {
     expect(find.byType(EcranBalanceBlancs), findsOneWidget);
   });
 
+  testWidgets('page 4 : régler la température dès l’ouverture applique la '
+      'balance (E7)', (tester) async {
+    await ouvrir(tester, etape: EtapeRaw.balanceEtCouleurs);
+    SegmentedButton<bool> choix() => tester.widget<SegmentedButton<bool>>(
+      find.byType(SegmentedButton<bool>),
+    );
+    expect(choix().selected, {false}, reason: 'Brut à l’ouverture');
+    await toucher(tester, find.byTooltip('Température plus basse'));
+    expect(choix().selected, {true});
+    expect(demandes.last.balance, isTrue);
+    expect(demandes.last.reglageK, lessThan(lumiereExtraitsK));
+  });
+
   testWidgets('page 5 : dosage de la courbe', (tester) async {
     await ouvrir(tester, etape: EtapeRaw.courbeGamma);
     expect(find.text('Aucune (linéaire)'), findsOneWidget);
+    expect(find.text(lectureCourbe), findsOneWidget);
     await toucher(tester, find.byTooltip('Plus de courbe'));
     expect(demandes.last.dosage, closeTo(0.05, 1e-9));
   });
@@ -167,6 +215,99 @@ void main() {
     );
     expect(demandes, isNotEmpty);
     expect(find.textContaining('dans le RAW'), findsOneWidget);
+  });
+
+  testWidgets('un seul calcul à la fois ; la même vue demandée deux fois ne '
+      'libère pas l’image affichée (E4)', (tester) async {
+    // Calculs retenus jusqu'à ce que le test les libère, dans l'ordre.
+    final retenus = <(DemandeVue, ImageLineaire, Completer<Uint8List>)>[];
+    var enCours = 0, auPlus = 0;
+    Future<Uint8List> retenir(DemandeVue d, ImageLineaire scene) {
+      final fini = Completer<Uint8List>();
+      retenus.add((d, scene, fini));
+      auPlus = max(auPlus, ++enCours);
+      return fini.future.whenComplete(() => enCours--);
+    }
+
+    Future<void> liberer() async {
+      final (d, scene, fini) = retenus.removeAt(0);
+      fini.complete(calculerVue(d, scene));
+      await attendre(tester);
+    }
+
+    await ouvrir(tester, calcul: retenir);
+    await liberer(); // vue de départ (0 IL)
+    final plus = find.byTooltip('Plus de lumière');
+    await toucher(tester, plus); // +1/3 : calcul retenu
+    await toucher(tester, find.byTooltip('Moins de lumière')); // déjà prête
+    await toucher(tester, plus); // +1/3 de nouveau, toujours en calcul
+    await liberer(); // +1/3 affichée
+    await toucher(tester, plus); // +2/3
+    // Le plus ancien calcul retenu se termine, puis l'écran se redessine
+    // avec l'image affichée : elle ne doit pas avoir été libérée.
+    await liberer();
+    await toucher(tester, plus);
+    while (retenus.isNotEmpty) {
+      await liberer();
+    }
+    expect(tester.takeException(), isNull);
+    expect(auPlus, 1);
+    expect(find.text('+1${ins}IL'), findsOneWidget);
+  });
+
+  testWidgets('au plus 48 vues gardées : la plus ancienne est recalculée '
+      '(E8)', (tester) async {
+    await ouvrir(tester);
+    ui.Image? affichee() => tester
+        .widget<RawImage>(
+          find.descendant(
+            of: find.byType(VueExtrait),
+            matching: find.byType(RawImage),
+          ),
+        )
+        .image;
+    // Chaque toucher change la vue : attendre qu'elle soit affichée, pour
+    // qu'aucune ne soit sautée.
+    Future<void> regler(Finder f) async {
+      final avant = affichee();
+      await toucher(tester, f);
+      for (var i = 0; i < 400 && affichee() == avant; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+      expect(affichee(), isNot(same(avant)));
+    }
+
+    final plus = find.byTooltip('Plus de lumière');
+    final moins = find.byTooltip('Moins de lumière');
+    Finder extrait(ExtraitRaw e) => find.widgetWithText(ChoiceChip, e.nom);
+    // 19 expositions (−3 IL à +3 IL) sur chacun des 3 extraits : 57 vues.
+    for (var i = 0; i < 9; i++) {
+      await regler(moins);
+    }
+    for (var i = 0; i < 18; i++) {
+      await regler(plus); // Paysage, jusqu'à +3 IL
+    }
+    await regler(extrait(ExtraitRaw.briques));
+    for (var i = 0; i < 18; i++) {
+      await regler(moins); // Briques, jusqu'à −3 IL
+    }
+    await regler(extrait(ExtraitRaw.tissu));
+    for (var i = 0; i < 18; i++) {
+      await regler(plus); // Tissu, jusqu'à +3 IL
+    }
+    expect(demandes.toSet(), hasLength(57));
+    expect(demandes, hasLength(57), reason: 'chaque vue calculée une fois');
+    // Retour à la toute première vue (Paysage, 0 IL) : oubliée, recalculée.
+    final premiere = demandes.first;
+    await regler(extrait(ExtraitRaw.paysage));
+    for (var i = 0; i < 9; i++) {
+      await regler(moins);
+    }
+    expect(demandes.last, premiere);
+    expect(demandes.where((d) => d == premiere), hasLength(2));
   });
 
   testWidgets('extraits photographiques : crédit de l’extrait choisi', (
@@ -286,6 +427,34 @@ void main() {
         curseur.bottom,
         lessThanOrEqualTo(tester.getRect(find.byTooltip('Suivant')).top),
       );
+    });
+
+    testWidgets('360 × 640, page 2 : schéma à 16 dp du bord, une couleur '
+        'par ligne (E10)', (tester) async {
+      ecran(tester, const Size(360, 640));
+      await ouvrir(tester, etape: EtapeRaw.matriceBayer, grand: false);
+      await tester.scrollUntilVisible(
+        find.byType(SchemaBayer),
+        100,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(find.byType(SchemaBayer));
+      await finirDefilement(tester);
+      final schema = tester.getRect(find.byType(SchemaBayer));
+      expect(schema.left, greaterThanOrEqualTo(16));
+      final texte = find.text(repartitionBayer);
+      expect(tester.getRect(texte).right, lessThanOrEqualTo(360 - 16));
+      final lignes = tester
+          .renderObject<RenderParagraph>(texte)
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: repartitionBayer.length),
+          )
+          .map((b) => b.top)
+          .toSet();
+      expect(lignes, hasLength(3), reason: '« 25 % bleu » non coupé');
     });
 
     testWidgets('360 × 780 : « Suivant » ouvre la page par le haut', (

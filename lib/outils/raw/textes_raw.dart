@@ -22,10 +22,12 @@ String explicationEtape(EtapeRaw e) => switch (e) {
     'Le capteur est une grille de photosites. Chacun compte la lumière '
         'qu’il reçoit pendant la pose, sans en voir la couleur. Quand il est '
         'plein, il sature$_ins: toute lumière en plus est perdue, c’est une '
-        'haute lumière brûlée.',
+        'haute lumière brûlée. Le blanc de l’écran arrive environ 1${_ins}IL '
+        'avant$_ins: c’est la marge du RAW (page 6).',
   EtapeRaw.matriceBayer =>
     'Pour voir les couleurs, chaque photosite est coiffé d’un filtre rouge, '
-        'vert ou bleu, en damier$_ins: la matrice de Bayer. Chaque photosite '
+        'vert ou bleu, en damier$_ins: sur presque tous les appareils, c’est '
+        'la matrice de Bayer. Chaque photosite '
         'ne mesure donc qu’une seule couleur. Le vert compte double, comme '
         'pour l’œil, plus sensible au vert.',
   EtapeRaw.dematricage =>
@@ -56,12 +58,20 @@ String explicationEtape(EtapeRaw e) => switch (e) {
         'saturation, sur 16\u202F384 niveaux. Sur une photo trop claire, on '
         'assombrit le RAW au développement et presque toutes les hautes '
         'lumières reviennent$_ins; le JPEG ne rend qu’un aplat uniforme, '
-        'sans détail. Dans les ombres, l’écart est bien plus faible.',
+        'sans détail. Dans les ombres, l’écart est plus discret.',
 };
 
-/// « 14 bits : 16 384 niveaux ».
-String libelleNiveaux(int bits) =>
-    '$bits${_ins}bits$_ins: ${formaterEntier(1 << bits)} niveaux';
+/// Niveaux d'un codage dans les ombres : « 8 bits sans courbe : 4 niveaux »,
+/// « JPEG, 8 bits avec courbe : 34 niveaux », « RAW 14 bits : 256 niveaux ».
+String libelleNiveaux(NiveauxOmbres codage) {
+  final nom = switch (codage) {
+    NiveauxOmbres.sansCourbe8 => '8${_ins}bits sans courbe',
+    NiveauxOmbres.jpeg => 'JPEG, 8${_ins}bits avec courbe',
+    NiveauxOmbres.raw12 => 'RAW 12${_ins}bits',
+    NiveauxOmbres.raw14 => 'RAW 14${_ins}bits',
+  };
+  return '$nom$_ins: ${formaterEntier(codage.niveaux)} niveaux';
+}
 
 /// « 50 % », « moins de 1 % » ; `null` pour une part nulle.
 String? _pourcentage(double part) {
@@ -77,12 +87,23 @@ String libelleSaturation(double part) {
   return p == null ? 'Aucun photosite saturé' : '$p des photosites saturés';
 }
 
+/// Légende de la page 1 : « (hachurés) » seulement s'il y en a.
+String legendePhotosites(double partSaturee) =>
+    '${libelleSaturation(partSaturee)}'
+    '${partSaturee > 0 ? ' (hachurés)' : ''}. $aideZoom';
+
+/// Pour TalkBack : « Le dématriçage : extrait « Briques » agrandi. ».
+String semantiqueExtrait(EtapeRaw e, String nomExtrait) =>
+    '${titreEtape(e)}$_ins: extrait «$_ins$nomExtrait$_ins» agrandi.';
+
 const String legendeNiveaux =
     'Les ombres (le 1/64 le plus sombre de la plage) éclaircies pour '
-    'l’écran$_ins: avec peu de niveaux, le dégradé se casse en marches.';
+    'l’écran$_ins: avec peu de niveaux, le dégradé se casse en marches. Le '
+    'JPEG n’a que 8${_ins}bits, mais sa courbe (page 5) en réserve plus aux '
+    'ombres.';
 
-const String repartitionBayer =
-    '50$_ins% vert · 25$_ins% rouge · 25$_ins% bleu';
+/// Une couleur par ligne : rien n'est coupé à 360 dp.
+const String repartitionBayer = '50$_ins% vert\n25$_ins% rouge\n25$_ins% bleu';
 
 const String aideZoom = 'Pincez la photo pour voir les pixels.';
 
@@ -96,8 +117,8 @@ String nomMethode(Dematricage? m) => switch (m) {
 String legendeMethode(Dematricage? m) => switch (m) {
   null => 'Les valeurs du capteur$_ins: une seule couleur par pixel.',
   Dematricage.plusProcheVoisin =>
-    'Chaque bloc de 4 photosites donne une seule couleur$_ins: l’image perd '
-        'la moitié de sa définition.',
+    'Dans chaque bloc de 4 photosites, le rouge et le bleu sont les mêmes '
+        'partout$_ins: l’image perd une bonne part de sa définition.',
   Dematricage.bilineaire =>
     'Chaque couleur manquante est la moyenne des voisins$_ins: l’image est '
         'plus douce, mais des couleurs qui n’existent pas bordent les '
@@ -115,6 +136,12 @@ String libelleCourbe(double dosage) {
   if (p >= 100) return 'Complète (sRGB)';
   return '$p$_ins%';
 }
+
+/// Lecture du graphique de la courbe tonale (page 5), sans titre ni axes
+/// nommés.
+const String lectureCourbe =
+    'En bas$_ins: la lumière reçue. À gauche$_ins: la valeur affichée. Le '
+    'point$_ins: le gris moyen.';
 
 /// « Gris moyen (18 %) affiché à 118 sur 255 ».
 String libelleGrisMoyen(double dosage) =>
@@ -136,12 +163,13 @@ String nomCas(CasRawJpeg c) => switch (c) {
 /// Ce que montre chaque cas.
 String legendeCas(CasRawJpeg c) => switch (c) {
   CasRawJpeg.hautesLumieres =>
-    'Assombrie au développement$_ins: le RAW retrouve presque tout le ciel '
-        'et ses détails, le JPEG reste écrêté, uniforme et sans détail.',
+    'Assombrie au développement$_ins: le RAW retrouve les zones claires et '
+        'leurs détails. Dans le JPEG, elles restent écrêtées$_ins: aplats '
+        'gris, couleurs faussées.',
   CasRawJpeg.ombres =>
-    'Éclaircie au développement$_ins: RAW et JPEG remontent tous deux, avec '
-        'du bruit$_ins; la courbe du JPEG garde assez de niveaux dans les '
-        'ombres.',
+    'Éclaircie au développement$_ins: ici, RAW et JPEG se ressemblent, avec '
+        'le même bruit. Sur une vraie photo, la compression du JPEG efface en '
+        'plus des détails sombres$_ins: le RAW garde l’avantage.',
 };
 
 /// « Prise surexposée de 1 IL 1/3 », « Prise sous-exposée de 2 IL ».
