@@ -371,6 +371,8 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
           : 'Préréglage ${_prereglage!.nom}',
       onKelvin: _changerKelvin,
     ),
+    const _Aide(aideReglageAppareil),
+    const _Aide(aideBalanceAuto),
     if (!_teinteUtile)
       Align(
         alignment: Alignment.centerLeft,

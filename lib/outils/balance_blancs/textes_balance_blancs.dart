@@ -104,6 +104,19 @@ String libelleTeinte(double teinte) {
   return teinte > 0 ? 'Magenta $n' : 'Vert $n';
 }
 
+/// Sous le curseur de l'appareil : les préréglages varient selon les
+/// marques, et certains boîtiers n'ont pas de réglage en kelvins.
+const String aideReglageAppareil =
+    'Valeurs moyennes$_ins: chaque marque a les siennes. Pas de réglage en '
+    'kelvins sur votre appareil$_ins? Photographiez en RAW$_ins: la '
+    'température se choisit au développement.';
+
+/// La balance automatique, réglage de la plupart des débutants.
+const String aideBalanceAuto =
+    'En automatique, l’appareil devine la lumière d’après la photo. Il se '
+    'trompe surtout quand une couleur domine$_ins: coucher de soleil, mur '
+    'orange, forêt.';
+
 // ── Mode Défi ──────────────────────────────────────────────────────────────
 
 /// « Manche 2 sur 5 » ([manches] : 5, ou 3 depuis le parcours).

@@ -8,6 +8,7 @@ import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/photo_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/preferences_balance_blancs.dart';
+import 'package:phanelie/outils/balance_blancs/textes_balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/visuels_balance_blancs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,6 +77,19 @@ void main() {
       find.widgetWithIcon(IconButton, Icons.remove),
     );
     expect(moins.onPressed, isNull);
+  });
+
+  testWidgets('Découverte : aides sous le curseur (§ 3, décision 24)', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    expect(find.text(aideReglageAppareil), findsOneWidget);
+    expect(find.text(aideBalanceAuto), findsOneWidget);
+    // Sous le curseur de température.
+    expect(
+      tester.getTopLeft(find.text(aideReglageAppareil)).dy,
+      greaterThan(tester.getTopLeft(find.byType(CurseurGradue).first).dy),
+    );
   });
 
   testWidgets('4 000 K demandés par une fiche : réglage libre, pas un néon '
