@@ -76,6 +76,16 @@ void main() {
       expect(raw, lessThan(jpeg / 2));
     });
 
+    test('paysage à +4 tiers : ni photosite saturé ni pixel écrêté dans le '
+        'RAW, comme à la page 6 (E1)', () {
+      final s = scenes[ExtraitRaw.paysage]!;
+      expect(tiersPrise(CasRawJpeg.hautesLumieres), 4);
+      expect(partSatureeGris(s, 4), 0);
+      expect(partEcretee(s, CasRawJpeg.hautesLumieres, FormatFichier.raw), 0);
+      // Au-delà, la page 1 montre bien la saturation.
+      expect(partSatureeGris(s, 9), greaterThan(0.3));
+    });
+
     test('paysage : une zone d’ombre très sombre', () {
       final s = scenes[ExtraitRaw.paysage]!;
       final (x, y) = ExtraitRaw.paysage.zoneOmbres!;

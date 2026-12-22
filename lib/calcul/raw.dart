@@ -405,10 +405,14 @@ double courbeTonale(double l, double dosage) {
 double _luminancePixel(Float32List d, int p) =>
     0.2126 * d[p * 3] + 0.7152 * d[p * 3 + 1] + 0.0722 * d[p * 3 + 2];
 
+/// Saturation des photosites : le blanc du RAW, [margeRawTiers] au-dessus
+/// du blanc du JPEG (2 : 1 IL plus haut).
+final double saturationPhotosites = gainTiers(margeRawTiers);
+
 /// Page 1 : ce que comptent des photosites sans filtre — la luminance de
-/// la scène exposée de [tiers] tiers d'IL, écrêtée à 1 (saturation), en
-/// gris. Si [marquer], les photosites saturés sont hachurés de rouge et de
-/// blanc (pas seulement colorés).
+/// la scène exposée de [tiers] tiers d'IL, en gris, écrêtée au blanc de
+/// l'écran. Si [marquer], les photosites saturés (au blanc du RAW, comme à
+/// la page 6) sont hachurés de rouge et de blanc (pas seulement colorés).
 ImageLineaire photositesGris(
   ImageLineaire scene,
   int tiers, {
@@ -419,7 +423,7 @@ ImageLineaire photositesGris(
   final sortie = Float32List(scene.donnees.length);
   for (var p = 0; p < l * scene.hauteur; p++) {
     final v = _luminancePixel(scene.donnees, p) * gain;
-    if (marquer && v >= 1) {
+    if (marquer && v >= saturationPhotosites) {
       final rayure = ((p % l) + (p ~/ l)) % 4 < 2;
       sortie[p * 3] = 1;
       sortie[p * 3 + 1] = rayure ? 0 : 1;
@@ -431,13 +435,16 @@ ImageLineaire photositesGris(
   return ImageLineaire(largeur: l, hauteur: scene.hauteur, donnees: sortie);
 }
 
-/// Part (de 0 à 1) des photosites sans filtre saturés à [tiers] tiers d'IL.
+/// Part (de 0 à 1) des photosites sans filtre saturés (au blanc du RAW) à
+/// [tiers] tiers d'IL.
 double partSatureeGris(ImageLineaire scene, int tiers) {
   final gain = gainTiers(tiers);
   final n = scene.largeur * scene.hauteur;
   var satures = 0;
   for (var p = 0; p < n; p++) {
-    if (_luminancePixel(scene.donnees, p) * gain >= 1) satures++;
+    if (_luminancePixel(scene.donnees, p) * gain >= saturationPhotosites) {
+      satures++;
+    }
   }
   return satures / n;
 }

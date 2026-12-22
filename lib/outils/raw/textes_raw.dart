@@ -22,7 +22,8 @@ String explicationEtape(EtapeRaw e) => switch (e) {
     'Le capteur est une grille de photosites. Chacun compte la lumière '
         'qu’il reçoit pendant la pose, sans en voir la couleur. Quand il est '
         'plein, il sature$_ins: toute lumière en plus est perdue, c’est une '
-        'haute lumière brûlée.',
+        'haute lumière brûlée. Le blanc de l’écran arrive environ 1${_ins}IL '
+        'avant$_ins: c’est la marge du RAW (page 6).',
   EtapeRaw.matriceBayer =>
     'Pour voir les couleurs, chaque photosite est coiffé d’un filtre rouge, '
         'vert ou bleu, en damier$_ins: la matrice de Bayer. Chaque photosite '

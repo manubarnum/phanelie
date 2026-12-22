@@ -473,14 +473,19 @@ void main() {
       final ok = photositesGris(scene, 0);
       expect(ok.donnees[0], closeTo(0.4, 1e-6));
       expect(partSatureeGris(scene, 0), 0);
-      // +3 tiers : 0,8 ; +6 tiers : 1,6 → saturé.
+      // Saturation au blanc du RAW (2), comme à la page 6 (E1) : +6 tiers
+      // (1,6) dépasse le blanc de l'écran sans saturer ; +7 tiers (2,016)
+      // sature.
       expect(partSatureeGris(scene, 3), 0);
-      expect(partSatureeGris(scene, 6), 1);
-      final sature = photositesGris(scene, 6);
+      expect(partSatureeGris(scene, 6), 0);
+      expect(partSatureeGris(scene, 7), 1);
+      final blanc = photositesGris(scene, 6);
+      expect(blanc.donnees.sublist(0, 3), [1, 1, 1]); // blanc, sans hachures
+      final sature = photositesGris(scene, 7);
       // (0,0) rayure rouge, (2,0) rayure blanche.
       expect(sature.donnees.sublist(0, 3), [1, 0, 0]);
       expect(sature.donnees.sublist(6, 9), [1, 1, 1]);
-      final brut = photositesGris(scene, 6, marquer: false);
+      final brut = photositesGris(scene, 7, marquer: false);
       expect(brut.donnees.sublist(0, 3), [1, 1, 1]);
     });
 
