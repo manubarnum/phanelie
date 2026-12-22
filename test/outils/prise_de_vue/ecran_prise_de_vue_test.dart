@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/commun/bouton_essayer_photo.dart';
+import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/commun/grille_composition.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/exposition/preferences_exposition.dart';
@@ -92,13 +93,14 @@ Future<FauxService> ouvrir(
   int filtreNd = 0,
   ThemeData? theme,
   bool petit = false,
+  Size taille = const Size(800, 2400),
   bool attendre = true,
 }) async {
   if (petit) {
     petitEcran(tester);
   } else {
     tester.view
-      ..physicalSize = const Size(800, 2400)
+      ..physicalSize = taille
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
@@ -198,6 +200,39 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('360 × 640 : photo entière visible avec le curseur ISO', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        taille: const Size(360, 640),
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+      );
+      await prendre(tester);
+      final image = find.descendant(
+        of: find.byType(ExamenPhoto),
+        matching: find.byType(Image),
+      );
+      final avant = tester.getRect(image);
+      final iso = find.ancestor(
+        of: find.byTooltip('Plus de lumière$ins: ISO'),
+        matching: find.byType(CurseurGradue),
+      );
+      await tester.scrollUntilVisible(
+        iso,
+        100,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getRect(image), avant);
+      expect(avant.top, greaterThanOrEqualTo(0));
+      expect(tester.getRect(iso).top, greaterThanOrEqualTo(avant.bottom));
+      expect(tester.getRect(iso).bottom, lessThanOrEqualTo(640));
+    });
 
     testWidgets('un cran de plus : simulation plus claire', (tester) async {
       await ouvrir(

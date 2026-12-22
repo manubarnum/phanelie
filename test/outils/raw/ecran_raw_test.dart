@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/raw.dart';
+import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
@@ -176,5 +177,125 @@ void main() {
     expect(find.text(ExtraitRaw.tissu.photo.credit), findsOneWidget);
     expect(find.text(ExtraitRaw.paysage.photo.credit), findsNothing);
     expect(demandes.last.extrait, ExtraitRaw.tissu);
+  });
+
+  group('extrait gardé en haut', () {
+    void ecran(WidgetTester tester, Size taille) {
+      tester.view
+        ..physicalSize = taille
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    double defilement(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position
+        .pixels;
+
+    /// Laisse finir un défilement (élan, retour en butée) sans attendre la
+    /// fin de toutes les animations : le sablier tourne tant que l'extrait
+    /// n'est pas décodé.
+    Future<void> finirDefilement(WidgetTester tester) async {
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    /// Attend (en temps réel, 2 s au plus) que l'extrait soit affiché.
+    Future<void> attendreExtrait(WidgetTester tester) async {
+      final vue = find.byType(InteractiveViewer);
+      for (var i = 0; i < 200 && vue.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      expect(vue, findsOneWidget);
+    }
+
+    TransformationController zoom(WidgetTester tester) => tester
+        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+        .transformationController!;
+
+    testWidgets('360 × 780, page 6 défilée en bas : extrait au-dessus', (
+      tester,
+    ) async {
+      ecran(tester, const Size(360, 780));
+      await ouvrir(tester, etape: EtapeRaw.rawContreJpeg, grand: false);
+      final extrait = find.byType(VueExtrait);
+      expect(
+        find.descendant(of: find.byType(ListView), matching: extrait),
+        findsNothing,
+      );
+      final avant = tester.getRect(extrait);
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await finirDefilement(tester);
+      expect(defilement(tester), greaterThan(0));
+      expect(tester.getRect(extrait), avant);
+      final curseur = tester.getRect(
+        find.widgetWithText(CurseurGradue, 'Correction au développement'),
+      );
+      expect(curseur.top, greaterThan(avant.bottom));
+      expect(
+        curseur.bottom,
+        lessThanOrEqualTo(tester.getRect(find.byTooltip('Suivant')).top),
+      );
+    });
+
+    testWidgets('360 × 780, page 3 : glisser sur l’extrait le déplace', (
+      tester,
+    ) async {
+      ecran(tester, const Size(360, 780));
+      await ouvrir(tester, etape: EtapeRaw.dematricage, grand: false);
+      await attendreExtrait(tester);
+      // Page un peu défilée, en glissant dans la marge sous l'extrait.
+      await tester.dragFrom(const Offset(4, 680), const Offset(0, -100));
+      await finirDefilement(tester);
+      final page = defilement(tester);
+      expect(page, greaterThan(0));
+      final y = zoom(tester).value.getTranslation().y;
+      await tester.drag(find.byType(VueExtrait), const Offset(0, 100));
+      await finirDefilement(tester);
+      expect(zoom(tester).value.getTranslation().y, greaterThan(y + 50));
+      expect(defilement(tester), page);
+    });
+
+    testWidgets('zoom placé sur le côté affiché, recalculé à la rotation', (
+      tester,
+    ) async {
+      ecran(tester, const Size(360, 640));
+      await ouvrir(tester, etape: EtapeRaw.matriceBayer, grand: false);
+      await attendreExtrait(tester);
+      // Page 2 : ×4 au centre de l'extrait, soit un décalage de 1,5 côté.
+      void verifier(String raison) {
+        final cote = tester.getSize(find.byType(VueExtrait)).width;
+        final m = zoom(tester).value;
+        expect(m.getMaxScaleOnAxis(), closeTo(4, 1e-9), reason: raison);
+        expect(
+          m.getTranslation().x,
+          closeTo(-1.5 * cote, 0.01),
+          reason: raison,
+        );
+        expect(
+          m.getTranslation().y,
+          closeTo(-1.5 * cote, 0.01),
+          reason: raison,
+        );
+      }
+
+      // Photo rétrécie pour tenir en haut de l'écran.
+      expect(tester.getSize(find.byType(VueExtrait)).width, lessThan(328));
+      verifier('portrait');
+      tester.view.physicalSize = const Size(640, 360);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getSize(find.byType(VueExtrait)).width, 288);
+      verifier('paysage');
+    });
   });
 }

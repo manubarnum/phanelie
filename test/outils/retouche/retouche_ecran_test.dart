@@ -79,9 +79,16 @@ Future<void> choisir(WidgetTester tester, ModeRetouche m) async {
   await attendre(tester);
 }
 
+/// Point de la marge en bas de l'écran, sous la photo gardée en haut : un
+/// glissement parti de là fait défiler la page.
+Offset marge(WidgetTester tester) => Offset(
+  4,
+  tester.view.physicalSize.height / tester.view.devicePixelRatio - 60,
+);
+
 Future<void> toucher(WidgetTester tester, Finder f) async {
   for (var i = 0; i < 60 && f.evaluate().isEmpty; i++) {
-    await tester.dragFrom(const Offset(4, 300), const Offset(0, -250));
+    await tester.dragFrom(marge(tester), const Offset(0, -250));
     await tester.pump();
   }
   // Laisse finir le défilement inertiel des glissements.
@@ -310,6 +317,54 @@ void main() {
       expect(find.text('Rien à refaire'), findsOneWidget);
     });
 
+    testWidgets('360 × 780, pinceau : page défilée en bas, photo à l’écran', (
+      tester,
+    ) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      await choisir(tester, ModeRetouche.pinceau);
+      final zone = find.byType(ZoneRetouche);
+      expect(
+        find.descendant(of: find.byType(ListView), matching: zone),
+        findsNothing,
+      );
+      final avant = tester.getRect(zone);
+      for (var i = 0; i < 10; i++) {
+        await tester.dragFrom(marge(tester), const Offset(0, -250));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.getRect(zone), avant);
+      expect(avant.top, greaterThanOrEqualTo(0));
+      expect(avant.bottom, lessThan(780 * 0.55));
+    });
+
+    testWidgets('photo dans la liste (paysage) : glisser sur la photo fait '
+        'défiler la page en mode Taches, trace un trait en mode Pinceau', (
+      tester,
+    ) async {
+      await ouvrir(tester, taille: const Size(900, 400));
+      final zone = find.byType(ZoneRetouche);
+      expect(
+        find.descendant(of: find.byType(ListView).first, matching: zone),
+        findsOneWidget,
+      );
+      final depart = tester.getRect(zone).top;
+      // Taches : un toucher suffit, la zone laisse le glissement à la page.
+      await tester.drag(zone, const Offset(0, -80));
+      await tester.pump(const Duration(seconds: 2));
+      await attendre(tester);
+      expect(tester.getRect(zone).top, lessThan(depart));
+      expect(demandes.where((d) => d.operations.isNotEmpty), isEmpty);
+      // Pinceau : la zone garde le geste, la page ne bouge pas.
+      await choisir(tester, ModeRetouche.pinceau);
+      final haut = tester.getRect(zone).top;
+      await tester.drag(zone, const Offset(0, 60));
+      await tester.pump(const Duration(seconds: 2));
+      await attendre(tester);
+      expect(tester.getRect(zone).top, haut);
+      expect(dernieres.single, isA<RetouchePinceau>());
+    });
+
     testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
       await ouvrir(tester, taille: const Size(320, 640), echelle: 2);
       for (final m in ModeRetouche.values) {
@@ -317,12 +372,12 @@ void main() {
         await toucher(tester, puce);
         // Parcourt toute la page en glissant dans la marge.
         for (var i = 0; i < 25; i++) {
-          await tester.dragFrom(const Offset(4, 300), const Offset(0, -250));
+          await tester.dragFrom(marge(tester), const Offset(0, -250));
           await tester.pump();
         }
         expect(tester.takeException(), isNull, reason: '$m');
         for (var i = 0; i < 25; i++) {
-          await tester.dragFrom(const Offset(4, 300), const Offset(0, 250));
+          await tester.dragFrom(marge(tester), const Offset(0, 250));
           await tester.pump();
         }
       }
