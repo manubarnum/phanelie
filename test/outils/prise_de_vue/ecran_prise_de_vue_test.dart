@@ -6,6 +6,7 @@ import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/commun/bouton_essayer_photo.dart';
 import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/commun/grille_composition.dart';
+import 'package:phanelie/natif/canal_galerie.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/exposition/preferences_exposition.dart';
 import 'package:phanelie/outils/prise_de_vue/atelier_simulation.dart';
@@ -80,7 +81,29 @@ class FauxAtelier extends AtelierSimulation {
   }
 
   @override
-  Future<Uint8List> pleineDefinition(ParametresSimulation p) async => this.jpeg;
+  Future<Uint8List> pleineDefinition(ParametresSimulation p) async => simulee;
+}
+
+/// Octets de la simulation en pleine définition (≠ photo du téléphone).
+final simulee = Uint8List.fromList([0xFF, 0xD8, 1, 2, 3]);
+
+/// Enregistrements reçus par le canal de la galerie : (nom, octets).
+List<(String, Uint8List)> ecouterGalerie(WidgetTester tester) {
+  final recus = <(String, Uint8List)>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canalGalerie, (
+    appel,
+  ) async {
+    final args = appel.arguments as Map<Object?, Object?>;
+    recus.add((args['nom']! as String, args['octets']! as Uint8List));
+    return null;
+  });
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      canalGalerie,
+      null,
+    ),
+  );
+  return recus;
 }
 
 Future<FauxService> ouvrir(
@@ -188,7 +211,8 @@ void main() {
         await prendre(tester);
         expect(find.byType(ExamenPhoto), findsOneWidget);
         expect(service.etat.value, EtatPriseDeVue.fermee);
-        expect(find.text('SIMULATION'), findsOneWidget);
+        // Aucun sujet détouré, réglages de la photo : rien n'est simulé.
+        expect(find.text('PHOTO'), findsOneWidget);
         expect(
           find.text('Photo prise à ${libelleReglagesPhoto(reel())}'),
           findsOneWidget,
@@ -243,6 +267,60 @@ void main() {
       await tester.tap(find.byTooltip('Plus de lumière$ins: ISO'));
       await tester.pumpAndSettle();
       expect(find.textContaining('plus claire que la photo'), findsOneWidget);
+    });
+
+    testWidgets('« SIMULATION » seulement si un effet est appliqué (E6)', (
+      tester,
+    ) async {
+      final photo = PhotoPrise(jpeg: jpeg(), reglages: reel());
+      await ouvrir(tester, photo: photo);
+      await prendre(tester);
+      // f/1.8 demande du flou, mais aucun sujet n'est détouré.
+      expect(find.text('PHOTO'), findsOneWidget);
+      expect(find.text('SIMULATION'), findsNothing);
+      await tester.tap(find.byTooltip('Plus de lumière$ins: ISO'));
+      await tester.pumpAndSettle();
+      expect(find.text('SIMULATION'), findsOneWidget);
+    });
+
+    testWidgets('« Photo », puis « Enregistrer » : la photo d’origine (E2)', (
+      tester,
+    ) async {
+      final recus = ecouterGalerie(tester);
+      final photo = PhotoPrise(jpeg: jpeg(), reglages: reel());
+      await ouvrir(tester, photo: photo);
+      await prendre(tester);
+      await tester.tap(find.byTooltip('Plus de lumière$ins: ISO'));
+      await tester.pumpAndSettle();
+      // Simulation à l'écran : la simulation est enregistrée.
+      await tester.ensureVisible(find.text('Enregistrer'));
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(recus.last.$1, startsWith('Phanelie_simulation_'));
+      expect(recus.last.$2, simulee);
+      expect(
+        find.text(messageEnregistrement(ResultatEnregistrement.enregistre)),
+        findsOneWidget,
+      );
+      // « Photo » : le JPEG du téléphone, octet pour octet.
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Photo'));
+      await tester.tap(find.text('Photo'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Enregistrer'));
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(recus.last.$1, startsWith('Phanelie_photo_'));
+      expect(recus.last.$2, photo.jpeg);
+      expect(
+        find.text(
+          messageEnregistrement(ResultatEnregistrement.enregistre, photo: true),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('photo ou simulation', (tester) async {
@@ -305,6 +383,20 @@ void main() {
       await prendre(tester);
       expect(find.text(reglagesInconnus), findsOneWidget);
       expect(find.byType(ExamenPhoto), findsNothing);
+    });
+
+    testWidgets('sans réglages : la photo s’enregistre quand même (E2)', (
+      tester,
+    ) async {
+      final recus = ecouterGalerie(tester);
+      final photo = PhotoPrise(jpeg: jpeg(reglages: false));
+      await ouvrir(tester, photo: photo);
+      await prendre(tester);
+      expect(find.text('Partager'), findsOneWidget);
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(recus.single.$1, startsWith('Phanelie_photo_'));
+      expect(recus.single.$2, photo.jpeg);
     });
 
     for (final MapEntry(key: nom, value: theme) in themes.entries) {

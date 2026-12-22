@@ -284,6 +284,17 @@ void main() {
       expect(p.images, 1);
     });
 
+    test('ISO 250 réel (251,98 dans la table) : aucun grain au départ', () {
+      final r = ReglagesPhoto(ouverture: 8, dureeS: 1 / 125, iso: 250);
+      final depart = r.versExposition();
+      final p = parametresSimulation(r, depart);
+      expect(p.grain, 0);
+      // Sans flou (aucun sujet), rien n'est simulé.
+      expect(p.effetsAppliques(flou: false, images: 1).neutre, isTrue);
+      final plus = depart.copieAvec(iso: depart.iso + 1);
+      expect(parametresSimulation(r, plus).grain, greaterThan(0));
+    });
+
     test('ISO plus haut : grain ajouté', () {
       final p = parametresSimulation(reel, const Exposition(2, 24, 15));
       expect(p.grain, closeTo(grainMax * 0.25, 1e-9));
@@ -358,6 +369,24 @@ void main() {
         legendePhoto(r, choisie),
         'f/8 · 1/15 · ISO${ins}400 · ND8 (simulation)$signature',
       );
+    });
+
+    test('effets appliqués : sans sujet détouré, f/1.8 n’est pas simulé', () {
+      final r = ReglagesPhoto(ouverture: 1.8, dureeS: 1 / 125, iso: 250);
+      final depart = r.versExposition();
+      final p = parametresSimulation(r, depart);
+      expect(p.rayonFlou, greaterThan(0));
+      expect(p.neutre, isFalse);
+      final sansSujet = p.effetsAppliques(flou: false, images: 1);
+      expect(sansSujet.neutre, isTrue);
+      expect(
+        legendePhoto(r, depart, effets: sansSujet),
+        'f/1.8 · 1/125 · ISO${ins}250$signature',
+      );
+      // Sans rafale, une pose plus longue n'est pas simulée non plus.
+      final pose = parametresSimulation(r, depart.copieAvec(vitesse: 27));
+      expect(pose.images, greaterThan(1));
+      expect(pose.effetsAppliques(flou: false, images: 0).images, 1);
     });
 
     test('photo sans effet : réglages réels ; sinon réglages choisis', () {

@@ -321,6 +321,21 @@ class ParametresSimulation {
   /// Vrai si aucun effet n'est à appliquer.
   bool get neutre =>
       ecartEnTiers == 0 && images == 1 && rayonFlou == 0 && grain == 0;
+
+  /// Effets réellement appliqués à l'image : sans [flou] (aucun sujet
+  /// détouré), l'arrière-plan reste net ; [images] du viseur au plus (aucune
+  /// sans rafale). Une photo sans effet n'est pas une simulation.
+  ParametresSimulation effetsAppliques({
+    required bool flou,
+    required int images,
+  }) => ParametresSimulation(
+    ecartEnTiers: ecartEnTiers,
+    images: math.max(1, math.min(this.images, images)),
+    rafalePlafonnee: rafalePlafonnee,
+    vitesseNonSimulable: vitesseNonSimulable,
+    rayonFlou: flou ? rayonFlou : 0,
+    grain: grain,
+  );
 }
 
 /// Paramètres pour simuler [choisie] sur une photo prise avec [reel].
@@ -328,7 +343,8 @@ ParametresSimulation parametresSimulation(
   ReglagesPhoto reel,
   Exposition choisie,
 ) {
-  final vitesseReelle = reel.versExposition().vitesse;
+  final depart = reel.versExposition();
+  final vitesseReelle = depart.vitesse;
   return ParametresSimulation(
     ecartEnTiers: reel.ecartEnTiers(choisie),
     images: nombreImagesRafale(choisie.vitesse, vitesseReelle),
@@ -336,7 +352,11 @@ ParametresSimulation parametresSimulation(
         _imagesRafale(choisie.vitesse, vitesseReelle) > nombreImagesMax,
     vitesseNonSimulable: !estSimulable(choisie.vitesse, vitesseReelle),
     rayonFlou: rayonFlou(choisie.ouverture),
-    grain: grainMax * intensiteGrain(choisie.iso, reel.iso),
+    // Rien au cran de la photo ou en dessous : l'arrondi de l'ISO réel à
+    // la table (ISO 250 → 251,98) n'ajoute pas de grain.
+    grain: choisie.iso <= depart.iso
+        ? 0
+        : grainMax * intensiteGrain(choisie.iso, reel.iso),
   );
 }
 
@@ -358,9 +378,14 @@ String legendePartage(Exposition exposition, {bool simulation = false}) {
 
 /// Légende d'une photo partagée : les réglages réels (index les plus
 /// proches) si aucun effet n'est simulé, sinon les réglages choisis suivis
-/// de « (simulation) ».
-String legendePhoto(ReglagesPhoto reel, Exposition choisie) {
-  if (parametresSimulation(reel, choisie).neutre) {
+/// de « (simulation) ». [effets] : ceux réellement appliqués, s'ils sont
+/// connus ([ParametresSimulation.effetsAppliques]).
+String legendePhoto(
+  ReglagesPhoto reel,
+  Exposition choisie, {
+  ParametresSimulation? effets,
+}) {
+  if ((effets ?? parametresSimulation(reel, choisie)).neutre) {
     return legendePartage(reel.versExposition());
   }
   return legendePartage(choisie, simulation: true);

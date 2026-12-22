@@ -124,15 +124,18 @@ String? messageEtatPriseDeVue(EtatPriseDeVue etat) => switch (etat) {
   EtatPriseDeVue.prete => null,
 };
 
-/// Message après « Enregistrer ».
-String messageEnregistrement(ResultatEnregistrement r) => switch (r) {
-  ResultatEnregistrement.enregistre =>
-    'Simulation enregistrée dans la galerie (Images › Phanelie).',
-  ResultatEnregistrement.ancienAndroid =>
-    'L’enregistrement demande Android 10 ou plus. Utilisez Partager.',
-  ResultatEnregistrement.echec =>
-    'L’enregistrement n’a pas pu se faire. Réessayez.',
-};
+/// Message après « Enregistrer » : de la simulation, ou de la [photo] du
+/// téléphone.
+String messageEnregistrement(ResultatEnregistrement r, {bool photo = false}) =>
+    switch (r) {
+      ResultatEnregistrement.enregistre =>
+        '${photo ? 'Photo enregistrée' : 'Simulation enregistrée'} dans la '
+            'galerie (Images › Phanelie).',
+      ResultatEnregistrement.ancienAndroid =>
+        'L’enregistrement demande Android 10 ou plus. Utilisez Partager.',
+      ResultatEnregistrement.echec =>
+        'L’enregistrement n’a pas pu se faire. Réessayez.',
+    };
 
 /// Message après un partage qui n'a pas abouti.
 const String messagePartageEchec = 'Le partage n’a pas pu se faire. Réessayez.';

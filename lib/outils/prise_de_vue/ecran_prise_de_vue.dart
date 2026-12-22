@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
@@ -5,9 +7,11 @@ import '../../calcul/identifiants.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/grille_composition.dart';
+import '../../natif/canal_galerie.dart';
 import '../../theme/theme.dart';
 import 'atelier_simulation.dart';
 import 'examen_photo.dart';
+import 'partage.dart';
 import 'service_prise_de_vue.dart';
 import 'textes_prise_de_vue.dart';
 
@@ -110,6 +114,32 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
   void _reprendre() {
     setState(() => _photo = null);
     _changer();
+  }
+
+  // Photo sans réglages connus : gardée ou partagée telle quelle.
+  Future<void> _enregistrerPhoto(Uint8List jpeg) async {
+    final messager = ScaffoldMessenger.of(context);
+    final resultat = await enregistrerDansGalerie(
+      jpeg,
+      nomFichierPhoto(DateTime.now()),
+    );
+    messager.showSnackBar(
+      SnackBar(content: Text(messageEnregistrement(resultat, photo: true))),
+    );
+  }
+
+  Future<void> _partagerPhoto(Uint8List jpeg) async {
+    final messager = ScaffoldMessenger.of(context);
+    try {
+      await partagerImage(
+        jpeg,
+        nomFichierPhoto(DateTime.now()),
+        legende: signatureLegende,
+      );
+    } catch (e) {
+      debugPrint('Partage de la photo : $e');
+      messager.showSnackBar(const SnackBar(content: Text(messagePartageEchec)));
+    }
   }
 
   @override
@@ -265,10 +295,27 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
           ),
         ),
         const SizedBox(height: espace12),
-        OutlinedButton.icon(
-          onPressed: _reprendre,
-          icon: const Icon(Icons.photo_camera_outlined),
-          label: const Text('Reprendre une photo'),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: espace8,
+          runSpacing: espace8,
+          children: [
+            FilledButton.icon(
+              onPressed: () => _enregistrerPhoto(photo.jpeg),
+              icon: const Icon(Icons.save_alt),
+              label: const Text('Enregistrer'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => _partagerPhoto(photo.jpeg),
+              icon: const Icon(Icons.share_outlined),
+              label: const Text('Partager'),
+            ),
+            OutlinedButton.icon(
+              onPressed: _reprendre,
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('Reprendre une photo'),
+            ),
+          ],
         ),
       ],
     );

@@ -198,6 +198,14 @@ void main() {
   test('enregistrement', () {
     expect(
       messageEnregistrement(ResultatEnregistrement.enregistre),
+      'Simulation enregistrée dans la galerie (Images › Phanelie).',
+    );
+    expect(
+      messageEnregistrement(ResultatEnregistrement.enregistre, photo: true),
+      'Photo enregistrée dans la galerie (Images › Phanelie).',
+    );
+    expect(
+      messageEnregistrement(ResultatEnregistrement.enregistre),
       contains('Images › Phanelie'),
     );
     expect(
