@@ -257,8 +257,8 @@ Rectangle<double> cadreRelatif(Capteur capteur, Capteur reference) {
 /// Focales réelles du curseur de l'outil Capteurs (boîtiers), en mm, de 8 à
 /// 600 mm : du fish-eye APS-C au super-téléobjectif.
 const List<double> focalesCapteursMm = [
-  8, 10, 12, 14, 16, 18, 20, 24, 28, 35, 40, 50, //
-  55, 70, 85, 100, 105, 135, 150, 200, 300, 400, 500, 600,
+  8, 10, 12, 14, 16, 18, 20, 24, 25, 28, 35, 40, 50, 55, //
+  70, 75, 85, 100, 105, 135, 150, 200, 250, 300, 400, 500, 600,
 ];
 
 /// Crans de focale de l'outil Capteurs pour [capteur] : les trois modules

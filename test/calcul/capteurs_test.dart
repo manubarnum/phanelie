@@ -89,7 +89,10 @@ void main() {
     test('crans : 8 à 600 mm, modules du smartphone', () {
       expect(focalesCapteurs(apsc).first, 8);
       expect(focalesCapteurs(apsc).last, 600);
-      expect(focalesCapteurs(apsc).length, 24);
+      // 25 mm (Micro 4/3 → 50 mm éq.), 75 mm et 250 mm (bout du télézoom
+      // de base) compris : décision 10.
+      expect(focalesCapteurs(apsc).length, 27);
+      expect(focalesCapteurs(apsc), containsAll(<double>[25, 75, 250]));
       expect(focalesCapteurs(tel), [2.6, 4.8, 13]);
     });
 

@@ -157,7 +157,8 @@ void main() {
         ouverture: 15,
       ),
     );
-    expect(find.text('24${ins}mm'), findsWidgets);
+    // 50 mm éq. sur Micro 4/3 : le 25 mm (décision 10).
+    expect(find.text('25${ins}mm'), findsWidgets);
     expect(find.text('f/8'), findsOneWidget);
   });
 
