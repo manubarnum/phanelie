@@ -1,6 +1,7 @@
 package fr.spiphoto.phanelie
 
 import android.content.Context
+import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -16,7 +17,12 @@ import kotlin.math.sin
 
 /**
  * Boussole de l'outil Heure dorée : cap du téléphone (degrés depuis le nord
- * magnétique, vers l'est) envoyé à Flutter par l'EventChannel [CANAL].
+ * géographique, vers l'est) envoyé à Flutter par l'EventChannel [CANAL].
+ *
+ * Le capteur donne le nord magnétique. Flutter passe le lieu choisi en
+ * arguments de l'écoute ({"latitude", "longitude"}) ; sa déclinaison
+ * magnétique ([GeomagneticField], modèle mondial fourni par Android) est
+ * ajoutée au cap. Sans lieu, le cap reste magnétique.
  *
  * Capteur TYPE_ROTATION_VECTOR (fusion accéléromètre, gyroscope,
  * magnétomètre) ; le magnétomètre est aussi écouté pour sa seule précision
@@ -56,22 +62,46 @@ class Boussole(
     private var dernierEnvoi = 0L
     private var dernierCap = Double.NaN
 
+    // Déclinaison magnétique du lieu, en degrés, positive vers l'est.
+    private var declinaison = 0.0
+
     override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
         sortie = events
         if (rotation == null || magnetometre == null) {
             events.success(mapOf("disponible" to false))
             return
         }
+        declinaison = declinaisonDuLieu(arguments)
         premiere = true
         dernierCap = Double.NaN
         dernierePrecision = -1
-        capteurs.registerListener(this, rotation, SensorManager.SENSOR_DELAY_UI)
+        // Capteur qui ne démarre pas : signalé, sinon la carte attendrait
+        // sans fin (« Lecture de la boussole… »).
+        if (!capteurs.registerListener(
+                this, rotation, SensorManager.SENSOR_DELAY_UI
+            )
+        ) {
+            events.success(mapOf("disponible" to false))
+            return
+        }
+        // Le magnétomètre ne sert qu'à la précision : sans lui, elle reste
+        // « moyenne ».
         capteurs.registerListener(
             this, magnetometre, SensorManager.SENSOR_DELAY_NORMAL
         )
     }
 
     override fun onCancel(arguments: Any?) = arreter()
+
+    /** Déclinaison au lieu passé par Flutter ; 0 sans lieu lisible. */
+    private fun declinaisonDuLieu(arguments: Any?): Double {
+        val lieu = arguments as? Map<*, *> ?: return 0.0
+        val latitude = (lieu["latitude"] as? Number)?.toFloat() ?: return 0.0
+        val longitude = (lieu["longitude"] as? Number)?.toFloat() ?: return 0.0
+        return GeomagneticField(
+            latitude, longitude, 0f, System.currentTimeMillis()
+        ).declination.toDouble()
+    }
 
     /** Coupe les capteurs (fin d'écoute ou moteur détruit). */
     fun arreter() {
@@ -121,7 +151,9 @@ class Boussole(
             sinLisse += LISSAGE * (sin(angle) - sinLisse)
             cosLisse += LISSAGE * (cos(angle) - cosLisse)
         }
-        val cap = (Math.toDegrees(atan2(sinLisse, cosLisse)) + 360.0) % 360.0
+        val cap = (
+            Math.toDegrees(atan2(sinLisse, cosLisse)) + declinaison + 360.0
+        ) % 360.0
 
         // Au plus 20 envois par seconde, et seulement si le cap a bougé ou
         // si la précision a changé (fin d'étalonnage, même immobile).

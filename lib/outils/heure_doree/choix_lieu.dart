@@ -43,6 +43,11 @@ class _ChoixLieuState extends State<ChoixLieu> {
   bool _positionEnCours = false;
   EtatPosition? _etatPosition;
 
+  /// Un lieu est choisi : un second appui pendant l'écriture fermerait
+  /// aussi l'outil, et une position reçue ensuite remplacerait la commune
+  /// choisie (E7).
+  bool _choixFait = false;
+
   ServiceLieu get _service => widget.service;
 
   @override
@@ -64,9 +69,19 @@ class _ChoixLieuState extends State<ChoixLieu> {
         _messageRecherche = null;
         _rechercheEnCours = false;
       });
+      // Nom court (Eu, Ry) : après la même pause, dire quoi faire (E6).
+      if (texte.trim().isNotEmpty) {
+        _attente = Timer(_pause, _nomCourt);
+      }
       return;
     }
-    _attente = Timer(const Duration(milliseconds: 450), () => _chercher(texte));
+    _attente = Timer(_pause, () => _chercher(texte));
+  }
+
+  static const Duration _pause = Duration(milliseconds: 450);
+
+  void _nomCourt() {
+    if (mounted) setState(() => _messageRecherche = messageNomCourt);
   }
 
   Future<void> _chercher(String texte) async {
@@ -101,6 +116,8 @@ class _ChoixLieuState extends State<ChoixLieu> {
   }
 
   Future<void> _choisir(Lieu lieu) async {
+    if (_choixFait) return;
+    _choixFait = true;
     await _service.choisir(lieu);
     if (mounted) Navigator.of(context).pop();
   }
@@ -142,7 +159,11 @@ class _ChoixLieuState extends State<ChoixLieu> {
               onChanged: _surSaisie,
               onSubmitted: (t) {
                 _attente?.cancel();
-                if (t.trim().length >= longueurRechercheMin) _chercher(t);
+                if (t.trim().length >= longueurRechercheMin) {
+                  _chercher(t);
+                } else if (t.trim().isNotEmpty) {
+                  _nomCourt();
+                }
               },
               textInputAction: TextInputAction.search,
               textCapitalization: TextCapitalization.words,

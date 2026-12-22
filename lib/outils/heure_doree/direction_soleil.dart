@@ -117,25 +117,36 @@ class BoussoleDirecte extends StatefulWidget {
     super.key,
     required this.azimutLeverDeg,
     required this.azimutCoucherDeg,
-    required this.coucherAuDepart,
+    required this.coucher,
+    required this.onChoix,
+    required this.latitude,
+    required this.longitude,
     this.lectures = lecturesBoussole,
   });
 
   final double? azimutLeverDeg;
   final double? azimutCoucherDeg;
 
-  /// Coucher choisi au départ (l'après-midi), sinon lever.
-  final bool coucherAuDepart;
+  /// Lieu choisi : transmis à l'écoute, pour corriger le cap de la
+  /// déclinaison magnétique.
+  final double latitude;
+  final double longitude;
+
+  /// Coucher (vrai) ou lever. Le choix est tenu par l'écran : la carte est
+  /// détruite quand la liste défile loin d'elle (E3).
+  final bool coucher;
+
+  /// Lever (faux) ou coucher (vrai) choisi par l'utilisateur.
+  final ValueChanged<bool> onChoix;
 
   /// Source des lectures (remplacée dans les tests).
-  final Stream<LectureBoussole> Function() lectures;
+  final SourceBoussole lectures;
 
   @override
   State<BoussoleDirecte> createState() => _BoussoleDirecteState();
 }
 
 class _BoussoleDirecteState extends State<BoussoleDirecte> {
-  late bool _coucher = widget.coucherAuDepart;
   LectureBoussole? _lecture;
   StreamSubscription<LectureBoussole>? _abonnement;
   late final AppLifecycleListener _cycle;
@@ -160,8 +171,13 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
   @override
   void didUpdateWidget(BoussoleDirecte ancien) {
     super.didUpdateWidget(ancien);
-    if (ancien.coucherAuDepart != widget.coucherAuDepart) {
-      _coucher = widget.coucherAuDepart;
+    // Autre lieu : nouvelle écoute, avec sa déclinaison.
+    if (_abonnement != null &&
+        (ancien.latitude != widget.latitude ||
+            ancien.longitude != widget.longitude)) {
+      _abonnement!.cancel();
+      _abonnement = null;
+      _changer();
     }
   }
 
@@ -170,9 +186,11 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
     _premierPlan = premierPlan ?? _premierPlan;
     final ecouter = _visible && _premierPlan;
     if (ecouter && _abonnement == null) {
-      _abonnement = widget.lectures().listen((l) {
-        if (mounted) setState(() => _lecture = l);
-      });
+      _abonnement = widget
+          .lectures(latitude: widget.latitude, longitude: widget.longitude)
+          .listen((l) {
+            if (mounted) setState(() => _lecture = l);
+          });
     } else if (!ecouter && _abonnement != null) {
       _abonnement!.cancel();
       _abonnement = null;
@@ -197,7 +215,7 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
         (lever == null && coucher == null)) {
       return const SizedBox.shrink();
     }
-    final surCoucher = coucher != null && (_coucher || lever == null);
+    final surCoucher = coucher != null && (widget.coucher || lever == null);
     final cible = surCoucher ? coucher : lever!;
     final cap = lecture?.cap;
     final consigne = cap == null
@@ -250,14 +268,14 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
                       selected: !surCoucher,
                       onSelected: lever == null
                           ? null
-                          : (_) => setState(() => _coucher = false),
+                          : (_) => widget.onChoix(false),
                     ),
                     ChoiceChip(
                       label: const Text('Coucher'),
                       selected: surCoucher,
                       onSelected: coucher == null
                           ? null
-                          : (_) => setState(() => _coucher = true),
+                          : (_) => widget.onChoix(true),
                     ),
                   ],
                 ),
@@ -378,11 +396,22 @@ class _PeintreCadran extends CustomPainter {
       tp.dispose();
     });
 
-    // Direction du soleil : trait du centre et soleil sur le bord.
+    // Direction du soleil : trait du centre et soleil sur le bord. L'or
+    // est cerné (trait d'encre dessous) : seul, il n'a que 2,1:1 sur le
+    // papier.
     if (cap != null) {
+      final bord = point(cible, r);
       canvas.drawLine(
         c,
-        point(cible, r),
+        bord,
+        Paint()
+          ..color = couleurs.textePrincipal
+          ..strokeWidth = 5
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawLine(
+        c,
+        bord,
         Paint()
           ..color = couleurs.heureDoree
           ..strokeWidth = 3

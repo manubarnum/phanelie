@@ -89,17 +89,24 @@ const String avertissementFuseau =
     'Heures données à l’heure du téléphone, qui n’est sans doute pas celle '
     'de ce lieu.';
 
-/// Message quand le lever ou le coucher manque (régions polaires).
-String soleilSansLeverNiCoucher(CreneauxLumiere c) =>
-    c.hauteurMidiDeg < hauteurLeverDeg
-    ? 'Le soleil ne se lève pas ce jour-là.'
-    : 'Le soleil ne se couche pas ce jour-là.';
+/// Message quand le lever ou le coucher manque (régions polaires). Sur la
+/// ligne du [lever], le dernier jour du soleil de minuit, le soleil se
+/// couche ce jour-là : il était déjà levé (E13).
+String soleilSansLeverNiCoucher(CreneauxLumiere c, {bool lever = false}) {
+  if (lever && c.coucher != null) return 'Déjà levé$_ins: soleil de minuit.';
+  return c.hauteurMidiDeg < hauteurLeverDeg
+      ? 'Le soleil ne se lève pas ce jour-là.'
+      : 'Le soleil ne se couche pas ce jour-là.';
+}
 
-/// Aide sur l'heure dorée et l'heure bleue.
+/// Aide sur l'heure dorée et l'heure bleue. Soleil couché, plus de
+/// lumière rasante ; et les horaires supposent un horizon dégagé.
 const String aideLumieres =
     'Heure dorée$_ins: soleil bas, de 6° au-dessus de l’horizon à 4° '
-    'au-dessous, lumière chaude et rasante. Heure bleue$_ins: soleil de 4° '
-    'à 6° sous l’horizon, ciel bleu profond et lumières de la ville.';
+    'au-dessous. Lumière chaude et rasante tant qu’il est levé, puis douce '
+    'et colorée. Heure bleue$_ins: soleil de 4° à 6° sous l’horizon, ciel '
+    'bleu profond et lumières de la ville. Horaires pour un horizon '
+    'dégagé$_ins: une colline ou un immeuble cache le soleil plus tôt.';
 
 /// Consigne de la boussole d'après l'angle [relatif] (degrés, de −180 à
 /// +180, positif à droite) du lever ([lever] vrai) ou du coucher.
@@ -141,6 +148,12 @@ String? messagePosition(EtatPosition etat) => switch (etat) {
         'commune.',
 };
 
+/// Saisie de moins de 3 caractères : le service la refuse, or Eu et Ry
+/// sont des communes. Il accepte le nom suivi du code postal.
+const String messageNomCourt =
+    'Tapez au moins 3${_ins}caractères. Pour un nom court, ajoutez le code '
+    'postal$_ins: «${_ins}Eu 76260$_ins».';
+
 /// Message d'une recherche de commune ; `null` si des communes sont
 /// trouvées.
 String? messageRecherche(ResultatRecherche r) => switch (r.etat) {
@@ -152,11 +165,19 @@ String? messageRecherche(ResultatRecherche r) => switch (r.etat) {
     'La recherche n’a pas abouti. Réessayez dans un instant.',
 };
 
-/// Info-bulle de la direction du soleil : le cap n'est pas corrigé de la
-/// déclinaison magnétique.
+/// Info-bulle de la boussole : le cap est corrigé de la déclinaison
+/// magnétique du lieu choisi (modèle WMM de 2027 pour les écarts cités).
 const String aideCapMagnetique =
-    'Cap magnétique, sans correction$_ins: en France, le nord magnétique '
-    's’écarte de moins de 2° du nord géographique.';
+    'Cap corrigé de la déclinaison magnétique du lieu choisi$_ins: la '
+    'boussole vise le nord géographique. Sans cette correction, l’écart '
+    'atteindrait 4° en France métropolitaine, et de 9 à 19° outre-mer.';
 
-/// « Pas d'heure dorée complète ce jour-là » (régions polaires).
-String creneauAbsent(String nom) => 'Pas d’$nom complète ce jour-là';
+/// « Pas d'heure dorée complète ce jour-là » (régions polaires). Mais si
+/// le soleil reste sous +6° à midi ([midiDeg]) sans descendre sous −4°,
+/// la lumière est dorée sans interruption (Reykjavik en décembre, E13).
+String creneauAbsent(String nom, double midiDeg) =>
+    nom == 'heure dorée' &&
+        midiDeg > hauteurDoreeBasDeg &&
+        midiDeg < hauteurDoreeHautDeg
+    ? 'Soleil bas toute la journée$_ins: lumière dorée sans interruption'
+    : 'Pas d’$nom complète ce jour-là';

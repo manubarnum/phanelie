@@ -19,9 +19,10 @@ class LectureBoussole {
   /// Faux sans magnétomètre ni capteur d'orientation : pas de boussole.
   final bool disponible;
 
-  /// Cap du téléphone en degrés depuis le nord magnétique, vers l'est, dans
-  /// [0, 360[. Le nord magnétique s'écarte de moins de 1° du nord
-  /// géographique en France : pas de correction.
+  /// Cap du téléphone en degrés depuis le nord géographique, vers l'est,
+  /// dans [0, 360[ : le code natif corrige la déclinaison magnétique du
+  /// lieu choisi (`GeomagneticField`). Sans correction, l'écart atteindrait
+  /// 4° en France métropolitaine, et de 9 à 19° outre-mer.
   final double? cap;
 
   /// Précision du magnétomètre, de 0 (non fiable) à 3 (haute).

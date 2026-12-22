@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../calcul/boussole.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/barre_outil.dart';
@@ -32,7 +32,7 @@ class EcranHeureDoree extends StatefulWidget {
   final DateTime Function() horloge;
 
   /// Lectures de la boussole (remplacées dans les tests).
-  final Stream<LectureBoussole> Function() lectures;
+  final SourceBoussole lectures;
 
   @override
   State<EcranHeureDoree> createState() => _EcranHeureDoreeState();
@@ -42,6 +42,11 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
   late DateTime _maintenant = widget.horloge();
   late DateTime _jour = _aujourdhui();
   Timer? _horloge;
+
+  /// Coucher (vrai) ou lever choisi sur la boussole ; `null` : choix
+  /// automatique. Tenu ici et non par la carte, que la liste détruit quand
+  /// on remonte lire les horaires (E3). Oublié quand la date change.
+  bool? _coucherChoisi;
 
   ServiceLieu get _service => widget.service;
 
@@ -56,9 +61,23 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
   void initState() {
     super.initState();
     _service.charger();
-    // Repère de l'heure actuelle sur la frise.
     _horloge = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() => _maintenant = widget.horloge());
+      if (mounted) _battement();
+    });
+  }
+
+  /// Chaque minute : repère de l'heure actuelle sur la frise. À minuit,
+  /// « aujourd'hui » suit, si c'était le jour affiché (E8).
+  void _battement() {
+    final avant = _maintenant;
+    final suivait = _jour == DateTime(avant.year, avant.month, avant.day);
+    setState(() {
+      _maintenant = widget.horloge();
+      final jour = _aujourdhui();
+      if (suivait && jour != _jour) {
+        _jour = jour;
+        _coucherChoisi = null;
+      }
     });
   }
 
@@ -68,13 +87,15 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
     super.dispose();
   }
 
-  void _changerJour(int ecart) => setState(
-    () => _jour = DateTime(_jour.year, _jour.month, _jour.day + ecart),
-  );
+  void _changerJour(int ecart) => setState(() {
+    _jour = DateTime(_jour.year, _jour.month, _jour.day + ecart);
+    _coucherChoisi = null;
+  });
 
   void _revenirAujourdhui() => setState(() {
     _maintenant = widget.horloge();
     _jour = _aujourdhui();
+    _coucherChoisi = null;
   });
 
   /// D15 : choix d'une date quelconque.
@@ -83,11 +104,16 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
       context: context,
       initialDate: _jour,
       firstDate: DateTime(_jour.year - 5),
-      lastDate: DateTime(_aujourdhui().year + 5, 12, 31),
+      // Le jour affiché peut dépasser la dernière date (« Jour suivant »
+      // depuis le 31/12) : le calendrier doit s'ouvrir dessus (E11).
+      lastDate: DateTime(max(_aujourdhui().year, _jour.year) + 5, 12, 31),
       helpText: 'Choisir la date',
     );
     if (choisi != null && mounted) {
-      setState(() => _jour = DateTime(choisi.year, choisi.month, choisi.day));
+      setState(() {
+        _jour = DateTime(choisi.year, choisi.month, choisi.day);
+        _coucherChoisi = null;
+      });
     }
   }
 
@@ -127,7 +153,6 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                 12,
               ).timeZoneOffset,
             );
-            final absent = soleilSansLeverNiCoucher(cr);
             return DispositionOutil(
               gauche: [
                 _CarteLieuDate(
@@ -152,6 +177,9 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                     _decalageHorsEte(),
                   ),
                 ),
+                // Sur une colonne, la carte « Matin » suit : même écart
+                // qu'entre les autres cartes (E9).
+                const SizedBox(height: espace8),
               ],
               droite: [
                 _CarteMoment(
@@ -161,17 +189,19 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                       nom: 'Heure bleue',
                       bleue: true,
                       creneau: cr.heureBleueMatin,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneCreneau(
                       nom: 'Heure dorée',
                       bleue: false,
                       creneau: cr.heureDoreeMatin,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneSoleil(
                       nom: 'Lever',
                       instant: cr.lever,
                       azimutDeg: cr.azimutLeverDeg,
-                      absent: absent,
+                      absent: soleilSansLeverNiCoucher(cr, lever: true),
                     ),
                   ],
                 ),
@@ -183,17 +213,19 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                       nom: 'Heure dorée',
                       bleue: false,
                       creneau: cr.heureDoreeSoir,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneSoleil(
                       nom: 'Coucher',
                       instant: cr.coucher,
                       azimutDeg: cr.azimutCoucherDeg,
-                      absent: absent,
+                      absent: soleilSansLeverNiCoucher(cr),
                     ),
                     _LigneCreneau(
                       nom: 'Heure bleue',
                       bleue: true,
                       creneau: cr.heureBleueSoir,
+                      hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                   ],
                 ),
@@ -202,9 +234,15 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                 BoussoleDirecte(
                   azimutLeverDeg: cr.azimutLeverDeg,
                   azimutCoucherDeg: cr.azimutCoucherDeg,
-                  // L'après-midi, le coucher ; un autre jour, le lever.
-                  coucherAuDepart:
-                      _estAujourdhui && _maintenant.isAfter(cr.midiSolaire),
+                  // Au départ : l'après-midi, le coucher ; un autre jour,
+                  // le lever.
+                  coucher:
+                      _coucherChoisi ??
+                      (_estAujourdhui && _maintenant.isAfter(cr.midiSolaire)),
+                  onChoix: (coucher) =>
+                      setState(() => _coucherChoisi = coucher),
+                  latitude: lieu.latitude,
+                  longitude: lieu.longitude,
                   lectures: widget.lectures,
                 ),
               ],
@@ -481,17 +519,22 @@ class _CarteMoment extends StatelessWidget {
   }
 }
 
-/// « Heure dorée  7 h 23 – 8 h 43  1 h 20 », ou créneau absent.
+/// « Heure dorée · 1 h 20 », puis « 7 h 23 – 8 h 43 » en 24 sp : sur une
+/// ligne à 360 dp (décision 25). Ou créneau absent.
 class _LigneCreneau extends StatelessWidget {
   const _LigneCreneau({
     required this.nom,
     required this.bleue,
     required this.creneau,
+    required this.hauteurMidiDeg,
   });
 
   final String nom;
   final bool bleue;
   final Creneau? creneau;
+
+  /// Hauteur du soleil à midi : message du créneau absent.
+  final double hauteurMidiDeg;
 
   @override
   Widget build(BuildContext context) {
@@ -523,20 +566,18 @@ class _LigneCreneau extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    nom,
+                    duree == null ? nom : '$nom · $duree',
                     style: s.legende.copyWith(color: c.texteSecondaire),
                   ),
                   Text(
-                    heures ?? creneauAbsent(nom.toLowerCase()),
+                    heures ?? creneauAbsent(nom.toLowerCase(), hauteurMidiDeg),
                     style: heures == null
                         ? s.corps.copyWith(color: c.texteSecondaire)
-                        : s.valeurReglage,
+                        : s.valeurReglage.copyWith(fontSize: 24),
                   ),
                 ],
               ),
             ),
-            if (duree != null)
-              Text(duree, style: s.corps.copyWith(color: c.texteSecondaire)),
           ],
         ),
       ),

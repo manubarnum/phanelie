@@ -1,19 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/calcul/boussole.dart';
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
+import 'package:phanelie/natif/boussole.dart';
 import 'package:phanelie/outils/heure_doree/direction_soleil.dart';
 import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
 import 'package:phanelie/outils/heure_doree/frise_journee.dart';
 import 'package:phanelie/outils/heure_doree/service_lieu.dart';
 import 'package:phanelie/outils/heure_doree/textes_heure_doree.dart';
+import 'package:phanelie/theme/couleurs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
+
+/// Espace insécable des textes.
+const ins = '\u00A0';
 
 /// Le 21 juin 2026 à 10 h, heure du téléphone : avant le midi solaire.
 DateTime matin() => DateTime(2026, 6, 21, 10);
@@ -31,20 +37,34 @@ const tromso = Lieu('Tromsø', 69.65, 18.96);
 Stream<LectureBoussole> sansBoussole() =>
     Stream.value(LectureBoussole.indisponible);
 
+/// Écriture du lieu choisi ralentie, comme sur un téléphone lent.
+class _ServiceLent extends ServiceLieu {
+  _ServiceLent({required ChercheurCommunes chercher})
+    : super(chercher: chercher);
+
+  @override
+  Future<void> choisir(Lieu lieu) async {
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    await super.choisir(lieu);
+  }
+}
+
 Future<ServiceLieu> ouvrir(
   WidgetTester tester, {
   ThemeData? theme,
   ServiceLieu? service,
   DateTime Function() horloge = matin,
   Stream<LectureBoussole> Function() lectures = sansBoussole,
+  SourceBoussole? source,
   double echelle = 1,
   bool petit = false,
+  Size taille = const Size(800, 3000),
 }) async {
   if (petit) {
     petitEcran(tester);
   } else {
     tester.view
-      ..physicalSize = const Size(800, 3000)
+      ..physicalSize = taille
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
@@ -63,7 +83,9 @@ Future<ServiceLieu> ouvrir(
           child: EcranHeureDoree(
             service: s,
             horloge: horloge,
-            lectures: lectures,
+            lectures:
+                source ??
+                ({required latitude, required longitude}) => lectures(),
           ),
         ),
       ),
@@ -113,6 +135,26 @@ void main() {
     });
   }
 
+  testWidgets('360 dp : 8 dp entre chacune des cinq cartes (E9)', (
+    tester,
+  ) async {
+    await ouvrir(
+      tester,
+      taille: const Size(360, 3000),
+      lectures: () => Stream.value(
+        const LectureBoussole(disponible: true, cap: 0, precision: 3),
+      ),
+    );
+    final cartes = tester
+        .widgetList(find.byType(Card))
+        .map((c) => tester.getRect(find.byWidget(c)))
+        .toList();
+    expect(cartes, hasLength(5));
+    for (var i = 1; i < cartes.length; i++) {
+      expect(cartes[i].top - cartes[i - 1].bottom, 8, reason: 'carte $i');
+    }
+  });
+
   testWidgets('veille, lendemain et retour à aujourd’hui', (tester) async {
     await ouvrir(tester);
     expect(find.byIcon(Icons.today), findsNothing);
@@ -127,6 +169,24 @@ void main() {
     await tester.tap(find.byIcon(Icons.today));
     await tester.pumpAndSettle();
     expect(find.textContaining('Aujourd’hui'), findsOneWidget);
+  });
+
+  testWidgets('minuit passé, l’outil ouvert : « Aujourd’hui » suit (E8)', (
+    tester,
+  ) async {
+    var maintenant = DateTime(2026, 12, 21, 23, 59, 30);
+    await ouvrir(tester, horloge: () => maintenant);
+    expect(find.text('Aujourd’hui\nlundi 21 décembre'), findsOneWidget);
+    maintenant = DateTime(2026, 12, 22, 0, 0, 30);
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('Aujourd’hui\nmardi 22 décembre'), findsOneWidget);
+    // Un autre jour affiché : il reste affiché à minuit.
+    await tester.tap(find.byTooltip('Jour précédent'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lundi\n21 décembre'), findsOneWidget);
+    maintenant = DateTime(2026, 12, 23, 0, 0, 30);
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('Lundi\n21 décembre'), findsOneWidget);
   });
 
   testWidgets('date choisie au calendrier (D15)', (tester) async {
@@ -165,6 +225,32 @@ void main() {
     expect(find.text('Vendredi\n5 juin'), findsOneWidget);
   });
 
+  testWidgets('calendrier rouvert après sa dernière date, le 01/01/2032 '
+      '(E11)', (tester) async {
+    await ouvrir(tester, horloge: () => DateTime(2026, 12, 21, 10));
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.byType(TextField),
+      ),
+      '31/12/2031',
+    );
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Jour suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jeudi\n1er janvier 2032'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    expect(find.text('janvier 2032'), findsOneWidget);
+  });
+
   testWidgets('régions polaires : soleil absent en décembre', (tester) async {
     final service = ServiceLieu();
     await service.choisir(tromso);
@@ -177,6 +263,36 @@ void main() {
     expect(find.byType(FlecheDirection), findsNothing);
     expect(find.byType(BoussoleDirecte), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('soleil à 2,4° à midi : lumière dorée toute la journée '
+      '(E13)', (tester) async {
+    final service = ServiceLieu();
+    await service.choisir(const Lieu('Reykjavik', 64.15, -21.94));
+    await ouvrir(
+      tester,
+      service: service,
+      horloge: () => DateTime(2026, 12, 21, 10),
+    );
+    expect(
+      find.text(
+        'Soleil bas toute la journée$ins: lumière dorée sans interruption',
+      ),
+      findsNWidgets(2),
+    );
+  });
+
+  testWidgets('dernier jour du soleil de minuit : déjà levé, puis un '
+      'coucher (E13)', (tester) async {
+    final service = ServiceLieu();
+    await service.choisir(tromso);
+    await ouvrir(
+      tester,
+      service: service,
+      horloge: () => DateTime(2026, 7, 25, 10),
+    );
+    expect(find.text('Déjà levé$ins: soleil de minuit.'), findsOneWidget);
+    expect(find.text('Le soleil ne se couche pas ce jour-là.'), findsNothing);
   });
 
   testWidgets('créneau absent : message du créneau', (tester) async {
@@ -225,6 +341,38 @@ void main() {
       expect(find.textContaining('coucher à'), findsOneWidget);
     });
 
+    testWidgets('trait du soleil cerné d’encre sur le cadran (§ 7)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        lectures: () => Stream.value(
+          const LectureBoussole(disponible: true, cap: 0, precision: 3),
+        ),
+      );
+      final cadran = tester.renderObject(
+        find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              w.painter.runtimeType.toString() == '_PeintreCadran',
+        ),
+      );
+      final traits = <Paint>[];
+      expect(
+        cadran,
+        paints..everything((methode, arguments) {
+          if (methode == #drawLine) traits.add(arguments.last as Paint);
+          return true;
+        }),
+      );
+      final dessous = traits.indexWhere((p) => p.strokeWidth == 5);
+      expect(dessous, isNot(-1));
+      final c = themes['jour']!.extension<CouleursPhanelie>()!;
+      expect(traits[dessous].color.toARGB32(), c.textePrincipal.toARGB32());
+      expect(traits[dessous + 1].strokeWidth, 3);
+      expect(traits[dessous + 1].color.toARGB32(), c.heureDoree.toARGB32());
+    });
+
     testWidgets('précision faible : message d’étalonnage', (tester) async {
       await ouvrir(
         tester,
@@ -248,6 +396,79 @@ void main() {
         find.widgetWithText(ChoiceChip, 'Coucher'),
       );
       expect(coucher.selected, isTrue);
+    });
+
+    testWidgets('le lieu est transmis à l’écoute, pour la déclinaison ; '
+        'autre lieu : nouvelle écoute (décision 27)', (tester) async {
+      final ecoutes = <(double, double)>[];
+      final service = ServiceLieu();
+      await ouvrir(
+        tester,
+        service: service,
+        source: ({required latitude, required longitude}) {
+          ecoutes.add((latitude, longitude));
+          return Stream.value(
+            const LectureBoussole(disponible: true, cap: 0, precision: 3),
+          );
+        },
+      );
+      expect(ecoutes, [(lieuParDefaut.latitude, lieuParDefaut.longitude)]);
+      await service.choisir(forges);
+      await tester.pumpAndSettle();
+      expect(ecoutes, [
+        (lieuParDefaut.latitude, lieuParDefaut.longitude),
+        (forges.latitude, forges.longitude),
+      ]);
+    });
+
+    testWidgets('« Coucher » choisi, aller-retour en haut de page : '
+        'toujours choisi (E3)', (tester) async {
+      await ouvrir(
+        tester,
+        taille: const Size(360, 780),
+        lectures: () => Stream.value(
+          const LectureBoussole(disponible: true, cap: 0, precision: 3),
+        ),
+      );
+      final liste = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Boussole'),
+        300,
+        scrollable: liste,
+      );
+      await tester.pumpAndSettle();
+      // Le matin, le lever est choisi au départ.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Coucher'));
+      await tester.pumpAndSettle();
+      // En haut de page, la liste détruit la carte de la boussole.
+      await tester.drag(liste, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      expect(find.byType(BoussoleDirecte, skipOffstage: false), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Boussole'),
+        300,
+        scrollable: liste,
+      );
+      await tester.pumpAndSettle();
+      final coucher = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Coucher'),
+      );
+      expect(coucher.selected, isTrue);
+      // Un autre jour : de nouveau le choix automatique (le lever).
+      await tester.drag(liste, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Jour suivant'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Boussole'),
+        300,
+        scrollable: liste,
+      );
+      await tester.pumpAndSettle();
+      final lever = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Lever'),
+      );
+      expect(lever.selected, isTrue);
     });
   });
 
@@ -280,6 +501,73 @@ void main() {
       expect(find.text('Choisir le lieu'), findsNothing);
       expect(service.courant.value, forges);
       expect(find.text('Forges-les-Eaux'), findsOneWidget);
+    });
+
+    testWidgets('« Eu » saisi : message, aucune requête (E6)', (tester) async {
+      final cherches = <String>[];
+      final service = ServiceLieu(
+        chercher: (texte) async {
+          cherches.add(texte);
+          return (etat: EtatRecherche.trouve, lieux: <Lieu>[]);
+        },
+      );
+      await ouvrir(tester, service: service);
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Eu');
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(messageNomCourt), findsOneWidget);
+      expect(cherches, isEmpty);
+      // Champ vidé : plus de message.
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(messageNomCourt), findsNothing);
+      expect(cherches, isEmpty);
+    });
+
+    testWidgets('lieu touché deux fois, écriture lente : l’outil reste '
+        'ouvert (E7)', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final service = _ServiceLent(
+        chercher: (_) async => (etat: EtatRecherche.trouve, lieux: [forges]),
+      );
+      // L'outil ouvert par-dessus une autre page, comme dans l'appli.
+      final navigateur = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigateur,
+          theme: themes['jour'],
+          home: const Scaffold(body: Text('Accueil')),
+        ),
+      );
+      unawaited(
+        navigateur.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => EcranHeureDoree(
+              service: service,
+              horloge: matin,
+              lectures: ({required latitude, required longitude}) =>
+                  sansBoussole(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Forges');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Forges-les-Eaux'));
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tap(find.text('Forges-les-Eaux'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choisir le lieu'), findsNothing);
+      expect(find.byType(EcranHeureDoree), findsOneWidget);
+      expect(service.courant.value, forges);
     });
 
     testWidgets('hors ligne : message', (tester) async {
@@ -380,5 +668,43 @@ void main() {
     await ouvrir(tester);
     await tester.pumpWidget(const SizedBox());
     expect(vivants, isEmpty);
+  });
+
+  // Polices de l'appli chargées : dernier test du fichier.
+  testWidgets('360 dp : chaque créneau sur une ligne, durée à côté du nom '
+      '(décision 25)', (tester) async {
+    await chargerPolices(tester);
+    await ouvrir(tester, taille: const Size(360, 3000));
+    final cr = creneaux(
+      DateTime(2026, 6, 21),
+      lieuParDefaut.latitude,
+      lieuParDefaut.longitude,
+      decalageLieu: DateTime(2026, 6, 21, 12).timeZoneOffset,
+    );
+    for (final creneau in [
+      cr.heureBleueMatin!,
+      cr.heureDoreeMatin!,
+      cr.heureDoreeSoir!,
+      cr.heureBleueSoir!,
+    ]) {
+      final heures = libelleCreneau(
+        creneau.debut.toLocal(),
+        creneau.fin.toLocal(),
+      );
+      final texte = tester.renderObject<RenderParagraph>(find.text(heures));
+      final lignes = texte
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: heures.length),
+          )
+          .map((b) => b.top)
+          .toSet();
+      expect(lignes, hasLength(1), reason: heures);
+    }
+    final duree = libelleDuree(
+      Duration(minutes: cr.heureDoreeSoir!.dureeMinutes),
+    );
+    expect(find.text('Heure dorée · $duree'), findsWidgets);
+    // La durée n'est plus seule au bout de la ligne.
+    expect(find.text(duree), findsNothing);
   });
 }

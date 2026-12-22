@@ -324,6 +324,10 @@ void main() {
     // Avec le décalage d'été (+2 h) la règle se déclencherait à tort
     // (1,90 h) : l'appelant doit passer le décalage hors heure d'été.
     expect(autreFuseauProbable(1.544, const Duration(hours: 2)), isTrue);
+    // Seuil de 1,75 h (E12, décision 26). Saint-Jacques-de-Compostelle :
+    // |−0,57 − 1| = 1,57 h → faux. Mayotte : |3,02 − 1| = 2,02 h → vrai.
+    expect(autreFuseauProbable(-8.54, const Duration(hours: 1)), isFalse);
+    expect(autreFuseauProbable(45.23, const Duration(hours: 1)), isTrue);
   });
 
   group('Lieu', () {
@@ -348,6 +352,32 @@ void main() {
 
     test('JSON invalide → FormatException', () {
       expect(() => Lieu.depuisJson({'nom': 'Test'}), throwsFormatException);
+    });
+
+    test('coordonnées hors bornes → FormatException (E10)', () {
+      for (final (latitude, longitude) in [
+        (95, 1.7),
+        (-90.5, 1.7),
+        (49.5, 180.5),
+        (49.5, double.nan),
+      ]) {
+        expect(
+          () => Lieu.depuisJson({
+            'nom': 'Corrompu',
+            'latitude': latitude,
+            'longitude': longitude,
+          }),
+          throwsFormatException,
+          reason: '$latitude ; $longitude',
+        );
+      }
+      // Les bornes elles-mêmes sont acceptées.
+      final pole = Lieu.depuisJson({
+        'nom': 'Pôle',
+        'latitude': 90,
+        'longitude': -180,
+      });
+      expect(pole.latitude, 90);
     });
 
     test('lieu par défaut : Gournay-en-Bray', () {
@@ -434,6 +464,111 @@ void main() {
 
   // Non-régression : valeurs de référence de la bibliothèque Python astral
   // 3.2 (algorithme NOAA), en UTC, ±2 min ; azimuts ±0,5°.
+  group('Référence indépendante : SPA du NREL (±30 s)', () {
+    // Heures UTC calculées par l'algorithme SPA du NREL, indépendant de
+    // celui du code (revue finale du 21/12/2026) : −6°, −4°, lever, +6°,
+    // +6°, coucher, −4°, −6°, puis azimuts du lever et du coucher.
+    Matcher a30s(DateTime attendu) => predicate<DateTime>(
+      (t) => t.difference(attendu).inMilliseconds.abs() <= 30000,
+      'à 30 s de $attendu',
+    );
+
+    void verifier(
+      CreneauxLumiere cr,
+      List<DateTime> passages,
+      double azimutLever,
+      double azimutCoucher,
+    ) {
+      expect(cr.heureBleueMatin!.debut, a30s(passages[0]));
+      expect(cr.heureBleueMatin!.fin, a30s(passages[1]));
+      expect(cr.heureDoreeMatin!.debut, a30s(passages[1]));
+      expect(cr.lever, a30s(passages[2]));
+      expect(cr.heureDoreeMatin!.fin, a30s(passages[3]));
+      expect(cr.heureDoreeSoir!.debut, a30s(passages[4]));
+      expect(cr.coucher, a30s(passages[5]));
+      expect(cr.heureDoreeSoir!.fin, a30s(passages[6]));
+      expect(cr.heureBleueSoir!.debut, a30s(passages[6]));
+      expect(cr.heureBleueSoir!.fin, a30s(passages[7]));
+      expect(cr.azimutLeverDeg, closeTo(azimutLever, 0.2));
+      expect(cr.azimutCoucherDeg, closeTo(azimutCoucher, 0.2));
+    }
+
+    DateTime utc(int mois, int jour, int h, int min, int s) =>
+        DateTime.utc(2026, mois, jour, h, min, s);
+
+    test('Gournay-en-Bray, 21/12/2026', () {
+      final cr = creneaux(
+        DateTime(2026, 12, 21),
+        lieuParDefaut.latitude,
+        lieuParDefaut.longitude,
+        decalageLieu: const Duration(hours: 1),
+      );
+      verifier(
+        cr,
+        [
+          utc(12, 21, 7, 8, 39),
+          utc(12, 21, 7, 23, 0),
+          utc(12, 21, 7, 46, 37),
+          utc(12, 21, 8, 43, 21),
+          utc(12, 21, 14, 59, 3),
+          utc(12, 21, 15, 55, 46),
+          utc(12, 21, 16, 19, 23),
+          utc(12, 21, 16, 33, 44),
+        ],
+        126.5,
+        233.5,
+      );
+    });
+
+    test('Gournay-en-Bray, 21/06/2026', () {
+      final cr = creneaux(
+        DateTime(2026, 6, 21),
+        lieuParDefaut.latitude,
+        lieuParDefaut.longitude,
+        decalageLieu: const Duration(hours: 2),
+      );
+      verifier(
+        cr,
+        [
+          utc(6, 21, 3, 2, 41),
+          utc(6, 21, 3, 20, 22),
+          utc(6, 21, 3, 46, 25),
+          utc(6, 21, 4, 37, 22),
+          utc(6, 21, 19, 12, 32),
+          utc(6, 21, 20, 3, 28),
+          utc(6, 21, 20, 29, 32),
+          utc(6, 21, 20, 47, 12),
+        ],
+        51.0,
+        309.0,
+      );
+    });
+
+    test('Saint-Denis (La Réunion), 21/12/2026', () {
+      final cr = creneaux(
+        DateTime(2026, 12, 21),
+        -20.88,
+        55.45,
+        decalageLieu: const Duration(hours: 4),
+      );
+      verifier(
+        cr,
+        [
+          utc(12, 21, 1, 9, 13),
+          utc(12, 21, 1, 18, 52),
+          utc(12, 21, 1, 34, 0),
+          utc(12, 21, 2, 6, 5),
+          utc(12, 21, 14, 26, 20),
+          utc(12, 21, 14, 58, 25),
+          utc(12, 21, 15, 13, 32),
+          utc(12, 21, 15, 23, 11),
+        ],
+        115.6,
+        244.4,
+      );
+    });
+  });
+
   group('Non-régression (astral)', () {
     const forgesLat = 49.6125;
     const forgesLon = 1.5442;

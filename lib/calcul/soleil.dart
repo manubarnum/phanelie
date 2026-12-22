@@ -301,13 +301,16 @@ String pointCardinal(double azimutDeg) {
 }
 
 /// Vrai si le lieu est probablement dans un autre fuseau que le téléphone :
-/// |longitude ÷ 15 − décalage UTC en heures| > 1,5 h.
+/// |longitude ÷ 15 − décalage UTC en heures| > 1,75 h. Avec 1,5 h, la
+/// Galice (1,57 h) déclenchait l'avertissement à tort ; à 1,75 h, aucune
+/// commune française ne tombe entre les deux seuils pour un téléphone à
+/// l'heure de Paris (Mayotte, la plus proche : 2,02 h).
 ///
 /// [decalageUtc] doit être le décalage **hors heure d'été** du téléphone (le
 /// plus petit des décalages du 1er janvier et du 1er juillet), sinon la
 /// règle se déclenche à tort en France l'été.
 bool autreFuseauProbable(double longitude, Duration decalageUtc) =>
-    (longitude / 15 - decalageUtc.inMinutes / 60).abs() > 1.5;
+    (longitude / 15 - decalageUtc.inMinutes / 60).abs() > 1.75;
 
 /// Lieu choisi ou enregistré (coordonnées en degrés, nord et est positifs) :
 /// une commune trouvée par la recherche, ou la position du téléphone
@@ -335,12 +338,18 @@ class Lieu {
 
   /// Relit un lieu produit par [versJson].
   /// Lève une [FormatException] si un champ obligatoire manque ou a un
-  /// mauvais type ; un champ facultatif de mauvais type est ignoré.
+  /// mauvais type, ou si les coordonnées sortent des bornes (un lieu
+  /// corrompu mettrait l'écran en erreur à chaque ouverture) ; un champ
+  /// facultatif de mauvais type est ignoré.
   factory Lieu.depuisJson(Map<String, dynamic> json) {
     final nom = json['nom'];
     final latitude = json['latitude'];
     final longitude = json['longitude'];
-    if (nom is! String || latitude is! num || longitude is! num) {
+    if (nom is! String ||
+        latitude is! num ||
+        longitude is! num ||
+        !(latitude.abs() <= 90) ||
+        !(longitude.abs() <= 180)) {
       throw const FormatException('Lieu : JSON invalide');
     }
     final codePostal = json['codePostal'];

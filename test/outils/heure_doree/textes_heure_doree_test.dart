@@ -66,6 +66,21 @@ void main() {
     );
     expect(soleilSansLeverNiCoucher(jour(-5)), contains('ne se lève pas'));
     expect(soleilSansLeverNiCoucher(jour(20)), contains('ne se couche pas'));
+    // Dernier jour du soleil de minuit : pas de lever, mais un coucher
+    // (E13).
+    final dernierJour = CreneauxLumiere(
+      midiSolaire: DateTime.utc(2026, 7, 25, 10, 45),
+      hauteurMidiDeg: 39.9,
+      coucher: DateTime.utc(2026, 7, 25, 22, 38),
+    );
+    expect(
+      soleilSansLeverNiCoucher(dernierJour, lever: true),
+      'Déjà levé$ins: soleil de minuit.',
+    );
+    expect(
+      soleilSansLeverNiCoucher(jour(20), lever: true),
+      contains('ne se couche pas'),
+    );
   });
 
   test('boussole', () {
@@ -84,9 +99,25 @@ void main() {
     );
   });
 
+  test('aide de la boussole : nord géographique, écarts en métropole et '
+      'outre-mer (§ 3)', () {
+    expect(aideCapMagnetique, contains('nord géographique'));
+    expect(aideCapMagnetique, contains('métropolitaine'));
+    expect(aideCapMagnetique, contains('outre-mer'));
+    // L'ancien texte annonçait « moins de 2° » en France : faux à
+    // Strasbourg (3,5°) et outre-mer (jusqu'à 19°).
+    expect(aideCapMagnetique, isNot(contains('moins de 2°')));
+  });
+
   test('aide : bornes du calcul (−4° et +6°)', () {
     expect(aideLumieres, contains('de 6° au-dessus'));
     expect(aideLumieres, contains('4° au-dessous'));
+  });
+
+  test('aide : lumière rasante tant que le soleil est levé, horizon '
+      'dégagé (§ 3)', () {
+    expect(aideLumieres, contains('rasante tant qu’il est levé'));
+    expect(aideLumieres, contains('horizon dégagé'));
   });
 
   test('messages de position : Phanélie, réglages', () {
@@ -117,8 +148,18 @@ void main() {
 
   test('créneau absent', () {
     expect(
-      creneauAbsent('heure dorée'),
+      creneauAbsent('heure dorée', 40),
       'Pas d’heure dorée complète ce jour-là',
+    );
+    // Soleil à 2,4° à midi (Reykjavik, 21/12) : dorée du lever au coucher
+    // (E13).
+    expect(
+      creneauAbsent('heure dorée', 2.4),
+      'Soleil bas toute la journée$ins: lumière dorée sans interruption',
+    );
+    expect(
+      creneauAbsent('heure bleue', 2.4),
+      'Pas d’heure bleue complète ce jour-là',
     );
   });
 }

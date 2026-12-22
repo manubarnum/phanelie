@@ -12,6 +12,11 @@ import '../../theme/theme.dart';
 const Color couleurNuitFrise = Color(0xFF161A0E);
 const Color couleurJourFrise = Color(0xFFF7F3EC);
 
+/// Encre des repères posés sur les bandes (bords de l'or, contour des
+/// soleils, trait « maintenant ») : fixe comme les bandes, pour rester
+/// lisible dans les deux thèmes (7,4:1 sur l'or).
+const Color encreFrise = Color(0xFF1C1E0F);
+
 /// Couleur de la lumière selon la hauteur du soleil (degrés).
 Color couleurLumiere(double hauteurDeg, CouleursPhanelie c) {
   if (hauteurDeg >= hauteurDoreeHautDeg) return couleurJourFrise;
@@ -62,7 +67,6 @@ class FriseJournee extends StatelessWidget {
             creneaux: creneaux,
             maintenant: maintenant,
             couleurs: c,
-            jourClair: Theme.of(context).brightness == Brightness.light,
             styleTexte: style,
             echelleTexte: echelle,
           ),
@@ -81,7 +85,6 @@ class PeintreFrise extends CustomPainter {
     required this.creneaux,
     required this.maintenant,
     required this.couleurs,
-    required this.jourClair,
     required this.styleTexte,
     required this.echelleTexte,
   });
@@ -92,9 +95,6 @@ class PeintreFrise extends CustomPainter {
   final CreneauxLumiere creneaux;
   final DateTime? maintenant;
   final CouleursPhanelie couleurs;
-
-  /// Thème jour : l'or est cerné d'un trait encre (contraste sur papier).
-  final bool jourClair;
   final TextStyle styleTexte;
   final TextScaler echelleTexte;
 
@@ -140,27 +140,26 @@ class PeintreFrise extends CustomPainter {
       courbe.add(Offset((x0 + x1) / 2, milieu - h / 90 * _hauteurBande / 2));
     }
 
-    // Thème jour : trait encre au bord des créneaux d'heure dorée.
-    if (jourClair) {
-      final trait = Paint()
-        ..color = couleurs.textePrincipal
-        ..strokeWidth = 1;
-      for (var i = 0; i < bandesDorees.length; i++) {
-        final b = bandesDorees[i];
-        final debut = i == 0 || bandesDorees[i - 1].right < b.left - 1;
-        final finBande =
-            i == bandesDorees.length - 1 ||
-            bandesDorees[i + 1].left > b.right + 1;
-        if (debut) {
-          canvas.drawLine(b.topLeft, b.bottomLeft, trait);
-        }
-        if (finBande) {
-          canvas.drawLine(
-            b.topRight.translate(-0.5, 0),
-            b.bottomRight.translate(-0.5, 0),
-            trait,
-          );
-        }
+    // Trait encre au bord des créneaux d'heure dorée, dans les deux
+    // thèmes : le bord or / jour n'a que 2,1:1 de contraste.
+    final trait = Paint()
+      ..color = encreFrise
+      ..strokeWidth = 1;
+    for (var i = 0; i < bandesDorees.length; i++) {
+      final b = bandesDorees[i];
+      final debut = i == 0 || bandesDorees[i - 1].right < b.left - 1;
+      final finBande =
+          i == bandesDorees.length - 1 ||
+          bandesDorees[i + 1].left > b.right + 1;
+      if (debut) {
+        canvas.drawLine(b.topLeft, b.bottomLeft, trait);
+      }
+      if (finBande) {
+        canvas.drawLine(
+          b.topRight.translate(-0.5, 0),
+          b.bottomRight.translate(-0.5, 0),
+          trait,
+        );
       }
     }
 
@@ -201,21 +200,31 @@ class PeintreFrise extends CustomPainter {
         centre,
         6,
         Paint()
-          ..color = couleurs.textePrincipal
+          ..color = encreFrise
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1,
       );
     }
 
-    // Heure actuelle.
+    // Heure actuelle : trait crème cerné d'encre, lisible sur toutes les
+    // bandes (l'accent s'effaçait sur l'heure bleue et l'heure dorée).
     final n = maintenant;
     if (n != null && !n.isBefore(jour) && n.isBefore(fin)) {
       final xn = x(n);
+      final haut = Offset(xn, _haut - 2);
+      final bas = Offset(xn, _haut + _hauteurBande + 2);
       canvas.drawLine(
-        Offset(xn, _haut - 2),
-        Offset(xn, _haut + _hauteurBande + 2),
+        haut,
+        bas,
         Paint()
-          ..color = couleurs.accent
+          ..color = encreFrise
+          ..strokeWidth = 5,
+      );
+      canvas.drawLine(
+        haut,
+        bas,
+        Paint()
+          ..color = couleurJourFrise
           ..strokeWidth = 2,
       );
     }
@@ -249,7 +258,6 @@ class PeintreFrise extends CustomPainter {
       ancien.longitude != longitude ||
       ancien.maintenant != maintenant ||
       ancien.couleurs != couleurs ||
-      ancien.jourClair != jourClair ||
       ancien.styleTexte != styleTexte ||
       ancien.echelleTexte != echelleTexte;
 }
