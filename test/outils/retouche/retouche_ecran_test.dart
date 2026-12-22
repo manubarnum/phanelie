@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/image_lineaire.dart';
+import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/calcul/retouche.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
@@ -17,7 +19,6 @@ import '../../commun/aide_widgets.dart';
 const ins = espaceInsecable;
 
 final List<DemandeRetouche> demandes = [];
-final List<bool> modifications = [];
 
 Future<ResultatRetouche> calculer(DemandeRetouche d) async {
   demandes.add(d);
@@ -57,10 +58,7 @@ Future<void> ouvrir(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(echelle)),
-            child: EcranRetouche(
-              calculer: calcul,
-              onModifiee: modifications.add,
-            ),
+            child: EcranRetouche(calculer: calcul),
           ),
         ),
       ),
@@ -109,7 +107,6 @@ double luminance(ResultatRetouche r, Point<double> p) {
 void main() {
   setUp(() {
     demandes.clear();
-    modifications.clear();
   });
 
   group('Conversion écran → image', () {
@@ -138,6 +135,69 @@ void main() {
         pointImage(const Offset(100, 50), zone, 200, 100),
         const Point(199.0, 99.0),
       );
+    });
+  });
+
+  group('Textes', () {
+    test('« Limites » : règles des concours par section, IA (décision 11)', () {
+      final texte = paragraphesLimites.join(' ');
+      expect(texte, contains('Fédération photographique de France'));
+      expect(texte, contains('la nature et le reportage'));
+      expect(texte, contains('un montage est accepté'));
+      expect(texte, contains('IA sont interdites partout'));
+      expect(texte, contains('lisez toujours le règlement'.substring(1)));
+      // Le panorama assemble deux photos de la même scène réelle.
+      expect(texte, contains('assembler deux scènes'));
+      expect(texte, isNot(contains('la plupart des règlements')));
+    });
+  });
+
+  group('Textes, filtre dégradé', () {
+    test('ses limites : ciel brûlé, ce qui dépasse l’horizon (§ 3)', () {
+      final texte = explicationMode(ModeRetouche.degrade);
+      expect(texte, contains('Il ne ramène pas un ciel brûlé'));
+      expect(texte, contains('seul le vrai filtre l’aurait sauvé'));
+      expect(texte, contains('Ce qui dépasse l’horizon s’assombrit aussi'));
+    });
+  });
+
+  group('Trait du pinceau', () {
+    test('trait continu : les points manquants sont ajoutés (E2)', () {
+      final points = traitContinu(const [Point(0, 0), Point(100, 0)], 5);
+      expect(points, hasLength(21));
+      for (var i = 1; i < points.length; i++) {
+        expect(
+          points[i].distanceTo(points[i - 1]),
+          lessThanOrEqualTo(5 + 1e-9),
+        );
+      }
+      expect(points.last, const Point(100.0, 0.0));
+      // Points trop proches omis, comme avant.
+      expect(traitContinu(const [Point(0, 0), Point(2, 0)], 5), [
+        const Point(0.0, 0.0),
+      ]);
+    });
+  });
+
+  group('Conversion pour l’écran', () {
+    test('table partagée avec le développement : un niveau d’écart au plus '
+        '(§ 6)', () {
+      const ops = [
+        RetoucheDegrade(
+          arrivee: Point(512, 0),
+          depart: Point(512, 300),
+          gainIL: -1,
+        ),
+      ];
+      final sortie = appliquerRetouches(imageSubstitutionRetouche(), ops);
+      final rgba = calculerRetouche(const DemandeRetouche(ops)).rgba;
+      expect(rgba, versRgba8Srgb(sortie));
+      final exact = versRgba8(appliquerGamma(sortie));
+      var ecart = 0;
+      for (var i = 0; i < rgba.length; i++) {
+        ecart = max(ecart, (rgba[i] - exact[i]).abs());
+      }
+      expect(ecart, lessThanOrEqualTo(1));
     });
   });
 
@@ -200,18 +260,43 @@ void main() {
       await attendre(tester);
       expect(dernieres.single, isA<RetoucheTache>());
       expect(find.text(etatPoussieres(2, 3)), findsOneWidget);
-      expect(modifications, [true]);
 
       await tester.tap(find.text('Annuler'));
       await attendre(tester);
       expect(dernieres, isEmpty);
       expect(find.text(etatPoussieres(3, 3)), findsOneWidget);
-      expect(modifications, [true, false]);
 
       await tester.tap(find.text('Refaire'));
       await attendre(tester);
       expect(dernieres, hasLength(1));
       expect(find.text('Rien à refaire'), findsOneWidget);
+    });
+
+    testWidgets('360 × 780 : un toucher à 8 dp d’une poussière l’efface ; '
+        'loin des poussières, la retouche est à l’endroit touché (E1)', (
+      tester,
+    ) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      final p = poussieres()[1];
+      await tester.tapAt(ecran(tester, p) - const Offset(8, 0));
+      await attendre(tester);
+      expect((dernieres.single as RetoucheTache).centre, p);
+      // Sur le sable, loin de toute poussière : à l'endroit exact.
+      const sable = Point(512.0, 600.0);
+      await tester.tapAt(ecran(tester, sable));
+      await attendre(tester);
+      final t = dernieres.last as RetoucheTache;
+      expect(t.centre.distanceTo(sable), lessThan(2));
+      final compteur = find.text(etatPoussieres(2, 3));
+      await tester.scrollUntilVisible(
+        compteur,
+        100,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(compteur, findsOneWidget);
     });
 
     testWidgets(
@@ -285,10 +370,81 @@ void main() {
       await attendre(tester);
       final d2 = dernieres.single as RetoucheDegrade;
       expect(d2.gainIL, closeTo(-4 / 3, 1e-9));
+      // Transition de 100 % à 75 % du geste (E6) : jamais plus de 100 %.
+      expect(find.text('100$ins%'), findsOneWidget);
+      expect(find.byTooltip('Transition plus longue'), findsOneWidget);
+      expect(
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byTooltip('Transition plus longue'),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+        reason: '100 % : la plus longue',
+      );
       await tester.tap(find.byTooltip('Transition plus courte'));
       await attendre(tester);
       final d3 = dernieres.single as RetoucheDegrade;
-      expect(d3.depart.y - d3.arrivee.y, closeTo(290 / 2, 3));
+      expect(d3.depart.y - d3.arrivee.y, closeTo(217.5, 3));
+      expect(find.text('75$ins%'), findsOneWidget);
+    });
+
+    testWidgets('un toucher glissé de 12 dp compte encore (E8)', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      const sable = Point(512.0, 600.0);
+      final g = await tester.startGesture(ecran(tester, sable));
+      await g.moveBy(const Offset(12, 0));
+      await g.up();
+      await attendre(tester);
+      final t = dernieres.single as RetoucheTache;
+      final e = tester.getSize(find.byType(ZoneRetouche)).width / largeurApercu;
+      expect(t.centre.x, closeTo(sable.x + 12 / e, 1));
+      // Au-delà du seuil de Flutter, ce n'est plus un toucher.
+      final h = await tester.startGesture(ecran(tester, sable));
+      await h.moveBy(const Offset(20, 0));
+      await h.up();
+      await attendre(tester);
+      expect(dernieres, hasLength(1));
+    });
+
+    testWidgets('pinceau : sa taille se voit sous le doigt dès le contact ; '
+        'trait du dégradé cerné de sombre (E7)', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.pinceau);
+      final dessin = find.descendant(
+        of: find.byType(ZoneRetouche),
+        matching: find.byType(CustomPaint),
+      );
+      final e = tester.getSize(find.byType(ZoneRetouche)).width / largeurApercu;
+      final g = await tester.startGesture(
+        ecran(tester, const Point(300.0, 500.0)),
+      );
+      await tester.pump();
+      expect(
+        tester.renderObject(dessin.last),
+        paints..circle(radius: 0.04 * hauteurApercu * e),
+      );
+      await g.up();
+      await attendre(tester);
+      await choisir(tester, ModeRetouche.degrade);
+      final h = await tester.startGesture(
+        ecran(tester, const Point(500.0, 20.0)),
+      );
+      await h.moveBy(const Offset(0, 100));
+      await tester.pump();
+      expect(
+        tester.renderObject(dessin.last),
+        paints
+          ..line(strokeWidth: 4)
+          ..line(color: Colors.white, strokeWidth: 2),
+      );
+      await h.up();
+      await attendre(tester);
     });
 
     testWidgets('un glissement de moins de 8 px est ignoré', (tester) async {
@@ -313,6 +469,34 @@ void main() {
       expect(luminance(apres, haut), lessThan(luminance(avant, haut) - 20));
     });
 
+    testWidgets('« Assombrir le ciel » une seule fois : bouton désactivé, un '
+        'seul dégradé (E5)', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.degrade);
+      await toucher(tester, find.text('Assombrir le ciel'));
+      expect(dernieres.single, isA<RetoucheDegrade>());
+      final bouton = find.ancestor(
+        of: find.text(cielAssombri),
+        matching: find.byType(OutlinedButton),
+      );
+      expect(tester.widget<OutlinedButton>(bouton).onPressed, isNull);
+      await tester.tap(find.text(cielAssombri));
+      await attendre(tester);
+      expect(dernieres.single, isA<RetoucheDegrade>());
+      // L'effet se règle au curseur, sur ce même dégradé.
+      await tester.tap(find.byTooltip('Assombrir davantage'));
+      await attendre(tester);
+      expect(
+        (dernieres.single as RetoucheDegrade).gainIL,
+        closeTo(-4 / 3, 1e-9),
+      );
+      expect(find.text(cielAssombri), findsOneWidget);
+      // Annulé : le bouton revient.
+      await tester.tap(find.text('Annuler'));
+      await attendre(tester);
+      expect(find.text('Assombrir le ciel'), findsOneWidget);
+    });
+
     testWidgets('pinceau : éclaircir puis assombrir, 2/3 d’IL par trait', (
       tester,
     ) async {
@@ -335,6 +519,69 @@ void main() {
       expect(dernieres, hasLength(2));
       expect(q.gainIL, closeTo(-2 / 3, 1e-9));
       expect(q.rayon, closeTo(0.08 * hauteurApercu, 1e-9));
+    });
+
+    testWidgets('360 × 780, petit pinceau : un trait rapide garde le plein '
+        'effet tout du long (E2)', (tester) async {
+      await ouvrir(tester, taille: const Size(360, 780));
+      await choisir(tester, ModeRetouche.pinceau);
+      await toucher(
+        tester,
+        find.widgetWithText(ChoiceChip, nomTaillePinceau(0)),
+      );
+      // 250 dp en pas de 16 dp : un geste rapide.
+      final g = await tester.startGesture(
+        ecran(tester, const Point(80.0, 500.0)),
+      );
+      for (var i = 0; i < 15; i++) {
+        await g.moveBy(const Offset(16, 0));
+      }
+      await g.moveBy(const Offset(10, 0));
+      await g.up();
+      await attendre(tester);
+      final p = dernieres.single as RetouchePinceau;
+      expect(p.rayon, closeTo(0.02 * hauteurApercu, 1e-9));
+      final m = masqueTrace(
+        p.points,
+        p.rayon,
+        p.douceur,
+        largeur: largeurApercu,
+        hauteur: hauteurApercu,
+      );
+      final y = p.points.first.y.round();
+      final x0 = p.points.first.x.ceil(), x1 = p.points.last.x.floor();
+      expect(x1 - x0, greaterThan(700));
+      for (var x = x0; x <= x1; x++) {
+        expect(
+          m.valeurs[y * largeurApercu + x],
+          closeTo(1, 1e-6),
+          reason: 'x = $x',
+        );
+      }
+    });
+
+    testWidgets('« Éclaircir le premier plan » : un trait tout prêt, sans '
+        'geste (décision 12)', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.pinceau);
+      // Même avec « Assombrir » choisi, le bouton éclaircit, comme il le dit.
+      await tester.tap(find.text('Assombrir'));
+      await tester.pump();
+      await toucher(tester, find.text(eclaircirPremierPlan));
+      final p = dernieres.single as RetouchePinceau;
+      expect(p.gainIL, closeTo(2 / 3, 1e-9));
+      expect(p.rayon, closeTo(0.04 * hauteurApercu, 1e-9));
+      expect(p.points.length, greaterThan(50));
+      for (final q in p.points) {
+        expect(q.y, closeTo(premierPlanRelatif * (hauteurApercu - 1), 1e-9));
+      }
+      final avant = calculerRetouche(const DemandeRetouche([]));
+      final apres = calculerRetouche(demandes.last);
+      final sable = Point(512.0, premierPlanRelatif * (hauteurApercu - 1));
+      expect(
+        luminance(apres, sable),
+        greaterThan(luminance(avant, sable) + 10),
+      );
     });
 
     testWidgets('comparer : avant / après à la place de la zone', (

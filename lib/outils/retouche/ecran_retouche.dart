@@ -24,6 +24,11 @@ import 'zone_retouche.dart';
 /// Rayon du correcteur de taches, en fraction du petit côté.
 const double rayonTacheRelatif = 0.02;
 
+/// Rayon d'accrochage d'un toucher à la poussière la plus proche, en
+/// fraction du petit côté : environ 24 dp sur un téléphone (la cible de
+/// 48 dp de la charte). Les poussières sont bien plus loin l'une de l'autre.
+const double accrochageRelatif = 0.11;
+
 /// Tailles du pinceau, en fraction du petit côté.
 const List<double> taillesPinceau = [0.02, 0.04, 0.08];
 
@@ -33,25 +38,26 @@ const double gainPinceau = 2 / 3;
 /// Douceur du bord du pinceau.
 const double douceurPinceau = 0.5;
 
+/// Hauteur relative du trait tout prêt « Éclaircir le premier plan » : le
+/// sable ridé, sous l'horizon.
+const double premierPlanRelatif = 0.8;
+
 /// Gain du filtre dégradé par défaut, en tiers d'IL (−1 IL).
 const int tiersDegradeDefaut = -3;
 
-/// Transitions du dégradé, en fraction de la longueur du geste.
-const List<double> transitions = [0.25, 0.5, 1, 1.5, 2];
-const int _transitionDefaut = 2;
+/// Transitions du dégradé, en fraction de la longueur du geste : 100 % au
+/// plus, pour que l'effet atteigne la valeur affichée au début du geste.
+const List<double> transitions = [0.25, 0.5, 0.75, 1];
+const int _transitionDefaut = 3;
 
 /// Outil 10, Retouches élémentaires : correcteur de taches, filtre dégradé,
 /// pinceau éclaircir / assombrir, annuler / refaire, et page « Limites ».
 class EcranRetouche extends StatefulWidget {
-  const EcranRetouche({super.key, this.calculer, this.onModifiee});
+  const EcranRetouche({super.key, this.calculer});
 
   /// Calcul de l'image retouchée (remplacé dans les tests) ; par défaut
   /// dans un isolate.
   final Future<ResultatRetouche> Function(DemandeRetouche)? calculer;
-
-  /// Appelé quand la photo passe de « non retouchée » à « retouchée » ou
-  /// l'inverse (parcours guidé, étape 12).
-  final ValueChanged<bool>? onModifiee;
 
   @override
   State<EcranRetouche> createState() => _EcranRetoucheState();
@@ -60,7 +66,6 @@ class EcranRetouche extends StatefulWidget {
 class _EcranRetoucheState extends State<EcranRetouche> {
   ModeRetouche _mode = ModeRetouche.taches;
   HistoriqueRetouches _historique = HistoriqueRetouches();
-  bool _modifiee = false;
 
   int _tiersDegrade = tiersDegradeDefaut;
   int _transition = _transitionDefaut;
@@ -165,14 +170,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     }
   }
 
-  /// Après chaque changement de l'historique : recalcul et signalement.
+  /// Après chaque changement de l'historique : recalcul.
   void _apresChangement() {
     setState(() {});
-    final modifiee = _historique.operations.isNotEmpty;
-    if (modifiee != _modifiee) {
-      _modifiee = modifiee;
-      widget.onModifiee?.call(modifiee);
-    }
     _retoucher();
   }
 
@@ -209,13 +209,26 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   double get _rayonTache => rayonTacheRelatif * _petitCote;
 
-  void _corrigerTache(Point<double> centre) => _faire(
-    RetoucheTache(
-      centre: centre,
-      rayon: _rayonTache,
-      source: sourceParDefaut(centre, _rayonTache, _l, _h),
-    ),
-  );
+  /// Corrige autour de [touche] ; près d'une poussière restante, sur
+  /// elle : une poussière fait 3 dp de large, bien moins qu'un doigt.
+  void _corrigerTache(Point<double> touche) {
+    var centre = touche;
+    var dMin = accrochageRelatif * _petitCote;
+    for (final p in _poussieresRestantes) {
+      final d = p.distanceTo(touche);
+      if (d < dMin) {
+        dMin = d;
+        centre = p;
+      }
+    }
+    _faire(
+      RetoucheTache(
+        centre: centre,
+        rayon: _rayonTache,
+        source: sourceParDefaut(centre, _rayonTache, _l, _h),
+      ),
+    );
+  }
 
   /// Poussières pas encore effacées : aucune correction n'a son cœur
   /// (plein effet) sur elles.
@@ -249,9 +262,15 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     _dernierGeste = (debut, fin);
   }
 
-  /// Dégradé tout prêt : du haut de l'image à l'horizon.
-  void _assombrirCiel() =>
-      _poserDegrade(Point(_l / 2, 0), Point(_l / 2, horizonRelatif * (_h - 1)));
+  /// Geste du dégradé tout prêt : du haut de l'image à l'horizon.
+  (Point<double>, Point<double>) get _gesteCiel =>
+      (Point(_l / 2, 0), Point(_l / 2, horizonRelatif * (_h - 1)));
+
+  /// Le dégradé tout prêt est la dernière opération : les curseurs le
+  /// règlent, un second s'ajouterait à lui (−2 IL pour −1 IL affiché).
+  bool get _cielAssombri => _dernierGeste == _gesteCiel;
+
+  void _assombrirCiel() => _poserDegrade(_gesteCiel.$1, _gesteCiel.$2);
 
   void _reglerDegrade({int? tiers, int? transition}) {
     setState(() {
@@ -271,13 +290,23 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   double get _rayonPinceau => taillesPinceau[_taille] * _petitCote;
 
-  void _peindre(List<Point<double>> points) => _faire(
+  void _peindre(List<Point<double>> points, {bool? eclaircir}) => _faire(
     RetouchePinceau(
       points: points,
       rayon: _rayonPinceau,
       douceur: douceurPinceau,
-      gainIL: _eclaircir ? gainPinceau : -gainPinceau,
+      gainIL: (eclaircir ?? _eclaircir) ? gainPinceau : -gainPinceau,
     ),
+  );
+
+  /// Trait tout prêt, à la taille choisie, sur le sable du premier plan :
+  /// le pinceau sans geste (TalkBack).
+  void _eclaircirPremierPlan() => _peindre(
+    traitContinu([
+      Point(0.08 * (_l - 1), premierPlanRelatif * (_h - 1)),
+      Point(0.92 * (_l - 1), premierPlanRelatif * (_h - 1)),
+    ], max(1.0, _rayonPinceau / 4)),
+    eclaircir: true,
   );
 
   // ── Construction ────────────────────────────────────────────────────────
@@ -523,7 +552,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         detail: 'Part du geste occupée par le fondu',
         index: _transition,
         indexMax: transitions.length - 1,
-        crans: 2,
+        crans: 1,
         aideMoins: 'Transition plus courte',
         aidePlus: 'Transition plus longue',
         onMoins: _transition > 0
@@ -539,8 +568,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     ),
     _BoutonAction(
       icone: Icons.gradient,
-      texte: 'Assombrir le ciel',
-      onPressed: _assombrirCiel,
+      // Bouton désactivé : libellé changé en plus de l'estompage.
+      texte: _cielAssombri ? cielAssombri : 'Assombrir le ciel',
+      onPressed: _cielAssombri ? null : _assombrirCiel,
     ),
   ];
 
@@ -586,6 +616,11 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         ),
       ),
     ),
+    _BoutonAction(
+      icone: Icons.wb_sunny_outlined,
+      texte: eclaircirPremierPlan,
+      onPressed: _eclaircirPremierPlan,
+    ),
     _LienOutil(
       OutilId.composition,
       texte:
@@ -606,7 +641,7 @@ class _BoutonAction extends StatelessWidget {
 
   final IconData icone;
   final String texte;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => Padding(
