@@ -27,6 +27,7 @@ class ExamenPhoto extends StatefulWidget {
     required this.depart,
     required this.onReprendre,
     this.origine,
+    this.remise = 0,
     this.atelier,
   });
 
@@ -37,6 +38,10 @@ class ExamenPhoto extends StatefulWidget {
   final Exposition depart;
   final OrigineReglages? origine;
   final VoidCallback onReprendre;
+
+  /// Change quand l'utilisateur demande les réglages de départ (flèche de
+  /// la barre).
+  final int remise;
 
   /// Atelier de rendu (remplacé dans les tests).
   final AtelierSimulation? atelier;
@@ -89,6 +94,12 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       if (mounted) setState(() => _cadreDifferent = d);
     }, onError: (Object _) {});
     _rendre();
+  }
+
+  @override
+  void didUpdateWidget(ExamenPhoto ancien) {
+    super.didUpdateWidget(ancien);
+    if (widget.remise != ancien.remise) _changer(widget.depart);
   }
 
   // Un seul calcul à la fois ; un réglage changé pendant le calcul en

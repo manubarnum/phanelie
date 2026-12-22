@@ -65,6 +65,10 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
   bool _grille = false;
   PhotoPrise? _photo;
 
+  /// Incrémenté par la flèche de la barre : l'examen revient aux réglages
+  /// de départ, comme dans les autres outils (la photo reste).
+  int _remise = 0;
+
   ServicePriseDeVue get _service => widget.service;
 
   @override
@@ -153,17 +157,25 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
   Widget build(BuildContext context) {
     final nom = outils.firstWhere((o) => o.id == OutilId.priseDeVue).nom;
     final photo = _photo;
-    return Scaffold(
-      backgroundColor: context.couleurs.fond,
-      appBar: barreOutil(
-        context,
-        titre: nom,
-        aideReinitialiser: 'Reprendre une photo',
-        onReinitialiser: _reprendre,
-      ),
-      body: SafeArea(
-        top: false,
-        child: photo == null ? _viseur() : _examen(photo),
+    // Pendant l'examen, « retour » rouvre le viseur au lieu de quitter
+    // l'outil et de perdre la photo.
+    return PopScope(
+      canPop: photo == null,
+      onPopInvokedWithResult: (sorti, _) {
+        if (!sorti) _reprendre();
+      },
+      child: Scaffold(
+        backgroundColor: context.couleurs.fond,
+        appBar: barreOutil(
+          context,
+          titre: nom,
+          aideReinitialiser: 'Revenir aux réglages de départ',
+          onReinitialiser: () => setState(() => _remise++),
+        ),
+        body: SafeArea(
+          top: false,
+          child: photo == null ? _viseur() : _examen(photo),
+        ),
       ),
     );
   }
@@ -273,6 +285,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
           filtreNd: widget.filtreNd,
         ),
         origine: widget.origine,
+        remise: _remise,
         onReprendre: _reprendre,
         atelier: widget.atelier?.call(photo),
       );

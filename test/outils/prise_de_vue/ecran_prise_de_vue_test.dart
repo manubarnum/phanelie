@@ -365,6 +365,67 @@ void main() {
       expect(find.text('Même exposition que la photo'), findsOneWidget);
     });
 
+    testWidgets('la flèche remet les réglages de départ, la photo reste (E3)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+      );
+      await prendre(tester);
+      await tester.tap(find.byTooltip('Plus de lumière$ins: ISO'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('plus claire que la photo'), findsOneWidget);
+      await tester.tap(find.byTooltip('Revenir aux réglages de départ'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamenPhoto), findsOneWidget);
+      expect(find.text('Même exposition que la photo'), findsOneWidget);
+    });
+
+    testWidgets('« retour » pendant l’examen : viseur, outil ouvert (E3)', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(800, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final service = FauxService(
+        EtatPriseDeVue.prete,
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => EcranPriseDeVue(
+                    service: service,
+                    atelier: FauxAtelier.new,
+                  ),
+                ),
+              ),
+              child: const Text('Ouvrir'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Ouvrir'));
+      await tester.pumpAndSettle();
+      await prendre(tester);
+      expect(find.byType(ExamenPhoto), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranPriseDeVue), findsOneWidget);
+      expect(find.byType(ExamenPhoto), findsNothing);
+      expect(service.etat.value, EtatPriseDeVue.prete);
+      // Au viseur, « retour » quitte l'outil.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranPriseDeVue), findsNothing);
+    });
+
     testWidgets('« Reprendre » rouvre le viseur', (tester) async {
       final service = await ouvrir(
         tester,
