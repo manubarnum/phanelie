@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../calcul/parcours.dart';
 import '../../commun/cles_preferences.dart';
+import '../../commun/lecture_memorisee.dart';
 
 /// Progression du parcours, enregistrée sur le téléphone à chaque
 /// changement. Une valeur illisible donne une progression vide.
@@ -17,16 +18,23 @@ class DepotProgression {
       ValueNotifier<ProgressionParcours>(const ProgressionParcours());
 
   bool _charge = false;
-  Future<void>? _lecture;
+  late LectureMemorisee<void> _lecture = LectureMemorisee(_lire);
 
   bool get charge => _charge;
 
+  /// Accès aux préférences, remplaçable dans les tests (échec simulé).
+  @visibleForTesting
+  Future<SharedPreferences> Function() lirePreferences =
+      SharedPreferences.getInstance;
+
   /// Lit la progression enregistrée, une seule fois. Toute modification
-  /// attend cette lecture : rien d'enregistré n'est écrasé.
-  Future<void> charger() => _lecture ??= _lire();
+  /// attend cette lecture : rien d'enregistré n'est écrasé. Une lecture en
+  /// échec est oubliée : la suivante relit, sinon plus rien ne serait
+  /// enregistré jusqu'au redémarrage.
+  Future<void> charger() => _lecture();
 
   Future<void> _lire() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await lirePreferences();
     final texte = prefs.getString(ClesPreferences.parcoursProgression);
     var lue = const ProgressionParcours();
     if (texte != null) {
@@ -65,8 +73,9 @@ class DepotProgression {
   /// Pour les tests : oublie la lecture précédente.
   @visibleForTesting
   void reinitialiser() {
-    _lecture = null;
+    _lecture = LectureMemorisee(_lire);
     _charge = false;
+    lirePreferences = SharedPreferences.getInstance;
     progression.value = const ProgressionParcours();
   }
 }
