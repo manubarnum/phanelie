@@ -566,7 +566,8 @@ void main() {
     });
 
     test('lumière connue : un ciel qui paraît gris est un faux gris (E3)', () {
-      // Ciel bleu sous « Intérieur » (3 600 K) : paraît gris, donne 7 450 K.
+      // Ciel bleu sous une lumière chaude (3 600 K) : paraît gris, donne
+      // 7 450 K.
       final ciel = mesurerPipette(
         uniforme(8, 8, 62, 70, 78),
         8,

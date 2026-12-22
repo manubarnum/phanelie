@@ -328,7 +328,7 @@ void main() {
       expect(photo.correction.b, greaterThan(photo.correction.r));
     });
 
-    testWidgets('ciel sous « Intérieur » : faux gris signalé (E3)', (
+    testWidgets('ciel sous une lumière chaude : faux gris signalé (E3)', (
       tester,
     ) async {
       await ouvrir(
@@ -390,6 +390,28 @@ void main() {
       expect(find.textContaining('trop colorée'), findsOneWidget);
     });
 
+    testWidgets('pastilles « Lumière chaude » et « Lumière froide » '
+        '(décision 23)', (tester) async {
+      await ouvrir(
+        tester,
+        prereglage: const Prereglage(
+          modeBalanceBlancs: ModeBalanceBlancs.pipette,
+        ),
+      );
+      expect(
+        [for (final p in PhotoPipette.values) p.nom],
+        ['Lumière chaude', 'Lumière froide'],
+      );
+      expect(pastille('Lumière chaude'), findsOneWidget);
+      expect(pastille('Lumière froide'), findsOneWidget);
+      expect(
+        tester.widget<ChoiceChip>(pastille('Lumière chaude')).selected,
+        isTrue,
+      );
+      expect(find.text('Intérieur'), findsNothing);
+      expect(find.text('À l’ombre'), findsNothing);
+    });
+
     testWidgets('changer de photo efface la mesure', (tester) async {
       await ouvrir(
         tester,
@@ -399,7 +421,7 @@ void main() {
       );
       await tester.runAsync(chargerPhotoBalanceBlancs);
       await toucherPhoto(tester, 0.2, 0.75);
-      await toucher(tester, pastille('À l’ombre'));
+      await toucher(tester, pastille('Lumière froide'));
       expect(find.textContaining('Lumière estimée'), findsNothing);
       final photo = tester.widget<PhotoBalance>(find.byType(PhotoBalance));
       expect(photo.point, isNull);

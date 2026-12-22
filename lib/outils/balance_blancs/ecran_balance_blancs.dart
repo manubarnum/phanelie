@@ -86,7 +86,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   bool get _partieComplete => widget.manches == manchesDefi;
 
   // ── Pipette ──
-  PhotoPipette _photoPipette = PhotoPipette.interieur;
+  PhotoPipette _photoPipette = PhotoPipette.chaude;
   static final Map<PhotoPipette, PixelsPhoto> _pixels = {};
   Offset? _point;
   MesurePipette? _mesure;
