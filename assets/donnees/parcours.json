@@ -248,7 +248,7 @@
       ],
       "comprendre": [
         "La vitesse est le temps pendant lequel le capteur reçoit la lumière.",
-        "À 40 km/h, un cycliste avance d'environ 1 cm en 1/1 000 s : il paraît figé. En 1/30 s, il avance de 37 cm : il devient flou.",
+        "À 40 km/h, un cycliste avance d'environ 1 cm en 1/1000 s : il paraît figé. En 1/30 s, il avance de 37 cm : il devient flou.",
         "Pour une eau soyeuse, on choisit au contraire une vitesse lente, appareil sur trépied. Pour un filé, elle est lente aussi, mais on suit le sujet avec l'appareil."
       ],
       "quiz": [
@@ -284,7 +284,7 @@
         }
       ],
       "mission": "Une même scène en mouvement à 1/1000 et à 1/15",
-      "missionTelephone": "En mode Pro (s'il existe), une même scène en mouvement à 1/1 000 puis à 1/15"
+      "missionTelephone": "En mode Pro (s'il existe), une même scène en mouvement à 1/1000 puis à 1/15"
     },
     {
       "id": "isoEtBruit",
@@ -419,7 +419,7 @@
       ],
       "comprendre": [
         "En S/Tv, vous choisissez la vitesse ; l'appareil calcule l'ouverture.",
-        "À 1/1 000 s, un coureur est figé ; à 1/60 s, ses jambes deviennent floues.",
+        "À 1/1000 s, un coureur est figé ; à 1/60 s, ses jambes deviennent floues.",
         "Si la lumière manque, l'ouverture atteint sa limite : montez l'ISO pour garder la vitesse."
       ],
       "consigneTelephone": "En mode Pro, réglez la vitesse ; sans mode Pro, photographiez en pleine lumière et en rafale : la vitesse sera plus rapide.",
@@ -456,7 +456,7 @@
         }
       ],
       "mission": "Un sujet en mouvement figé, en S/Tv",
-      "missionTelephone": "Un sujet en mouvement figé, en mode Pro à 1/1 000 ou en rafale"
+      "missionTelephone": "Un sujet en mouvement figé, en mode Pro à 1/1000 ou en rafale"
     },
     {
       "id": "composerImage",

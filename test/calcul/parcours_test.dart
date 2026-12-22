@@ -579,6 +579,8 @@ void main() {
         for (final t in textes) {
           expect(t, isNot(contains("'")), reason: t);
           expect(t, isNot(contains('f/8 ')), reason: t);
+          // Vitesses comme sur les boîtiers : « 1/1000 », pas « 1/1 000 ».
+          expect(t, isNot(matches(RegExp(r'1/\d+\s\d{3}'))), reason: t);
         }
       }
     });
