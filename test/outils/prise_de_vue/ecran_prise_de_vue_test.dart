@@ -99,6 +99,15 @@ class FauxAtelier extends AtelierSimulation {
   }
 }
 
+/// Atelier dont le détourage échoue (JPEG illisible par ML Kit).
+class AtelierSansDetourage extends FauxAtelier {
+  AtelierSansDetourage(super.p);
+
+  @override
+  Future<Detourage> detourage() =>
+      Future.error(const FormatException('JPEG illisible'));
+}
+
 /// Octets de la simulation en pleine définition (≠ photo du téléphone).
 final simulee = Uint8List.fromList([0xFF, 0xD8, 1, 2, 3]);
 
@@ -420,6 +429,23 @@ void main() {
       calcul.complete();
       await tester.pumpAndSettle();
       expect(find.text(calculImage), findsNothing);
+    });
+
+    testWidgets('détourage en échec : « Détourage indisponible » (E12)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+        atelier: AtelierSansDetourage.new,
+      );
+      await prendre(tester);
+      expect(find.textContaining('Détourage du sujet'), findsNothing);
+      expect(
+        find.textContaining('Détourage indisponible pour l’instant'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('photo ou simulation', (tester) async {

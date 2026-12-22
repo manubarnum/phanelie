@@ -90,9 +90,17 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
   @override
   void initState() {
     super.initState();
-    _atelier.detourage().then((d) {
-      if (mounted) setState(() => _detourage = d.etat);
-    });
+    _atelier.detourage().then(
+      (d) {
+        if (mounted) setState(() => _detourage = d.etat);
+      },
+      // Photo illisible, module absent… : pas de flou, et l'écran le dit
+      // au lieu de rester sur « Détourage du sujet… ».
+      onError: (Object e) {
+        debugPrint('Détourage : $e');
+        if (mounted) setState(() => _detourage = EtatDetourage.indisponible);
+      },
+    );
     _atelier.cadreRafaleDifferent().then((d) {
       if (mounted) setState(() => _cadreDifferent = d);
     }, onError: (Object _) {});
