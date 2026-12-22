@@ -25,7 +25,7 @@
       "decouvrir": [
         {
           "fiche": "portrait",
-          "consigne": "Lisez « Sur votre boîtier » : quelle icône choisir, et quel mode fait la même chose à la main ?"
+          "consigne": "Lisez « Sur votre boîtier » : quelle icône choisir, et quel mode fait la même chose à la main ?"
         }
       ],
       "comprendre": [
@@ -231,7 +231,7 @@
             "vitesse": 15,
             "iso": 0
           },
-          "consigne": "Figez le sujet de la vignette : 1/1000 s ou plus rapide.",
+          "consigne": "Figez le sujet de la vignette : 1/1000 s ou plus rapide.",
           "conditionDeReussite": {
             "type": "vitesseAuPlus",
             "seuil": 6
@@ -239,7 +239,7 @@
         },
         {
           "outil": "exposition",
-          "consigne": "Puis étirez-le : 1/15 s ou plus lent.",
+          "consigne": "Puis étirez-le : 1/15 s ou plus lent.",
           "conditionDeReussite": {
             "type": "vitesseAuMoins",
             "seuil": 24
@@ -303,7 +303,7 @@
             "mode": "equivalence",
             "verrouille": "ouverture"
           },
-          "consigne": "Il fait sombre : 1/30 s, c'est trop lent. Montez l'ISO jusqu'à retrouver 1/250 s, et regardez le grain.",
+          "consigne": "Il fait sombre : 1/30 s, c'est trop lent. Montez l'ISO jusqu'à retrouver 1/250 s, et regardez le grain.",
           "conditionDeReussite": {
             "type": "vitesseAuPlus",
             "seuil": 12
@@ -360,7 +360,7 @@
       "decouvrir": [
         {
           "fiche": "portrait",
-          "consigne": "Trouvez ce qui remplace le mode Portrait : mode, ouverture, focale."
+          "consigne": "Trouvez ce qui remplace le mode Portrait : mode, ouverture, focale."
         }
       ],
       "comprendre": [
@@ -414,7 +414,7 @@
       "decouvrir": [
         {
           "fiche": "sportAction",
-          "consigne": "Trouvez ce qui remplace le mode Sport : mode, vitesse, autofocus."
+          "consigne": "Trouvez ce qui remplace le mode Sport : mode, vitesse, autofocus."
         }
       ],
       "comprendre": [
@@ -468,7 +468,7 @@
       "decouvrir": [
         {
           "outil": "composition",
-          "consigne": "Placez le sujet sur un point fort, puis jouez à « Où regarde-t-on ? »."
+          "consigne": "Placez le sujet sur un point fort, puis jouez à « Où regarde-t-on ? »."
         }
       ],
       "comprendre": [
@@ -664,7 +664,7 @@
       "decouvrir": [
         {
           "outil": "capteurs",
-          "consigne": "Choisissez le capteur et la focale de votre appareil : quelle est sa focale équivalente ?"
+          "consigne": "Choisissez le capteur et la focale de votre appareil : quelle est sa focale équivalente ?"
         }
       ],
       "comprendre": [
@@ -721,7 +721,7 @@
           "prereglage": {
             "etapeRaw": "rawContreJpeg"
           },
-          "consigne": "Choisissez « Trop claire » et comparez le ciel en RAW et en JPEG."
+          "consigne": "Choisissez « Trop claire » et comparez le ciel en RAW et en JPEG."
         },
         {
           "outil": "developpement",
