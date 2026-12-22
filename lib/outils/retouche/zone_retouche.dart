@@ -34,8 +34,9 @@ Offset _marge(Size zone, int largeur, int hauteur, double e) =>
 /// Image retouchée qui reçoit les gestes : toucher (taches), glisser
 /// (filtre dégradé) ou peindre (pinceau). Le geste en cours est dessiné
 /// par-dessus ; l'opération est transmise au relâchement, en pixels de
-/// l'image. La zone garde ses gestes : la page ne défile pas pendant un
-/// tracé.
+/// l'image. Pour un glissement ou un trait, la zone garde ses gestes : la
+/// page ne défile pas pendant un tracé. Pour un simple toucher, elle les
+/// laisse : la page défile si l'on glisse sur la photo.
 class ZoneRetouche extends StatefulWidget {
   const ZoneRetouche({
     super.key,
@@ -162,10 +163,11 @@ class _ZoneRetoucheState extends State<ZoneRetouche> {
             final zone = contraintes.biggest;
             return RawGestureDetector(
               gestures: {
-                EagerGestureRecognizer:
-                    GestureRecognizerFactoryWithHandlers<
-                      EagerGestureRecognizer
-                    >(EagerGestureRecognizer.new, (_) {}),
+                if (widget.geste != GesteRetouche.toucher)
+                  EagerGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        EagerGestureRecognizer
+                      >(EagerGestureRecognizer.new, (_) {}),
               },
               child: Listener(
                 onPointerDown: _poser,

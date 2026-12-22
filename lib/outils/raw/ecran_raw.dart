@@ -90,7 +90,6 @@ class _EcranRawState extends State<EcranRaw> {
         setState(() => _degrades[b] = im);
       });
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _zoomer());
   }
 
   @override
@@ -179,6 +178,17 @@ class _EcranRawState extends State<EcranRaw> {
     _zoomer();
   }
 
+  /// Côté de l'extrait affiché, lu pendant la mise en page : il change avec
+  /// la place laissée à la photo (rotation, taille du texte). Le zoom est
+  /// recalculé juste après l'affichage, pour montrer la même zone.
+  void _mesurerCote(double cote) {
+    if (cote == _cote) return;
+    _cote = cote;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _zoomer();
+    });
+  }
+
   /// Zoom d'ouverture : la mosaïque ne se voit qu'agrandie (page 2, au
   /// centre) ; le dématriçage et les ombres, sur leur zone la plus
   /// parlante.
@@ -246,6 +256,39 @@ class _EcranRawState extends State<EcranRaw> {
         onReinitialiser: _reinitialiser,
       ),
       body: DispositionOutil(
+        // L'extrait reste en haut pendant les réglages ; quand il défile
+        // (paysage), il suit le titre et le choix de l'extrait.
+        fixe: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: espace16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(
+                child: Center(
+                  heightFactor: 1,
+                  child: VueExtrait(
+                    image: _image,
+                    zoom: _zoom,
+                    semantique:
+                        '${titreEtape(_etape)}$espaceInsecable: '
+                        '${_extrait.nom.toLowerCase()} agrandi. '
+                        '${_extrait.photo.description}',
+                    onAvant: _etape == EtapeRaw.dematricage
+                        ? (v) => _changer(() => _avant = v)
+                        : null,
+                    onCote: _mesurerCote,
+                  ),
+                ),
+              ),
+              const SizedBox(height: espace4),
+              Text(_extrait.photo.credit, style: s.legende),
+            ],
+          ),
+        ),
+        placeFixe: 2,
+        // Chaque page s'ouvre par le haut.
+        page: _etape,
         gauche: [
           Padding(
             padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
@@ -274,29 +317,6 @@ class _EcranRawState extends State<EcranRaw> {
                   ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
-            child: LayoutBuilder(
-              builder: (context, contraintes) {
-                _cote = contraintes.maxWidth;
-                return VueExtrait(
-                  image: _image,
-                  zoom: _zoom,
-                  semantique:
-                      '${titreEtape(_etape)}$espaceInsecable: '
-                      '${_extrait.nom.toLowerCase()} agrandi. '
-                      '${_extrait.photo.description}',
-                  onAvant: _etape == EtapeRaw.dematricage
-                      ? (v) => _changer(() => _avant = v)
-                      : null,
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(espace16, espace4, espace16, 0),
-            child: Text(_extrait.photo.credit, style: s.legende),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
@@ -616,7 +636,8 @@ class _EcranRawState extends State<EcranRaw> {
   }
 }
 
-/// L'extrait agrandi, pixels nets (sans lissage), zoom par pincement.
+/// L'extrait agrandi, pixels nets (sans lissage), zoom par pincement. Carré,
+/// le plus grand que permet la place donnée.
 class VueExtrait extends StatelessWidget {
   const VueExtrait({
     super.key,
@@ -624,6 +645,7 @@ class VueExtrait extends StatelessWidget {
     required this.zoom,
     required this.semantique,
     this.onAvant,
+    this.onCote,
   });
 
   final ui.Image? image;
@@ -632,6 +654,9 @@ class VueExtrait extends StatelessWidget {
 
   /// Appui long (vrai) puis relâché (faux), si non null.
   final ValueChanged<bool>? onAvant;
+
+  /// Côté affiché, en dp, à chaque mise en page (pour placer le zoom).
+  final ValueChanged<double>? onCote;
 
   @override
   Widget build(BuildContext context) {
@@ -643,26 +668,35 @@ class VueExtrait extends StatelessWidget {
         borderRadius: BorderRadius.circular(rayonCarte),
         child: AspectRatio(
           aspectRatio: 1,
-          child: ColoredBox(
-            color: context.couleurs.surface,
-            child: image == null
-                ? const Center(child: CircularProgressIndicator())
-                : GestureDetector(
-                    onLongPressStart: avant == null ? null : (_) => avant(true),
-                    onLongPressEnd: avant == null ? null : (_) => avant(false),
-                    onLongPressCancel: avant == null
-                        ? null
-                        : () => avant(false),
-                    child: InteractiveViewer(
-                      transformationController: zoom,
-                      maxScale: 16,
-                      child: RawImage(
-                        image: image,
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none,
+          child: LayoutBuilder(
+            builder: (context, contraintes) {
+              onCote?.call(contraintes.maxWidth);
+              return ColoredBox(
+                color: context.couleurs.surface,
+                child: image == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : GestureDetector(
+                        onLongPressStart: avant == null
+                            ? null
+                            : (_) => avant(true),
+                        onLongPressEnd: avant == null
+                            ? null
+                            : (_) => avant(false),
+                        onLongPressCancel: avant == null
+                            ? null
+                            : () => avant(false),
+                        child: InteractiveViewer(
+                          transformationController: zoom,
+                          maxScale: 16,
+                          child: RawImage(
+                            image: image,
+                            fit: BoxFit.fill,
+                            filterQuality: FilterQuality.none,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+              );
+            },
           ),
         ),
       ),

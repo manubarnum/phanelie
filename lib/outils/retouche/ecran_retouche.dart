@@ -269,8 +269,10 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         onReinitialiser: _reinitialiser,
       ),
       body: DispositionOutil(
+        // La photo reste en haut pendant les retouches : ses gestes ne
+        // gênent plus le défilement.
+        fixe: _vueImage(),
         gauche: [
-          _vueImage(),
           if (_mode != ModeRetouche.limites) ...[
             _annulerRefaire(),
             _interrupteurComparer(),
@@ -281,6 +283,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     );
   }
 
+  /// Photo et crédit ; la photo rétrécit si la hauteur manque.
   Widget _vueImage() {
     final avant = _avant, apres = _apres;
     final Widget contenu;
@@ -316,9 +319,10 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: espace16),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          contenu,
+          Flexible(child: Center(heightFactor: 1, child: contenu)),
           const SizedBox(height: espace4),
           Text(photoRetouche.credit, style: context.styles.legende),
         ],

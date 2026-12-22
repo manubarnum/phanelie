@@ -19,7 +19,8 @@ IconData iconeLumiere(PrereglageLumiere p) => switch (p) {
 /// d'affichage), avec la dominante [dominante] déjà dans l'image. Appui
 /// long : la photo sans [correction], annoncée par [badge]. Un toucher
 /// renvoie le point (de 0 à 1) à [onToucher] ; [point] est marqué. Le
-/// crédit de la photo suit l'image.
+/// crédit de la photo suit l'image. La photo rétrécit si la hauteur manque
+/// (gardée en haut de l'écran, `DispositionOutil.fixe`).
 class PhotoBalance extends StatefulWidget {
   const PhotoBalance({
     super.key,
@@ -122,9 +123,10 @@ class _PhotoBalanceState extends State<PhotoBalance> {
       ),
     );
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        image,
+        Flexible(child: Center(heightFactor: 1, child: image)),
         const SizedBox(height: espace4),
         Text(photoBalanceBlancs.credit, style: context.styles.legende),
       ],

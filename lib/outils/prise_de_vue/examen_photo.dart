@@ -169,7 +169,9 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     final c = context.couleurs;
     final s = context.styles;
     return DispositionOutil(
-      gauche: [_image(), _choixAvantApres()],
+      // La photo reste en haut pendant le réglage des curseurs.
+      fixe: _image(),
+      gauche: [_choixAvantApres()],
       droite: [
         for (final r in Reglage.values) _curseur(r),
         if (widget.origine case final origine?) _ligne(texteOrigine(origine)),
