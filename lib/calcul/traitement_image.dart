@@ -536,6 +536,85 @@ ImageRgb flouter(ImageRgb image, double rayon) {
   return ImageRgb(l, h, a);
 }
 
+// Une passe de flou boîte de rayon [r] sur un plan (un seul canal), de
+// [src] vers [dst], horizontale ou verticale. Bords prolongés.
+void _boitePlan(
+  Uint16List src,
+  Uint16List dst,
+  int l,
+  int h,
+  int r, {
+  required bool horizontal,
+}) {
+  final lignes = horizontal ? h : l, n = horizontal ? l : h;
+  final pas = horizontal ? 1 : l;
+  final taille = 2 * r + 1;
+  for (var ligne = 0; ligne < lignes; ligne++) {
+    final debut = horizontal ? ligne * l : ligne;
+    var somme = 0;
+    for (var k = -r; k <= r; k++) {
+      somme += src[debut + k.clamp(0, n - 1) * pas];
+    }
+    for (var i = 0; i < n; i++) {
+      dst[debut + i * pas] = (somme + (taille >> 1)) ~/ taille;
+      somme +=
+          src[debut + math.min(i + r + 1, n - 1) * pas] -
+          src[debut + math.max(i - r, 0) * pas];
+    }
+  }
+}
+
+// Trois passes de flou boîte sur [plan], comme [flouter] ; [tampon] de
+// même taille.
+void _flouterPlan(Uint16List plan, Uint16List tampon, int l, int h, int r) {
+  for (var passe = 0; passe < 3; passe++) {
+    _boitePlan(plan, tampon, l, h, r, horizontal: true);
+    _boitePlan(tampon, plan, l, h, r, horizontal: false);
+  }
+}
+
+/// Flou du fond seul : chaque pixel compte selon sa part de fond
+/// (1 − [masque]), et le résultat est divisé par le poids flouté. Les
+/// couleurs du sujet ne débordent pas sur le fond : pas de liseré clair
+/// autour d'un sujet clair (E10 de la revue finale). Là où aucun fond n'est
+/// à portée (sous le sujet), le pixel d'origine est gardé ; sans sujet, le
+/// flou est celui de [flouter].
+ImageRgb _flouterFond(ImageRgb image, MasqueSujet masque, double rayon) {
+  final r = (rayon / 2).round();
+  if (r <= 0) return image;
+  final l = image.largeur, h = image.hauteur, n = l * h;
+  // Poids du fond, de 0 (sujet) à 255 (fond) ; plans en 16 bits : la
+  // mémoire reste modeste en pleine définition.
+  final poids = Uint16List(n);
+  var toutFond = true;
+  for (var y = 0; y < h; y++) {
+    final v = (y + 0.5) / h;
+    for (var x = 0; x < l; x++) {
+      final w = (255 * (1 - masque.a((x + 0.5) / l, v).clamp(0.0, 1.0)))
+          .round();
+      poids[y * l + x] = w;
+      if (w < 255) toutFond = false;
+    }
+  }
+  if (toutFond) return flouter(image, rayon);
+  final tampon = Uint16List(n);
+  final poidsFlou = Uint16List.fromList(poids);
+  _flouterPlan(poidsFlou, tampon, l, h, r);
+  final sortie = Uint8List.fromList(image.octets);
+  final plan = Uint16List(n);
+  for (var c = 0; c < 3; c++) {
+    for (var i = 0; i < n; i++) {
+      plan[i] = image.octets[i * 3 + c] * poids[i];
+    }
+    _flouterPlan(plan, tampon, l, h, r);
+    for (var i = 0; i < n; i++) {
+      final p = poidsFlou[i];
+      if (p > 0) sortie[i * 3 + c] = _octet(plan[i] / p);
+    }
+  }
+  return ImageRgb(l, h, sortie);
+}
+
 /// [nette] là où [masque] voit le sujet, [floue] ailleurs, avec une
 /// transition progressive. Les deux images ont la même taille ; le masque
 /// peut être plus petit (il est agrandi).
@@ -574,5 +653,5 @@ ImageRgb flouterArrierePlan(
   final doux = masque.adouci(
     math.max(1, (0.01 * math.max(masque.largeur, masque.hauteur)).round()),
   );
-  return composer(image, flouter(image, rayon), doux);
+  return composer(image, _flouterFond(image, masque, rayon), doux);
 }
