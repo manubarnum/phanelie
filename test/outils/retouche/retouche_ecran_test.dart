@@ -366,6 +366,61 @@ void main() {
       expect(find.text('75$ins%'), findsOneWidget);
     });
 
+    testWidgets('un toucher glissé de 12 dp compte encore (E8)', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+      const sable = Point(512.0, 600.0);
+      final g = await tester.startGesture(ecran(tester, sable));
+      await g.moveBy(const Offset(12, 0));
+      await g.up();
+      await attendre(tester);
+      final t = dernieres.single as RetoucheTache;
+      final e = tester.getSize(find.byType(ZoneRetouche)).width / largeurApercu;
+      expect(t.centre.x, closeTo(sable.x + 12 / e, 1));
+      // Au-delà du seuil de Flutter, ce n'est plus un toucher.
+      final h = await tester.startGesture(ecran(tester, sable));
+      await h.moveBy(const Offset(20, 0));
+      await h.up();
+      await attendre(tester);
+      expect(dernieres, hasLength(1));
+    });
+
+    testWidgets('pinceau : sa taille se voit sous le doigt dès le contact ; '
+        'trait du dégradé cerné de sombre (E7)', (tester) async {
+      await ouvrir(tester);
+      await choisir(tester, ModeRetouche.pinceau);
+      final dessin = find.descendant(
+        of: find.byType(ZoneRetouche),
+        matching: find.byType(CustomPaint),
+      );
+      final e = tester.getSize(find.byType(ZoneRetouche)).width / largeurApercu;
+      final g = await tester.startGesture(
+        ecran(tester, const Point(300.0, 500.0)),
+      );
+      await tester.pump();
+      expect(
+        tester.renderObject(dessin.last),
+        paints..circle(radius: 0.04 * hauteurApercu * e),
+      );
+      await g.up();
+      await attendre(tester);
+      await choisir(tester, ModeRetouche.degrade);
+      final h = await tester.startGesture(
+        ecran(tester, const Point(500.0, 20.0)),
+      );
+      await h.moveBy(const Offset(0, 100));
+      await tester.pump();
+      expect(
+        tester.renderObject(dessin.last),
+        paints
+          ..line(strokeWidth: 4)
+          ..line(color: Colors.white, strokeWidth: 2),
+      );
+      await h.up();
+      await attendre(tester);
+    });
+
     testWidgets('un glissement de moins de 8 px est ignoré', (tester) async {
       await ouvrir(tester);
       await choisir(tester, ModeRetouche.degrade);

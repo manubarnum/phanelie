@@ -9,9 +9,12 @@ import '../../theme/theme.dart';
 /// Geste attendu par la zone de retouche.
 enum GesteRetouche { toucher, glisser, peindre }
 
-/// Déplacement en dessous duquel un geste est un simple toucher, ou un
-/// glissement trop court pour être pris en compte (px écran).
+/// Glissement trop court pour être pris en compte (px écran).
 const double gesteMinimal = 8;
+
+/// Déplacement en dessous duquel un geste est un simple toucher : le seuil
+/// habituel de Flutter, pour qu'un doigt qui roule un peu compte encore.
+const double toucherMaximal = kTouchSlop;
 
 /// Point de l'image (en pixels) sous le point [local] d'une zone de taille
 /// [zone] où l'image [largeur] × [hauteur] est affichée en `BoxFit.contain`,
@@ -127,7 +130,7 @@ class _ZoneRetoucheState extends State<ZoneRetouche> {
     switch (widget.geste) {
       case GesteRetouche.toucher:
         final p = pointImage(fin, zone, _l, _h);
-        if (deplacement < gesteMinimal && p != null) {
+        if (deplacement < toucherMaximal && p != null) {
           widget.onToucher?.call(p);
         }
       case GesteRetouche.glisser:
@@ -236,44 +239,64 @@ class _PeintreGeste extends CustomPainter {
   final bool eclaircir;
   final Color accent;
 
+  /// Liseré sombre sous les traits blancs : visibles sur un ciel pâle.
+  static final Color lisere = Colors.black.withValues(alpha: 0.6);
+
   @override
   void paint(Canvas canvas, Size size) {
-    if (trace.length < 2) return;
+    if (trace.isEmpty) return;
+    Paint cercle(Color couleur, double epaisseur) => Paint()
+      ..color = couleur
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = epaisseur;
     switch (geste) {
       case GesteRetouche.toucher:
         return;
       case GesteRetouche.glisser:
+        if (trace.length < 2) return;
         final a = trace.first, b = trace.last;
-        final trait = Paint()
-          ..color = Colors.white
-          ..strokeWidth = 2;
-        canvas.drawLine(a, b, trait);
-        // Plein effet : disque plein ; fin de l'effet : cercle vide.
-        canvas.drawCircle(a, 9, Paint()..color = Colors.white);
-        canvas.drawCircle(a, 7, Paint()..color = accent);
-        canvas.drawCircle(
+        canvas.drawLine(
+          a,
           b,
-          8,
-          trait
-            ..style = PaintingStyle.stroke
+          Paint()
+            ..color = lisere
+            ..strokeWidth = 4,
+        );
+        canvas.drawLine(
+          a,
+          b,
+          Paint()
+            ..color = Colors.white
             ..strokeWidth = 2,
         );
+        // Plein effet : disque plein ; fin de l'effet : cercle vide.
+        canvas.drawCircle(a, 10, Paint()..color = lisere);
+        canvas.drawCircle(a, 9, Paint()..color = Colors.white);
+        canvas.drawCircle(a, 7, Paint()..color = accent);
+        canvas.drawCircle(b, 8, cercle(lisere, 4));
+        canvas.drawCircle(b, 8, cercle(Colors.white, 2));
       case GesteRetouche.peindre:
-        final chemin = Path()..moveTo(trace.first.dx, trace.first.dy);
-        for (final o in trace.skip(1)) {
-          chemin.lineTo(o.dx, o.dy);
+        if (trace.length >= 2) {
+          final chemin = Path()..moveTo(trace.first.dx, trace.first.dy);
+          for (final o in trace.skip(1)) {
+            chemin.lineTo(o.dx, o.dy);
+          }
+          canvas.drawPath(
+            chemin,
+            Paint()
+              ..color = (eclaircir ? Colors.white : Colors.black).withValues(
+                alpha: 0.35,
+              )
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round
+              ..strokeWidth = max(2, epaisseur),
+          );
         }
-        canvas.drawPath(
-          chemin,
-          Paint()
-            ..color = (eclaircir ? Colors.white : Colors.black).withValues(
-              alpha: 0.35,
-            )
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round
-            ..strokeWidth = max(2, epaisseur),
-        );
+        // Taille du pinceau sous le doigt, dès le premier contact.
+        final rayon = max(1.0, epaisseur / 2);
+        canvas.drawCircle(trace.last, rayon, cercle(lisere, 3));
+        canvas.drawCircle(trace.last, rayon, cercle(Colors.white, 1.5));
     }
   }
 
