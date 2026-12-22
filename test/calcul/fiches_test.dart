@@ -421,6 +421,23 @@ void main() {
       fiches = fichesDepuisJson(File(_cheminJson).readAsStringSync());
     });
 
+    test('après le deux-points du titre, une minuscule, sauf un sigle '
+        '(Macro : « minuscule : d’où f/8 »)', () {
+      final premierMot = RegExp(r'^\s*:\s*(\S+)');
+      final capitale = RegExp(r'^\p{Lu}', unicode: true);
+      for (final f in fiches) {
+        for (final p in [...f.pourquoi, ...f.pieges, ...f.variantes]) {
+          final mot = premierMot.firstMatch(p.texte)?.group(1);
+          if (mot == null || !capitale.hasMatch(mot)) continue;
+          // « HDR automatique » : un sigle garde ses capitales.
+          expect(mot, mot.toUpperCase(), reason: '${f.titre}, ${p.titre}');
+        }
+      }
+      final macro = fiche(FicheSujetId.macro).pourquoi
+          .firstWhere((p) => p.titre == 'Profondeur de champ minuscule');
+      expect(macro.texte, startsWith(': d’où f/'));
+    });
+
     test('textes typographiés : aucune apostrophe droite', () {
       for (final f in fiches) {
         final m = f.modeScene;
