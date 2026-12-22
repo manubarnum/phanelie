@@ -17,6 +17,7 @@ import 'package:phanelie/outils/parcours/depot_progression.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_bilan_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_decouverte.dart';
+import 'package:phanelie/outils/parcours/ecran_etape_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_parcours.dart';
 import 'package:phanelie/outils/parcours/textes_parcours.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
@@ -273,6 +274,31 @@ void main() {
   });
 
   group('Écran d’étape', () {
+    testWidgets('étape 12, tout fait : « Voir le bilan » ; pas encore : '
+        'aucun bouton', (tester) async {
+      // Étapes lues une seconde fois : comparées par identifiant.
+      final copie = etapesDepuisJson(
+        File('assets/donnees/parcours.json').readAsStringSync(),
+      );
+      final ecran = EcranEtapeParcours(
+        donnees: donnees,
+        etape: copie.last,
+        alea: Random(1),
+      );
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      await ouvrir(tester, ecran);
+      expect(find.text('Étape suivante'), findsNothing);
+      expect(find.text('Voir le bilan'), findsNothing);
+
+      await depot.enregistrer(toutFait(ProfilAppareil.reflexOuHybride));
+      await tester.pumpAndSettle();
+      await toucher(tester, find.text('Voir le bilan'));
+      expect(find.byType(EcranBilanParcours), findsOneWidget);
+      expect(find.text('Étapes faites$ins: 12 sur 12'), findsOneWidget);
+    });
+
     testWidgets('étape 1 de bout en bout avec « J’ai fait »', (tester) async {
       await depot.enregistrer(
         const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
