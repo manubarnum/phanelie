@@ -476,7 +476,7 @@
         },
         {
           "outil": "priseDeVue",
-          "libelle": "une vitesse plus rapide que celle du téléphone n'est **pas simulable** en version 1 ; l'écran l'indique (« nécessite le réglage manuel, version 2 »).",
+          "libelle": "en intérieur, prendre une photo : à 1/1000, l'écran explique pourquoi on ne peut pas figer après coup.",
           "prereglage": {
             "vitesse": 6
           }
@@ -794,7 +794,7 @@
         },
         {
           "outil": "priseDeVue",
-          "libelle": "mode macro du téléphone."
+          "libelle": "approcher le téléphone d'une fleur et chercher sa distance minimale de mise au point."
         }
       ]
     },
@@ -979,7 +979,7 @@
         },
         {
           "outil": "balanceBlancs",
-          "libelle": "comparer 4 000 K et « ampoule » sur un ciel nocturne.",
+          "libelle": "passer de 4 000 K à « ampoule » (3 200 K) : l'image bleuit, comme un ciel de nuit.",
           "prereglage": {
             "reglageK": 4000
           }
@@ -1146,7 +1146,7 @@
         },
         {
           "outil": "balanceBlancs",
-          "libelle": "voir l'effet des lumières mélangées."
+          "libelle": "scène « soleil », réglage « ampoule » : tout bleuit. Scène « ampoule », réglage « soleil » : tout vire à l'orange. Dans une même pièce, un seul réglage : l'une des deux lumières garde sa dominante."
         },
         {
           "outil": "capteurs",
@@ -1469,7 +1469,7 @@
       "essais": [
         {
           "outil": "exposition",
-          "libelle": "f/11, 1/125, ISO 100, ISO verrouillé → passer à 2 s : la compensation dépasse f/22 et l'outil affiche « Limite atteinte » → d'où le filtre ND : revenir à 1/125, ajouter le ND1000, ouverture et ISO verrouillés : la vitesse passe à 8 s.",
+          "libelle": "f/11, 1/125, ISO 100, ISO verrouillé → passer à 2 s : « Limite atteinte », il y a trop de lumière. Revenir à 1/125 et ajouter le ND1000 : la vitesse passe à 8 s.",
           "prereglage": {
             "ouverture": 18,
             "vitesse": 15,
@@ -1480,14 +1480,14 @@
         },
         {
           "outil": "priseDeVue",
-          "libelle": "la version 1 simule la vitesse lente par une rafale d'images superposées (filé, pose longue).",
+          "libelle": "prendre un sujet qui bouge : à 1/8 s, la rafale du viseur étire le mouvement. Essayer aussi 0,5 s.",
           "prereglage": {
-            "vitesse": 21
+            "vitesse": 27
           }
         },
         {
           "outil": "balanceBlancs",
-          "libelle": "corriger la dominante d'un filtre ND."
+          "libelle": "température et teinte : les deux curseurs qui corrigent la dominante d'un filtre ND fort."
         },
         {
           "outil": "heureDoree",

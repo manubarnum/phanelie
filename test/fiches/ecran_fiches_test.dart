@@ -256,6 +256,37 @@ void main() {
       }
     });
 
+    testWidgets(
+      'Filé, essai Exposition : le ND1000 mène à f/11, 8 s, ISO 100',
+      (tester) async {
+        grandEcran(tester);
+        final f = fiche(FicheSujetId.filePoseLongue);
+        final e = f.essais.singleWhere((e) => e.outil == OutilId.exposition);
+        await afficherFiche(tester, f);
+        final carte = find.ancestor(
+          of: find.text(e.libelle),
+          matching: find.byType(Card),
+        );
+        await defilerEtToucher(
+          tester,
+          find.descendant(of: carte, matching: find.byType(FilledButton)),
+        );
+        expect(find.byType(EcranExposition), findsOneWidget);
+        await tester.tap(find.text('ND1000'));
+        await tester.pumpAndSettle();
+        // ISO verrouillé, ouverture inchangée : seule la vitesse compense.
+        expect(
+          find.text(
+            'Sans filtre → ND1000\u00A0: −10\u00A0IL · donc 1/125 → 8\u00A0s'
+            '\u00A0: +10\u00A0IL',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('f/11'), findsWidgets);
+        expect(find.text('ISO\u00A0100'), findsWidgets);
+      },
+    );
+
     testWidgets('« f/8 » en tête d’un essai reste en minuscule', (
       tester,
     ) async {

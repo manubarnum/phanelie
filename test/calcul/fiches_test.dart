@@ -571,6 +571,19 @@ void main() {
       expect(premierPlan.chiffre, contains('net dès ≈\u00A02,4\u00A0m'));
     });
 
+    test('libellés d’essai : rien de promis pour une « version » à venir', () {
+      for (final f in fiches) {
+        for (final e in f.essais) {
+          expect(e.libelle, isNot(contains('version')), reason: f.titre);
+        }
+      }
+      // Filé : la rafale du viseur étire le mouvement dès 1/8 s.
+      final file = fiche(FicheSujetId.filePoseLongue).essais
+          .singleWhere((e) => e.outil == OutilId.priseDeVue);
+      expect(file.prereglage!.vitesse, 27);
+      expect(vitesses[27], '1/8');
+    });
+
     test('essais Capteurs : focales équivalentes plein format', () {
       double? focale(FicheSujetId id) =>
           fiche(id).essais
