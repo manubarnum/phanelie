@@ -100,7 +100,7 @@ void main() {
       expect(f.reglages.single.lignes[2].focaleEqMm, closeTo(85, 1e-9));
       expect(f.reglages.single.lignes[4].type, TypeReglage.autre);
       expect(f.reglages.single.lignes[4].libelle, 'Accessoires');
-      expect(f.pourquoi.single.chiffre, '9 cm');
+      expect(f.pourquoi.single.chiffre, '9\u00A0cm');
       expect(f.pieges.single.texte, isEmpty);
       expect(f.variantes.single.ficheLiee, FicheSujetId.paysage);
       expect(f.essais, hasLength(2));
@@ -393,6 +393,30 @@ void main() {
 
     setUpAll(() {
       fiches = fichesDepuisJson(File(_cheminJson).readAsStringSync());
+    });
+
+    test('textes typographiés : aucune apostrophe droite', () {
+      for (final f in fiches) {
+        final m = f.modeScene;
+        final textes = [
+          f.titre,
+          f.objectif,
+          if (m != null) ...[m.nom, m.ceQuilFait, m.prenezLaMain],
+          for (final j in f.reglages) ...[
+            ?j.titre,
+            for (final l in j.lignes) ...[?l.libelle, l.valeur, ?l.plage],
+          ],
+          for (final p in [...f.pourquoi, ...f.pieges, ...f.variantes]) ...[
+            p.titre,
+            p.texte,
+            ?p.chiffre,
+          ],
+          for (final e in f.essais) e.libelle,
+        ];
+        for (final t in textes) {
+          expect(t, isNot(contains("'")), reason: t);
+        }
+      }
     });
 
     test('9 fiches dans l\'ordre de FicheSujetId', () {
