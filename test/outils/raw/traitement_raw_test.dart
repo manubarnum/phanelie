@@ -159,7 +159,9 @@ void main() {
     });
 
     test('dégradés des ombres : une ligne de 256 px', () {
-      expect(pixelsDegrade(8).length, 256 * 4);
+      for (final codage in NiveauxOmbres.values) {
+        expect(pixelsDegrade(codage).length, 256 * 4);
+      }
     });
   });
 }

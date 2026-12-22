@@ -60,9 +60,17 @@ String explicationEtape(EtapeRaw e) => switch (e) {
         'sans détail. Dans les ombres, l’écart est bien plus faible.',
 };
 
-/// « 14 bits : 16 384 niveaux ».
-String libelleNiveaux(int bits) =>
-    '$bits${_ins}bits$_ins: ${formaterEntier(1 << bits)} niveaux';
+/// Niveaux d'un codage dans les ombres : « 8 bits sans courbe : 4 niveaux »,
+/// « JPEG, 8 bits avec courbe : 34 niveaux », « RAW 14 bits : 256 niveaux ».
+String libelleNiveaux(NiveauxOmbres codage) {
+  final nom = switch (codage) {
+    NiveauxOmbres.sansCourbe8 => '8${_ins}bits sans courbe',
+    NiveauxOmbres.jpeg => 'JPEG, 8${_ins}bits avec courbe',
+    NiveauxOmbres.raw12 => 'RAW 12${_ins}bits',
+    NiveauxOmbres.raw14 => 'RAW 14${_ins}bits',
+  };
+  return '$nom$_ins: ${formaterEntier(codage.niveaux)} niveaux';
+}
 
 /// « 50 % », « moins de 1 % » ; `null` pour une part nulle.
 String? _pourcentage(double part) {
@@ -80,7 +88,9 @@ String libelleSaturation(double part) {
 
 const String legendeNiveaux =
     'Les ombres (le 1/64 le plus sombre de la plage) éclaircies pour '
-    'l’écran$_ins: avec peu de niveaux, le dégradé se casse en marches.';
+    'l’écran$_ins: avec peu de niveaux, le dégradé se casse en marches. Le '
+    'JPEG n’a que 8${_ins}bits, mais sa courbe (page 5) en réserve plus aux '
+    'ombres.';
 
 const String repartitionBayer =
     '50$_ins% vert · 25$_ins% rouge · 25$_ins% bleu';

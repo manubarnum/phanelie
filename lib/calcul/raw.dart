@@ -458,6 +458,47 @@ ImageLineaire degradeOmbres(int bits, {int largeur = 256}) {
   return _transformer(quantifier(ombres, bits), (v) => v * 64);
 }
 
+/// Le même dégradé dans un JPEG : 8 bits après la courbe sRGB.
+ImageLineaire degradeOmbresJpeg({int largeur = 256}) {
+  final ombres = _transformer(imageDegrade(largeur, 1), (v) => v / 64);
+  final jpeg = lineariser(quantifier(appliquerGamma(ombres), 8));
+  return _transformer(jpeg, (v) => v * 64);
+}
+
+/// Page 1 : les codages comparés dans les ombres.
+enum NiveauxOmbres {
+  /// 8 bits linéaires, sans courbe.
+  sansCourbe8(8),
+
+  /// JPEG : 8 bits après la courbe sRGB, qui réserve plus de codes aux
+  /// ombres.
+  jpeg(8),
+  raw12(12),
+  raw14(14);
+
+  const NiveauxOmbres(this.bits);
+  final int bits;
+
+  /// Le dégradé des ombres ainsi codé ([degradeOmbres] ou
+  /// [degradeOmbresJpeg]).
+  ImageLineaire degrade({int largeur = 256}) => this == jpeg
+      ? degradeOmbresJpeg(largeur: largeur)
+      : degradeOmbres(bits, largeur: largeur);
+
+  /// Codes dont la valeur tombe dans les ombres (le 1/64 le plus sombre de
+  /// la plage) : 4, 34, 64 et 256.
+  int get niveaux {
+    final max = (1 << bits) - 1;
+    var n = 0;
+    while (n <= max) {
+      final v = this == jpeg ? srgbVersLineaire(n / max) : n / max;
+      if (v > 1 / 64) break;
+      n++;
+    }
+    return n;
+  }
+}
+
 /// Sensibilité relative des photosites rouges, verts et bleus à la lumière
 /// du jour (valeurs typiques) : les données brutes d'un RAW sont verdâtres.
 const Rvb sensibiliteCapteur = (r: 0.5, g: 1, b: 0.65);

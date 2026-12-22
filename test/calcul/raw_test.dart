@@ -499,6 +499,24 @@ void main() {
       expect(d.last, closeTo(1, 1e-3));
     });
 
+    test('dégradé des ombres d’un JPEG : 8 bits avec courbe, bien plus de '
+        'niveaux que sans courbe (§ 3)', () {
+      final d = degradeOmbresJpeg(largeur: 20001).donnees;
+      expect(d.toSet(), hasLength(35));
+      expect(d.first, 0);
+      expect(d.last, closeTo(1, 0.03));
+      expect(NiveauxOmbres.jpeg.degrade(largeur: 20001).donnees, d);
+      expect(
+        NiveauxOmbres.sansCourbe8.degrade().donnees,
+        degradeOmbres(8).donnees,
+      );
+      // Codes dont la valeur tombe dans les ombres (le 1/64 le plus sombre).
+      expect(
+        [for (final n in NiveauxOmbres.values) n.niveaux],
+        [4, 34, 64, 256],
+      );
+    });
+
     test('capteur brut verdâtre, balance qui le compense', () {
       final scene = imageUniforme(4, 4, 0.5, 0.5, 0.5);
       final brut = dematricer(capterBrut(scene), Dematricage.bilineaire);

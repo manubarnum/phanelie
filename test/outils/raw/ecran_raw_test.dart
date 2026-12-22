@@ -107,6 +107,25 @@ void main() {
     expect(demandes.last.tiers, 6);
   });
 
+  testWidgets('page 1 : quatre bandes des ombres, dont celle du JPEG (§ 3)', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    for (final libelle in [
+      '8${ins}bits sans courbe$ins: 4 niveaux',
+      'JPEG, 8${ins}bits avec courbe$ins: 34 niveaux',
+      'RAW 12${ins}bits$ins: 64 niveaux',
+      'RAW 14${ins}bits$ins: 256 niveaux',
+    ]) {
+      expect(find.text(libelle), findsOneWidget, reason: libelle);
+    }
+    // Une bande décodée sous chaque libellé.
+    final bandes = find.byWidgetPredicate(
+      (w) => w is RawImage && w.fit == BoxFit.fill && w.image?.height == 1,
+    );
+    expect(bandes, findsNWidgets(4));
+  });
+
   testWidgets('Suivant / Précédent, et cache au retour', (tester) async {
     await ouvrir(tester);
     await toucher(tester, find.text('Suivant'));

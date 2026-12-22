@@ -18,9 +18,24 @@ void main() {
     );
   });
 
-  test('niveaux avec milliers', () {
-    expect(libelleNiveaux(14), '14${ins}bits$ins: 16${fine}384 niveaux');
-    expect(libelleNiveaux(8), '8${ins}bits$ins: 256 niveaux');
+  test('niveaux dans les ombres, JPEG compris (§ 3)', () {
+    expect(
+      libelleNiveaux(NiveauxOmbres.sansCourbe8),
+      '8${ins}bits sans courbe$ins: 4 niveaux',
+    );
+    expect(
+      libelleNiveaux(NiveauxOmbres.jpeg),
+      'JPEG, 8${ins}bits avec courbe$ins: 34 niveaux',
+    );
+    expect(
+      libelleNiveaux(NiveauxOmbres.raw12),
+      'RAW 12${ins}bits$ins: 64 niveaux',
+    );
+    expect(
+      libelleNiveaux(NiveauxOmbres.raw14),
+      'RAW 14${ins}bits$ins: 256 niveaux',
+    );
+    expect(legendeNiveaux, contains('sa courbe (page 5)'));
   });
 
   test('saturation et écrêtage', () {

@@ -41,8 +41,6 @@ class EcranRaw extends StatefulWidget {
 }
 
 class _EcranRawState extends State<EcranRaw> {
-  static const List<int> _bits = [8, 12, 14];
-
   late EtapeRaw _etape = widget.prereglage?.etapeRaw ?? EtapeRaw.photosites;
   ExtraitRaw _extrait = ExtraitRaw.paysage;
 
@@ -75,7 +73,7 @@ class _EcranRawState extends State<EcranRaw> {
   /// [_vuesGardees] (256 Ko chacune) : les plus anciennes sont oubliées.
   final Map<DemandeVue, ui.Image> _cache = {};
   static const int _vuesGardees = 48;
-  final Map<int, ui.Image> _degrades = {};
+  final Map<NiveauxOmbres, ui.Image> _degrades = {};
   ui.Image? _image;
   DemandeVue? _attendue;
 
@@ -93,10 +91,10 @@ class _EcranRawState extends State<EcranRaw> {
   void initState() {
     super.initState();
     _lireScenes();
-    for (final b in _bits) {
-      _versImage(pixelsDegrade(b), 256, 1).then((im) {
+    for (final codage in NiveauxOmbres.values) {
+      _versImage(pixelsDegrade(codage), 256, 1).then((im) {
         if (!mounted) return im.dispose();
-        setState(() => _degrades[b] = im);
+        setState(() => _degrades[codage] = im);
       });
     }
   }
@@ -515,7 +513,7 @@ class _EcranRawState extends State<EcranRaw> {
           ),
         ),
       ),
-      for (final b in _bits)
+      for (final b in NiveauxOmbres.values)
         Padding(
           padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
           child: Column(
