@@ -9,7 +9,9 @@ plugins {
 // Clé de publication : android/key.properties (ignoré par git) donne
 // storeFile (chemin absolu du .jks), storePassword, keyAlias et keyPassword ;
 // Gradle les lit seul. Sans ce fichier (autre poste, collaborateur), la
-// version de publication garde la clé de débogage, avec un avertissement.
+// version de publication ne se compile pas : jamais de repli sur la clé de
+// débogage. La version de débogage (flutter run, flutter build apk --debug)
+// n'en a pas besoin.
 val fichierCle = rootProject.file("key.properties")
 val avecCle = fichierCle.exists()
 val proprietesCle =
@@ -21,13 +23,13 @@ fun valeurCle(nom: String): String =
     proprietesCle.getProperty(nom)
         ?: throw GradleException("android/key.properties : la ligne « $nom » manque.")
 
-// `quiet` et non `warn` : `flutter build` lance Gradle avec -q, qui masque
-// les avertissements.
+// Arrêt dès la configuration, avant toute compilation : le message est
+// affiché même avec -q (que `flutter build` passe à Gradle).
 if (!avecCle && gradle.startParameter.taskNames.any { it.contains("Release") }) {
-    logger.quiet(
-        "\n⚠ android/key.properties absent : cette version de publication est " +
-            "signée avec la clé de DÉBOGAGE.\n" +
-            "  Elle sert aux essais, pas à la publication.\n",
+    throw GradleException(
+        "android/key.properties est absent : la version de publication ne peut " +
+            "pas être signée. Ajoutez ce fichier (README, « Compiler une version " +
+            "signée ») ou compilez en débogage : flutter run, flutter build apk --debug.",
     )
 }
 
@@ -56,8 +58,8 @@ android {
     }
 
     signingConfigs {
-        if (avecCle) {
-            create("release") {
+        create("release") {
+            if (avecCle) {
                 storeFile = file(valeurCle("storeFile"))
                 storePassword = valeurCle("storePassword")
                 keyAlias = valeurCle("keyAlias")
@@ -68,7 +70,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName(if (avecCle) "release" else "debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
