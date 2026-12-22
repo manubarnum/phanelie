@@ -396,11 +396,22 @@ class _PeintreCadran extends CustomPainter {
       tp.dispose();
     });
 
-    // Direction du soleil : trait du centre et soleil sur le bord.
+    // Direction du soleil : trait du centre et soleil sur le bord. L'or
+    // est cerné (trait d'encre dessous) : seul, il n'a que 2,1:1 sur le
+    // papier.
     if (cap != null) {
+      final bord = point(cible, r);
       canvas.drawLine(
         c,
-        point(cible, r),
+        bord,
+        Paint()
+          ..color = couleurs.textePrincipal
+          ..strokeWidth = 5
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawLine(
+        c,
+        bord,
         Paint()
           ..color = couleurs.heureDoree
           ..strokeWidth = 3

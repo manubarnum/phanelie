@@ -13,6 +13,7 @@ import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
 import 'package:phanelie/outils/heure_doree/frise_journee.dart';
 import 'package:phanelie/outils/heure_doree/service_lieu.dart';
 import 'package:phanelie/outils/heure_doree/textes_heure_doree.dart';
+import 'package:phanelie/theme/couleurs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
@@ -338,6 +339,38 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'Coucher'));
       await tester.pump();
       expect(find.textContaining('coucher à'), findsOneWidget);
+    });
+
+    testWidgets('trait du soleil cerné d’encre sur le cadran (§ 7)', (
+      tester,
+    ) async {
+      await ouvrir(
+        tester,
+        lectures: () => Stream.value(
+          const LectureBoussole(disponible: true, cap: 0, precision: 3),
+        ),
+      );
+      final cadran = tester.renderObject(
+        find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              w.painter.runtimeType.toString() == '_PeintreCadran',
+        ),
+      );
+      final traits = <Paint>[];
+      expect(
+        cadran,
+        paints..everything((methode, arguments) {
+          if (methode == #drawLine) traits.add(arguments.last as Paint);
+          return true;
+        }),
+      );
+      final dessous = traits.indexWhere((p) => p.strokeWidth == 5);
+      expect(dessous, isNot(-1));
+      final c = themes['jour']!.extension<CouleursPhanelie>()!;
+      expect(traits[dessous].color.toARGB32(), c.textePrincipal.toARGB32());
+      expect(traits[dessous + 1].strokeWidth, 3);
+      expect(traits[dessous + 1].color.toARGB32(), c.heureDoree.toARGB32());
     });
 
     testWidgets('précision faible : message d’étalonnage', (tester) async {
