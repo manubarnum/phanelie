@@ -141,6 +141,20 @@ void main() {
     });
   });
 
+  group('Textes', () {
+    test('« Limites » : règles des concours par section, IA (décision 11)', () {
+      final texte = paragraphesLimites.join(' ');
+      expect(texte, contains('Fédération photographique de France'));
+      expect(texte, contains('la nature et le reportage'));
+      expect(texte, contains('un montage est accepté'));
+      expect(texte, contains('IA sont interdites partout'));
+      expect(texte, contains('lisez toujours le règlement'.substring(1)));
+      // Le panorama assemble deux photos de la même scène réelle.
+      expect(texte, contains('assembler deux scènes'));
+      expect(texte, isNot(contains('la plupart des règlements')));
+    });
+  });
+
   group('Trait du pinceau', () {
     test('trait continu : les points manquants sont ajoutés (E2)', () {
       final points = traitContinu(const [Point(0, 0), Point(100, 0)], 5);

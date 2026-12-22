@@ -61,12 +61,16 @@ const List<String> paragraphesLimites = [
       'déboucher une ombre$_ins: ces retouches corrigent un défaut de la '
       'photo, sans changer ce qui se trouvait devant l’objectif.',
   'Ajouter une lune dans le ciel, effacer un passant ou assembler deux '
-      'photos, c’est modifier la scène$_ins: l’image ne montre plus ce qui '
+      'scènes, c’est modifier la scène$_ins: l’image ne montre plus ce qui '
       's’est passé.',
-  'En concours, la plupart des règlements acceptent les corrections de '
-      'défauts et refusent les ajouts et les assemblages. Certaines '
-      'catégories, comme le reportage ou la nature, sont plus strictes '
-      'encore$_ins: lisez toujours le règlement avant d’envoyer une photo.',
+  // Guide national des compétitions 2026 de la Fédération photographique
+  // de France (sections couleur, noir et blanc, nature, reportage).
+  'En concours, tout dépend de la section. À la Fédération photographique '
+      'de France, la nature et le reportage n’admettent que l’effacement '
+      'des poussières et du bruit, avec des réglages légers. En couleur et '
+      'en noir et blanc, un montage est accepté si toutes ses images sont '
+      'de l’auteur. Les images créées par une IA sont interdites partout. '
+      'Lisez toujours le règlement avant d’envoyer une photo.',
 ];
 
 /// Calcul en échec après une retouche (mémoire pleine, par exemple).
