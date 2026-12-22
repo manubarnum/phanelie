@@ -4,21 +4,35 @@ import '../calcul/fiches.dart';
 import '../calcul/identifiants.dart';
 import '../commun/barre_outil.dart';
 import '../commun/carte_fiche_sujet.dart';
+import '../commun/message_reessayer.dart';
 import '../theme/theme.dart';
 import 'donnees_fiches.dart';
 import 'ecran_fiche_sujet.dart';
 
 /// Rubrique « Par sujet » : les 9 fiches, dans l'ordre des données.
-class EcranListeFiches extends StatelessWidget {
-  const EcranListeFiches({super.key, this.fiches});
+class EcranListeFiches extends StatefulWidget {
+  const EcranListeFiches({super.key, this.fiches, this.lire});
 
   /// Fiches à afficher (tests) ; sinon lues dans les assets.
   final List<FicheSujet>? fiches;
 
+  /// Lecture des fiches (remplacée dans les tests) ; `chargerFiches` par
+  /// défaut.
+  final Future<List<FicheSujet>> Function()? lire;
+
+  @override
+  State<EcranListeFiches> createState() => _EcranListeFichesState();
+}
+
+class _EcranListeFichesState extends State<EcranListeFiches> {
+  late Future<List<FicheSujet>> _lecture = _lire();
+
+  Future<List<FicheSujet>> _lire() => (widget.lire ?? chargerFiches)();
+
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
-    final donnees = fiches;
+    final donnees = widget.fiches;
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
@@ -33,14 +47,14 @@ class EcranListeFiches extends StatelessWidget {
         child: donnees != null
             ? _Liste(donnees)
             : FutureBuilder<List<FicheSujet>>(
-                future: chargerFiches(),
+                future: _lecture,
                 builder: (context, etat) => switch (etat) {
                   AsyncSnapshot(hasData: true, :final data?) => _Liste(data),
-                  AsyncSnapshot(hasError: true) => Center(
-                    child: Text(
-                      'Les fiches n’ont pas pu être lues.',
-                      style: context.styles.corps,
-                    ),
+                  AsyncSnapshot(hasError: true) => MessageReessayer(
+                    message: fichesIllisibles,
+                    onReessayer: () => setState(() {
+                      _lecture = _lire();
+                    }),
                   ),
                   _ => const Center(child: CircularProgressIndicator()),
                 },
