@@ -287,6 +287,8 @@ class _EcranRawState extends State<EcranRaw> {
           ),
         ),
         placeFixe: 2,
+        // Chaque page s'ouvre par le haut.
+        page: _etape,
         gauche: [
           Padding(
             padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),

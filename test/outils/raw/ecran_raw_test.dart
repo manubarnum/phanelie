@@ -247,6 +247,24 @@ void main() {
       );
     });
 
+    testWidgets('360 × 780 : « Suivant » ouvre la page par le haut', (
+      tester,
+    ) async {
+      ecran(tester, const Size(360, 780));
+      await ouvrir(tester, grand: false);
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await finirDefilement(tester);
+      expect(defilement(tester), greaterThan(0));
+      await toucher(tester, find.byTooltip('Suivant'));
+      await finirDefilement(tester);
+      expect(defilement(tester), 0);
+      final titre = tester.getRect(find.text('2. LA MATRICE DE BAYER'));
+      expect(
+        titre.top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(ListView)).top),
+      );
+    });
+
     testWidgets('360 × 780, page 3 : glisser sur l’extrait le déplace', (
       tester,
     ) async {
