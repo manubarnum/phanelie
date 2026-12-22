@@ -456,6 +456,17 @@ void main() {
       }
     });
 
+    test('1 000 tirages : sur un cran, une lumière froide sur trois (E7)', () {
+      final hasard = Random(11);
+      var froides = 0;
+      for (var i = 0; i < 1000; i++) {
+        final k = lumiereCachee(hasard);
+        expect(kelvinDeIndex(indexDeKelvin(k)), k, reason: 'cran $k');
+        if (k > departDefi) froides++;
+      }
+      expect(froides, inInclusiveRange(280, 390));
+    });
+
     test('même graine, même tirage', () {
       expect(lumiereCachee(Random(3)), lumiereCachee(Random(3)));
     });

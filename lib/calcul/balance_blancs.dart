@@ -373,17 +373,23 @@ const double defiMaxK = 8000;
 /// dominante visible au départ, la manche n'aurait pas d'intérêt.
 const double ecartMinDefi = 25;
 
-/// Lumière cachée d'une manche, tirée uniformément en mireds entre
-/// [defiMinK] et [defiMaxK], arrondie à 50 K, à [ecartMinDefi] au moins du
-/// départ.
+/// Lumière cachée d'une manche : un cran du curseur entre [defiMinK] et
+/// [defiMaxK], à [ecartMinDefi] au moins du départ (le sans-faute est
+/// toujours possible). Une lumière sur trois est plus froide que le départ
+/// (décision 21 du 22/12/2026) : descendre toujours le curseur ne suffit
+/// plus.
 double lumiereCachee(math.Random hasard) {
-  final bas = kelvinVersMired(defiMaxK);
-  final haut = kelvinVersMired(defiMinK);
-  while (true) {
-    final m = bas + hasard.nextDouble() * (haut - bas);
-    final k = (miredVersKelvin(m) / 50).round() * 50.0;
-    if (ecartDefiMired(k, departDefi) >= ecartMinDefi) return k;
-  }
+  final froide = hasard.nextInt(3) == 0;
+  final crans = <double>[
+    for (var i = indexDeKelvin(defiMinK); i <= indexDeKelvin(defiMaxK); i++)
+      if (kelvinDeIndex(i) case final k
+          when k >= defiMinK &&
+              k <= defiMaxK &&
+              (k > departDefi) == froide &&
+              ecartDefiMired(k, departDefi) >= ecartMinDefi)
+        k,
+  ];
+  return crans[hasard.nextInt(crans.length)];
 }
 
 /// Meilleur score mémorisé : arrondi au mired.
