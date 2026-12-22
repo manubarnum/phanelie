@@ -146,6 +146,18 @@ void main() {
       expect(jpeg.reduce(max), greaterThan(raw.reduce(max)));
     });
 
+    test('JPEG 8 bits : les ombres gardent leurs niveaux (§ 3)', () {
+      int classesSombres(bool jpeg) => calculerDeveloppement(
+        DemandeDeveloppement(
+          reglages: ReglagesDeveloppement.neutres,
+          jpeg: jpeg,
+        ),
+      ).histogramme.vert.take(64).where((n) => n > 0).length;
+      // Quantifié en linéaire, il n'en restait que 13 sur 64.
+      expect(classesSombres(true), greaterThanOrEqualTo(60));
+      expect(classesSombres(false), greaterThanOrEqualTo(60));
+    });
+
     test('RVBA aux dimensions du résultat (recadrage compris)', () {
       final r = calculerDeveloppement(
         DemandeDeveloppement(

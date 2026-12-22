@@ -10,7 +10,7 @@ import 'dart:typed_data';
 
 import 'balance_blancs.dart' as bdb;
 import 'image_lineaire.dart';
-import 'raw.dart' show lineaireVersSrgb, srgbVersLineaire;
+import 'raw.dart' show lineaireVersSrgb, octetSrgb, srgbVersLineaire;
 
 /// Les 8 étapes du développement, dans l'ordre de la chaîne.
 enum EtapeDeveloppement {
@@ -769,7 +769,7 @@ Histogramme histogramme(ImageLineaire image) {
   final rouge = List<int>.filled(256, 0);
   final vert = List<int>.filled(256, 0);
   final bleu = List<int>.filled(256, 0);
-  int classe(double v) => (lineaireVersSrgb(v) * 255).round();
+  const classe = octetSrgb;
   final d = image.donnees;
   for (var i = 0; i < d.length; i += 3) {
     rouge[classe(d[i])]++;
