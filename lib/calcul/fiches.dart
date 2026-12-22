@@ -240,8 +240,10 @@ List<FicheSujet> fichesDepuisJson(String source) {
 ///   0 à 45 tiers ;
 /// - mode Équivalence : un réglage verrouillé est exigé ;
 /// - températures de couleur de 1 900 à 10 000 K ;
-/// - Profondeur de champ : exactement un réglage parmi `distanceM`,
-///   `grossissement` et `faireLePointHyperfocale` ; focale présente dans
+/// - Profondeur de champ : ouverture exigée (sinon l'outil garderait la
+///   sienne et les chiffres annoncés seraient faux) ; exactement un réglage
+///   parmi `distanceM`, `grossissement` et `faireLePointHyperfocale` ;
+///   focale présente dans
 ///   `focalesMm` (facultative en macro) ; distance comprise entre la distance
 ///   minimale de la focale et 100 m ; grossissement de 0,1 à 1.
 List<String> erreursPrereglage(OutilId outil, Prereglage p) {
@@ -355,6 +357,7 @@ List<String> _erreursIndex({
 
 List<String> _erreursProfondeurChamp(Prereglage p) {
   final erreurs = <String>[];
+  if (p.ouverture == null) erreurs.add('ouverture absente');
   final distanceM = p.distanceM;
   final grossissement = p.grossissement;
   final nombre =

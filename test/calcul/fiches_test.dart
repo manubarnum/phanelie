@@ -289,6 +289,21 @@ void main() {
       );
     });
 
+    test('profondeur de champ : ouverture exigée', () {
+      // Sans ouverture, l'outil garderait la sienne : chiffres faux.
+      expect(
+        erreursPrereglage(
+          OutilId.profondeurChamp,
+          p({'focaleEqMm': 85, 'distanceM': 2}),
+        ),
+        ['ouverture absente'],
+      );
+      expect(
+        erreursPrereglage(OutilId.profondeurChamp, p({'grossissement': 1})),
+        ['ouverture absente'],
+      );
+    });
+
     test('profondeur de champ : focale absente ou hors liste', () {
       expect(
         erreursPrereglage(
