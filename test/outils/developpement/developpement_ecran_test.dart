@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -796,6 +797,64 @@ void main() {
         tester.getSize(find.byType(AppBar).last).height,
         greaterThanOrEqualTo(60),
       );
+    });
+
+    testWidgets('« Voir en grand », puis « Précédent » pendant le calcul : '
+        'rien ne s’ouvre (E10)', (tester) async {
+      final grand = Completer<void>();
+      var fini = false;
+      await ouvrir(
+        tester,
+        calcul: (d) async {
+          if (!d.grande) return calculer(d);
+          await grand.future;
+          final r = await calculer(d);
+          fini = true;
+          return r;
+        },
+      );
+      for (var i = 0; i < nombrePages - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      await toucher(tester, find.text('Voir en grand'));
+      await toucher(tester, find.text('Précédent'));
+      grand.complete();
+      await attendreQue(tester, () => fini, 'grande image calculée');
+      // Le temps du décodage : sans la correction, l'écran s'ouvrait ici.
+      for (
+        var i = 0;
+        i < 100 && find.text('En grand').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      expect(find.text('En grand'), findsNothing);
+      expect(find.text(reperePage(7)), findsOneWidget);
+    });
+
+    testWidgets('« En grand » : la photo décrite pour TalkBack (§ 7)', (
+      tester,
+    ) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(tester);
+      for (var i = 0; i < nombrePages - 1; i++) {
+        await toucher(tester, find.text('Suivant'));
+      }
+      await toucher(tester, find.text('Voir en grand'));
+      await attendreQue(
+        tester,
+        () => find.text('En grand').evaluate().isNotEmpty,
+        'écran « En grand » ouvert',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel(photoDeveloppement.description),
+        findsOneWidget,
+      );
+      semantique.dispose();
     });
 
     testWidgets('page Recadrage : avant / après des verticales, crédits', (

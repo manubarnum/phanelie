@@ -281,6 +281,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     final im = await _versImage(r);
     if (!mounted) return im.dispose();
     setState(() => _calculGrand = false);
+    // Le calcul prend plusieurs secondes : si l'on a changé de page ou
+    // d'outil entre-temps, l'image ne s'ouvre pas par-dessus.
+    final libre = _page == EtapeDeveloppement.values.length;
+    if (!libre || !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return im.dispose();
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
@@ -290,7 +296,13 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           ),
           body: InteractiveViewer(
             maxScale: 6,
-            child: Center(child: RawImage(image: im)),
+            child: Center(
+              child: Semantics(
+                image: true,
+                label: photoDeveloppement.description,
+                child: RawImage(image: im),
+              ),
+            ),
           ),
         ),
       ),
