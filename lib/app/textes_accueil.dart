@@ -9,7 +9,7 @@ const _ins = espaceInsecable;
 /// Version de l'appli, la seule du code : affichée dans « À propos » et
 /// envoyée dans le `User-Agent` de l'outil Heure dorée. Doit suivre
 /// `version:` de pubspec.yaml, sans le numéro de compilation (testé).
-const String versionAppli = '1.0.0-beta.1';
+const String versionAppli = '1.0.1';
 
 const String nomAppli = 'Phanélie';
 const String accroche = 'Révéler l’image';
