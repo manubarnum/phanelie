@@ -236,24 +236,6 @@ double coefficientDepuisDimensions(double largeurMm, double hauteurMm) {
       sqrt(largeurMm * largeurMm + hauteurMm * hauteurMm);
 }
 
-/// Cadre de [capteur] centré dans celui de [reference], en fractions
-/// (0 à 1) de la largeur et de la hauteur de la référence.
-///
-/// Origine en haut à gauche : `left` et `top` = marges, `width` et `height`
-/// = taille relative. Sert au dessin des capteurs à l'échelle et au cadrage
-/// sur une photo. Si [capteur] est plus grand que [reference], les marges
-/// sont négatives et la taille dépasse 1.
-Rectangle<double> cadreRelatif(Capteur capteur, Capteur reference) {
-  final largeur = capteur.largeurMm / reference.largeurMm;
-  final hauteur = capteur.hauteurMm / reference.hauteurMm;
-  return Rectangle<double>(
-    (1 - largeur) / 2,
-    (1 - hauteur) / 2,
-    largeur,
-    hauteur,
-  );
-}
-
 /// Focales réelles du curseur de l'outil Capteurs (boîtiers), en mm, de 8 à
 /// 600 mm : du fish-eye APS-C au super-téléobjectif.
 const List<double> focalesCapteursMm = [

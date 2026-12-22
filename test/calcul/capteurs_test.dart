@@ -326,38 +326,4 @@ void main() {
       expect(objectif.focaleEqMm, closeTo(25.96, 0.01)); // 4,8 × 5,408
     });
   });
-
-  group('cadreRelatif', () {
-    test('APS-C Nikon dans le plein format', () {
-      final cadre = cadreRelatif(apscNikon, pleinFormat);
-      expect(cadre.width, closeTo(0.6528, 1e-4)); // 23,5 / 36
-      expect(cadre.height, closeTo(0.65, 1e-4)); // 15,6 / 24
-      expect(cadre.left, closeTo(0.1736, 1e-4));
-      expect(cadre.top, closeTo(0.175, 1e-4));
-    });
-
-    test('un capteur dans lui-même : cadre entier', () {
-      final cadre = cadreRelatif(pleinFormat, pleinFormat);
-      expect(cadre.left, closeTo(0, 1e-9));
-      expect(cadre.top, closeTo(0, 1e-9));
-      expect(cadre.width, closeTo(1, 1e-9));
-      expect(cadre.height, closeTo(1, 1e-9));
-    });
-
-    test('cadre centré pour tous les capteurs', () {
-      for (final capteur in capteurs) {
-        final cadre = cadreRelatif(capteur, pleinFormat);
-        expect(cadre.left * 2 + cadre.width, closeTo(1, 1e-9));
-        expect(cadre.top * 2 + cadre.height, closeTo(1, 1e-9));
-      }
-    });
-
-    test('capteur plus grand que la référence : marges négatives', () {
-      final cadre = cadreRelatif(pleinFormat, apscNikon);
-      expect(cadre.width, closeTo(1.5319, 1e-4)); // 36 / 23,5
-      expect(cadre.height, closeTo(1.5385, 1e-4)); // 24 / 15,6
-      expect(cadre.left, closeTo(-0.2660, 1e-4)); // (1 − 1,5319) / 2
-      expect(cadre.top, closeTo(-0.2692, 1e-4)); // (1 − 1,5385) / 2
-    });
-  });
 }
