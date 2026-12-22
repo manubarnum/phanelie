@@ -56,6 +56,31 @@ void main() {
     expect(nomMethode(null), 'Mosaïque');
     expect(nomMethode(Dematricage.plusProcheVoisin), 'Plus proche voisin');
     expect(legendeMethode(Dematricage.bilineaire), contains('moyenne'));
+    // Le vert change d'une ligne à l'autre : pas « une seule couleur ».
+    final voisin = legendeMethode(Dematricage.plusProcheVoisin);
+    expect(voisin, contains('le rouge et le bleu sont les mêmes partout'));
+    expect(voisin, isNot(contains('une seule couleur')));
+  });
+
+  test('page 1 : « (hachurés) » seulement s’il y en a', () {
+    expect(legendePhotosites(0), 'Aucun photosite saturé. $aideZoom');
+    expect(
+      legendePhotosites(0.12),
+      '12$ins% des photosites saturés (hachurés). $aideZoom',
+    );
+  });
+
+  test('TalkBack : l’extrait nommé', () {
+    expect(
+      semantiqueExtrait(EtapeRaw.dematricage, 'Briques'),
+      'Le dématriçage$ins: extrait «${ins}Briques$ins» agrandi.',
+    );
+  });
+
+  test('page 5 : lecture du graphique', () {
+    expect(lectureCourbe, contains('En bas$ins: la lumière reçue'));
+    expect(lectureCourbe, contains('À gauche$ins: la valeur affichée'));
+    expect(lectureCourbe, contains('Le point$ins: le gris moyen'));
   });
 
   test('courbe tonale', () {

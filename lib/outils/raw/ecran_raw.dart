@@ -280,9 +280,9 @@ class _EcranRawState extends State<EcranRaw> {
 
   String get _legende => switch ((_etape, _scene)) {
     (_, null) => aideZoom,
-    (EtapeRaw.photosites, final scene?) =>
-      '${libelleSaturation(partSatureeGris(scene, _tiers))} (hachurés). '
-          '$aideZoom',
+    (EtapeRaw.photosites, final scene?) => legendePhotosites(
+      partSatureeGris(scene, _tiers),
+    ),
     (EtapeRaw.dematricage, _) => '${legendeMethode(_methode)} $aideAvantApres',
     (EtapeRaw.rawContreJpeg, final scene?) =>
       '${legendeCas(_cas)} '
@@ -321,8 +321,7 @@ class _EcranRawState extends State<EcranRaw> {
                     image: _image,
                     zoom: _zoom,
                     semantique:
-                        '${titreEtape(_etape)}$espaceInsecable: '
-                        '${_extrait.nom.toLowerCase()} agrandi. '
+                        '${semantiqueExtrait(_etape, _extrait.nom)} '
                         '${_extrait.photo.description}',
                     onAvant: _etape == EtapeRaw.dematricage
                         ? (v) => _changer(() => _avant = v)
@@ -651,8 +650,18 @@ class _EcranRawState extends State<EcranRaw> {
       onIndex: (i) => _doser(i / 20),
     ),
     Padding(
-      padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace12),
+      padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace4),
       child: Center(child: GraphiqueCourbe(dosage: _dosage)),
+    ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace12),
+      child: Text(
+        lectureCourbe,
+        textAlign: TextAlign.center,
+        style: context.styles.legende.copyWith(
+          color: context.couleurs.texteSecondaire,
+        ),
+      ),
     ),
   ];
 

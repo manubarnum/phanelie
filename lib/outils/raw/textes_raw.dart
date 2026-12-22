@@ -86,6 +86,15 @@ String libelleSaturation(double part) {
   return p == null ? 'Aucun photosite saturé' : '$p des photosites saturés';
 }
 
+/// Légende de la page 1 : « (hachurés) » seulement s'il y en a.
+String legendePhotosites(double partSaturee) =>
+    '${libelleSaturation(partSaturee)}'
+    '${partSaturee > 0 ? ' (hachurés)' : ''}. $aideZoom';
+
+/// Pour TalkBack : « Le dématriçage : extrait « Briques » agrandi. ».
+String semantiqueExtrait(EtapeRaw e, String nomExtrait) =>
+    '${titreEtape(e)}$_ins: extrait «$_ins$nomExtrait$_ins» agrandi.';
+
 const String legendeNiveaux =
     'Les ombres (le 1/64 le plus sombre de la plage) éclaircies pour '
     'l’écran$_ins: avec peu de niveaux, le dégradé se casse en marches. Le '
@@ -107,8 +116,8 @@ String nomMethode(Dematricage? m) => switch (m) {
 String legendeMethode(Dematricage? m) => switch (m) {
   null => 'Les valeurs du capteur$_ins: une seule couleur par pixel.',
   Dematricage.plusProcheVoisin =>
-    'Chaque bloc de 4 photosites donne une seule couleur$_ins: l’image perd '
-        'la moitié de sa définition.',
+    'Dans chaque bloc de 4 photosites, le rouge et le bleu sont les mêmes '
+        'partout$_ins: l’image perd une bonne part de sa définition.',
   Dematricage.bilineaire =>
     'Chaque couleur manquante est la moyenne des voisins$_ins: l’image est '
         'plus douce, mais des couleurs qui n’existent pas bordent les '
@@ -126,6 +135,12 @@ String libelleCourbe(double dosage) {
   if (p >= 100) return 'Complète (sRGB)';
   return '$p$_ins%';
 }
+
+/// Lecture du graphique de la courbe tonale (page 5), sans titre ni axes
+/// nommés.
+const String lectureCourbe =
+    'En bas$_ins: la lumière reçue. À gauche$_ins: la valeur affichée. Le '
+    'point$_ins: le gris moyen.';
 
 /// « Gris moyen (18 %) affiché à 118 sur 255 ».
 String libelleGrisMoyen(double dosage) =>

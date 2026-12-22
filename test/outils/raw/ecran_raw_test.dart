@@ -97,15 +97,23 @@ void main() {
   testWidgets('page 1 : l’image s’affiche, exposition et saturation', (
     tester,
   ) async {
+    final semantique = tester.ensureSemantics();
     await ouvrir(tester);
     expect(find.text('1. LES PHOTOSITES'), findsOneWidget);
     expect(find.byType(RawImage), findsWidgets);
     expect(find.textContaining('Aucun photosite saturé'), findsOneWidget);
+    expect(find.textContaining('(hachurés)'), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp('extrait «${ins}Paysage$ins» agrandi')),
+      findsOneWidget,
+    );
+    semantique.dispose();
     for (var i = 0; i < 6; i++) {
       await toucher(tester, find.byTooltip('Plus de lumière'));
     }
     expect(find.text('+2${ins}IL'), findsOneWidget);
     expect(find.textContaining('des photosites saturés'), findsOneWidget);
+    expect(find.textContaining('(hachurés)'), findsOneWidget);
     expect(demandes.last.tiers, 6);
   });
 
@@ -174,6 +182,7 @@ void main() {
   testWidgets('page 5 : dosage de la courbe', (tester) async {
     await ouvrir(tester, etape: EtapeRaw.courbeGamma);
     expect(find.text('Aucune (linéaire)'), findsOneWidget);
+    expect(find.text(lectureCourbe), findsOneWidget);
     await toucher(tester, find.byTooltip('Plus de courbe'));
     expect(demandes.last.dosage, closeTo(0.05, 1e-9));
   });
