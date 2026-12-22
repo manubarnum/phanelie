@@ -148,15 +148,8 @@ class _EcranCapteursState extends State<EcranCapteurs> {
               ),
             ),
             _Resultats(focaleMm: _focaleMm, capteur: _capteur),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                espace16,
-                espace8,
-                espace16,
-                0,
-              ),
-              child: SchemaAngle(capteur: _capteur, focaleMm: _focaleMm),
-            ),
+            // La photo d'abord : visible sans défiler quand on choisit un
+            // capteur ; le schéma de l'angle ensuite.
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 espace16,
@@ -181,6 +174,15 @@ class _EcranCapteursState extends State<EcranCapteurs> {
                   color: context.couleurs.texteSecondaire,
                 ),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                espace16,
+                espace8,
+                espace16,
+                0,
+              ),
+              child: SchemaAngle(capteur: _capteur, focaleMm: _focaleMm),
             ),
           ],
           droite: [

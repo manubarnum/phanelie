@@ -208,4 +208,26 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     expect(vivants, isEmpty);
   });
+
+  testWidgets('360 × 640 : la photo entière visible sans défiler (E2)', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // Polices de l'appli : mesure proche d'un vrai téléphone. Dernier test
+    // du fichier, car elles restent chargées.
+    await chargerPolices(tester);
+    await ouvrir(tester, grand: false);
+    final photo = tester.getRect(find.byType(CadragePhoto));
+    final liste = tester.getRect(find.byType(ListView).first);
+    expect(photo.top, greaterThanOrEqualTo(liste.top));
+    expect(photo.bottom, lessThanOrEqualTo(liste.bottom));
+    // Le schéma de l'angle vient après.
+    expect(
+      tester.getRect(find.byType(SchemaAngle, skipOffstage: false)).top,
+      greaterThan(photo.bottom),
+    );
+  });
 }
