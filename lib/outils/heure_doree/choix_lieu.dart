@@ -43,6 +43,11 @@ class _ChoixLieuState extends State<ChoixLieu> {
   bool _positionEnCours = false;
   EtatPosition? _etatPosition;
 
+  /// Un lieu est choisi : un second appui pendant l'écriture fermerait
+  /// aussi l'outil, et une position reçue ensuite remplacerait la commune
+  /// choisie (E7).
+  bool _choixFait = false;
+
   ServiceLieu get _service => widget.service;
 
   @override
@@ -111,6 +116,8 @@ class _ChoixLieuState extends State<ChoixLieu> {
   }
 
   Future<void> _choisir(Lieu lieu) async {
+    if (_choixFait) return;
+    _choixFait = true;
     await _service.choisir(lieu);
     if (mounted) Navigator.of(context).pop();
   }

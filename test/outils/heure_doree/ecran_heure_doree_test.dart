@@ -33,6 +33,18 @@ const tromso = Lieu('Tromsø', 69.65, 18.96);
 Stream<LectureBoussole> sansBoussole() =>
     Stream.value(LectureBoussole.indisponible);
 
+/// Écriture du lieu choisi ralentie, comme sur un téléphone lent.
+class _ServiceLent extends ServiceLieu {
+  _ServiceLent({required ChercheurCommunes chercher})
+    : super(chercher: chercher);
+
+  @override
+  Future<void> choisir(Lieu lieu) async {
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    await super.choisir(lieu);
+  }
+}
+
 Future<ServiceLieu> ouvrir(
   WidgetTester tester, {
   ThemeData? theme,
@@ -381,6 +393,51 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(messageNomCourt), findsNothing);
       expect(cherches, isEmpty);
+    });
+
+    testWidgets('lieu touché deux fois, écriture lente : l’outil reste '
+        'ouvert (E7)', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final service = _ServiceLent(
+        chercher: (_) async => (etat: EtatRecherche.trouve, lieux: [forges]),
+      );
+      // L'outil ouvert par-dessus une autre page, comme dans l'appli.
+      final navigateur = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigateur,
+          theme: themes['jour'],
+          home: const Scaffold(body: Text('Accueil')),
+        ),
+      );
+      unawaited(
+        navigateur.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => EcranHeureDoree(
+              service: service,
+              horloge: matin,
+              lectures: ({required latitude, required longitude}) =>
+                  sansBoussole(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Forges');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Forges-les-Eaux'));
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tap(find.text('Forges-les-Eaux'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choisir le lieu'), findsNothing);
+      expect(find.byType(EcranHeureDoree), findsOneWidget);
+      expect(service.courant.value, forges);
     });
 
     testWidgets('hors ligne : message', (tester) async {
