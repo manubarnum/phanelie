@@ -5,9 +5,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/fiches.dart';
+import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/parcours.dart';
+import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/commun/vue_histogramme.dart';
+import 'package:phanelie/outils/developpement/photos_developpement.dart';
 import 'package:phanelie/outils/parcours/carte_reprendre_parcours.dart';
 import 'package:phanelie/outils/parcours/depot_progression.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
@@ -319,6 +323,67 @@ void main() {
       await repondreJuste(tester, e, ProfilAppareil.telephone);
       expect(depot.progression.value.quizReussis, {e.id});
     });
+  });
+
+  // La photo du développement est lue une fois puis gardée : les deux tailles
+  // de texte sont vérifiées dans le même test.
+  testWidgets('Étape 12, 360 × 640, texte ×1 et ×1,3 : photo du '
+      'développement d’au moins 240 dp de large au-dessus du bandeau', (
+    tester,
+  ) async {
+    await depot.enregistrer(
+      const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+    );
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final e = etape(EtapeParcoursId.rawImageFinale);
+    expect(e.decouvrir[1].outil, OutilId.developpement);
+    for (final echelle in [1.0, 1.3]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(echelle)),
+            child: child!,
+          ),
+          home: EcranDecouverte(etape: e, index: 1),
+        ),
+      );
+      // La photo est développée dans un isolate : attente en temps réel.
+      // (L'avant / après des verticales, plus bas, ne compte pas.)
+      final photo = find.byWidgetPredicate(
+        (w) =>
+            w is AvantApres &&
+            w.description.startsWith(photoDeveloppement.description),
+      );
+      for (var i = 0; i < 300 && photo.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(photo, findsOneWidget, reason: 'texte ×$echelle');
+      expect(
+        tester.getSize(photo).width,
+        greaterThanOrEqualTo(240),
+        reason: 'texte ×$echelle',
+      );
+      // Peu de hauteur : l'histogramme défile avec les réglages.
+      expect(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(VueHistogramme, skipOffstage: false),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+        reason: 'texte ×$echelle',
+      );
+      expect(tester.takeException(), isNull);
+    }
   });
 
   group('Détection dans les outils', () {

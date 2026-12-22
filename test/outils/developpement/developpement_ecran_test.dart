@@ -98,6 +98,14 @@ Future<void> toucher(WidgetTester tester, Finder f) async {
   await attendre(tester);
 }
 
+/// La photo du développement, et non l'avant / après des verticales
+/// (page Recadrage), visible aussi pendant le chargement de la photo.
+final photoPrincipale = find.byWidgetPredicate(
+  (w) =>
+      w is AvantApres &&
+      w.description.startsWith(photoDeveloppement.description),
+);
+
 void main() {
   setUp(demandes.clear);
 
@@ -353,7 +361,7 @@ void main() {
       await ouvrir(tester, taille: const Size(360, 780));
       await attendreQue(
         tester,
-        () => find.byType(AvantApres).evaluate().isNotEmpty,
+        () => photoPrincipale.evaluate().isNotEmpty,
         'photo affichée',
       );
       for (var i = 0; i < 6; i++) {
@@ -363,7 +371,7 @@ void main() {
       await voir(tester, find.text('Suivant'));
       await tester.ensureVisible(find.text('Suivant'));
       await tester.pump();
-      for (final f in [find.byType(AvantApres), find.byType(VueHistogramme)]) {
+      for (final f in [photoPrincipale, find.byType(VueHistogramme)]) {
         expect(
           find.descendant(of: find.byType(ListView), matching: f),
           findsNothing,
@@ -387,10 +395,10 @@ void main() {
       await ouvrir(tester, taille: const Size(360, 780));
       await attendreQue(
         tester,
-        () => find.byType(AvantApres).evaluate().isNotEmpty,
+        () => photoPrincipale.evaluate().isNotEmpty,
         'photo affichée',
       );
-      final avant = tester.getRect(find.byType(AvantApres));
+      final avant = tester.getRect(photoPrincipale);
       for (var i = 0; i < EtapeDeveloppement.values.length - 1; i++) {
         await toucher(tester, find.text('Suivant'));
         final repere = tester.getRect(find.text(reperePage(i + 1)));
@@ -400,7 +408,7 @@ void main() {
           reason: reperePage(i + 1),
         );
         // La photo, gardée en haut, n'a pas bougé.
-        expect(tester.getRect(find.byType(AvantApres)), avant);
+        expect(tester.getRect(photoPrincipale), avant);
       }
     });
 

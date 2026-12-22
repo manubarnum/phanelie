@@ -25,6 +25,11 @@ import 'photos_developpement.dart';
 import 'textes_developpement.dart';
 import 'traitement_developpement.dart';
 
+/// Hauteur disponible en dessous de laquelle l'histogramme défile avec les
+/// réglages : gardé en haut, il laisserait trop peu de place à la photo
+/// (petit écran, ou bandeau de consigne du parcours en bas).
+const double hauteurMinHistogrammeFixe = 500;
+
 /// Nombre de pages : les 8 étapes de la chaîne, puis le développement libre.
 final int nombrePages = EtapeDeveloppement.values.length + 1;
 
@@ -210,10 +215,10 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     final nom = outils.firstWhere((o) => o.id == OutilId.developpement).nom;
     final libre = _page == EtapeDeveloppement.values.length;
     final etape = libre ? null : EtapeDeveloppement.values[_page];
-    // Texte très grand : l'histogramme défile avec les réglages, sinon la
-    // photo gardée en haut deviendrait minuscule.
+    // Texte très grand ou écran bas : l'histogramme défile avec les
+    // réglages, sinon la photo gardée en haut deviendrait minuscule.
     final taille = context.styles.legende.fontSize ?? 13;
-    final histogrammeFixe =
+    final texteModere =
         MediaQuery.textScalerOf(context).scale(taille) <= taille * 1.3;
     return Scaffold(
       appBar: barreOutil(
@@ -222,31 +227,37 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         aideReinitialiser: 'Réinitialiser tous les réglages',
         onReinitialiser: _reinitialiser,
       ),
-      body: DispositionOutil(
-        // Photo et histogramme restent en haut pendant les réglages ; chaque
-        // page s'ouvre par le haut.
-        fixe: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(child: _vueImage()),
-            if (histogrammeFixe) _vueHistogramme(),
-          ],
-        ),
-        page: _page,
-        gauche: [if (!histogrammeFixe) _vueHistogramme()],
-        droite: [
-          _entete(etape),
-          if (etape != null)
-            ..._controles(etape)
-          else
-            for (final e in EtapeDeveloppement.values) ...[
-              _SousTitre(titreEtape(e)),
-              ..._controles(e),
+      body: LayoutBuilder(
+        builder: (context, contraintes) {
+          final histogrammeFixe =
+              texteModere && contraintes.maxHeight >= hauteurMinHistogrammeFixe;
+          return DispositionOutil(
+            // Photo et histogramme restent en haut pendant les réglages ;
+            // chaque page s'ouvre par le haut.
+            fixe: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: _vueImage()),
+                if (histogrammeFixe) _vueHistogramme(),
+              ],
+            ),
+            page: _page,
+            gauche: [if (!histogrammeFixe) _vueHistogramme()],
+            droite: [
+              _entete(etape),
+              if (etape != null)
+                ..._controles(etape)
+              else
+                for (final e in EtapeDeveloppement.values) ...[
+                  _SousTitre(titreEtape(e)),
+                  ..._controles(e),
+                ],
+              if (libre) _boutonGrand(),
+              _navigation(),
             ],
-          if (libre) _boutonGrand(),
-          _navigation(),
-        ],
+          );
+        },
       ),
     );
   }
