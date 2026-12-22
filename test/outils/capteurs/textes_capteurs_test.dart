@@ -33,6 +33,12 @@ void main() {
       legendeSchemaAngle(50, apsc),
       'Capteur 23,5$ins×${ins}15,6${ins}mm · 50${ins}mm · 26,4° en largeur',
     );
+    // Le téléphone, dessiné 5 fois plus grand, et la légende le dit (E4).
+    final telephone = capteurParId(CapteurId.smartphone);
+    expect(
+      legendeSchemaAngle(4.8, telephone),
+      endsWith(' (capteur et focale dessinés 5${ins}fois plus grands)'),
+    );
   });
 
   test('phrase d\'équivalence', () {

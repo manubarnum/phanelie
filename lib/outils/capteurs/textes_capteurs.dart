@@ -43,13 +43,19 @@ String? libelleEquivalente(double focaleMm, Capteur c) =>
 String libelleAngle(double degres) =>
     '${formaterDecimal(degres, decimales: degres < 100 ? 1 : 0)}°';
 
+/// Le téléphone est dessiné plus grand dans le schéma de l'angle : à
+/// l'échelle des boîtiers, son objectif touche presque son capteur.
+const int agrandissementTelephone = 5;
+
 /// Sous le schéma de l'angle :
 /// « Capteur 23,5 × 15,6 mm · 50 mm · 26,4° en largeur ».
 String legendeSchemaAngle(double focaleMm, Capteur c) =>
     'Capteur ${formaterDecimal(c.largeurMm)}$_ins×$_ins'
     '${formaterDecimal(c.hauteurMm)}${_ins}mm'
     ' · ${libelleFocaleMm(focaleMm)} · '
-    '${libelleAngle(angleDeChamp(focaleMm, c).horizontalDeg)} en largeur';
+    '${libelleAngle(angleDeChamp(focaleMm, c).horizontalDeg)} en largeur'
+    '${c.id == CapteurId.smartphone ? ' (capteur et focale dessinés '
+              '$agrandissementTelephone${_ins}fois plus grands)' : ''}';
 
 /// « Un 50 mm sur APS-C cadre comme un 75 mm en plein format. » En plein
 /// format, la comparaison avec l'APS-C.

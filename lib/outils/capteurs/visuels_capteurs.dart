@@ -92,9 +92,14 @@ class PeintreAngle extends CustomPainter {
     final droite = size.width - _marge;
 
     // Une seule échelle pour le capteur et la focale : un 100 mm tient
-    // entre le capteur et l'objectif. Au-delà, l'axe est coupé.
+    // entre le capteur et l'objectif. Au-delà, l'axe est coupé. Le
+    // téléphone est dessiné plus grand (l'angle reste exact) : à cette
+    // échelle, son objectif touche presque son capteur.
     final distanceMax = (droite - xCapteur) * 0.45;
-    final echelle = distanceMax / 100; // px par mm
+    final echelle =
+        distanceMax /
+        100 *
+        (capteur.id == CapteurId.smartphone ? agrandissementTelephone : 1);
     final distance = focaleMm * echelle;
     final coupe = distance > distanceMax;
     final xObjectif = xCapteur + min(distance, distanceMax);
