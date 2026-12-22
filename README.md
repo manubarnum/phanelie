@@ -4,7 +4,7 @@ Application Android gratuite pour **apprendre à se servir de son reflex** : exp
 
 Phanélie est développée bénévolement pour l'association photo [Spiphoto](https://www.spiphoto.fr), sous licence [MIT](LICENSE). Elle fonctionne **hors ligne, sans compte et sans publicité**.
 
-> **État** : en développement. L'application n'est pas encore publiée sur le Play Store.
+> **État** : en développement. L'application n'est pas encore publiée sur le Play Store. Une version de test est disponible dans les [releases](https://github.com/manubarnum/phanelie/releases).
 
 ## Contenu
 
@@ -44,10 +44,31 @@ Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) (canal stab
 ```bash
 flutter pub get
 flutter run                  # sur un téléphone branché ou un émulateur
-flutter build apk --release  # APK dans build/app/outputs/flutter-apk/
+flutter build apk --debug    # APK d'essai dans build/app/outputs/flutter-apk/
 ```
 
 Ces commandes sont les mêmes sous Linux, macOS et Windows.
+
+### Version de publication
+
+La version de publication est signée avec la clé de publication de Phanélie, qui n'est pas dans le dépôt. Gradle lit ses paramètres dans `android/key.properties` :
+
+```properties
+storeFile=/chemin/absolu/vers/la-cle.jks
+storePassword=…
+keyAlias=…
+keyPassword=…
+```
+
+```bash
+flutter build apk --release                  # un seul APK, pour tous les téléphones
+flutter build apk --release --split-per-abi  # un APK par architecture, plus léger
+```
+
+- Sans `android/key.properties`, la compilation de publication s'arrête (« SigningConfig "release" is missing required property "storeFile" ») : elle ne signe jamais avec la clé de débogage. Pour essayer l'application, `flutter run` ou `flutter build apk --debug` suffisent.
+- Ne commitez jamais `key.properties` ni la clé. `android/.gitignore` les ignore, mais le plus sûr est de garder la clé hors du dépôt.
+- Un chemin `storeFile` relatif part de `android/app/` : préférez un chemin absolu. Sous Windows, écrivez-le avec des `/` (`C:/Users/…/cle.jks`), car `\` est un caractère d'échappement dans un fichier `.properties`.
+- Avant chaque nouvelle version, augmentez le numéro placé après le `+` de `version`, dans `pubspec.yaml` (`1.0.0+1` → `1.0.1+2`). Sinon, Android refuse d'installer la nouvelle version par-dessus l'ancienne.
 
 Avant chaque commit :
 
