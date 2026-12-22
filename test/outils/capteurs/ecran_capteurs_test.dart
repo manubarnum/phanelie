@@ -174,6 +174,25 @@ void main() {
     expect(find.text('f/2.8'), findsOneWidget);
   });
 
+  testWidgets('APS-C à 12 mm éq. : le lien dit « à partir de 14 mm », et '
+      'l’outil s’y ouvre (E6)', (tester) async {
+    await ouvrir(
+      tester,
+      prereglage: const Prereglage(
+        capteur: CapteurId.apscNikon,
+        focaleEqMm: 12,
+      ),
+    );
+    final lien = find.text(
+      'Voir la profondeur de champ (à partir de 14${ins}mm)',
+    );
+    await tester.ensureVisible(lien);
+    await tester.tap(lien);
+    await tester.pumpAndSettle();
+    expect(find.byType(EcranProfondeurChamp), findsOneWidget);
+    expect(find.text('14${ins}mm'), findsOneWidget);
+  });
+
   testWidgets('carte du téléphone masquée sans objectif', (tester) async {
     await ouvrir(tester);
     expect(find.text('Votre téléphone'), findsNothing);

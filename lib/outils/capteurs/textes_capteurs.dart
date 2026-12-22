@@ -5,6 +5,7 @@
 import '../../calcul/capteurs.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/objectifs.dart';
+import '../../calcul/profondeur_champ.dart' show focalesMm;
 import '../../commun/format_nombres.dart';
 
 const _ins = espaceInsecable;
@@ -94,8 +95,19 @@ const String phraseFlouPleinFormat =
     'un plus petit capteur floute moins l’arrière-plan.';
 
 /// Bouton vers l'outil Profondeur de champ, ouvert avec le capteur choisi
-/// ici.
-const String libelleLienProfondeur = 'Voir la profondeur de champ';
+/// ici, à [focaleOutil] (ses crans commencent à 14 mm) : si elle diffère
+/// de [focaleMm], le libellé le dit.
+String libelleLienProfondeur({
+  required double focaleMm,
+  required double focaleOutil,
+}) {
+  const lien = 'Voir la profondeur de champ';
+  if ((focaleOutil - focaleMm).abs() < 0.05) return lien;
+  final f = libelleFocaleMm(focaleOutil);
+  return focaleMm < focaleOutil && focaleOutil == focalesMm.first
+      ? '$lien (à partir de $f)'
+      : '$lien (à $f)';
+}
 
 /// Sous le cadrage : ce que montre la photo, ce que sont les traits fins
 /// (les autres boîtiers ; aucun pour le téléphone, qui a ses propres

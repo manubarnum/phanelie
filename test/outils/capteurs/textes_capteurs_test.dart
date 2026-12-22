@@ -72,6 +72,23 @@ void main() {
     expect(phraseFlouPleinFormat, contains('à cadrage et ouverture égaux'));
   });
 
+  test('lien vers la profondeur de champ : la focale où il ouvre, si elle '
+      'change (E6)', () {
+    expect(
+      libelleLienProfondeur(focaleMm: 50, focaleOutil: 50),
+      'Voir la profondeur de champ',
+    );
+    expect(
+      libelleLienProfondeur(focaleMm: 8, focaleOutil: 14),
+      'Voir la profondeur de champ (à partir de 14${ins}mm)',
+    );
+    // 250 mm : l'outil 2 n'a que 200 et 300 mm.
+    expect(
+      libelleLienProfondeur(focaleMm: 250, focaleOutil: 300),
+      'Voir la profondeur de champ (à 300${ins}mm)',
+    );
+  });
+
   test('légende du cadrage', () {
     expect(legendeCadrage(depasse: false), isNot(contains('dépasse')));
     expect(legendeCadrage(depasse: true), contains('dépasse la photo'));

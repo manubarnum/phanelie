@@ -5,7 +5,8 @@ import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/objectifs.dart';
 import '../../calcul/prereglage.dart';
-import '../../calcul/profondeur_champ.dart' show indexCranLePlusProche;
+import '../../calcul/profondeur_champ.dart'
+    show focalePourMemeCadrage, indexCranLePlusProche;
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
@@ -101,6 +102,14 @@ class _EcranCapteursState extends State<EcranCapteurs> {
     _focaleMm = f;
     _focaleBoitier = null;
   });
+
+  /// Focale à laquelle l'outil Profondeur de champ s'ouvrira : le cran de
+  /// ses focales le plus proche (14 mm au moins pour un boîtier).
+  double get _focaleProfondeur => focalePourMemeCadrage(
+    focaleEquivalente(_focaleMm, _capteur),
+    capteurParId(CapteurId.pleinFormat),
+    _capteur,
+  );
 
   void _ouvrirProfondeur() {
     Navigator.of(context).push(
@@ -201,6 +210,10 @@ class _EcranCapteursState extends State<EcranCapteurs> {
             _FlouEquivalent(
               capteur: _capteur,
               ouverture: _ouverture,
+              lien: libelleLienProfondeur(
+                focaleMm: _focaleMm,
+                focaleOutil: _focaleProfondeur,
+              ),
               onProfondeur: _ouvrirProfondeur,
             ),
             _VotreTelephone(objectifs: _objectifs),
@@ -325,11 +338,13 @@ class _FlouEquivalent extends StatelessWidget {
   const _FlouEquivalent({
     required this.capteur,
     required this.ouverture,
+    required this.lien,
     required this.onProfondeur,
   });
 
   final Capteur capteur;
   final int ouverture;
+  final String lien;
   final VoidCallback onProfondeur;
 
   @override
@@ -354,7 +369,7 @@ class _FlouEquivalent extends StatelessWidget {
             TextButton.icon(
               onPressed: onProfondeur,
               icon: const Icon(Icons.center_focus_strong_outlined),
-              label: const Text(libelleLienProfondeur),
+              label: Text(lien),
             ),
           ],
         ),
