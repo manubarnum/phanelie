@@ -6,14 +6,32 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Clé de publication : android/key.properties (ignoré par git), lu ici par
-// Gradle seul. Sans ce fichier, la version de publication ne se signe pas :
-// jamais de repli sur la clé de débogage.
+// Clé de publication : android/key.properties (ignoré par git) donne
+// storeFile (chemin absolu du .jks), storePassword, keyAlias et keyPassword ;
+// Gradle les lit seul. Sans ce fichier (autre poste, collaborateur), la
+// version de publication ne se compile pas : jamais de repli sur la clé de
+// débogage. La version de débogage (flutter run, flutter build apk --debug)
+// n'en a pas besoin.
+val fichierCle = rootProject.file("key.properties")
+val avecCle = fichierCle.exists()
 val proprietesCle =
     Properties().apply {
-        val fichier = rootProject.file("key.properties")
-        if (fichier.exists()) fichier.inputStream().use { load(it) }
+        if (avecCle) fichierCle.inputStream().use { load(it) }
     }
+
+fun valeurCle(nom: String): String =
+    proprietesCle.getProperty(nom)
+        ?: throw GradleException("android/key.properties : la ligne « $nom » manque.")
+
+// Arrêt dès la configuration, avant toute compilation : le message est
+// affiché même avec -q (que `flutter build` passe à Gradle).
+if (!avecCle && gradle.startParameter.taskNames.any { it.contains("Release") }) {
+    throw GradleException(
+        "android/key.properties est absent : la version de publication ne peut " +
+            "pas être signée. Ajoutez ce fichier (README, « Compiler une version " +
+            "signée ») ou compilez en débogage : flutter run, flutter build apk --debug.",
+    )
+}
 
 android {
     namespace = "fr.spiphoto.phanelie"
@@ -26,7 +44,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "fr.spiphoto.phanelie"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -42,11 +59,11 @@ android {
 
     signingConfigs {
         create("release") {
-            if (proprietesCle.containsKey("keyAlias")) {
-                keyAlias = proprietesCle.getProperty("keyAlias")
-                keyPassword = proprietesCle.getProperty("keyPassword")
-                storeFile = file(proprietesCle.getProperty("storeFile"))
-                storePassword = proprietesCle.getProperty("storePassword")
+            if (avecCle) {
+                storeFile = file(valeurCle("storeFile"))
+                storePassword = valeurCle("storePassword")
+                keyAlias = valeurCle("keyAlias")
+                keyPassword = valeurCle("keyPassword")
             }
         }
     }

@@ -6,13 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/textes_accueil.dart' show versionAppli;
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/cles_preferences.dart';
-
-/// Version de l'appli, à tenir égale à celle de `pubspec.yaml` (un test le
-/// vérifie).
-const String versionAppli = '1.0.0';
 
 /// `User-Agent` des requêtes de l'appli.
 const String userAgentPhanelie =

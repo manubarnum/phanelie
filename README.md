@@ -49,26 +49,27 @@ flutter build apk --debug    # APK d'essai dans build/app/outputs/flutter-apk/
 
 Ces commandes sont les mêmes sous Linux, macOS et Windows.
 
-### Version de publication
+### Compiler une version signée
 
-La version de publication est signée avec la clé de publication de Phanélie, qui n'est pas dans le dépôt. Gradle lit ses paramètres dans `android/key.properties` :
+La clé de publication n'est pas dans le dépôt. Gradle lit ses paramètres dans `android/key.properties`, ignoré par git, en quatre lignes :
 
 ```properties
-storeFile=/chemin/absolu/vers/la-cle.jks
+storeFile=…
 storePassword=…
 keyAlias=…
 keyPassword=…
 ```
+
+`storeFile` est le chemin absolu du fichier de la clé (`.jks`). Sous Windows, écrivez-le avec des `/`, car `\` est un caractère d'échappement dans un fichier `.properties`.
 
 ```bash
 flutter build apk --release                  # un seul APK, pour tous les téléphones
 flutter build apk --release --split-per-abi  # un APK par architecture, plus léger
 ```
 
-- Sans `android/key.properties`, la compilation de publication s'arrête (« SigningConfig "release" is missing required property "storeFile" ») : elle ne signe jamais avec la clé de débogage. Pour essayer l'application, `flutter run` ou `flutter build apk --debug` suffisent.
-- Ne commitez jamais `key.properties` ni la clé. `android/.gitignore` les ignore, mais le plus sûr est de garder la clé hors du dépôt.
-- Un chemin `storeFile` relatif part de `android/app/` : préférez un chemin absolu. Sous Windows, écrivez-le avec des `/` (`C:/Users/…/cle.jks`), car `\` est un caractère d'échappement dans un fichier `.properties`.
-- Avant chaque nouvelle version, augmentez le numéro placé après le `+` de `version`, dans `pubspec.yaml` (`1.0.0+1` → `1.0.1+2`). Sinon, Android refuse d'installer la nouvelle version par-dessus l'ancienne.
+- Sans `android/key.properties` (autre poste, collaborateur), la compilation de la version de publication s'arrête avec un message : elle n'est jamais signée avec la clé de débogage. Pour essayer l'appli, `flutter run` et `flutter build apk --debug` n'ont pas besoin de la clé.
+- Ne commitez jamais `key.properties` ni la clé.
+- Avant chaque nouvelle version, changez `version` dans `pubspec.yaml` (`1.0.1+2` → `1.0.2+3`) et `versionAppli` dans `lib/app/textes_accueil.dart` (`1.0.2`) : un test vérifie qu'elles s'accordent. Le numéro placé après le `+` doit toujours augmenter : Android refuse une mise à jour dont ce numéro est plus petit, et le Play Store un numéro déjà utilisé.
 
 Avant chaque commit :
 
