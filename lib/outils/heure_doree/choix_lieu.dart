@@ -4,28 +4,37 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
+import '../../commun/plateforme.dart';
 import '../../theme/theme.dart';
 import 'service_lieu.dart';
 import 'textes_heure_doree.dart';
 
 /// Ouvre la feuille de choix du lieu ; le lieu choisi devient le lieu
 /// courant de [service].
-Future<void> choisirLieu(BuildContext context, ServiceLieu service) {
+Future<void> choisirLieu(
+  BuildContext context,
+  ServiceLieu service, {
+  bool web = surLeWeb,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: context.couleurs.surface,
-    builder: (_) => ChoixLieu(service: service),
+    builder: (_) => ChoixLieu(service: service, web: web),
   );
 }
 
 /// Position du téléphone, recherche de commune et lieux enregistrés.
 class ChoixLieu extends StatefulWidget {
-  const ChoixLieu({super.key, required this.service});
+  const ChoixLieu({super.key, required this.service, this.web = surLeWeb});
 
   final ServiceLieu service;
+
+  /// Version web : autres libellés, et pas de bouton vers les réglages, qu'un
+  /// site ne peut pas ouvrir.
+  final bool web;
 
   @override
   State<ChoixLieu> createState() => _ChoixLieuState();
@@ -148,11 +157,11 @@ class _ChoixLieuState extends State<ChoixLieu> {
               label: Text(
                 _positionEnCours
                     ? 'Recherche de la position…'
-                    : 'Utiliser la position du téléphone',
+                    : libelleBoutonPosition(web: widget.web),
               ),
             ),
             if (_etatPosition case final etat?)
-              _MessagePosition(etat: etat, service: _service),
+              _MessagePosition(etat: etat, service: _service, web: widget.web),
             const SizedBox(height: espace16),
             TextField(
               controller: _saisie,
@@ -231,18 +240,24 @@ class _ChoixLieuState extends State<ChoixLieu> {
 }
 
 class _MessagePosition extends StatelessWidget {
-  const _MessagePosition({required this.etat, required this.service});
+  const _MessagePosition({
+    required this.etat,
+    required this.service,
+    required this.web,
+  });
 
   final EtatPosition etat;
   final ServiceLieu service;
+  final bool web;
 
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
-    final message = messagePosition(etat);
+    final message = messagePosition(etat, web: web);
     if (message == null) return const SizedBox.shrink();
     final reglages = switch (etat) {
+      _ when web => null,
       EtatPosition.refuseeDefinitivement => service.ouvrirReglagesAppli,
       EtatPosition.desactivee => service.ouvrirReglagesLocalisation,
       _ => null,

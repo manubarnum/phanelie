@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
 import '../commun/logo_phanelie.dart';
+import '../commun/plateforme.dart';
 import '../theme/theme.dart';
 import 'ecran_confidentialite.dart';
 import 'preferences_appli.dart';
 import 'textes_accueil.dart';
 
-String libelleTheme(ChoixTheme c) => switch (c) {
+String libelleTheme(ChoixTheme c, {bool web = surLeWeb}) => switch (c) {
+  ChoixTheme.systeme when web => 'Comme le système',
   ChoixTheme.systeme => 'Comme le téléphone',
   ChoixTheme.jour => 'Jour (carnet)',
   ChoixTheme.nuit => 'Nuit (chambre noire)',
@@ -17,7 +19,9 @@ String libelleTheme(ChoixTheme c) => switch (c) {
 /// À propos : présentation, thème, contact, code source, politique de
 /// confidentialité et licences.
 class EcranAPropos extends StatelessWidget {
-  const EcranAPropos({super.key});
+  const EcranAPropos({super.key, this.web = surLeWeb});
+
+  final bool web;
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +45,9 @@ class EcranAPropos extends StatelessWidget {
             Semantics(header: true, child: const LogoPhanelie()),
             const SizedBox(height: espace8),
             Text(accroche, style: s.annotation),
-            Text('Version $versionAppli', style: s.legende),
+            Text('Version ${versionAffichee(web: web)}', style: s.legende),
             const SizedBox(height: espace16),
-            for (final p in paragraphesAPropos)
+            for (final p in paragraphesAPropos(web: web))
               Padding(
                 padding: const EdgeInsets.only(bottom: espace8),
                 child: Text(p, style: s.corps),
@@ -66,7 +70,7 @@ class EcranAPropos extends StatelessWidget {
                       RadioListTile<ChoixTheme>(
                         contentPadding: EdgeInsets.zero,
                         value: c,
-                        title: Text(libelleTheme(c), style: s.corps),
+                        title: Text(libelleTheme(c, web: web), style: s.corps),
                       ),
                   ],
                 ),
@@ -81,7 +85,7 @@ class EcranAPropos extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const EcranConfidentialite(),
+                    builder: (_) => EcranConfidentialite(web: web),
                   ),
                 ),
                 icon: const Icon(Icons.privacy_tip_outlined),
@@ -98,7 +102,7 @@ class EcranAPropos extends StatelessWidget {
                 onPressed: () => showLicensePage(
                   context: context,
                   applicationName: nomAppli,
-                  applicationVersion: versionAppli,
+                  applicationVersion: versionAffichee(web: web),
                   applicationIcon: const Padding(
                     padding: EdgeInsets.all(espace8),
                     child: LogoPhanelie(hauteur: 48, iconeSeule: true),

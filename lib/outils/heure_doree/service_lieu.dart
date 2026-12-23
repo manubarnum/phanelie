@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/cles_preferences.dart';
+import '../../commun/plateforme.dart';
 import 'geoplateforme.dart';
 import 'recherche_communes_io.dart'
     if (dart.library.js_interop) 'recherche_communes_web.dart';
@@ -130,9 +131,10 @@ class ServiceLieu {
 
   /// Position approximative du téléphone ; demande la permission au besoin.
   Future<ResultatPosition> positionTelephone() =>
-      (_localiser ?? _positionGeolocator)();
+      (_localiser ?? (surLeWeb ? positionNavigateur : _positionGeolocator))();
 
   /// Ouvre les réglages de l'appli (permission refusée définitivement).
+  /// Comme [ouvrirReglagesLocalisation], lève une erreur dans un navigateur.
   Future<bool> ouvrirReglagesAppli() => Geolocator.openAppSettings();
 
   /// Ouvre les réglages de localisation du téléphone.
@@ -147,6 +149,40 @@ class ServiceLieu {
     _enregistres.value = const [];
   }
 }
+
+/// Délai d'une demande de position dans un navigateur : long, car le visiteur
+/// doit d'abord répondre à la question du navigateur.
+const Duration delaiPositionNavigateur = Duration(seconds: 60);
+
+/// Position donnée par le navigateur, qui demande lui-même l'autorisation.
+/// [demander] et [delai] ne changent que dans les tests.
+///
+/// Particularités de `geolocator_web` 4.2.0 :
+/// - pas de `requestPermission`, qui déclare refusée toute demande sans
+///   résultat, même une position introuvable ;
+/// - pas de `timeLimit`, mal converti : le délai est tenu ici ;
+/// - pas de `getLastKnownPosition`, qui n'existe pas sur le web.
+Future<ResultatPosition> positionNavigateur({
+  Future<Position> Function() demander = _demanderAuNavigateur,
+  Duration delai = delaiPositionNavigateur,
+}) async {
+  try {
+    final p = await demander().timeout(delai);
+    return (
+      etat: EtatPosition.obtenue,
+      lieu: Lieu.position(p.latitude, p.longitude),
+    );
+  } on PermissionDeniedException {
+    return (etat: EtatPosition.refuseeDefinitivement, lieu: null);
+  } catch (_) {
+    // Délai dépassé ou position introuvable.
+    return (etat: EtatPosition.indisponible, lieu: null);
+  }
+}
+
+Future<Position> _demanderAuNavigateur() => Geolocator.getCurrentPosition(
+  locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+);
 
 Future<ResultatPosition> _positionGeolocator() async {
   try {

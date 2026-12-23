@@ -609,6 +609,7 @@
         "Un filtre ND1000 retire 10 IL : en plein jour, 1/125 s devient environ 8 s, de quoi lisser l'eau."
       ],
       "consigneTelephone": "En mode Pro, réglez vitesse et ISO ; sans mode Pro, l'outil Prise de vue simule la pose longue",
+      "consigneTelephoneWeb": "En mode Pro, réglez vitesse et ISO ; sans mode Pro, l'outil Prise de vue de l'appli Android simule la pose longue",
       "quiz": [
         {
           "enonce": "En mode M, l'indicateur d'exposition affiche −1. La photo sera :",
@@ -673,6 +674,7 @@
         "La focale équivalente permet de comparer tous les appareils, téléphones compris."
       ],
       "consigneTelephone": "Commencez par la carte « Votre téléphone » : elle donne les focales équivalentes de ses modules",
+      "consigneTelephoneWeb": "",
       "quiz": [
         {
           "enonce": "Un 50 mm sur un capteur APS-C (×1,5) cadre comme :",

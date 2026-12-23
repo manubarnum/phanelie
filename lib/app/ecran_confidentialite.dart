@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../commun/barre_outil.dart';
+import '../commun/plateforme.dart';
 import '../theme/theme.dart';
 import 'textes_accueil.dart';
 
-/// Politique de confidentialité, lisible hors ligne.
+/// Politique de confidentialité, propre à chaque version (Android ou web).
 class EcranConfidentialite extends StatelessWidget {
-  const EcranConfidentialite({super.key});
+  const EcranConfidentialite({super.key, this.web = surLeWeb});
+
+  final bool web;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +33,10 @@ class EcranConfidentialite extends StatelessWidget {
               header: true,
               child: Text(titreConfidentialite, style: s.titreEcran),
             ),
-            Text(dateConfidentialite, style: s.legende),
-            for (final (titre, paragraphes) in sectionsConfidentialite) ...[
+            Text(dateConfidentialite(web: web), style: s.legende),
+            for (final (titre, paragraphes) in sectionsConfidentialite(
+              web: web,
+            )) ...[
               Padding(
                 padding: const EdgeInsets.only(top: espace16, bottom: espace4),
                 child: Semantics(

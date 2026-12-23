@@ -5,6 +5,7 @@
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/plateforme.dart';
 
 const _ins = espaceInsecable;
 
@@ -62,8 +63,15 @@ String libelleDate(DateTime date, DateTime maintenant) {
 }
 
 /// Nom affiché d'un lieu.
-String libelleLieu(Lieu lieu) =>
-    lieu.estPosition ? 'Position du téléphone' : lieu.nom;
+String libelleLieu(Lieu lieu, {bool web = surLeWeb}) => !lieu.estPosition
+    ? lieu.nom
+    : web
+    ? 'Ma position'
+    : 'Position du téléphone';
+
+/// Bouton qui demande la position.
+String libelleBoutonPosition({bool web = surLeWeb}) =>
+    web ? 'Utiliser ma position' : 'Utiliser la position du téléphone';
 
 /// « 76220 · Seine-Maritime » ; coordonnées pour la position du téléphone.
 String detailLieu(Lieu lieu) {
@@ -85,9 +93,9 @@ String libelleCoordonnees(Lieu lieu) {
 
 /// Affiché quand le lieu est probablement dans un autre fuseau que le
 /// téléphone (`autreFuseauProbable`).
-const String avertissementFuseau =
-    'Heures données à l’heure du téléphone, qui n’est sans doute pas celle '
-    'de ce lieu.';
+String avertissementFuseau({bool web = surLeWeb}) =>
+    'Heures données à l’heure ${web ? 'de votre navigateur' : 'du téléphone'}, '
+    'qui n’est sans doute pas celle de ce lieu.';
 
 /// Message quand le lever ou le coucher manque (régions polaires). Sur la
 /// ligne du [lever], le dernier jour du soleil de minuit, le soleil se
@@ -134,19 +142,23 @@ const String aideBoussole =
     'aimants.';
 
 /// Message d'une demande de position qui n'a pas abouti.
-String? messagePosition(EtatPosition etat) => switch (etat) {
-  EtatPosition.obtenue => null,
-  EtatPosition.refusee =>
-    'Sans l’accès à la position, choisissez une commune ou un lieu '
-        'enregistré.',
-  EtatPosition.refuseeDefinitivement =>
-    'L’accès à la position est refusé pour Phanélie. Vous pouvez '
-        'l’autoriser dans les réglages, ou choisir une commune.',
-  EtatPosition.desactivee => 'La localisation du téléphone est désactivée.',
-  EtatPosition.indisponible =>
-    'Position introuvable pour le moment. Réessayez, ou choisissez une '
-        'commune.',
-};
+String? messagePosition(EtatPosition etat, {bool web = surLeWeb}) =>
+    switch (etat) {
+      EtatPosition.obtenue => null,
+      EtatPosition.refusee =>
+        'Sans l’accès à la position, choisissez une commune ou un lieu '
+            'enregistré.',
+      EtatPosition.refuseeDefinitivement when web =>
+        'L’accès à la position est refusé pour ce site. Autorisez-le dans les '
+            'réglages du navigateur, ou choisissez une commune.',
+      EtatPosition.refuseeDefinitivement =>
+        'L’accès à la position est refusé pour Phanélie. Vous pouvez '
+            'l’autoriser dans les réglages, ou choisir une commune.',
+      EtatPosition.desactivee => 'La localisation du téléphone est désactivée.',
+      EtatPosition.indisponible =>
+        'Position introuvable pour le moment. Réessayez, ou choisissez une '
+            'commune.',
+    };
 
 /// Saisie de moins de 3 caractères : le service la refuse, or Eu et Ry
 /// sont des communes. Il accepte le nom suivi du code postal.

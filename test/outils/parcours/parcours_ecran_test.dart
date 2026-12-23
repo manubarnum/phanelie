@@ -185,6 +185,7 @@ void main() {
           e.objectif,
           ...e.comprendre,
           ?e.consigneTelephone,
+          ?e.consigneTelephoneWeb,
           ?e.missionTelephone,
         ]) {
           expect(RegExp(r' [:;?!]').hasMatch(t), isFalse, reason: t);
@@ -316,6 +317,50 @@ void main() {
       await toucher(tester, find.text('Voir le bilan'));
       expect(find.byType(EcranBilanParcours), findsOneWidget);
       expect(find.text('Étapes faites$ins: 12 sur 12'), findsOneWidget);
+    });
+
+    testWidgets('version web, profil téléphone : consigne de l’étape 10 '
+        'adaptée, pas de note à l’étape 11', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.telephone),
+      );
+      final note = find.textContaining(sousTitreTelephone, findRichText: true);
+      Future<void> afficher(EtapeParcoursId id, {required bool web}) => ouvrir(
+        tester,
+        EcranEtapeParcours(
+          key: UniqueKey(),
+          donnees: donnees,
+          etape: etape(id),
+          web: web,
+        ),
+      );
+      final androidSeul = find.textContaining(
+        'Prise de vue de l’appli Android',
+        findRichText: true,
+      );
+      await afficher(EtapeParcoursId.modeManuel, web: false);
+      expect(note, findsOneWidget);
+      expect(androidSeul, findsNothing);
+      await afficher(EtapeParcoursId.modeManuel, web: true);
+      expect(androidSeul, findsOneWidget);
+      await afficher(EtapeParcoursId.capteursEtFocales, web: false);
+      expect(note, findsOneWidget);
+      await afficher(EtapeParcoursId.capteursEtFocales, web: true);
+      expect(note, findsNothing);
+    });
+
+    test('version web : les autres consignes ne changent pas', () {
+      for (final e in etapes) {
+        final propre =
+            e.id == EtapeParcoursId.modeManuel ||
+            e.id == EtapeParcoursId.capteursEtFocales;
+        expect(
+          e.consigneTelephonePour(web: true) == e.consigneTelephone,
+          !propre,
+          reason: e.id.name,
+        );
+        expect(e.consigneTelephonePour(web: false), e.consigneTelephone);
+      }
     });
 
     testWidgets('étape 1 de bout en bout avec « J’ai fait »', (tester) async {

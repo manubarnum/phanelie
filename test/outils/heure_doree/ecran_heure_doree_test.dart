@@ -606,6 +606,42 @@ void main() {
       expect(find.text('Ouvrir les réglages'), findsOneWidget);
     });
 
+    testWidgets('version web : position refusée, pas de bouton vers les '
+        'réglages ; position obtenue : « Ma position »', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      ResultatPosition reponse = (
+        etat: EtatPosition.refuseeDefinitivement,
+        lieu: null,
+      );
+      final service = ServiceLieu(localiser: () async => reponse);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themes['jour'],
+          home: EcranHeureDoree(
+            service: service,
+            horloge: matin,
+            lectures: ({required latitude, required longitude}) =>
+                sansBoussole(),
+            web: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Utiliser ma position'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('refusé pour ce site'), findsOneWidget);
+      expect(find.text('Ouvrir les réglages'), findsNothing);
+
+      reponse = (etat: EtatPosition.obtenue, lieu: Lieu.position(49.5, 1.7));
+      await tester.tap(find.text('Utiliser ma position'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choisir le lieu'), findsNothing);
+      expect(find.text('Ma position'), findsOneWidget);
+      expect(find.textContaining('téléphone'), findsNothing);
+    });
+
     testWidgets('position obtenue : lieu choisi', (tester) async {
       final service = ServiceLieu(
         localiser: () async =>

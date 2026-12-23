@@ -7,6 +7,7 @@ import '../../calcul/identifiants.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
+import '../../commun/plateforme.dart';
 import '../../natif/boussole.dart';
 import '../../theme/theme.dart';
 import 'choix_lieu.dart';
@@ -24,6 +25,7 @@ class EcranHeureDoree extends StatefulWidget {
     ServiceLieu? service,
     this.horloge = DateTime.now,
     this.lectures = lecturesBoussole,
+    this.web = surLeWeb,
   }) : service = service ?? ServiceLieu.instance;
 
   final ServiceLieu service;
@@ -33,6 +35,9 @@ class EcranHeureDoree extends StatefulWidget {
 
   /// Lectures de la boussole (remplacées dans les tests).
   final SourceBoussole lectures;
+
+  /// Version web : textes sans « téléphone ».
+  final bool web;
 
   @override
   State<EcranHeureDoree> createState() => _EcranHeureDoreeState();
@@ -162,10 +167,11 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
               gauche: [
                 _CarteLieuDate(
                   lieu: lieu,
+                  web: widget.web,
                   service: _service,
                   libelleJour: libelleDate(_jour, _maintenant),
                   estAujourdhui: _estAujourdhui,
-                  onLieu: () => choisirLieu(context, _service),
+                  onLieu: () => choisirLieu(context, _service, web: widget.web),
                   onDate: _choisirDate,
                   onVeille: () => _changerJour(-1),
                   onLendemain: () => _changerJour(1),
@@ -181,6 +187,7 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                     lieu.longitude,
                     _decalageHorsEte(),
                   ),
+                  web: widget.web,
                 ),
                 // Sur une colonne, la carte « Matin » suit : même écart
                 // qu'entre les autres cartes (E9).
@@ -271,9 +278,11 @@ class _CarteLieuDate extends StatelessWidget {
     required this.onVeille,
     required this.onLendemain,
     required this.onAujourdhui,
+    required this.web,
   });
 
   final Lieu lieu;
+  final bool web;
   final ServiceLieu service;
   final String libelleJour;
   final bool estAujourdhui;
@@ -321,7 +330,10 @@ class _CarteLieuDate extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(libelleLieu(lieu), style: s.sousTitre),
+                                Text(
+                                  libelleLieu(lieu, web: web),
+                                  style: s.sousTitre,
+                                ),
                                 if (detail.isNotEmpty)
                                   Text(
                                     detail,
@@ -403,6 +415,7 @@ class _CarteFrise extends StatelessWidget {
     required this.creneaux,
     required this.maintenant,
     required this.autreFuseau,
+    required this.web,
   });
 
   final DateTime jour;
@@ -410,6 +423,7 @@ class _CarteFrise extends StatelessWidget {
   final CreneauxLumiere creneaux;
   final DateTime? maintenant;
   final bool autreFuseau;
+  final bool web;
 
   @override
   Widget build(BuildContext context) {
@@ -481,7 +495,12 @@ class _CarteFrise extends StatelessWidget {
                   children: [
                     Icon(Icons.schedule, color: c.accentTexte),
                     const SizedBox(width: espace8),
-                    Expanded(child: Text(avertissementFuseau, style: s.corps)),
+                    Expanded(
+                      child: Text(
+                        avertissementFuseau(web: web),
+                        style: s.corps,
+                      ),
+                    ),
                   ],
                 ),
               ),

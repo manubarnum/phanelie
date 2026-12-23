@@ -3,6 +3,7 @@
 
 import '../calcul/identifiants.dart';
 import '../commun/format_nombres.dart';
+import '../commun/plateforme.dart';
 
 const _ins = espaceInsecable;
 
@@ -10,6 +11,10 @@ const _ins = espaceInsecable;
 /// envoyée dans le `User-Agent` de l'outil Heure dorée. Doit suivre
 /// `version:` de pubspec.yaml, sans le numéro de compilation (testé).
 const String versionAppli = '1.0.1';
+
+/// Version montrée à l'utilisateur : « 1.0.1 », ou « 1.0.1 (web) ».
+String versionAffichee({bool web = surLeWeb}) =>
+    web ? '$versionAppli (web)' : versionAppli;
 
 const String nomAppli = 'Phanélie';
 const String accroche = 'Révéler l’image';
@@ -70,12 +75,18 @@ const String detailJExplore = 'Tous les outils et les fiches, en accès libre.';
 
 // ── À propos ─────────────────────────────────────────────────────────────────
 
-const List<String> paragraphesAPropos = [
+List<String> paragraphesAPropos({bool web = surLeWeb}) => [
   'Phanélie aide à comprendre et à maîtriser son appareil photo$_ins: '
       'chaque notion s’explore avec un outil interactif.',
-  'Elle est développée bénévolement pour l’association Spiphoto. Elle est '
-      'gratuite, sans publicité et sans compte, et fonctionne hors ligne, '
-      'sauf la recherche de commune.',
+  if (web)
+    'Elle est développée bénévolement pour l’association Spiphoto. Elle est '
+        'gratuite, sans publicité et sans compte. Cette version s’utilise '
+        'dans le navigateur$_ins; l’appli Android y ajoute la Prise de vue, '
+        'la boussole et le fonctionnement hors ligne.'
+  else
+    'Elle est développée bénévolement pour l’association Spiphoto. Elle est '
+        'gratuite, sans publicité et sans compte, et fonctionne hors ligne, '
+        'sauf la recherche de commune.',
   'Son code source est libre (licence MIT).',
 ];
 
@@ -83,10 +94,21 @@ const List<String> paragraphesAPropos = [
 // BROUILLON : à relire par Emmanuel avant publication.
 
 const String titreConfidentialite = 'Politique de confidentialité';
-const String dateConfidentialite = 'Brouillon du 20 décembre 2026';
+String dateConfidentialite({bool web = surLeWeb}) =>
+    'Brouillon du ${web ? 23 : 20} décembre 2026';
+
+typedef SectionTexte = (String, List<String>);
 
 /// Sections (titre, paragraphes).
-const List<(String, List<String>)> sectionsConfidentialite = [
+List<SectionTexte> sectionsConfidentialite({bool web = surLeWeb}) =>
+    web ? _confidentialiteWeb : _confidentialiteAndroid;
+
+const SectionTexte _contact = (
+  'Contact',
+  ['Association Spiphoto$_ins: $adresseContact.'],
+);
+
+const List<SectionTexte> _confidentialiteAndroid = [
   (
     'En bref',
     [
@@ -147,5 +169,55 @@ const List<(String, List<String>)> sectionsConfidentialite = [
           'modèle ML Kit.',
     ],
   ),
-  ('Contact', ['Association Spiphoto$_ins: $adresseContact.']),
+  _contact,
+];
+
+const List<SectionTexte> _confidentialiteWeb = [
+  (
+    'En bref',
+    [
+      'La version web de Phanélie ne collecte aucune donnée personnelle. Il '
+          'n’y a ni compte, ni publicité, ni mesure d’audience, et l’appli '
+          'ne dépose aucun cookie. Vos réglages et votre progression restent '
+          'dans votre navigateur.',
+    ],
+  ),
+  (
+    'Ce qui reste dans votre navigateur',
+    [
+      'L’appli enregistre seulement vos préférences (pas d’exposition, '
+          'format de capteur, thème), vos lieux enregistrés pour l’heure '
+          'dorée, votre progression dans le parcours et le meilleur score du '
+          'Défi de la balance des blancs. Effacer les données du site dans '
+          'le navigateur les supprime.',
+    ],
+  ),
+  (
+    'Hébergement',
+    [
+      'Les fichiers de l’appli sont servis par phanelie.spiphoto.fr, hébergé '
+          'chez o2switch. Comme pour toute visite d’un site, le serveur '
+          'reçoit l’adresse IP de votre appareil et le nom de votre '
+          'navigateur.',
+    ],
+  ),
+  (
+    'Position (outil Heure dorée)',
+    [
+      'Si vous l’autorisez, le navigateur donne votre position à l’appli, '
+          'qui calcule les heures du soleil sur place et ne l’envoie nulle '
+          'part. Pour la trouver, le navigateur peut interroger le service '
+          'de localisation de son éditeur.',
+    ],
+  ),
+  (
+    'Recherche de commune (outil Heure dorée)',
+    [
+      'Quand vous cherchez une commune, le nom tapé est envoyé au service '
+          'de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui '
+          'renvoie les communes correspondantes. Comme pour toute connexion, '
+          'le service reçoit aussi l’adresse IP de votre appareil.',
+    ],
+  ),
+  _contact,
 ];
