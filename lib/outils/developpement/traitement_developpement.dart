@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../calcul/developpement.dart';
 import '../../calcul/raw.dart';
+import '../../commun/calcul_lourd.dart';
 import '../../commun/photo_illustration.dart';
 import 'images_substitution.dart';
 import 'photos_developpement.dart';
@@ -71,7 +72,7 @@ Future<ResultatDeveloppement> developperEnIsolate(
   DemandeDeveloppement d,
 ) async {
   final photo = d.photo ?? await chargerPhotoDeveloppement(grande: d.grande);
-  return compute(
+  return calculerSansFiger(
     calculerDeveloppement,
     DemandeDeveloppement(
       reglages: d.reglages,

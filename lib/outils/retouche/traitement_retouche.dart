@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../calcul/raw.dart';
 import '../../calcul/retouche.dart';
+import '../../commun/calcul_lourd.dart';
 import 'image_substitution.dart';
 import 'photo_retouche.dart';
 
@@ -47,5 +48,8 @@ ResultatRetouche calculerRetouche(DemandeRetouche d) {
 /// [calculerRetouche] dans un isolate, sur la photo intégrée.
 Future<ResultatRetouche> retoucherEnIsolate(DemandeRetouche d) async {
   final photo = d.photo ?? await chargerPhotoRetouche();
-  return compute(calculerRetouche, DemandeRetouche(d.operations, photo: photo));
+  return calculerSansFiger(
+    calculerRetouche,
+    DemandeRetouche(d.operations, photo: photo),
+  );
 }

@@ -11,10 +11,12 @@ import '../../calcul/fiches.dart' show FicheSujet;
 import '../../calcul/identifiants.dart';
 import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
+import '../../commun/calcul_lourd.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/plateforme.dart';
 import '../../commun/vue_histogramme.dart';
 import '../../fiches/donnees_fiches.dart';
 import '../../fiches/ecran_liste_fiches.dart';
@@ -62,7 +64,15 @@ Rectangle<double> cadreRecadrage(FormatCadre format, double taille) {
 /// Outil 9, Développer un RAW : 8 pages dans l'ordre de la chaîne, chacune
 /// avec avant / après et histogramme, puis le développement libre.
 class EcranDeveloppement extends StatefulWidget {
-  const EcranDeveloppement({super.key, this.etape, this.calculer});
+  const EcranDeveloppement({
+    super.key,
+    this.etape,
+    this.calculer,
+    this.web = surLeWeb,
+  });
+
+  /// Vrai dans un navigateur, où les calculs longs attendent la fin du geste.
+  final bool web;
 
   /// Étape d'ouverture (depuis le parcours) ; la première si `null`.
   final EtapeDeveloppement? etape;
@@ -95,6 +105,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   bool _apresARefaire = false;
   Histogramme? _histogramme;
   bool _enCours = false, _aRefaire = false, _calculGrand = false;
+  late final PauseGeste _pause = PauseGeste(web: widget.web);
 
   /// Photo illisible à l'ouverture : message et « Réessayer ».
   bool _illisible = false;
@@ -170,6 +181,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   /// recalculée que si son cadre change ; « Après » seulement si [apres].
   Future<void> _developper({bool apres = true}) async {
     if (apres) _apresARefaire = true;
+    _pause.noterReglage();
     if (_enCours) {
       _aRefaire = true;
       return;
@@ -177,6 +189,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     _enCours = true;
     try {
       do {
+        await _pause.attendre();
+        if (!mounted) return;
         _aRefaire = false;
         final ra = _reglagesAvant;
         if (_avant != null && ra != _avantCalcule) {
@@ -195,9 +209,11 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         }
         if (!_apresARefaire) continue;
         _apresARefaire = false;
+        final duree = Stopwatch()..start();
         final r = await _calculer(
           DemandeDeveloppement(reglages: _reglages, jpeg: _jpeg),
         );
+        _pause.noterCalcul(duree.elapsed);
         final im = await _versImage(r);
         if (!mounted) {
           im.dispose();
