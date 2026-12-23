@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../commun/largeur_page.dart';
+import '../commun/plateforme.dart';
 import '../theme/theme.dart';
 import 'ecran_demarrage.dart';
 import 'preferences_appli.dart';
@@ -16,7 +18,10 @@ const List<LocalizationsDelegate<dynamic>> traductionsAppli =
     GlobalMaterialLocalizations.delegates;
 
 class AppliPhanelie extends StatefulWidget {
-  const AppliPhanelie({super.key});
+  const AppliPhanelie({super.key, this.web = surLeWeb});
+
+  /// Version web : appli centrée dans une grande fenêtre.
+  final bool web;
 
   @override
   State<AppliPhanelie> createState() => _AppliPhanelieState();
@@ -44,6 +49,9 @@ class _AppliPhanelieState extends State<AppliPhanelie> {
         theme: themeJour,
         darkTheme: themeNuit,
         themeMode: modeTheme(choix),
+        builder: widget.web
+            ? (_, enfant) => CadreGrandEcran(child: enfant!)
+            : null,
         home: const EcranDemarrage(),
       ),
     );

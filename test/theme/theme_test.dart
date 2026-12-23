@@ -170,4 +170,11 @@ void main() {
     await tester.pumpWidget(sonde(reduire: true));
     expect(reduite, Duration.zero);
   });
+
+  test('même densité sur ordinateur (version web) que sous Android', () {
+    for (final t in [themeJour, themeNuit]) {
+      expect(t.visualDensity, VisualDensity.standard);
+      expect(t.materialTapTargetSize, MaterialTapTargetSize.padded);
+    }
+  });
 }

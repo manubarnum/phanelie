@@ -5,6 +5,7 @@ import '../calcul/fiches.dart';
 import '../calcul/identifiants.dart';
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
+import '../commun/largeur_page.dart';
 import '../commun/photo_illustration.dart';
 import '../commun/plateforme.dart';
 import '../theme/theme.dart';
@@ -47,7 +48,7 @@ class EcranFicheSujet extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(espace16),
+          padding: margesLecture(context, const EdgeInsets.all(espace16)),
           children: [
             for (final photo in photosFiches[fiche.id] ?? const [])
               Padding(

@@ -50,6 +50,10 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
 
   return ThemeData(
     brightness: luminosite,
+    // Comme sous Android : dans un navigateur d'ordinateur, Flutter resserre
+    // les composants, et les puces se touchent.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     // Toutes les couleurs sont fixées : Material n'en déduit aucune qui
     // sortirait de la palette.
     colorScheme: ColorScheme(

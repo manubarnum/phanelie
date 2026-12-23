@@ -7,6 +7,7 @@ import '../../calcul/identifiants.dart';
 import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/largeur_page.dart';
 import '../../commun/photo_illustration.dart';
 import '../../theme/theme.dart';
 import 'jeu_regard.dart';
@@ -42,7 +43,7 @@ class _EcranCompositionState extends State<EcranComposition> {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.all(espace16),
+          padding: margesLecture(context, const EdgeInsets.all(espace16)),
           children: [
             const _Titre(titrePointInteret),
             for (final p in textesPointInteret) _Paragraphe(p),
