@@ -240,7 +240,7 @@ void main() {
 
     test('confidentialité : IGN, ML Kit, contact ; espaces insécables', () {
       final tout = [
-        for (final (titre, ps) in sectionsConfidentialite) ...[titre, ...ps],
+        for (final (titre, ps) in sectionsConfidentialite()) ...[titre, ...ps],
       ];
       final texte = tout.join(' ');
       expect(texte, contains('Géoplateforme de l’IGN'));
@@ -253,10 +253,71 @@ void main() {
 
     test('confidentialité : adresse IP, Internet non refusable', () {
       final texte = [
-        for (final (titre, ps) in sectionsConfidentialite) ...[titre, ...ps],
+        for (final (titre, ps) in sectionsConfidentialite()) ...[titre, ...ps],
       ].join(' ');
       expect(texte, contains('adresse IP'));
       expect(texte, isNot(contains('Chacune peut être refusée')));
+    });
+
+    test('version web : textes propres au navigateur, espaces insécables', () {
+      expect(
+        libelleTheme(ChoixTheme.systeme, web: false),
+        'Comme le téléphone',
+      );
+      expect(libelleTheme(ChoixTheme.systeme, web: true), 'Comme le système');
+      expect(versionAffichee(web: false), versionAppli);
+      expect(versionAffichee(web: true), '$versionAppli (web)');
+
+      final android = paragraphesAPropos(web: false);
+      final web = paragraphesAPropos(web: true);
+      expect(web, hasLength(3));
+      expect(web.first, android.first);
+      expect(web.last, android.last);
+      expect(web[1], contains('l’appli Android y ajoute la Prise de vue'));
+
+      final tout = [
+        dateConfidentialite(web: true),
+        ...web,
+        for (final (titre, ps) in sectionsConfidentialite(web: true)) ...[
+          titre,
+          ...ps,
+        ],
+      ];
+      final texte = tout.join(' ');
+      for (final attendu in [
+        'Brouillon',
+        'aucun cookie',
+        'o2switch',
+        'Géoplateforme de l’IGN',
+        'adresse IP',
+        adresseContact,
+      ]) {
+        expect(texte, contains(attendu));
+      }
+      for (final absent in ['téléphone', 'ML Kit', 'désinstallez']) {
+        expect(texte, isNot(contains(absent)));
+      }
+      for (final t in tout) {
+        expect(RegExp(r' [:;?!]').hasMatch(t), isFalse, reason: t);
+      }
+    });
+
+    testWidgets('version web : À propos, puis sa politique', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(theme: themes['jour'], home: const EcranAPropos(web: true)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Version $versionAppli (web)'), findsOneWidget);
+      expect(find.text('Comme le système'), findsOneWidget);
+      expect(find.textContaining('téléphone'), findsNothing);
+      await tester.tap(find.text(titreConfidentialite));
+      await tester.pumpAndSettle();
+      expect(find.text('Hébergement'), findsOneWidget);
+      expect(find.textContaining('ML Kit'), findsNothing);
     });
 
     test('confidentialité : pas de sauvegarde automatique des données', () {
@@ -274,6 +335,8 @@ void main() {
       ('portes', EcranPortes(onDebuter: () {}, onExplorer: () {})),
       ('à propos', const EcranAPropos()),
       ('confidentialité', const EcranConfidentialite()),
+      ('à propos (web)', const EcranAPropos(web: true)),
+      ('confidentialité (web)', const EcranConfidentialite(web: true)),
     ]) {
       testWidgets('$nom : aucun débordement', (tester) async {
         SharedPreferences.setMockInitialValues({});

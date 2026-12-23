@@ -7,6 +7,7 @@ import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/plateforme.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
 import 'depot_progression.dart';
@@ -24,6 +25,7 @@ class EcranEtapeParcours extends StatefulWidget {
     required this.etape,
     this.depot,
     this.alea,
+    this.web = surLeWeb,
   });
 
   final DonneesParcours donnees;
@@ -32,6 +34,9 @@ class EcranEtapeParcours extends StatefulWidget {
 
   /// Hasard du mélange du quiz (fixé dans les tests).
   final Random? alea;
+
+  /// Version web : consignes sans ce qui n'existe que sous Android.
+  final bool web;
 
   @override
   State<EcranEtapeParcours> createState() => _EcranEtapeParcoursState();
@@ -66,6 +71,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
           etape: etapes[i + 1],
           depot: widget.depot,
           alea: widget.alea,
+          web: widget.web,
         ),
       ),
     );
@@ -199,7 +205,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
 
   Widget _blocDecouvrir(ProgressionParcours p, ProfilAppareil profil) {
     final reussies = p.decouvertesReussies[_etape.id] ?? const <int>{};
-    final tel = _etape.consigneTelephone;
+    final tel = _etape.consigneTelephonePour(web: widget.web);
     return _Bloc(
       titre: titreDecouvrir,
       icone: Icons.explore_outlined,

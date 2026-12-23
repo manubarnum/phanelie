@@ -247,6 +247,7 @@ class EtapeParcours {
     required this.mission,
     this.missionTelephone,
     this.consigneTelephone,
+    this.consigneTelephoneWeb,
   });
 
   /// [FormatException] si un champ obligatoire manque ou est mal typé.
@@ -279,6 +280,7 @@ class EtapeParcours {
       mission: _texteFacultatif(j, 'mission') ?? '',
       missionTelephone: _texteFacultatif(j, 'missionTelephone'),
       consigneTelephone: _texteFacultatif(j, 'consigneTelephone'),
+      consigneTelephoneWeb: _texteFacultatif(j, 'consigneTelephoneWeb'),
     );
   }
 
@@ -299,6 +301,18 @@ class EtapeParcours {
   final String mission;
   final String? missionTelephone;
   final String? consigneTelephone;
+
+  /// Remplace [consigneTelephone] dans la version web, quand elle parle de ce
+  /// qui n'existe que sous Android ; vide : pas de consigne.
+  final String? consigneTelephoneWeb;
+
+  /// Consigne du profil téléphone, `null` s'il n'y en a pas.
+  String? consigneTelephonePour({required bool web}) {
+    final t = web
+        ? consigneTelephoneWeb ?? consigneTelephone
+        : consigneTelephone;
+    return t == null || t.isEmpty ? null : t;
+  }
 }
 
 /// État d'un outil observé par le parcours (fourni par l'écran de l'outil).

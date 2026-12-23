@@ -131,6 +131,36 @@ void main() {
     }
   });
 
+  test('version web : textes sans « téléphone »', () {
+    final ici = Lieu.position(49.48, 1.71);
+    expect(libelleLieu(ici, web: true), 'Ma position');
+    expect(libelleLieu(lieuParDefaut, web: true), 'Gournay-en-Bray');
+    expect(libelleBoutonPosition(web: true), 'Utiliser ma position');
+    expect(
+      libelleBoutonPosition(web: false),
+      'Utiliser la position du téléphone',
+    );
+    expect(
+      avertissementFuseau(web: false),
+      'Heures données à l’heure du téléphone, qui n’est sans doute pas celle '
+      'de ce lieu.',
+    );
+    expect(
+      avertissementFuseau(web: true),
+      'Heures données à l’heure de votre navigateur, qui n’est sans doute pas '
+      'celle de ce lieu.',
+    );
+    expect(
+      messagePosition(EtatPosition.refuseeDefinitivement, web: true),
+      'L’accès à la position est refusé pour ce site. Autorisez-le dans les '
+      'réglages du navigateur, ou choisissez une commune.',
+    );
+    expect(
+      messagePosition(EtatPosition.indisponible, web: true),
+      messagePosition(EtatPosition.indisponible, web: false),
+    );
+  });
+
   test('messages de recherche', () {
     expect(
       messageRecherche((etat: EtatRecherche.trouve, lieux: [lieuParDefaut])),
