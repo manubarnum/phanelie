@@ -285,7 +285,7 @@ void main() {
       ];
       final texte = tout.join(' ');
       for (final attendu in [
-        'Brouillon',
+        'Version du 23 décembre 2026',
         'aucun cookie',
         'o2switch',
         'Géoplateforme de l’IGN',

@@ -91,11 +91,12 @@ List<String> paragraphesAPropos({bool web = surLeWeb}) => [
 ];
 
 // ── Politique de confidentialité ─────────────────────────────────────────────
-// BROUILLON : à relire par Emmanuel avant publication.
+// Version web relue le 23/12/2026. Version Android : BROUILLON, à relire par
+// Emmanuel avant publication.
 
 const String titreConfidentialite = 'Politique de confidentialité';
 String dateConfidentialite({bool web = surLeWeb}) =>
-    'Brouillon du ${web ? 23 : 20} décembre 2026';
+    web ? 'Version du 23 décembre 2026' : 'Brouillon du 20 décembre 2026';
 
 typedef SectionTexte = (String, List<String>);
 
