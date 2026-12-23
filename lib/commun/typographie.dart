@@ -9,7 +9,10 @@ const String gluon = '\u2060';
 final _milliers = RegExp(r'(\d) (?=\d{3}(?!\d))');
 final _unites = RegExp(r'(\d) (?=(?:mm|cm|km|m|s|min|h|IL|K|px)\b|\d/\d)');
 final _ponctuationHaute = RegExp(r' (?=[:;?!»])');
-final _barre = RegExp(r'(?<=[A-Za-z])/(?=[A-Za-z\d])|(?<=\d)/(?=[A-Za-z])');
+
+// Sans « (?<=…) », que les Safari antérieurs à la version 16.4 (iPhone, dans
+// la version web) refusent : le caractère d'avant la barre est capturé.
+final _barre = RegExp(r'([A-Za-z])/(?=[A-Za-z\d])|(\d)/(?=[A-Za-z])');
 
 /// Espaces insécables (milliers, unités, ponctuation haute, guillemets,
 /// « ≈ », « ISO »), pas de coupure après la barre de « f/8 », « A/Av » ou
@@ -22,5 +25,5 @@ String typographier(String t) => t
     .replaceAll('« ', '«$espaceInsecable')
     .replaceAll('≈ ', '≈$espaceInsecable')
     .replaceAll('ISO ', 'ISO$espaceInsecable')
-    .replaceAll(_barre, '/$gluon')
+    .replaceAllMapped(_barre, (m) => '${m[1] ?? m[2]}/$gluon')
     .replaceAll("'", '’');
