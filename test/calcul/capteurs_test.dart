@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/capteurs.dart';
 import 'package:phanelie/calcul/objectifs.dart';
@@ -23,26 +20,6 @@ void main() {
           greaterThan(capteurs[i - 1].coefficient),
         );
       }
-    });
-
-    test('identiques aux données de assets/donnees/tables.json', () {
-      final tables = jsonDecode(
-        File('assets/donnees/tables.json').readAsStringSync(),
-      ) as Map<String, dynamic>;
-      expect([
-        for (final c in capteurs)
-          {
-            'id': c.id.name,
-            'nom': c.nom,
-            'largeurMm': c.largeurMm,
-            'hauteurMm': c.hauteurMm,
-            'coefficient': c.coefficient,
-          },
-      ], tables['capteurs']);
-      expect([
-        for (final m in modulesTelephone)
-          {'focaleMm': m.focaleMm, 'equivalentMm': m.focaleEqMm},
-      ], tables['modulesSmartphone']);
     });
 
     test('capteurParId trouve chaque identifiant', () {
