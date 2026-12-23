@@ -2,9 +2,9 @@
 
 Application Android gratuite pour **apprendre à se servir de son reflex** : exposition, netteté, lumière, couleur, composition, puis développement des photos. Chaque notion se manipule plutôt qu'elle ne se lit : curseurs, simulations, avant / après, petits défis.
 
-Phanélie est développée bénévolement pour l'association photo [Spiphoto](https://www.spiphoto.fr), sous licence [MIT](LICENSE). Elle fonctionne **hors ligne, sans compte et sans publicité**.
+Phanélie est développée bénévolement pour l'association photo [Spiphoto](https://www.spiphoto.fr), sous licence [MIT](LICENSE). Elle est **sans compte et sans publicité**, et l'application Android fonctionne **hors ligne**.
 
-> **État** : en développement. L'application n'est pas encore publiée sur le Play Store. Une version de test est disponible dans les [releases](https://github.com/manubarnum/phanelie/releases).
+> **État** : en développement. L'application n'est pas encore publiée sur le Play Store. Une version de test est disponible dans les [releases](https://github.com/manubarnum/phanelie/releases). La version web est à l'essai.
 
 ## Contenu
 
@@ -22,10 +22,19 @@ Phanélie est développée bénévolement pour l'association photo [Spiphoto](ht
 
 L'interface est en français, avec un thème jour et un thème nuit. Elle est pensée pour l'accessibilité : TalkBack, taille de texte du système, zones tactiles d'au moins 48 dp, et aucun état signalé par la seule couleur.
 
+## Version web
+
+Le même code se compile pour le navigateur, avec quelques limites :
+- la Prise de vue, la boussole et la carte « Votre téléphone » n'existent que dans l'application Android ;
+- il faut une connexion pour charger l'application ;
+- les gros calculs d'image (« Développer un RAW », surtout « Voir en grand ») figent la page quelques instants, car un navigateur n'a pas d'isolate.
+
+Elle est essayée dans Chromium. Firefox, Safari et l'iPhone restent à vérifier.
+
 ## Vie privée
 
 - Aucun compte, aucune publicité, aucune statistique d'usage collectée par l'application.
-- Seules deux fonctions utilisent le réseau :
+- Dans l'application Android, seules deux fonctions utilisent le réseau :
   - la recherche de commune de l'outil Heure dorée, par la Géoplateforme de l'IGN ;
   - le téléchargement unique, par les services Google Play, du modèle de détourage ML Kit de l'outil Prise de vue. L'analyse se fait sur le téléphone. ML Kit peut toutefois envoyer à Google des données de diagnostic et de performances, sans les photos.
 - Autorisations demandées :
@@ -34,6 +43,7 @@ L'interface est en français, avec un thème jour et un thème nuit. Elle est pe
   - accès à Internet.
   
   Les photos prises ne quittent le téléphone que si vous les partagez.
+- La version web se charge depuis son site, puis ne contacte que lui et, pour la recherche de commune, l'IGN. La position n'est demandée que dans l'outil Heure dorée, et reste dans le navigateur.
 
 La politique de confidentialité complète est dans l'application (« À propos »).
 
@@ -48,6 +58,17 @@ flutter build apk --debug    # APK d'essai dans build/app/outputs/flutter-apk/
 ```
 
 Ces commandes sont les mêmes sous Linux, macOS et Windows.
+
+### Compiler la version web
+
+```bash
+flutter run -d chrome                                  # essai dans Chrome
+flutter build web --release --no-web-resources-cdn     # résultat dans build/web/
+```
+
+- `--no-web-resources-cdn` livre le moteur d'affichage avec l'application : aucune requête vers Google.
+- Pour un sous-dossier du site, ajoutez `--base-href /mon-dossier/`.
+- Publiez toujours `build/web/` en entier : le moteur, le code et les données vont ensemble.
 
 ### Compiler une version signée
 
@@ -96,12 +117,15 @@ assets/
   images/     logo et photos d'illustration (crédits dans images/LICENCE.md)
 design/
   icone/      sources de l'icône et script de génération (Linux, bash + Chromium)
+  polices/    script de la police de signes (Python, fonttools)
+web/          page, icônes et démarrage de la version web
 test/         un fichier de test par fichier de calcul, plus les tests d'écran
 ```
 
 Quelques principes :
 - Les calculs (exposition, optique, soleil, couleur, traitement d'image) sont en **Dart pur** et sont testés avant d'être branchés sur l'interface.
-- Les traitements d'image lourds tournent dans un isolate.
+- Les traitements d'image lourds tournent dans un isolate (sur le web, après affichage de l'attente).
+- Ce qui change sur le web passe par un paramètre `web` ou un import conditionnel : la version Android reste la version par défaut.
 - Chaque outil et chaque fiche a un identifiant fixe (`lib/calcul/identifiants.dart`). L'ordre d'affichage est donné par une seule liste.
 - Les nombres sont mis en forme par une seule fonction (`lib/commun/`) : espaces insécables, « f/5.6 », « 1/125 s », « ISO 1 600 ».
 
@@ -119,7 +143,7 @@ Pour un bug ou une idée, ouvrez une [issue](https://github.com/manubarnum/phane
 
 - **Code** : licence [MIT](LICENSE). Une partie des outils reprend le code de l'application Spiphoto, sous la même licence.
 - **Photos d'illustration** : photos **CC0** (domaine public) du [répertoire Photos de WordPress.org](https://wordpress.org/photos/). Leurs auteurs sont crédités sous chaque photo, dans la page « Licences » de l'application et dans [assets/images/LICENCE.md](assets/images/LICENCE.md). Ces photos ne sont pas couvertes par la licence MIT.
-- **Polices** : Fraunces, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono et Caveat, sous licence SIL Open Font License ([assets/fonts/licences/](assets/fonts/licences/)).
+- **Polices** : Fraunces, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono et Caveat, ainsi qu'une petite police de signes tirée de Noto Sans Math, sous licence SIL Open Font License ([assets/fonts/licences/](assets/fonts/licences/)).
 - **Nom, logo et identité de l'association Spiphoto** : ils ne sont pas couverts par la licence MIT, et leur usage dans un projet dérivé demande l'accord de l'association.
 - Les licences des bibliothèques utilisées sont listées dans la page « Licences » de l'application.
 
