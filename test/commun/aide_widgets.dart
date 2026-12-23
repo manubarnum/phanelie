@@ -77,6 +77,7 @@ Future<void> chargerPolices(WidgetTester tester) async {
       ('Atkinson Hyperlegible Next', 'AtkinsonHyperlegibleNext'),
       ('Atkinson Hyperlegible Mono', 'AtkinsonHyperlegibleMono'),
       ('Caveat', 'Caveat'),
+      ('Phanelie Symboles', 'PhanelieSymboles'),
     ]) {
       final polices = FontLoader(famille)
         ..addFont(rootBundle.load('assets/fonts/$fichier.ttf'));

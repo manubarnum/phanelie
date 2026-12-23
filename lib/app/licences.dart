@@ -17,6 +17,8 @@ const _licencesPolices = {
   policeTextes: 'assets/fonts/licences/AtkinsonHyperlegibleNext-OFL.txt',
   policeValeurs: 'assets/fonts/licences/AtkinsonHyperlegibleMono-OFL.txt',
   policeAnnotations: 'assets/fonts/licences/Caveat-OFL.txt',
+  '$policeSymboles (Noto Sans Math)':
+      'assets/fonts/licences/PhanelieSymboles-OFL.txt',
 };
 
 /// Ajoute la licence MIT de l'appli à la page « Licences » : le fichier

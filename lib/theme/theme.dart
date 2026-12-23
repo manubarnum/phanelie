@@ -77,6 +77,7 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
     ),
     scaffoldBackgroundColor: c.fond,
     fontFamily: policeTextes,
+    fontFamilyFallback: policesDeSecours,
     textTheme: TextTheme(
       headlineSmall: s.titreEcran,
       titleLarge: s.titreEcran,
@@ -88,6 +89,7 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
       // sinon elle s'afficherait dans sa graisse par défaut.
       labelLarge: const TextStyle(
         fontFamily: policeTextes,
+        fontFamilyFallback: policesDeSecours,
         fontWeight: FontWeight.w600,
         fontVariations: [FontVariation.weight(600)],
       ),
