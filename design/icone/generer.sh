@@ -36,6 +36,13 @@ for k in 1 2 3 4; do
   rendre phanelie-icone.svg $((72 * k)) $((64 * k)) "$dossier/phanelie-icone.png"
 done
 
+# Version web : onglet du navigateur et écran d'accueil du téléphone.
+rendre ic_launcher_complet.svg 48 48 ../../web/favicon.png
+for c in 192 512; do
+  rendre ic_launcher_complet.svg "$c" "$c" "../../web/icons/Icon-$c.png"
+  rendre ic_launcher_complet.svg "$c" "$c" "../../web/icons/Icon-maskable-$c.png"
+done
+
 # Icône du Play Store (512 × 512), hors de l'appli.
 rendre ic_launcher_complet.svg 512 512 play-store-512.png
 echo "Images générées."
