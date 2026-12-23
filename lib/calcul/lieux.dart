@@ -93,7 +93,7 @@ enum EtatPosition {
   refusee,
 
   /// Permission refusée définitivement : seuls les réglages d'Android
-  /// peuvent la rendre.
+  /// (ou du navigateur) peuvent la rendre.
   refuseeDefinitivement,
 
   /// Localisation désactivée sur le téléphone.
