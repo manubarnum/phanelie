@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show sleep;
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/composition.dart' show FormatCadre;
 import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/commun/avant_apres.dart';
+import 'package:phanelie/commun/calcul_lourd.dart';
 import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
@@ -44,6 +46,7 @@ Future<void> ouvrir(
   EtapeDeveloppement? etape,
   Future<ResultatDeveloppement> Function(DemandeDeveloppement) calcul =
       calculer,
+  bool web = false,
 }) async {
   tester.view
     ..physicalSize = taille
@@ -60,7 +63,7 @@ Future<void> ouvrir(
               .copyWith(textScaler: TextScaler.linear(echelle)),
           child: child!,
         ),
-        home: EcranDeveloppement(etape: etape, calculer: calcul),
+        home: EcranDeveloppement(etape: etape, calculer: calcul, web: web),
       ),
     );
   });
@@ -115,6 +118,58 @@ final photoPrincipale = find.byWidgetPredicate(
 
 void main() {
   setUp(demandes.clear);
+
+  for (final web in [true, false]) {
+    testWidgets(
+      web
+          ? 'web : un calcul long attend la fin du geste'
+          : 'Android : un calcul long suit le geste en direct',
+      (tester) async {
+        // Plus long que le seuil, en temps réel comme dans un navigateur.
+        Future<ResultatDeveloppement> lent(DemandeDeveloppement d) {
+          sleep(PauseGeste.seuil + const Duration(milliseconds: 20));
+          return calculer(d);
+        }
+
+        await ouvrir(
+          tester,
+          etape: EtapeDeveloppement.balanceBlancs,
+          calcul: lent,
+          web: web,
+        );
+        final curseur = find.byType(Slider).first;
+        void regler(double v) => tester.widget<Slider>(curseur).onChanged!(v);
+        final s = tester.widget<Slider>(curseur);
+        double a(double part) => s.min + part * (s.max - s.min);
+
+        regler(a(0.2)); // aucun calcul mesuré : en direct
+        await attendreQue(tester, () => demandes.length == 2, 'premier');
+        await attendre(tester);
+        demandes.clear();
+
+        regler(a(0.4));
+        await attendre(tester);
+        await tester.pump(PauseGeste.repos ~/ 2);
+        expect(demandes, hasLength(web ? 0 : 1));
+        regler(a(0.8));
+        // Le temps simulé avance : le geste est fini.
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(PauseGeste.repos);
+          await attendre(tester);
+        }
+        expect(demandes, hasLength(web ? 1 : 2));
+        // Le dernier réglage est toujours celui qui s'affiche.
+        final derniere = demandes.last.reglages.temperatureK;
+        demandes.clear();
+        regler(a(0.8));
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(PauseGeste.repos);
+          await attendre(tester);
+        }
+        expect(demandes.last.reglages.temperatureK, derniere);
+      },
+    );
+  }
 
   group('Image de substitution et traitement', () {
     test('« RAW » avec marge au-dessus du blanc, sans dépasser 2', () {

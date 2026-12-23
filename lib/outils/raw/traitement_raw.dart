@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
+import '../../commun/calcul_lourd.dart';
 import 'extraits_raw.dart';
 
 /// Ce qu'affiche une page : l'étape et ses seuls paramètres utiles (les
@@ -91,7 +92,7 @@ Uint8List calculerVue(DemandeVue d, ImageLineaire scene) {
 
 /// [calculerVue] dans un isolate.
 Future<Uint8List> calculerEnIsolate(DemandeVue d, ImageLineaire scene) =>
-    compute(_calculerVue, (d, scene));
+    calculerSansFiger(_calculerVue, (d, scene));
 
 Uint8List _calculerVue((DemandeVue, ImageLineaire) entree) =>
     calculerVue(entree.$1, entree.$2);
