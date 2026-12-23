@@ -5,13 +5,14 @@ import '../calcul/balance_blancs.dart' show manchesDefi;
 import '../calcul/parcours.dart' show EtatOutil;
 import '../calcul/prereglage.dart';
 import '../calcul/prise_de_vue.dart' show OrigineReglages;
+import '../commun/plateforme.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/composition/ecran_composition.dart';
 import '../outils/developpement/ecran_developpement.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
-import '../outils/prise_de_vue/ecran_prise_de_vue.dart';
+import '../outils/prise_de_vue/prise_de_vue.dart';
 import '../outils/profondeur_champ/ecran_profondeur_champ.dart';
 import '../outils/raw/ecran_raw.dart';
 import '../outils/retouche/ecran_retouche.dart';
@@ -55,7 +56,15 @@ Widget? ecranOutil(
 };
 
 /// Vrai si l'outil peut être ouvert.
-bool outilDisponible(OutilId outil) => !_outilsAVenir.contains(outil);
+bool outilDisponible(OutilId outil, {bool web = surLeWeb}) =>
+    !_outilsAVenir.contains(outil) && !outilReserveAndroid(outil, web: web);
+
+/// Vrai, dans un navigateur, pour un outil qui n'existe que dans l'appli
+/// Android. Seul endroit qui en décide : la carte de l'accueil est inactive,
+/// les essais des fiches et les boutons qui mènent à l'outil sont masqués.
+/// Tout nouveau lien vers la Prise de vue suit la même règle.
+bool outilReserveAndroid(OutilId outil, {bool web = surLeWeb}) =>
+    web && outil == OutilId.priseDeVue;
 
 const Set<OutilId> _outilsAVenir = {};
 

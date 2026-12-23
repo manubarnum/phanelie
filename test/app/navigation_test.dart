@@ -46,4 +46,14 @@ void main() {
     final seule = ecranOutil(OutilId.priseDeVue);
     expect((seule! as EcranPriseDeVue).origine, isNull);
   });
+
+  test('version web : seule la Prise de vue est réservée à Android', () {
+    for (final o in OutilId.values) {
+      final reserve = o == OutilId.priseDeVue;
+      expect(outilReserveAndroid(o, web: true), reserve, reason: '$o');
+      expect(outilDisponible(o, web: true), !reserve, reason: '$o');
+      expect(outilReserveAndroid(o, web: false), isFalse, reason: '$o');
+      expect(outilDisponible(o, web: false), isTrue, reason: '$o');
+    }
+  });
 }

@@ -6,6 +6,7 @@ import '../calcul/identifiants.dart';
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
 import '../commun/photo_illustration.dart';
+import '../commun/plateforme.dart';
 import '../theme/theme.dart';
 import 'ecran_liste_fiches.dart';
 import 'icone_mode_scene.dart';
@@ -15,17 +16,28 @@ import 'photos_fiches.dart';
 /// Écran générique d'une fiche « Par sujet » : tout son contenu vient des
 /// données, aucune fiche n'a de code propre.
 class EcranFicheSujet extends StatelessWidget {
-  const EcranFicheSujet({super.key, required this.fiche, required this.fiches});
+  const EcranFicheSujet({
+    super.key,
+    required this.fiche,
+    required this.fiches,
+    this.web = surLeWeb,
+  });
 
   final FicheSujet fiche;
 
   /// Toutes les fiches, pour suivre les liens entre fiches.
   final List<FicheSujet> fiches;
 
+  /// Version web : les essais d'un outil réservé à Android sont masqués.
+  final bool web;
+
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final mode = fiche.modeScene;
+    final essais = fiche.essais.where(
+      (e) => !outilReserveAndroid(e.outil, web: web),
+    );
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
@@ -62,9 +74,9 @@ class EcranFicheSujet extends StatelessWidget {
               const _Titre('Variantes'),
               for (final p in fiche.variantes) _Point(p, fiches: fiches),
             ],
-            if (fiche.essais.isNotEmpty) ...[
+            if (essais.isNotEmpty) ...[
               const _Titre('Essayer'),
-              for (final e in fiche.essais)
+              for (final e in essais)
                 Padding(
                   padding: const EdgeInsets.only(bottom: espace12),
                   child: _CarteEssai(e),

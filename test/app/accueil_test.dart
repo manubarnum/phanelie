@@ -166,6 +166,32 @@ void main() {
       expect(find.byType(EcranExposition), findsOneWidget);
     });
 
+    testWidgets('version web : la Prise de vue renvoie à l’appli Android, '
+        'les autres cartes s’ouvrent', (tester) async {
+      SharedPreferences.setMockInitialValues(dejaVu);
+      tester.view
+        ..physicalSize = const Size(800, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(theme: themes['jour'], home: const EcranAccueil(web: true)),
+      );
+      await tester.pumpAndSettle();
+      for (final carte in tester.widgetList<CarteOutil>(
+        find.byType(CarteOutil),
+      )) {
+        final reservee = carte.titre == 'Prise de vue';
+        expect(carte.reserveAndroid, reservee, reason: carte.titre);
+        expect(carte.bientot, reservee, reason: carte.titre);
+      }
+      expect(find.text('Dans l’appli Android'), findsOneWidget);
+      expect(find.text('Bientôt'), findsNothing);
+      await tester.tap(find.text('Prise de vue'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EcranAccueil), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     test('une description par outil, espaces insécables', () {
       for (final o in OutilId.values) {
         final t = descriptionOutil(o);

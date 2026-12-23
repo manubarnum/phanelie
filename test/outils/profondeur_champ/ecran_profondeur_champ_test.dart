@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/capteurs.dart';
 import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/commun/bouton_essayer_photo.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'package:phanelie/outils/profondeur_champ/preferences_profondeur_champ.dart';
@@ -19,6 +20,7 @@ Future<void> ouvrir(
   WidgetTester tester, {
   Prereglage? prereglage,
   ThemeData? theme,
+  bool web = false,
 }) async {
   tester.view
     ..physicalSize = const Size(800, 2600)
@@ -27,7 +29,7 @@ Future<void> ouvrir(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? themes['jour'],
-      home: EcranProfondeurChamp(prereglage: prereglage),
+      home: EcranProfondeurChamp(prereglage: prereglage, web: web),
     ),
   );
   await tester.pumpAndSettle();
@@ -184,6 +186,16 @@ void main() {
     // 1:1 gardé : 2 × 8 × 0,020 × 2 = 0,64 mm, moins qu'en plein format.
     expect(find.text('1:1'), findsWidgets);
     expect(find.text('Profondeur de champ$ins: 0,64${ins}mm'), findsOneWidget);
+  });
+
+  testWidgets('bouton vers la Prise de vue sous Android, pas sur le web', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    expect(find.byType(BoutonEssayerPhoto), findsOneWidget);
+    await ouvrir(tester, web: true);
+    expect(find.byType(BoutonEssayerPhoto), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {

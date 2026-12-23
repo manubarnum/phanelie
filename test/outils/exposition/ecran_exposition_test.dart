@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/commun/bouton_essayer_photo.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/message_limite.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
@@ -19,6 +20,7 @@ Future<void> ouvrir(
   WidgetTester tester, {
   Prereglage? prereglage,
   ThemeData? theme,
+  bool web = false,
 }) async {
   tester.view
     ..physicalSize = const Size(800, 2600)
@@ -27,7 +29,7 @@ Future<void> ouvrir(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? themes['jour'],
-      home: EcranExposition(prereglage: prereglage),
+      home: EcranExposition(prereglage: prereglage, web: web),
     ),
   );
   await tester.pumpAndSettle();
@@ -206,6 +208,16 @@ void main() {
       expect(find.text('Exposition correcte'), findsOneWidget);
     });
   }
+
+  testWidgets('bouton vers la Prise de vue sous Android, pas sur le web', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    expect(find.byType(BoutonEssayerPhoto), findsOneWidget);
+    await ouvrir(tester, web: true);
+    expect(find.byType(BoutonEssayerPhoto), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     petitEcran(tester);
