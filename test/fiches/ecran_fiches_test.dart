@@ -41,13 +41,14 @@ Future<void> afficherFiche(
   FicheSujet f, {
   ThemeData? theme,
   double echelle = 1,
+  bool web = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? themes['jour'],
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(echelle)),
-        child: EcranFicheSujet(fiche: f, fiches: fiches),
+        child: EcranFicheSujet(fiche: f, fiches: fiches, web: web),
       ),
     ),
   );
@@ -482,6 +483,35 @@ void main() {
       );
       expect(ecran.prereglage, same(essai.prereglage));
     });
+  });
+
+  testWidgets('version web : les 5 essais « Prise de vue » sont masqués, pas '
+      'les autres', (tester) async {
+    // Assez haut pour construire toute la fiche, essais compris.
+    tester.view
+      ..physicalSize = const Size(800, 9000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var masques = 0;
+    for (final f in fiches) {
+      final photo = f.essais.where((e) => e.outil == OutilId.priseDeVue).length;
+      for (final web in [false, true]) {
+        await afficherFiche(tester, f, web: web);
+        final attendus = f.essais.length - (web ? photo : 0);
+        expect(
+          find.widgetWithText(FilledButton, 'Essayer'),
+          findsNWidgets(attendus),
+          reason: '${f.id}, web : $web',
+        );
+        expect(
+          find.text('Prise de vue'),
+          findsNWidgets(web ? 0 : photo),
+          reason: '${f.id}, web : $web',
+        );
+      }
+      masques += photo;
+    }
+    expect(masques, 5);
   });
 
   group('Navigation', () {

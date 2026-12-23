@@ -5,6 +5,7 @@ import '../calcul/identifiants.dart';
 import '../commun/barre_outil.dart';
 import '../commun/carte_outil.dart';
 import '../commun/logo_phanelie.dart';
+import '../commun/plateforme.dart';
 import '../fiches/ecran_liste_fiches.dart';
 import '../outils/parcours/carte_reprendre_parcours.dart';
 import '../theme/theme.dart';
@@ -30,7 +31,10 @@ IconData iconeOutil(OutilId id) => switch (id) {
 /// Accueil : la carte du parcours, puis les rubriques dans l'ordre de la
 /// liste unique des outils, et la rubrique « Par sujet ».
 class EcranAccueil extends StatelessWidget {
-  const EcranAccueil({super.key});
+  const EcranAccueil({super.key, this.web = surLeWeb});
+
+  /// Version web : la carte de la Prise de vue est inactive.
+  final bool web;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +100,8 @@ class EcranAccueil extends StatelessWidget {
                           icone: iconeOutil(o.id),
                           titre: o.nom,
                           description: descriptionOutil(o.id),
-                          bientot: !outilDisponible(o.id),
+                          bientot: !outilDisponible(o.id, web: web),
+                          reserveAndroid: outilReserveAndroid(o.id, web: web),
                           onOuvrir: () => ouvrirOutil(context, o.id),
                         ),
                     ],

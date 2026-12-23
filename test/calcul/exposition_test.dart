@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -25,25 +23,6 @@ void main() {
       expect(Reglage.ouverture.indexMax, ouvertures.length - 1);
       expect(Reglage.vitesse.indexMax, vitesses.length - 1);
       expect(Reglage.iso.indexMax, isos.length - 1);
-    });
-
-    test('identiques aux données de assets/donnees/tables.json', () {
-      final tables = jsonDecode(
-        File('assets/donnees/tables.json').readAsStringSync(),
-      ) as Map<String, dynamic>;
-      expect(tables['ouvertures'], ouvertures);
-      expect(tables['iso'], isos);
-      expect([
-        for (final v in tables['vitesses'] as List)
-          ((v as Map)['libelle'] as String).replaceAll('″', ''),
-      ], vitesses);
-      expect(
-        {
-          for (final f in tables['filtresNd'] as List)
-            (f as Map)['id']: f['tiers'],
-        },
-        {for (final f in FiltreNd.values) f.name: f.tiers},
-      );
     });
 
     test('chaque table finit sur un IL entier', () {

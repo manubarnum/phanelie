@@ -1,30 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../app/textes_accueil.dart' show versionAppli;
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/cles_preferences.dart';
-
-/// `User-Agent` des requêtes de l'appli.
-const String userAgentPhanelie =
-    'Phanelie/$versionAppli (phanelie.spiphoto.fr)';
-
-/// Service de géocodage de la Géoplateforme (IGN), gratuit et sans clé.
-final Uri adresseGeoplateforme = Uri.parse(
-  'https://data.geopf.fr/geocodage/search',
-);
+import 'geoplateforme.dart';
+import 'recherche_communes_io.dart'
+    if (dart.library.js_interop) 'recherche_communes_web.dart';
 
 /// Nombre de caractères minimal d'une recherche (exigé par le service).
 const int longueurRechercheMin = 3;
-
-/// Délai d'attente d'une requête réseau.
-const Duration delaiReseau = Duration(seconds: 15);
 
 typedef ChercheurCommunes = Future<ResultatRecherche> Function(String texte);
 typedef LocalisateurTelephone = Future<ResultatPosition> Function();
@@ -53,7 +42,7 @@ class ServiceLieu {
   ValueListenable<List<Lieu>> get enregistres => _enregistres;
 
   bool _charge = false;
-  HttpClient? _client;
+  RechercheCommunes? _recherche;
 
   /// Lit le dernier lieu et les lieux enregistrés ; un JSON illisible
   /// laisse le lieu par défaut.
@@ -126,18 +115,17 @@ class ServiceLieu {
     final chercher = _chercher;
     if (chercher != null) return chercher(q);
     annulerRecherche();
-    final client = HttpClient()..connectionTimeout = delaiReseau;
-    _client = client;
-    return rechercherCommunes(q, client: client).whenComplete(() {
-      if (identical(_client, client)) _client = null;
-      client.close();
+    final recherche = RechercheCommunes(q);
+    _recherche = recherche;
+    return recherche.resultat.whenComplete(() {
+      if (identical(_recherche, recherche)) _recherche = null;
     });
   }
 
   /// Coupe la requête en cours (écran quitté, nouvelle saisie).
   void annulerRecherche() {
-    _client?.close(force: true);
-    _client = null;
+    _recherche?.annuler();
+    _recherche = null;
   }
 
   /// Position approximative du téléphone ; demande la permission au besoin.
@@ -157,45 +145,6 @@ class ServiceLieu {
     _charge = false;
     _courant.value = lieuParDefaut;
     _enregistres.value = const [];
-  }
-}
-
-/// Recherche [texte] parmi les communes de la Géoplateforme, par [client]
-/// (fermé par l'appelant). [adresse] remplace le service dans les tests.
-Future<ResultatRecherche> rechercherCommunes(
-  String texte, {
-  required HttpClient client,
-  Uri? adresse,
-}) async {
-  const rien = <Lieu>[];
-  final uri = (adresse ?? adresseGeoplateforme).replace(
-    queryParameters: {'q': texte, 'type': 'municipality', 'limit': '10'},
-  );
-  try {
-    final requete = await client.getUrl(uri).timeout(delaiReseau);
-    requete.headers
-      ..set(HttpHeaders.userAgentHeader, userAgentPhanelie)
-      ..set(HttpHeaders.acceptHeader, 'application/json');
-    final reponse = await requete.close().timeout(delaiReseau);
-    final corps = await reponse
-        .transform(utf8.decoder)
-        .join()
-        .timeout(delaiReseau);
-    if (reponse.statusCode != HttpStatus.ok) {
-      return (etat: EtatRecherche.erreur, lieux: rien);
-    }
-    return (etat: EtatRecherche.trouve, lieux: lieuxDepuisGeoplateforme(corps));
-  } on SocketException {
-    return (etat: EtatRecherche.horsLigne, lieux: rien);
-  } on TimeoutException {
-    return (etat: EtatRecherche.horsLigne, lieux: rien);
-  } on HttpException {
-    return (etat: EtatRecherche.horsLigne, lieux: rien);
-  } on FormatException {
-    return (etat: EtatRecherche.erreur, lieux: rien);
-  } catch (_) {
-    // E7 : aucune erreur imprévue ne remonte jusqu'à l'écran.
-    return (etat: EtatRecherche.erreur, lieux: rien);
   }
 }
 

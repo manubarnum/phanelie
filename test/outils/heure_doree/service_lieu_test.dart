@@ -6,6 +6,7 @@ import 'package:phanelie/app/textes_accueil.dart' show versionAppli;
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
+import 'package:phanelie/outils/heure_doree/recherche_communes_io.dart';
 import 'package:phanelie/outils/heure_doree/service_lieu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

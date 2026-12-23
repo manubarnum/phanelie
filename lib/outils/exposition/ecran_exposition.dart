@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/navigation.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/parcours.dart' show EtatOutil;
@@ -12,8 +13,9 @@ import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/jauge_il.dart';
 import '../../commun/message_limite.dart';
+import '../../commun/plateforme.dart';
 import '../../theme/theme.dart';
-import '../prise_de_vue/ecran_prise_de_vue.dart';
+import '../prise_de_vue/prise_de_vue.dart';
 import 'preferences_exposition.dart';
 import 'textes_exposition.dart';
 import 'vignette_exposition.dart';
@@ -24,7 +26,12 @@ import 'vignette_exposition.dart';
 /// ajuste le troisième pour garder la même exposition. Libre : rien n'est
 /// compensé ; la jauge montre l'écart avec la référence.
 class EcranExposition extends StatefulWidget {
-  const EcranExposition({super.key, this.prereglage, this.surEtat});
+  const EcranExposition({
+    super.key,
+    this.prereglage,
+    this.surEtat,
+    this.web = surLeWeb,
+  });
 
   /// État d'ouverture demandé par une fiche ou le parcours.
   final Prereglage? prereglage;
@@ -32,6 +39,9 @@ class EcranExposition extends StatefulWidget {
   /// Appelé après chaque changement de l'exposition ou de la référence
   /// (parcours guidé).
   final ValueChanged<EtatOutil>? surEtat;
+
+  /// Version web : sans le bouton qui ouvre la Prise de vue.
+  final bool web;
 
   @override
   State<EcranExposition> createState() => _EcranExpositionState();
@@ -342,7 +352,8 @@ class _EcranExpositionState extends State<EcranExposition> {
               value: _pas == Pas.tiersIL,
               onChanged: _changerPas,
             ),
-            BoutonEssayerPhoto(onEssayer: _essayerPhoto),
+            if (outilDisponible(OutilId.priseDeVue, web: widget.web))
+              BoutonEssayerPhoto(onEssayer: _essayerPhoto),
           ],
         ),
       ),

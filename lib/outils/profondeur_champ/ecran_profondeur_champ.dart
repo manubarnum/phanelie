@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/navigation.dart';
 import '../../calcul/capteurs.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
@@ -13,9 +14,10 @@ import '../../commun/barre_outil.dart';
 import '../../commun/bouton_essayer_photo.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
+import '../../commun/plateforme.dart';
 import '../../theme/theme.dart';
 import '../capteurs/textes_capteurs.dart' show libelleCapteur;
-import '../prise_de_vue/ecran_prise_de_vue.dart';
+import '../prise_de_vue/prise_de_vue.dart';
 import 'preferences_profondeur_champ.dart';
 import 'schema_profil.dart';
 import 'textes_profondeur_champ.dart';
@@ -23,7 +25,12 @@ import 'textes_profondeur_champ.dart';
 /// Outil 2 : format, focale, ouverture et distance de mise au point → zone
 /// nette, schéma de profil, hyperfocale ; mode macro par grossissement.
 class EcranProfondeurChamp extends StatefulWidget {
-  const EcranProfondeurChamp({super.key, this.prereglage, this.surEtat});
+  const EcranProfondeurChamp({
+    super.key,
+    this.prereglage,
+    this.surEtat,
+    this.web = surLeWeb,
+  });
 
   /// État d'ouverture demandé par une fiche, le parcours ou l'outil
   /// Capteurs. Sans format précisé, l'outil s'ouvre en plein format. Le
@@ -32,6 +39,9 @@ class EcranProfondeurChamp extends StatefulWidget {
 
   /// Appelé quand la profondeur de champ change (parcours guidé).
   final ValueChanged<EtatOutil>? surEtat;
+
+  /// Version web : sans le bouton qui ouvre la Prise de vue.
+  final bool web;
 
   @override
   State<EcranProfondeurChamp> createState() => _EcranProfondeurChampState();
@@ -272,16 +282,17 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
               value: _macro,
               onChanged: (v) => _changer(() => _macro = v),
             ),
-            BoutonEssayerPhoto(
-              onEssayer: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => EcranPriseDeVue(
-                    origine: OrigineReglages.profondeur,
-                    ouverture: _ouverture,
+            if (outilDisponible(OutilId.priseDeVue, web: widget.web))
+              BoutonEssayerPhoto(
+                onEssayer: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EcranPriseDeVue(
+                      origine: OrigineReglages.profondeur,
+                      ouverture: _ouverture,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

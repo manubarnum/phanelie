@@ -9,11 +9,16 @@ import 'aide_widgets.dart';
 
 const _description = 'La zone de netteté selon l’ouverture et la focale.';
 
-CarteOutil carte({bool bientot = false, VoidCallback? onOuvrir}) => CarteOutil(
+CarteOutil carte({
+  bool bientot = false,
+  bool reserveAndroid = false,
+  VoidCallback? onOuvrir,
+}) => CarteOutil(
   icone: Icons.center_focus_strong_outlined,
   titre: 'Profondeur de champ',
   description: _description,
   bientot: bientot,
+  reserveAndroid: reserveAndroid,
   onOuvrir: onOuvrir,
 );
 
@@ -60,6 +65,31 @@ void main() {
     poignee.dispose();
   });
 
+  testWidgets('outil réservé à Android (web) : le dit, même à la place de '
+      '« Bientôt », et ne s\'ouvre pas', (tester) async {
+    final poignee = tester.ensureSemantics();
+    var ouvert = 0;
+    await tester.pumpWidget(
+      enveloppe(
+        carte(bientot: true, reserveAndroid: true, onOuvrir: () => ouvert++),
+      ),
+    );
+    expect(find.text('Dans l’appli Android'), findsOneWidget);
+    expect(find.text('Bientôt'), findsNothing);
+    await tester.tap(find.byType(CarteOutil));
+    expect(ouvert, 0);
+    expect(
+      tester.getSemantics(find.byType(CarteOutil)),
+      matchesSemantics(
+        label: 'Profondeur de champ, dans l’appli Android',
+        hint: _description,
+        isButton: true,
+        hasEnabledState: true,
+      ),
+    );
+    poignee.dispose();
+  });
+
   testWidgets('TalkBack : un bouton avec titre et description', (tester) async {
     final poignee = tester.ensureSemantics();
     await tester.pumpWidget(enveloppe(carte(onOuvrir: () {})));
@@ -81,11 +111,13 @@ void main() {
     tester,
   ) async {
     petitEcran(tester);
-    await tester.pumpWidget(enveloppe(carte(bientot: true), echelle: 2));
-    expect(tester.takeException(), isNull);
-    expect(
-      tester.getSize(find.byType(CarteOutil)).height,
-      greaterThanOrEqualTo(48),
-    );
+    for (final c in [carte(bientot: true), carte(reserveAndroid: true)]) {
+      await tester.pumpWidget(enveloppe(c, echelle: 2));
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(CarteOutil)).height,
+        greaterThanOrEqualTo(48),
+      );
+    }
   });
 }
