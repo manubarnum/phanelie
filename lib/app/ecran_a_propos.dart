@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
+import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
 import '../commun/plateforme.dart';
 import '../theme/theme.dart';
@@ -35,11 +36,9 @@ class EcranAPropos extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            espace16,
-            espace16,
-            espace16,
-            espace32,
+          padding: margesLecture(
+            context,
+            const EdgeInsets.fromLTRB(espace16, espace16, espace16, espace32),
           ),
           children: [
             Semantics(header: true, child: const LogoPhanelie()),

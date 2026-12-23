@@ -4,6 +4,7 @@ import '../calcul/fiches.dart';
 import '../calcul/identifiants.dart';
 import '../commun/barre_outil.dart';
 import '../commun/carte_fiche_sujet.dart';
+import '../commun/largeur_page.dart';
 import '../commun/message_reessayer.dart';
 import '../theme/theme.dart';
 import 'donnees_fiches.dart';
@@ -71,7 +72,7 @@ class _Liste extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView.separated(
-    padding: const EdgeInsets.all(espace16),
+    padding: margesLecture(context, const EdgeInsets.all(espace16)),
     itemCount: fiches.length,
     separatorBuilder: (_, _) => const SizedBox(height: espace12),
     itemBuilder: (context, i) => CarteFicheSujet(

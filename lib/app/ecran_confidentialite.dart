@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../commun/barre_outil.dart';
+import '../commun/largeur_page.dart';
 import '../commun/plateforme.dart';
 import '../theme/theme.dart';
 import 'textes_accueil.dart';
@@ -22,11 +23,9 @@ class EcranConfidentialite extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            espace16,
-            espace16,
-            espace16,
-            espace32,
+          padding: margesLecture(
+            context,
+            const EdgeInsets.fromLTRB(espace16, espace16, espace16, espace32),
           ),
           children: [
             Semantics(

@@ -7,6 +7,11 @@ const policeTitres = 'Fraunces';
 const policeTextes = 'Atkinson Hyperlegible Next';
 const policeValeurs = 'Atkinson Hyperlegible Mono';
 const policeAnnotations = 'Caveat';
+const policeSymboles = 'Phanelie Symboles';
+
+/// Police de secours de tous les textes : « → », « ↔ », « ″ », l'espace fine
+/// et le signe qui empêche une coupure (U+2060) manquent dans les autres.
+const policesDeSecours = [policeSymboles];
 
 /// Styles de texte de la charte graphique. Les tailles sont en sp : elles
 /// suivent la taille de texte choisie dans les réglages du téléphone.
@@ -28,6 +33,7 @@ class StylesPhanelie extends ThemeExtension<StylesPhanelie> {
       sousTitre: _titre(18, couleurs.textePrincipal),
       corps: TextStyle(
         fontFamily: policeTextes,
+        fontFamilyFallback: policesDeSecours,
         fontVariations: _graisseNormale,
         fontSize: 16,
         height: 1.4,
@@ -35,6 +41,7 @@ class StylesPhanelie extends ThemeExtension<StylesPhanelie> {
       ),
       legende: TextStyle(
         fontFamily: policeTextes,
+        fontFamilyFallback: policesDeSecours,
         fontVariations: _graisseNormale,
         fontSize: 13,
         height: 1.4,
@@ -42,18 +49,21 @@ class StylesPhanelie extends ThemeExtension<StylesPhanelie> {
       ),
       valeurReglage: TextStyle(
         fontFamily: policeValeurs,
+        fontFamilyFallback: policesDeSecours,
         fontVariations: _graisseNormale,
         fontSize: 28,
         color: couleurs.textePrincipal,
       ),
       valeurReglageGrande: TextStyle(
         fontFamily: policeValeurs,
+        fontFamilyFallback: policesDeSecours,
         fontVariations: _graisseNormale,
         fontSize: 32,
         color: couleurs.textePrincipal,
       ),
       annotation: TextStyle(
         fontFamily: policeAnnotations,
+        fontFamilyFallback: policesDeSecours,
         fontVariations: _graisseNormale,
         fontSize: 24,
         color: couleurs.accent,
@@ -68,6 +78,7 @@ class StylesPhanelie extends ThemeExtension<StylesPhanelie> {
 
   static TextStyle _titre(double taille, Color couleur) => TextStyle(
     fontFamily: policeTitres,
+    fontFamilyFallback: policesDeSecours,
     fontSize: taille,
     height: 1.25,
     fontWeight: FontWeight.w600,

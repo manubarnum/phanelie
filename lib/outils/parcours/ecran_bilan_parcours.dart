@@ -4,6 +4,7 @@ import '../../calcul/parcours.dart';
 import '../../fiches/ecran_liste_fiches.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/largeur_page.dart';
 import '../../theme/theme.dart';
 import 'depot_progression.dart';
 import 'donnees_parcours.dart';
@@ -33,7 +34,7 @@ class EcranBilanParcours extends StatelessWidget {
       body: ValueListenableBuilder<ProgressionParcours>(
         valueListenable: _depot.progression,
         builder: (context, p, _) => ListView(
-          padding: const EdgeInsets.all(espace16),
+          padding: margesLecture(context, const EdgeInsets.all(espace16)),
           children: [
             Semantics(
               header: true,

@@ -1,12 +1,13 @@
 {
-    "name": "phanelie",
-    "short_name": "phanelie",
+    "name": "Phanélie – révéler l'image",
+    "short_name": "Phanélie",
+    "description": "Apprendre à se servir de son reflex : exposition, netteté, lumière, puis développement.",
+    "lang": "fr",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
+    "background_color": "#F7F3EC",
+    "theme_color": "#F7F3EC",
     "prefer_related_applications": false,
     "icons": [
         {

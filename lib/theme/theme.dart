@@ -50,6 +50,10 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
 
   return ThemeData(
     brightness: luminosite,
+    // Comme sous Android : dans un navigateur d'ordinateur, Flutter resserre
+    // les composants, et les puces se touchent.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     // Toutes les couleurs sont fixées : Material n'en déduit aucune qui
     // sortirait de la palette.
     colorScheme: ColorScheme(
@@ -77,6 +81,7 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
     ),
     scaffoldBackgroundColor: c.fond,
     fontFamily: policeTextes,
+    fontFamilyFallback: policesDeSecours,
     textTheme: TextTheme(
       headlineSmall: s.titreEcran,
       titleLarge: s.titreEcran,
@@ -88,6 +93,7 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
       // sinon elle s'afficherait dans sa graisse par défaut.
       labelLarge: const TextStyle(
         fontFamily: policeTextes,
+        fontFamilyFallback: policesDeSecours,
         fontWeight: FontWeight.w600,
         fontVariations: [FontVariation.weight(600)],
       ),

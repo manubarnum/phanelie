@@ -85,3 +85,7 @@ flutter:
     - family: Caveat
       fonts:
         - asset: assets/fonts/Caveat.ttf
+    # Signes absents des quatre autres (design/polices/symboles.py).
+    - family: Phanelie Symboles
+      fonts:
+        - asset: assets/fonts/PhanelieSymboles.ttf

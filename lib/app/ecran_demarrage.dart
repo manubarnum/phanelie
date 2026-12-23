@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
 import '../outils/parcours/ecran_parcours.dart';
 import '../theme/theme.dart';
@@ -62,7 +63,7 @@ class EcranPortes extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(espace24),
+          padding: margesLecture(context, const EdgeInsets.all(espace24)),
           children: [
             const SizedBox(height: espace24),
             Semantics(header: true, child: const LogoPhanelie()),

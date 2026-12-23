@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/largeur_page.dart';
 import '../../commun/message_reessayer.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
@@ -125,7 +126,7 @@ class _EcranParcoursState extends State<EcranParcours> {
     final profil = p.profil;
     if (profil == null) {
       return ListView(
-        padding: const EdgeInsets.all(espace16),
+        padding: margesLecture(context, const EdgeInsets.all(espace16)),
         children: [
           Text(introParcours, style: s.corps),
           const SizedBox(height: espace24),
@@ -139,7 +140,11 @@ class _EcranParcoursState extends State<EcranParcours> {
     final faites = p.nombreFaites(etapes);
     final suivante = p.etapeSuivante(etapes);
     return ListView(
-      padding: const EdgeInsets.only(top: espace16, bottom: espace32),
+      padding: margesLecture(
+        context,
+        const EdgeInsets.only(top: espace16, bottom: espace32),
+        interieur: espace16,
+      ),
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: espace16),

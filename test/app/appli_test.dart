@@ -88,7 +88,7 @@ void main() {
     }
   });
 
-  testWidgets('les licences des quatre polices sont déclarées', (tester) async {
+  testWidgets('les licences des cinq polices sont déclarées', (tester) async {
     LicenseRegistry.reset();
     addTearDown(LicenseRegistry.reset);
     declarerLicencesPolices();
@@ -99,6 +99,7 @@ void main() {
       policeTextes,
       policeValeurs,
       policeAnnotations,
+      '$policeSymboles (Noto Sans Math)',
     ]);
     for (final licence in licences) {
       expect(
