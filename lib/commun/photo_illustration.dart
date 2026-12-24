@@ -10,12 +10,20 @@ import 'format_nombres.dart';
 /// Dossier des photos d'illustration intégrées.
 const String dossierPhotos = 'assets/images/photos';
 
-/// Licence commune des photos intégrées (répertoire Photos de WordPress.org).
-const String licencePhotos = 'CC0';
+/// Licence d'une photo intégrée.
+enum LicencePhoto {
+  cc0('CC0'),
+  unsplash('licence Unsplash');
+
+  const LicencePhoto(this.libelle);
+
+  /// Nom affiché dans le crédit.
+  final String libelle;
+}
 
 /// Crédit d'une photo intégrée, affiché dessous.
-String creditPhoto(String auteur) =>
-    'Photo$espaceInsecable: $auteur ($licencePhotos)';
+String creditPhoto(String auteur, [LicencePhoto licence = LicencePhoto.cc0]) =>
+    'Photo$espaceInsecable: $auteur (${licence.libelle})';
 
 /// Photo d'illustration intégrée à l'appli, avec son crédit.
 ///
@@ -29,6 +37,7 @@ class PhotoIllustration {
     required this.auteur,
     required this.page,
     required this.description,
+    this.licence = LicencePhoto.cc0,
   });
 
   /// Nom du fichier dans [dossierPhotos].
@@ -45,12 +54,14 @@ class PhotoIllustration {
   /// Description lue par TalkBack.
   final String description;
 
+  final LicencePhoto licence;
+
   String get chemin => '$dossierPhotos/$fichier';
 
   double get rapport => largeur / hauteur;
 
   /// Crédit affiché sous la photo.
-  String get credit => creditPhoto(auteur);
+  String get credit => creditPhoto(auteur, licence);
 }
 
 /// Photo d'illustration sur toute la largeur disponible, sans dépasser
