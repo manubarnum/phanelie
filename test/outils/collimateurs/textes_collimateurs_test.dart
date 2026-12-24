@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
+import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/textes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_mouvement.dart';
@@ -131,6 +132,79 @@ void main() {
     expect(descriptionMouvement(net: false), endsWith('son visage est flou.'));
   });
 
+  test('Défi : consignes et légende', () {
+    expect(
+      [for (final p in photosDefi) consigneDefi(p.scene)],
+      [
+        'En Auto, la clôture est nette. Touchez un collimateur qui rend les '
+            'bâtiments nets.',
+        'En Auto, le bananier est net. Touchez un collimateur qui rend la '
+            'rizière nette.',
+        // Un seul collimateur vise l'animal : « le ».
+        'En Auto, les drapeaux sont nets. Touchez le collimateur qui rend '
+            'l’animal net.',
+      ],
+    );
+    expect(
+      legendeDefi(photosDefi.first.scene),
+      'Flou simulé, comme au 200${ins}mm, à f/${gluon}4. Appui long sur '
+      'l’image$ins: tout est net.',
+    );
+    expect(numeroPhoto(2, 3), 'Photo 3 sur 3');
+  });
+
+  test('Défi : retours', () {
+    for (final (photo, collimateur, montre, attendu) in const [
+      (
+        0,
+        8,
+        false,
+        'Pas tout à fait$ins: le point est sur la clôture, à '
+            '10${ins}m.',
+      ),
+      (
+        0,
+        0,
+        false,
+        'Pas tout à fait$ins: le point est sur les collines, à '
+            '500${ins}m.',
+      ),
+      (
+        0,
+        4,
+        false,
+        'Bien vu$ins! Le point est sur les bâtiments, à '
+            '40${ins}m.',
+      ),
+      (
+        0,
+        1,
+        true,
+        'Réponse$ins: collimateur haut gauche, par exemple. Le '
+            'point est sur les bâtiments, à 40${ins}m.',
+      ),
+      (
+        1,
+        3,
+        false,
+        'Pas tout à fait$ins: le point est sur l’arrière-plan, '
+            'à 5${ins}km.',
+      ),
+      (
+        2,
+        0,
+        true,
+        'Réponse$ins: collimateur haut. Le point est sur '
+            'l’animal, à 60${ins}m.',
+      ),
+    ]) {
+      expect(
+        retourDefi(photosDefi[photo].scene, collimateur, montre: montre),
+        attendu,
+      );
+    }
+  });
+
   test('typographie : espaces insécables et apostrophes', () {
     for (final t in [
       introDecouverte,
@@ -144,6 +218,15 @@ void main() {
           libelleDelai(i / 20),
           messageMouvement(sceneCycliste, mode, i / 20),
         ],
+      for (final p in photosDefi) ...[
+        p.description,
+        p.explication,
+        consigneDefi(p.scene),
+        legendeDefi(p.scene),
+        for (var i = 0; i < collimateurs.length; i++)
+          for (final montre in [false, true])
+            retourDefi(p.scene, i, montre: montre),
+      ],
       for (final p in [...aSavoirDecouverte, ...aSavoirMouvement]) ...[
         p.titre,
         p.texte,

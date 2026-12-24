@@ -89,9 +89,13 @@ String valeurViseur(
   return typographier('$ou : ${plan.nom}');
 }
 
-/// « la branche, à 12 m ».
-String _situer(PlanScene p) =>
-    '${p.nom}, à ${libelleDistance(p.distanceM * 1000)}';
+/// « la branche, à 12 m », « l'arrière-plan, à 5 km ».
+String _situer(PlanScene p) {
+  final distance = p.distanceM < 1000
+      ? libelleDistance(p.distanceM * 1000)
+      : '${formaterDecimal(p.distanceM / 1000)} km';
+  return '${p.nom}, à $distance';
+}
 
 String _majuscule(String t) => t[0].toUpperCase() + t.substring(1);
 
@@ -230,6 +234,55 @@ final List<PointASavoir> aSavoirMouvement = _points(const [
         "vous-même l'AF continu.",
   ),
 ]);
+
+// ── Défi ──
+
+const String voirReponse = 'Voir la réponse';
+const String photoSuivante = 'Photo suivante';
+const String premierePhoto = 'Revenir à la première photo';
+
+/// « Photo 1 sur 3 ».
+String numeroPhoto(int photo, int total) => 'Photo ${photo + 1} sur $total';
+
+/// Ce que l'Auto a rendu net, et le sujet à rendre net à sa place.
+String consigneDefi(SceneMiseAuPoint s) {
+  final auto = faireLePoint(s, ChoixCollimateur.auto, collimateurCentral).plan;
+  final sujet = s.plans[s.planSujet];
+  // « sont nets » : on ne garde que « nets ».
+  final net = sujet.net.split(' ').last;
+  return typographier(
+    'En Auto, ${s.plans[auto].nom} ${s.plans[auto].net}. Touchez '
+    '${_reponseUnique(s) ? 'le' : 'un'} collimateur qui rend ${sujet.nom} '
+    '$net.',
+  );
+}
+
+/// Sous la photo : d'où vient le flou, et l'appui long.
+String legendeDefi(SceneMiseAuPoint s) => typographier(
+  'Flou simulé, comme au ${libelleFocale(s.focaleMm)}, à '
+  "${libelleOuverture(s.ouverture)}. Appui long sur l'image : tout est net.",
+);
+
+/// Retour après le choix du [collimateur], ou après « Voir la réponse »
+/// ([montre]).
+String retourDefi(SceneMiseAuPoint s, int collimateur, {required bool montre}) {
+  final plan = s.planVise[collimateur];
+  final point = 'e point est sur ${_situer(s.plans[plan])}.';
+  if (montre) {
+    final exemple = _reponseUnique(s) ? '' : ', par exemple';
+    return typographier(
+      'Réponse : collimateur ${collimateurs[collimateur].nom}$exemple. '
+      'L$point',
+    );
+  }
+  return typographier(
+    plan == s.planSujet ? 'Bien vu ! L$point' : 'Pas tout à fait : l$point',
+  );
+}
+
+/// Vrai si un seul collimateur vise le sujet.
+bool _reponseUnique(SceneMiseAuPoint s) =>
+    s.planVise.where((plan) => plan == s.planSujet).length == 1;
 
 List<PointASavoir> _points(List<(String, String)> points) => [
   for (final (titre, texte) in points)

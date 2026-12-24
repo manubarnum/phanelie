@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
-import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/bande_distances.dart';
-import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
+import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/textes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_mouvement.dart';
-import 'package:phanelie/outils/collimateurs/vue_trois_plans.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
-
-const ins = '\u00A0';
+import 'aide_collimateurs.dart';
 
 const auto = ChoixCollimateur.auto;
 const unique = ChoixCollimateur.pointUnique;
@@ -25,52 +21,12 @@ const zone = ChoixCollimateur.zone;
 /// Places dans `sceneBranche.plans`.
 const branche = 0, chat = 1, fond = 2;
 
-final viseur = find.byType(ViseurCollimateurs);
 final photo = find.byType(VueMouvement);
-
-const mouvement = Prereglage(modeCollimateurs: ModeCollimateurs.mouvement);
-
-Future<void> ouvrir(
-  WidgetTester tester, {
-  Prereglage? prereglage,
-  ThemeData? theme,
-  Size taille = const Size(800, 3000),
-  double echelle = 1,
-}) async {
-  tester.view
-    ..physicalSize = taille
-    ..devicePixelRatio = 1;
-  tester.platformDispatcher.textScaleFactorTestValue = echelle;
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: theme ?? themes['jour'],
-      home: EcranCollimateurs(prereglage: prereglage),
-    ),
-  );
-}
-
-/// Place du collimateur [i] à l'écran.
-Offset place(WidgetTester tester, int i) {
-  final cadre = tester.getRect(viseur);
-  final c = collimateurs[i];
-  return cadre.topLeft + Offset(c.x * cadre.width, c.y * cadre.height);
-}
-
-Future<void> viser(WidgetTester tester, int i) async {
-  await tester.tapAt(place(tester, i));
-  await tester.pump();
-}
 
 Future<void> choisir(WidgetTester tester, ChoixCollimateur choix) async {
   await tester.tap(find.widgetWithText(ChoiceChip, nomChoix(choix)));
   await tester.pump();
 }
-
-/// Flou de chaque plan de l'image (en Mouvement, la loupe a les mêmes).
-List<double> taches(WidgetTester tester) =>
-    tester.widget<VueTroisPlans>(find.byType(VueTroisPlans).first).taches;
 
 /// Vérifie le choix, les collimateurs allumés, le seul plan net, le message
 /// et son icône.
@@ -107,11 +63,6 @@ void verifier(
     find.byIcon(Icons.info_outline),
     net == chat ? findsNothing : findsOneWidget,
   );
-}
-
-Future<void> changerMode(WidgetTester tester, ModeCollimateurs mode) async {
-  await tester.tap(find.text(nomMode(mode)));
-  await tester.pump();
 }
 
 Future<void> choisirAf(WidgetTester tester, ModeAf mode) async {
@@ -261,6 +212,19 @@ void main() {
     expect(taches(tester), [0, 0, 0]);
     await interrompu.cancel();
     await tester.pump();
+    expect(taches(tester), flous);
+  });
+
+  testWidgets('appui long, puis un autre mode d’un autre doigt : au retour, le '
+      'flou est là', (tester) async {
+    await ouvrir(tester);
+    final flous = taches(tester);
+    final geste = await tester.startGesture(place(tester, 5));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(taches(tester), [0, 0, 0]);
+    await changerMode(tester, ModeCollimateurs.mouvement);
+    await geste.up();
+    await changerMode(tester, ModeCollimateurs.decouverte);
     expect(taches(tester), flous);
   });
 
@@ -476,11 +440,14 @@ void main() {
 
   // ── Chaque mode, sur chaque écran ──
 
-  for (final (nom, prereglage, image, fin) in [
-    ('Découverte', null, viseur, aSavoirDecouverte.last.texte),
-    ('Mouvement', mouvement, photo, aSavoirMouvement.last.texte),
+  // Largeur de l'image à 360 × 780, puis sur un petit écran, texte ×2. Celles
+  // du Défi sont verticales, avec leur crédit dessous.
+  for (final (nom, prereglage, image, (largeur, petite), fin) in [
+    ('Découverte', null, viseur, (328, 160), aSavoirDecouverte.last.texte),
+    ('Mouvement', mouvement, photo, (328, 160), aSavoirMouvement.last.texte),
+    ('Défi', defi, viseur, (240, 120), legendeDefi(photosDefi.first.scene)),
   ]) {
-    testWidgets('$nom, 360 × 780 : l’image reste en haut, « À savoir » se lit '
+    testWidgets('$nom, 360 × 780 : l’image reste en haut, la page se lit '
         'jusqu’au bout', (tester) async {
       await ouvrir(
         tester,
@@ -488,7 +455,7 @@ void main() {
         taille: const Size(360, 780),
       );
       final avant = tester.getRect(image);
-      expect(avant.width, 328);
+      expect(avant.width, closeTo(largeur, 5));
       for (var i = 0; i < 8; i++) {
         await tester.drag(find.byType(ListView), const Offset(0, -600));
         await tester.pumpAndSettle();
@@ -521,7 +488,7 @@ void main() {
           echelle: 2,
         );
         // L'image rétrécit, mais collimateurs et loupe restent lisibles.
-        expect(tester.getSize(image).width, greaterThanOrEqualTo(160));
+        expect(tester.getSize(image).width, greaterThanOrEqualTo(petite));
         for (var i = 0; i < 25; i++) {
           await tester.drag(find.byType(ListView), const Offset(0, -300));
           await tester.pump();
@@ -533,12 +500,13 @@ void main() {
 
   // En dernier : les vraies polices, plus étroites que celle des tests,
   // restent chargées.
-  testWidgets('paysage : les réglages et le résultat se voient à côté de '
-      'l’image', (tester) async {
+  testWidgets('paysage : l’image se voit entière, les réglages et le '
+      'résultat à côté', (tester) async {
     await chargerPolices(tester);
     await ouvrir(tester, taille: const Size(780, 360));
     await viser(tester, 5);
     void aCote(Finder image, String message) {
+      expect(tester.getRect(image).bottom, lessThan(360));
       final texte = tester.getRect(find.text(message));
       expect(texte.bottom, lessThan(360));
       expect(texte.left, greaterThan(tester.getRect(image).right));
@@ -548,5 +516,13 @@ void main() {
     await changerMode(tester, ModeCollimateurs.mouvement);
     aCote(photo, messageMouvement(sceneCycliste, ModeAf.ponctuel, 0.2));
     expect(find.byType(Slider).hitTestable(), findsOneWidget);
+    await changerMode(tester, ModeCollimateurs.defi);
+    await lirePhotos(tester);
+    await viser(tester, 5);
+    aCote(viseur, retourDefi(photosDefi.first.scene, 5, montre: false));
+    expect(
+      tester.getRect(find.text(photosDefi.first.credit)).bottom,
+      lessThan(360),
+    );
   });
 }
