@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phanelie/outils/collimateurs/scenes_dessinees.dart';
+import 'package:phanelie/outils/collimateurs/peintre_calque.dart';
 import 'package:phanelie/outils/collimateurs/vue_trois_plans.dart';
 
 /// Moitié droite blanche : un bord franc au milieu du cadre.

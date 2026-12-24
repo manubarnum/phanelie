@@ -4,7 +4,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../calcul/mise_au_point.dart';
-import 'scenes_dessinees.dart';
+import 'scene_branche.dart';
 
 /// Découverte : un chat derrière une branche, au téléobjectif.
 const SceneMiseAuPoint sceneBranche = SceneMiseAuPoint(
