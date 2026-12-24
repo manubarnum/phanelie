@@ -14,6 +14,7 @@ import '../outils/compression_jpeg/ecran_compression_jpeg.dart';
 import '../outils/developpement/ecran_developpement.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
+import '../outils/mesure_lumiere/ecran_mesure_lumiere.dart';
 import '../outils/prise_de_vue/prise_de_vue.dart';
 import '../outils/profondeur_champ/ecran_profondeur_champ.dart';
 import '../outils/raw/ecran_raw.dart';
@@ -52,6 +53,7 @@ Widget? ecranOutil(
   ),
   OutilId.composition => const EcranComposition(),
   OutilId.collimateurs => EcranCollimateurs(prereglage: prereglage),
+  OutilId.mesureLumiere => const EcranMesureLumiere(),
   OutilId.compressionJpeg => const EcranCompressionJpeg(),
   OutilId.developpement => EcranDeveloppement(
     etape: prereglage?.etapeDeveloppement,

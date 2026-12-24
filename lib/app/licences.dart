@@ -10,6 +10,7 @@ import '../outils/collimateurs/photos_defi.dart';
 import '../outils/composition/scenes_composition.dart';
 import '../outils/compression_jpeg/images_compression_jpeg.dart';
 import '../outils/developpement/photos_developpement.dart';
+import '../outils/mesure_lumiere/scenes_mesure.dart';
 import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
@@ -55,6 +56,7 @@ List<PhotoIllustration> get photosIntegrees => [
   photoBalanceBlancs,
   for (final e in ExtraitRaw.values) e.photo,
   ...photosComposition,
+  photoStatue,
   photoDeveloppement,
   photoVerticales,
   photoRetouche,

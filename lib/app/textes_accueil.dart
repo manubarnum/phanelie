@@ -51,6 +51,9 @@ String descriptionOutil(OutilId id) => switch (id) {
   OutilId.collimateurs =>
     'Choisir où l’appareil fait la netteté, et la garder sur un sujet qui '
         'bouge.',
+  OutilId.mesureLumiere =>
+    'Pourquoi la neige sort grise et le contre-jour trop sombre$_ins: où '
+        'l’appareil mesure, et comment corriger.',
   OutilId.priseDeVue =>
     'Prenez une photo et voyez l’effet de vos réglages sur '
         'l’image$_ins: flou, filé, grain, exposition.',
