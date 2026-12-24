@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/navigation.dart';
@@ -183,6 +185,22 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
     }
   }
 
+  /// En paysage, l'image suit les onglets : la hauteur qui reste dessous,
+  /// jusqu'aux barres du système, pour qu'elle se voie entière. En portrait,
+  /// [DispositionOutil] la limite davantage.
+  double _hauteurImage() {
+    const onglets = 76.0; // marges comprises
+    // Plus basse, elle ne permettrait plus de viser : elle défile alors.
+    const min = 160.0;
+    return math.max(
+      min,
+      MediaQuery.sizeOf(context).height -
+          MediaQuery.paddingOf(context).vertical -
+          hauteurBarre(context) -
+          onglets,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -198,22 +216,16 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         child: DispositionOutil(
           page: (_mode, _photo),
           // L'image rétrécit si la hauteur manque. Les textes sont hors de
-          // l'image fixe : très agrandis, ils l'écraseraient. En paysage,
-          // elle ne dépasse pas 60 % de l'écran : elle se voit entière.
+          // l'image fixe : très agrandis, ils l'écraseraient.
           fixe: Padding(
             padding: const EdgeInsets.symmetric(horizontal: espace16),
             child: Center(
               heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-                ),
-                child: switch (_mode) {
-                  ModeCollimateurs.decouverte => _viseurBranche(),
-                  ModeCollimateurs.mouvement => _photoCycliste(),
-                  ModeCollimateurs.defi => _photoDefi(),
-                },
-              ),
+              child: switch (_mode) {
+                ModeCollimateurs.decouverte => _limiter(_viseurBranche()),
+                ModeCollimateurs.mouvement => _limiter(_photoCycliste()),
+                ModeCollimateurs.defi => _photoDefi(),
+              },
             ),
           ),
           placeFixe: 1,
@@ -251,6 +263,11 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       ),
     );
   }
+
+  Widget _limiter(Widget image) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: _hauteurImage()),
+    child: image,
+  );
 
   // ── Découverte ──
 
@@ -376,30 +393,32 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
-          child: _lues.contains(photo)
-              ? _viseur(
-                  photo.scene,
-                  calques: [
-                    for (final calque in photo.calques)
-                      Image.asset(calque, fit: BoxFit.fill),
-                  ],
-                  description: photo.description,
-                  ouverture: photo.scene.ouverture,
-                  choix: essai == null
-                      ? ChoixCollimateur.auto
-                      : ChoixCollimateur.pointUnique,
-                  collimateur: essai ?? collimateurCentral,
-                  onCollimateur: _essayer,
-                )
-              : AspectRatio(
-                  aspectRatio: photo.scene.rapport,
-                  child: _illisible
-                      ? MessageReessayer(
-                          message: messagePhotoIllisible,
-                          onReessayer: () => _montrerPhoto(_photo),
-                        )
-                      : const Center(child: CircularProgressIndicator()),
-                ),
+          child: _limiter(
+            _lues.contains(photo)
+                ? _viseur(
+                    photo.scene,
+                    calques: [
+                      for (final calque in photo.calques)
+                        Image.asset(calque, fit: BoxFit.fill),
+                    ],
+                    description: photo.description,
+                    ouverture: photo.scene.ouverture,
+                    choix: essai == null
+                        ? ChoixCollimateur.auto
+                        : ChoixCollimateur.pointUnique,
+                    collimateur: essai ?? collimateurCentral,
+                    onCollimateur: _essayer,
+                  )
+                : AspectRatio(
+                    aspectRatio: photo.scene.rapport,
+                    child: _illisible
+                        ? MessageReessayer(
+                            message: messagePhotoIllisible,
+                            onReessayer: () => _montrerPhoto(_photo),
+                          )
+                        : const Center(child: CircularProgressIndicator()),
+                  ),
+          ),
         ),
         const SizedBox(height: espace4),
         Text(photo.credit, style: context.styles.legende),

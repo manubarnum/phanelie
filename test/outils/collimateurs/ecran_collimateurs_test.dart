@@ -500,29 +500,39 @@ void main() {
 
   // En dernier : les vraies polices, plus étroites que celle des tests,
   // restent chargées.
-  testWidgets('paysage : l’image se voit entière, les réglages et le '
-      'résultat à côté', (tester) async {
-    await chargerPolices(tester);
-    await ouvrir(tester, taille: const Size(780, 360));
-    await viser(tester, 5);
-    void aCote(Finder image, String message) {
-      expect(tester.getRect(image).bottom, lessThan(360));
-      final texte = tester.getRect(find.text(message));
-      expect(texte.bottom, lessThan(360));
-      expect(texte.left, greaterThan(tester.getRect(image).right));
-    }
+  // Un petit et un grand téléphone, avec les barres du système : l'heure en
+  // haut, le trait des gestes en bas.
+  for (final taille in [const Size(780, 360), const Size(914, 411)]) {
+    testWidgets('paysage, ${taille.width.round()} × ${taille.height.round()} : '
+        'l’image se voit entière, les réglages et le résultat à côté', (
+      tester,
+    ) async {
+      await chargerPolices(tester);
+      const barre = 24.0;
+      tester.view.padding = const FakeViewPadding(top: barre, bottom: barre);
+      await ouvrir(tester, taille: taille);
+      await viser(tester, 5);
+      final bas = taille.height - barre;
+      void aCote(Finder image, String message) {
+        final cadre = tester.getRect(image);
+        expect(cadre.bottom, lessThan(bas));
+        // Sans place perdue : un petit écran n'en a pas trop.
+        expect(cadre.bottom, greaterThan(bas - 8));
+        final texte = tester.getRect(find.text(message));
+        expect(texte.left, greaterThan(cadre.right));
+        // En Mouvement, il suit les réglages : il commence au moins à l'écran.
+        final suit = image == photo;
+        expect(suit ? texte.top + 40 : texte.bottom, lessThan(bas));
+      }
 
-    aCote(viseur, messageMiseAuPoint(sceneBranche, unique, 5));
-    await changerMode(tester, ModeCollimateurs.mouvement);
-    aCote(photo, messageMouvement(sceneCycliste, ModeAf.ponctuel, 0.2));
-    expect(find.byType(Slider).hitTestable(), findsOneWidget);
-    await changerMode(tester, ModeCollimateurs.defi);
-    await lirePhotos(tester);
-    await viser(tester, 5);
-    aCote(viseur, retourDefi(photosDefi.first.scene, 5, montre: false));
-    expect(
-      tester.getRect(find.text(photosDefi.first.credit)).bottom,
-      lessThan(360),
-    );
-  });
+      aCote(viseur, messageMiseAuPoint(sceneBranche, unique, 5));
+      await changerMode(tester, ModeCollimateurs.mouvement);
+      aCote(photo, messageMouvement(sceneCycliste, ModeAf.ponctuel, 0.2));
+      expect(find.byType(Slider).hitTestable(), findsOneWidget);
+      await changerMode(tester, ModeCollimateurs.defi);
+      await lirePhotos(tester);
+      await viser(tester, 5);
+      aCote(viseur, retourDefi(photosDefi.first.scene, 5, montre: false));
+    });
+  }
 }
