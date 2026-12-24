@@ -38,3 +38,13 @@ Extrait de 160 × 160 px de la photo de la fiche Animaux, elle aussi sous licenc
 | compression légère | outil13-faucon-wp-7416a2af01-sombre-legere.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
 | compression moyenne | outil13-faucon-wp-7416a2af01-sombre-moyenne.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
 | compression forte | outil13-faucon-wp-7416a2af01-sombre-forte.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
+
+## Photos du Défi de l'outil « Collimateurs et mise au point » (`plans/`)
+
+Trois photos de la même origine, elles aussi sous licence CC0 1.0, recadrées à 1 050 px au plus grand côté et dépourvues de métadonnées. Le script `design/plans/decouper.py` découpe chacune en trois calques : `-avant`, `-milieu` et `-fond`. Ce que cachait un premier plan y est reconstruit.
+
+| Usage | Fichiers (`plans/`) | Auteur | Page d'origine |
+|---|---|---|---|
+| première photo | `cloture-*.webp` | kevchin17 | https://wordpress.org/photos/photo/4886b163b7/ |
+| deuxième photo | `riziere-*.webp` | appealdahal | https://wordpress.org/photos/photo/5756b18112/ |
+| troisième photo | `drapeaux-*.webp` | Sagar Tamang | https://wordpress.org/photos/photo/5536954df9/ |

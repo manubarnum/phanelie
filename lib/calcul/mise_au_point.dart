@@ -178,6 +178,9 @@ class SceneMiseAuPoint {
   /// Index du sujet dans [plans].
   final int planSujet;
 
+  /// Largeur / hauteur du cadre.
+  double get rapport => vertical ? 2 / 3 : 3 / 2;
+
   /// Largeur du cadre sur un capteur plein format, pour [tacheRelative].
   double get largeurCapteurMm => vertical ? 24 : 36;
 }

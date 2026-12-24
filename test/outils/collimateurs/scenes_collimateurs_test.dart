@@ -7,13 +7,16 @@ import 'package:phanelie/calcul/capteurs.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
+import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_trois_plans.dart';
 
 void main() {
-  const scenes = [sceneBranche];
-
-  for (final s in scenes) {
+  // Chaque scène, et la plus grande ouverture qu'on peut y choisir.
+  for (final (s, plusOuvert) in [
+    (sceneBranche, 6), // f/2.8
+    for (final photo in photosDefi) (photo.scene, photo.scene.ouverture),
+  ]) {
     test('${s.id} : plans du plus proche au plus loin, neuf plans visés, un '
         'collimateur au moins sur le sujet, jamais le sujet en Auto', () {
       final distances = [for (final p in s.plans) p.distanceM];
@@ -35,7 +38,7 @@ void main() {
         for (final autre in s.plans) {
           final tache = tacheRelative(
             s.focaleMm,
-            nombreOuvertureExact(6), // f/2.8, la plus grande ouverture
+            nombreOuvertureExact(plusOuvert),
             net.distanceM * 1000,
             autre.distanceM * 1000,
             largeurCapteurMm: s.largeurCapteurMm,

@@ -59,6 +59,11 @@ void main() {
       );
     });
 
+    test('cadre : 3:2, ou 2:3 en vertical', () {
+      expect(scene().rapport, 1.5);
+      expect(scene(vertical: true).rapport, closeTo(0.6667, 0.0001));
+    });
+
     test('cadre vertical : la même tache occupe une plus grande part', () {
       attendreTaches(
         10,
