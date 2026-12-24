@@ -32,7 +32,6 @@ enum ExtraitRaw {
           'boisée en bas à droite.',
     ),
     zoneDetails: (180, 228),
-    zoneOmbres: (240, 212),
   ),
   briques(
     'Briques',
@@ -60,21 +59,13 @@ enum ExtraitRaw {
     zoneDetails: (92, 128),
   );
 
-  const ExtraitRaw(
-    this.nom, {
-    required this.photo,
-    required this.zoneDetails,
-    this.zoneOmbres,
-  });
+  const ExtraitRaw(this.nom, {required this.photo, required this.zoneDetails});
 
   final String nom;
   final PhotoIllustration photo;
 
   /// Centre (en pixels) de la zone où le dématriçage se trompe le plus.
   final (double, double) zoneDetails;
-
-  /// Centre de la zone d'ombre la plus sombre ; `null` s'il n'y en a pas.
-  final (double, double)? zoneOmbres;
 }
 
 /// Scène linéaire d'un extrait, à partir de ses pixels sRGB 8 bits.

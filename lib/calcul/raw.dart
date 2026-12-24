@@ -388,9 +388,6 @@ ImageLineaire simulerJpeg(
 /// Fichier enregistré, page « RAW contre JPEG ».
 enum FormatFichier { raw, jpeg }
 
-/// Cas de la page « RAW contre JPEG » : photo trop claire ou trop sombre.
-enum CasRawJpeg { hautesLumieres, ombres }
-
 /// Valeur affichée (0 à 1) d'une valeur linéaire [l] après la courbe sRGB
 /// dosée par [dosage], comme [appliquerGamma] pour un seul pixel.
 double courbeTonale(double l, double dosage) {
@@ -539,35 +536,30 @@ Rvb multiplicateursBalance(double reglageK) {
   );
 }
 
-/// Page 6 : exposition de la prise de chaque cas, en tiers d'IL.
-int tiersPrise(CasRawJpeg cas) => switch (cas) {
-  CasRawJpeg.hautesLumieres => 4,
-  CasRawJpeg.ombres => -6,
-};
+/// Page 6 : exposition de la prise, trop claire, en tiers d'IL.
+const int tiersPrise = 4;
 
 /// Bruit de la prise (écart-type, linéaire).
 const double bruitPrise = 0.002;
 
-/// Page 6 : le fichier [format] de la prise du cas [cas], développé avec
+/// Page 6 : le fichier [format] de la prise, développé avec
 /// une correction de [correctionTiers] tiers d'IL. Résultat linéaire.
 ImageLineaire developperPrise(
   ImageLineaire scene,
-  CasRawJpeg cas,
   FormatFichier format,
   int correctionTiers,
 ) {
-  final tiers = tiersPrise(cas);
   final fichier = format == FormatFichier.raw
-      ? simulerRaw(scene, tiers, bruit: bruitPrise)
-      : simulerJpeg(scene, tiers, bruit: bruitPrise);
+      ? simulerRaw(scene, tiersPrise, bruit: bruitPrise)
+      : simulerJpeg(scene, tiersPrise, bruit: bruitPrise);
   return exposer(fichier, correctionTiers);
 }
 
 /// Page 6 : part (de 0 à 1) des pixels dont un canal au moins est écrêté
-/// dans le fichier [format] de la prise du cas [cas] (sans bruit) : au
+/// dans le fichier [format] de la prise (sans bruit) : au
 /// blanc du RAW ([margeRawTiers] au-dessus de 1) ou à celui du JPEG (1).
-double partEcretee(ImageLineaire scene, CasRawJpeg cas, FormatFichier format) {
-  final gain = gainTiers(tiersPrise(cas));
+double partEcretee(ImageLineaire scene, FormatFichier format) {
+  final gain = gainTiers(tiersPrise);
   final seuil = format == FormatFichier.raw ? gainTiers(margeRawTiers) : 1.0;
   final d = scene.donnees;
   final n = scene.largeur * scene.hauteur;

@@ -56,11 +56,10 @@ class _EcranRawState extends State<EcranRaw> {
   double _reglageK = lumiereExtraitsK;
   // Page 5 : dosage de la courbe, de 0 (linéaire) à 1 (sRGB).
   double _dosage = 0;
-  // Page 6 : cas, fichier, correction au développement (par défaut, celle
-  // qui compense la prise).
-  CasRawJpeg _cas = CasRawJpeg.hautesLumieres;
+  // Page 6 : fichier, correction au développement. La page s'ouvre sur
+  // la photo ratée (correction nulle) : c'est l'adhérent qui la corrige.
   FormatFichier _format = FormatFichier.raw;
-  late int _correction = -tiersPrise(_cas);
+  int _correction = 0;
 
   /// Extraits décodés ; `null` pendant le chargement.
   Map<ExtraitRaw, ImageLineaire>? _scenes;
@@ -152,7 +151,6 @@ class _EcranRawState extends State<EcranRaw> {
     balance: _balance,
     reglageK: _reglageK,
     dosage: _dosage,
-    cas: _cas,
     format: _format,
     correction: _correction,
   );
@@ -220,14 +218,6 @@ class _EcranRawState extends State<EcranRaw> {
     _zoomer();
   }
 
-  void _choisirCas(CasRawJpeg c) {
-    _changer(() {
-      _cas = c;
-      _correction = -tiersPrise(c);
-    });
-    _zoomer();
-  }
-
   /// Côté de l'extrait affiché, lu pendant la mise en page : il change avec
   /// la place laissée à la photo (rotation, taille du texte). Le zoom est
   /// recalculé juste après l'affichage, pour montrer la même zone.
@@ -240,14 +230,11 @@ class _EcranRawState extends State<EcranRaw> {
   }
 
   /// Zoom d'ouverture : la mosaïque ne se voit qu'agrandie (page 2, au
-  /// centre) ; le dématriçage et les ombres, sur leur zone la plus
-  /// parlante.
+  /// centre) ; le dématriçage, sur sa zone la plus parlante.
   void _zoomer() {
     final centre = switch (_etape) {
       EtapeRaw.matriceBayer => (128.0, 128.0),
       EtapeRaw.dematricage => _extrait.zoneDetails,
-      EtapeRaw.rawContreJpeg when _cas == CasRawJpeg.ombres =>
-        _extrait.zoneOmbres,
       _ => null,
     };
     if (centre == null || _cote <= 0) {
@@ -271,9 +258,8 @@ class _EcranRawState extends State<EcranRaw> {
       _balance = false;
       _reglageK = lumiereExtraitsK;
       _dosage = 0;
-      _cas = CasRawJpeg.hautesLumieres;
       _format = FormatFichier.raw;
-      _correction = -tiersPrise(_cas);
+      _correction = 0;
     });
     _zoomer();
   }
@@ -284,9 +270,7 @@ class _EcranRawState extends State<EcranRaw> {
       partSatureeGris(scene, _tiers),
     ),
     (EtapeRaw.dematricage, _) => '${legendeMethode(_methode)} $aideAvantApres',
-    (EtapeRaw.rawContreJpeg, final scene?) =>
-      '${legendeCas(_cas)} '
-          '${libelleEcretes(partEcretee(scene, _cas, _format), _format)}.',
+    (EtapeRaw.rawContreJpeg, _) => legendeRawJpeg(_correction),
     _ => aideZoom,
   };
 
@@ -370,25 +354,21 @@ class _EcranRawState extends State<EcranRaw> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
-            child: Text(
-              _legende,
-              style: s.legende.copyWith(color: c.texteSecondaire),
+            // Page 6 : la légende guide pas à pas, TalkBack l'annonce.
+            child: Semantics(
+              liveRegion: _etape == EtapeRaw.rawContreJpeg,
+              child: Text(
+                _legende,
+                style: _etape == EtapeRaw.rawContreJpeg
+                    ? s.corps
+                    : s.legende.copyWith(color: c.texteSecondaire),
+              ),
             ),
           ),
         ],
         droite: [
-          Card(
-            margin: const EdgeInsets.fromLTRB(
-              espace16,
-              espace8,
-              espace16,
-              espace8,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(espace16),
-              child: Text(explicationEtape(_etape), style: s.corps),
-            ),
-          ),
+          // Page 6 : on essaie d'abord, l'explication vient après.
+          if (_etape != EtapeRaw.rawContreJpeg) _explication(),
           ...switch (_etape) {
             EtapeRaw.photosites => _reglagesPhotosites(),
             EtapeRaw.matriceBayer => _reglagesBayer(),
@@ -463,6 +443,25 @@ class _EcranRawState extends State<EcranRaw> {
       ),
     );
   }
+
+  Widget _explication() => Card(
+    margin: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace8),
+    child: Padding(
+      padding: const EdgeInsets.all(espace16),
+      child: Text(explicationEtape(_etape), style: context.styles.corps),
+    ),
+  );
+
+  Widget _intertitre(String texte) => Padding(
+    padding: const EdgeInsets.fromLTRB(espace16, espace12, espace16, espace8),
+    child: Semantics(
+      header: true,
+      child: Text(
+        texte,
+        style: context.styles.corps.copyWith(fontWeight: FontWeight.w700),
+      ),
+    ),
+  );
 
   Widget _segments<T>(
     List<(T, String)> valeurs,
@@ -666,35 +665,50 @@ class _EcranRawState extends State<EcranRaw> {
   ];
 
   List<Widget> _reglagesRawJpeg() {
-    // Correction possible : de 0 jusqu'à compenser la prise.
-    final bout = -tiersPrise(_cas);
-    final bas = bout < 0 ? bout : 0;
-    final haut = bout < 0 ? 0 : bout;
     return [
-      _segments(
-        [for (final c in CasRawJpeg.values) (c, nomCas(c))],
-        _cas,
-        _choisirCas,
+      _intertitre(titreCorriger),
+      CurseurGradue(
+        nom: 'Assombrir la photo',
+        valeur: ecartIL(_correction),
+        detail: detailCorrection,
+        index: _correction + tiersPrise,
+        indexMax: tiersPrise,
+        aideMoins: 'Assombrir',
+        aidePlus: 'Éclaircir',
+        onMoins: _correction > -tiersPrise
+            ? () => _changer(() => _correction--)
+            : null,
+        onPlus: _correction < 0 ? () => _changer(() => _correction++) : null,
+        onIndex: (v) {
+          final correction = v - tiersPrise;
+          if (correction != _correction) {
+            _changer(() => _correction = correction);
+          }
+        },
       ),
+      _intertitre(titreComparer),
       _segments(
         [for (final f in FormatFichier.values) (f, nomFormat(f))],
         _format,
         (v) => _changer(() => _format = v),
       ),
-      CurseurGradue(
-        nom: 'Correction au développement',
-        valeur: ecartIL(_correction),
-        detail: detailPrise(tiersPrise(_cas)),
-        index: _correction - bas,
-        indexMax: haut - bas,
-        aideMoins: 'Assombrir',
-        aidePlus: 'Éclaircir',
-        onMoins: _correction > bas ? () => _changer(() => _correction--) : null,
-        onPlus: _correction < haut ? () => _changer(() => _correction++) : null,
-        onIndex: (v) {
-          if (v + bas != _correction) _changer(() => _correction = v + bas);
-        },
-      ),
+      if (_scene case final scene?)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: espace16),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              resultatRawJpeg(
+                _format,
+                _correction,
+                partEcretee(scene, FormatFichier.jpeg),
+              ),
+              style: context.styles.corps,
+            ),
+          ),
+        ),
+      _intertitre(titrePourquoi),
+      _explication(),
       const SizedBox(height: espace12),
     ];
   }
