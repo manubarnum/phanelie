@@ -146,6 +146,37 @@ class Decouverte {
   final ConditionReussite? conditionDeReussite;
 }
 
+/// Un outil à ouvrir librement depuis une étape. Il ne compte pas dans
+/// « étape faite », à la différence d'une [Decouverte] : en ajouter un ne
+/// rouvre donc pas une étape déjà terminée.
+class LienEtape {
+  const LienEtape({
+    required this.outil,
+    required this.libelle,
+    this.prereglage,
+  });
+
+  /// [FormatException] si `outil` ou `libelle` manque ou est mal typé.
+  factory LienEtape.depuisJson(Map<String, dynamic> j) {
+    final prereglage = j['prereglage'];
+    return LienEtape(
+      outil: _enumParNom(OutilId.values, j['outil'], 'outil'),
+      libelle: _texte(j, 'libelle'),
+      prereglage: prereglage == null
+          ? null
+          : Prereglage.depuisJson(_objet(prereglage, 'prereglage')),
+    );
+  }
+
+  final OutilId outil;
+
+  /// Texte du bouton.
+  final String libelle;
+
+  /// État d'ouverture de l'outil.
+  final Prereglage? prereglage;
+}
+
 /// Une question du quiz. [bonneReponse] = index dans [choix] (ordre d'origine,
 /// avant mélange à l'affichage).
 class Question {
@@ -243,6 +274,7 @@ class EtapeParcours {
     this.objectif = '',
     required this.decouvrir,
     this.comprendre = const [],
+    this.liens = const [],
     required this.quiz,
     required this.mission,
     this.missionTelephone,
@@ -255,6 +287,7 @@ class EtapeParcours {
     final niveau = j['niveau'];
     final duree = j['dureeMinutes'];
     final comprendre = j['comprendre'];
+    final liens = j['liens'];
     return EtapeParcours(
       id: _enumParNom(EtapeParcoursId.values, j['id'], 'id'),
       // Nom de l'enum ; un numéro 1 à 3 est toléré.
@@ -273,6 +306,12 @@ class EtapeParcours {
           : comprendre is String
           ? [typographier(comprendre)]
           : _textes(comprendre, 'comprendre'),
+      liens: liens == null
+          ? const []
+          : List.unmodifiable([
+              for (final l in _liste(liens, 'liens'))
+                LienEtape.depuisJson(_objet(l, 'liens')),
+            ]),
       quiz: List.unmodifiable([
         for (final q in _liste(j['quiz'], 'quiz'))
           Question.depuisJson(_objet(q, 'quiz')),
@@ -297,6 +336,9 @@ class EtapeParcours {
 
   /// Phrases du bloc « Comprendre ».
   final List<String> comprendre;
+
+  /// Outils proposés sous « Comprendre », pour qui veut en voir plus.
+  final List<LienEtape> liens;
   final List<Question> quiz;
   final String mission;
   final String? missionTelephone;

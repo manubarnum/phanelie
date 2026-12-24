@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/lien_outil.dart';
 import '../../app/navigation.dart';
 import '../../calcul/collimateurs.dart';
 import '../../calcul/exposition.dart';
@@ -271,6 +272,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       ),
     ),
     ...blocsASavoir(aSavoirDecouverte),
+    ...blocsVoirAussi(voirAussiCollimateurs),
   ];
 
   Widget _viseurBranche() => _viseur(

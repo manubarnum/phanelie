@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
+import 'package:phanelie/commun/a_savoir.dart';
 import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/textes_collimateurs.dart';
@@ -231,6 +232,7 @@ void main() {
         p.titre,
         p.texte,
       ],
+      for (final l in voirAussiCollimateurs) texteVoirAussi(l),
     ]) {
       expect(
         RegExp(r" [:;?!]|'|\d (?:m|mm|cm|s|km/h)\b").hasMatch(t),

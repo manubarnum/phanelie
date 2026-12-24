@@ -63,6 +63,22 @@ class LegendeOutil extends StatelessWidget {
   );
 }
 
+/// Le titre d'une section, lu comme tel par TalkBack.
+class TitreOutil extends StatelessWidget {
+  const TitreOutil(this.texte, {super.key});
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: margesBloc,
+    child: Semantics(
+      header: true,
+      child: Text(texte, style: context.styles.sousTitre),
+    ),
+  );
+}
+
 /// Une valeur à choisir parmi [valeurs], en pastilles. TalkBack lit [titre].
 class ChoixPastilles<T> extends StatelessWidget {
   const ChoixPastilles({
@@ -162,22 +178,9 @@ class CarteResultat extends StatelessWidget {
 /// « À savoir » : son titre, puis ses [points]. Un bloc par entrée, pour que
 /// TalkBack les lise une à une.
 List<Widget> blocsASavoir(List<PointASavoir> points) => [
-  const _TitreASavoir(),
+  const TitreOutil(titreASavoir),
   for (final p in points) _Point(p),
 ];
-
-class _TitreASavoir extends StatelessWidget {
-  const _TitreASavoir();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: margesBloc,
-    child: Semantics(
-      header: true,
-      child: Text(titreASavoir, style: context.styles.sousTitre),
-    ),
-  );
-}
 
 class _Point extends StatelessWidget {
   const _Point(this.point);
