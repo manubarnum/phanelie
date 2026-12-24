@@ -12,6 +12,7 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/message_reessayer.dart';
 import '../../commun/onglets_modes.dart';
+import '../../commun/precharger_images.dart';
 import '../../commun/viseur_collimateurs.dart';
 import '../../theme/theme.dart';
 import 'bande_distances.dart';
@@ -164,15 +165,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
   Future<void> _lirePhotos() async {
     for (final photo in photosDefi.skip(_photo).take(2)) {
       if (_lues.contains(photo)) continue;
-      var lue = true;
-      await Future.wait([
-        for (final calque in photo.calques)
-          precacheImage(
-            AssetImage(calque),
-            context,
-            onError: (_, _) => lue = false,
-          ),
-      ]);
+      final lue = await prechargerImages(context, photo.calques);
       if (!mounted) return;
       setState(() {
         if (lue) {
