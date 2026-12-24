@@ -85,8 +85,8 @@ void main() {
     await tester.pump();
     expect(reglage().value, '40 % avant');
 
-    // Ni appui, ni défilement : ces gestes arrivent sans position, et
-    // enverraient le séparateur au bord.
+    // Ni appui, qui le remettrait au milieu, ni défilement : sur Android,
+    // TalkBack le préfère au réglage, et le séparateur resterait bloqué.
     final donnees = reglage().getSemanticsData();
     expect(
       SemanticsAction.values.where(donnees.hasAction),

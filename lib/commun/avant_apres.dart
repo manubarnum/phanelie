@@ -75,7 +75,9 @@ class _AvantApresState extends State<AvantApres> {
             builder: (context, contraintes) {
               final largeur = contraintes.maxWidth;
               return GestureDetector(
-                // Le double appui de TalkBack enverrait le séparateur au bord.
+                // Sinon, TalkBack réglerait par le défilement que Flutter tire de
+                // ce geste, et non par `onIncrease` : le séparateur resterait
+                // bloqué près du milieu.
                 excludeFromSemantics: true,
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragUpdate: (d) =>

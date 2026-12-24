@@ -82,7 +82,7 @@ class ViseurCollimateurs extends StatelessWidget {
     aspectRatio: rapport,
     child: LayoutBuilder(
       builder: (context, contraintes) => GestureDetector(
-        // Le double appui de TalkBack viserait le coin de l'image.
+        // Le double appui de TalkBack viserait le centre de l'image.
         excludeFromSemantics: true,
         onTapUp: choisir == null
             ? null
