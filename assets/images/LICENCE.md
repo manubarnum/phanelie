@@ -1,6 +1,6 @@
 # Photos intégrées à Phanélie
 
-Photos du répertoire Photos de WordPress.org, publiées par leurs auteurs sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
+Chaque photo porte sa licence. Sauf les trois photos Unsplash, décrites en bas de page, elles viennent du répertoire Photos de WordPress.org, où leurs auteurs les ont publiées sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
 Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10, le contre-jour de l'outil 9, la neige et l'animal noir de l'outil 12 sont recadrés en 3:2 ; celles de l'outil 5 sont des extraits carrés de 256 px.
 
@@ -9,11 +9,9 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 | fiche-animaux | fiche-animaux-wp-7416a2af01.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
 | fiche-architecture | fiche-architecture-wp-3966a9f261.jpg | Silvia Fernanda Marin Giraldo | https://wordpress.org/photos/photo/3966a9f261/ |
 | fiche-macro | fiche-macro-wp-2156af58c2.jpg | Mutebi Ivan Junior | https://wordpress.org/photos/photo/2156af58c2/ |
-| fiche-nuit | fiche-nuit-wp-5856af2a45.jpg | Clickflame.com et Anthony Limpert | https://wordpress.org/photos/photo/5856af2a45/ |
 | fiche-paysage | fiche-paysage-wp-7736a68302.jpg | dumanag | https://wordpress.org/photos/photo/7736a68302/ |
 | fiche-pose-longue | fiche-pose-longue-wp-267681435b.jpg | abhilashph | https://wordpress.org/photos/photo/267681435b/ |
 | fiche-rue | fiche-rue-wp-77668d4732.jpg | Michelle Frechette | https://wordpress.org/photos/photo/77668d4732/ |
-| fiche-sport | fiche-sport-wp-948679a7ac.jpg | Pablo Moratinos | https://wordpress.org/photos/photo/948679a7ac/ |
 | outil3-capteurs | outil3-capteurs-wp-5436a15ca3.jpg | Tilak Bahadur Karki | https://wordpress.org/photos/photo/5436a15ca3/ |
 | outil4-neutres | outil4-neutres-wp-7276b2105d.jpg | Rashed Hossain | https://wordpress.org/photos/photo/7276b2105d/ |
 | outil5-ciel | outil5-ciel-wp-4366b22a9a.jpg | CHiSA | https://wordpress.org/photos/photo/4366b22a9a/ |
@@ -52,3 +50,15 @@ Trois photos de la même origine, elles aussi sous licence CC0 1.0, recadrées �
 | première photo | `cloture-*.webp` | kevchin17 | https://wordpress.org/photos/photo/4886b163b7/ |
 | deuxième photo | `riziere-*.webp` | appealdahal | https://wordpress.org/photos/photo/5756b18112/ |
 | troisième photo | `drapeaux-*.webp` | Sagar Tamang | https://wordpress.org/photos/photo/5536954df9/ |
+
+## Photos Unsplash (`photos/`)
+
+Trois photos des fiches, publiées sur Unsplash sous **licence Unsplash** (https://unsplash.com/license) : usage et modification gratuits. Le crédit est donné par courtoisie, comme pour les autres. Elles ne sont pas couvertes par la licence MIT du dépôt.
+
+Téléchargées le 24/12/2026, puis modifiées : elles sont réduites à 1 440 × 960 px et dépourvues de métadonnées ; celle de la voiture (`fiche-file`) est recadrée en 3:2, et la plaque d'immatriculation y est floutée.
+
+| Usage | Fichier (`photos/`) | Auteur | Page d'origine |
+|---|---|---|---|
+| fiche-file | fiche-file-unsplash-EN_oH27Zu-w.jpg | Marcel Strauß | https://unsplash.com/photos/panning-photography-of-vehicle-EN_oH27Zu-w |
+| fiche-nuit | fiche-nuit-unsplash-KtlTvi8leYQ.jpg | Casey Horner | https://unsplash.com/photos/starry-night-KtlTvi8leYQ |
+| fiche-sport | fiche-sport-unsplash-4ShE4r_WHgM.jpg | Guy Kawasaki | https://unsplash.com/photos/silhouette-photography-of-man-surfing-on-body-of-water-4ShE4r_WHgM |

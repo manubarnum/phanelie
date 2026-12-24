@@ -40,6 +40,12 @@ final fiches = fichesDepuisJson(
   fail('$chemin : marqueur SOF introuvable');
 }
 
+/// Début de la page d'origine d'une photo, selon sa licence.
+const origines = {
+  LicencePhoto.cc0: 'https://wordpress.org/photos/photo/',
+  LicencePhoto.unsplash: 'https://unsplash.com/photos/',
+};
+
 void main() {
   // Fiches et outils : toutes les photos intégrées.
   final toutes = photosIntegrees;
@@ -52,7 +58,10 @@ void main() {
         reason: id.name,
       );
     }
-    expect(photosFiches[FicheSujetId.filePoseLongue], hasLength(1));
+    // Le filé d'abord, puis la pose longue.
+    final file = photosFiches[FicheSujetId.filePoseLongue]!;
+    expect(file, hasLength(2));
+    expect(file.first.fichier, startsWith('fiche-file-'));
   });
 
   test('fichiers : dimensions déclarées, ≤ 1 440 px, sans EXIF, légers', () {
@@ -80,8 +89,17 @@ void main() {
     final licence = File('assets/images/LICENCE.md').readAsStringSync();
     for (final p in toutes) {
       expect(licence, contains('| ${p.fichier} | ${p.auteur} | ${p.page} |'));
-      expect(p.page, startsWith('https://wordpress.org/photos/photo/'));
+      expect(p.page, startsWith(origines[p.licence]!), reason: p.fichier);
       expect(p.description, isNot(contains('  ')));
+    }
+  });
+
+  test('crédit : auteur, et licence du site d’origine', () {
+    for (final p in toutes) {
+      final licence = p.page.startsWith('https://unsplash.com/')
+          ? 'licence Unsplash'
+          : 'CC0';
+      expect(p.credit, 'Photo\u00A0: ${p.auteur} ($licence)');
     }
   });
 
@@ -96,9 +114,17 @@ void main() {
         .expand((l) => l.paragraphs)
         .map((p) => p.text)
         .join('\n');
-    expect(texte, contains('CC0'));
+    // Chaque photo est citée sous l'introduction de sa licence.
+    final parties = texte.split('Photos publiées sur Unsplash');
+    expect(parties, hasLength(2));
+    expect(parties.first, contains('CC0'));
+    expect(parties.last, contains('licence Unsplash'));
     for (final p in toutes) {
-      expect(texte, contains('${p.auteur} — ${p.page}'));
+      final (sienne, autre) = p.licence == LicencePhoto.cc0
+          ? (parties.first, parties.last)
+          : (parties.last, parties.first);
+      expect(sienne, contains('${p.auteur} — ${p.page}'));
+      expect(autre, isNot(contains(p.page)));
     }
   });
 

@@ -63,21 +63,38 @@ List<PhotoIllustration> get photosIntegrees => [
   photoRetouche,
 ];
 
-/// Ajoute les crédits des photos d'illustration (CC0) à la page « Licences ».
+/// Texte placé au-dessus des photos d'une même licence.
+String _introduction(LicencePhoto licence) => switch (licence) {
+  LicencePhoto.cc0 =>
+    'Photos du répertoire Photos de WordPress.org, publiées par leurs '
+        'auteurs sous licence CC0 1.0 (domaine public). Le crédit est donné '
+        'par courtoisie. Elles ne sont pas couvertes par la licence MIT de '
+        'l’appli.',
+  LicencePhoto.unsplash =>
+    'Photos publiées sur Unsplash, sous licence Unsplash '
+        '(https://unsplash.com/license)$espaceInsecable: usage et '
+        'modification gratuits. Le crédit est donné par courtoisie. Elles ne '
+        'sont pas couvertes par la licence MIT de l’appli.',
+};
+
+/// Ajoute les crédits des photos, rangés par licence, à la page « Licences ».
 void declarerLicencesPhotos() {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(
       ['Photos d’illustration'],
       [
-        'Photos du répertoire Photos de WordPress.org, publiées par leurs '
-            'auteurs sous licence CC0 1.0 (domaine public). Le crédit est '
-            'donné par courtoisie. Elles ne sont pas couvertes par la licence '
-            'MIT de l’appli.',
-        for (final p in photosIntegrees) '${p.auteur} — ${p.page}',
-        for (final p in photosDefi) '${p.auteur} — ${p.page}',
-        'Extrait de l’outil «${espaceInsecable}La compression '
-            'JPEG$espaceInsecable»$espaceInsecable: '
-            '${photoSourceCompression.auteur} — ${photoSourceCompression.page}',
+        for (final licence in LicencePhoto.values) ...[
+          _introduction(licence),
+          for (final p in photosIntegrees)
+            if (p.licence == licence) '${p.auteur} — ${p.page}',
+          if (licence == LicencePhoto.cc0) ...[
+            for (final p in photosDefi) '${p.auteur} — ${p.page}',
+            'Extrait de l’outil «${espaceInsecable}La compression '
+                'JPEG$espaceInsecable»$espaceInsecable: '
+                '${photoSourceCompression.auteur} — '
+                '${photoSourceCompression.page}',
+          ],
+        ],
       ].join('\n\n'),
     );
   });

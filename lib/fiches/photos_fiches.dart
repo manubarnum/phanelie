@@ -2,8 +2,7 @@ import '../calcul/identifiants.dart';
 import '../commun/photo_illustration.dart';
 
 /// Photos d'illustration des fiches « Par sujet ». Une fiche sans photo n'en
-/// affiche pas (portrait : photo à venir). « Filé et pose longue » n'a que
-/// la pose longue : aucune photo CC0 de filé trouvée.
+/// affiche pas (portrait : photo à venir).
 const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
   FicheSujetId.paysage: [
     PhotoIllustration(
@@ -19,14 +18,17 @@ const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
   ],
   FicheSujetId.sportAction: [
     PhotoIllustration(
-      fichier: 'fiche-sport-wp-948679a7ac.jpg',
+      fichier: 'fiche-sport-unsplash-4ShE4r_WHgM.jpg',
       largeur: 1440,
       hauteur: 960,
-      auteur: 'Pablo Moratinos',
-      page: 'https://wordpress.org/photos/photo/948679a7ac/',
+      auteur: 'Guy Kawasaki',
+      page:
+          'https://unsplash.com/photos/silhouette-photography-of-man-surfing-'
+          'on-body-of-water-4ShE4r_WHgM',
       description:
-          'Match de football féminin : la gardienne plonge sur le ballon '
-          'devant son but, entourée de joueuses.',
+          'Surfeur en silhouette à contre-jour, bras écartés, dans une gerbe '
+          'd’eau aux gouttes figées.',
+      licence: LicencePhoto.unsplash,
     ),
   ],
   FicheSujetId.animaux: [
@@ -55,14 +57,15 @@ const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
   ],
   FicheSujetId.nuitEtoiles: [
     PhotoIllustration(
-      fichier: 'fiche-nuit-wp-5856af2a45.jpg',
+      fichier: 'fiche-nuit-unsplash-KtlTvi8leYQ.jpg',
       largeur: 1440,
-      hauteur: 778,
-      auteur: 'Clickflame.com et Anthony Limpert',
-      page: 'https://wordpress.org/photos/photo/5856af2a45/',
+      hauteur: 960,
+      auteur: 'Casey Horner',
+      page: 'https://unsplash.com/photos/starry-night-KtlTvi8leYQ',
       description:
-          'Lune voilée de nuages au-dessus d’un lac, la nuit ; '
-          'les rives boisées en silhouette.',
+          'Voie lactée au-dessus d’une vallée, entre des montagnes en ombre '
+          'chinoise.',
+      licence: LicencePhoto.unsplash,
     ),
   ],
   FicheSujetId.architecture: [
@@ -90,6 +93,19 @@ const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
     ),
   ],
   FicheSujetId.filePoseLongue: [
+    PhotoIllustration(
+      fichier: 'fiche-file-unsplash-EN_oH27Zu-w.jpg',
+      largeur: 1440,
+      hauteur: 960,
+      auteur: 'Marcel Strauß',
+      page:
+          'https://unsplash.com/photos/panning-photography-of-vehicle-'
+          'EN_oH27Zu-w',
+      description:
+          'Voiture noire en filé : l’avant est net, la rue et la camionnette '
+          'derrière elle s’étirent en traînées.',
+      licence: LicencePhoto.unsplash,
+    ),
     PhotoIllustration(
       fichier: 'fiche-pose-longue-wp-267681435b.jpg',
       largeur: 1080,
