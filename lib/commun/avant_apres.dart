@@ -4,9 +4,10 @@ import '../theme/theme.dart';
 import 'format_nombres.dart';
 
 /// Comparaison avant / après : l'image « avant » à gauche du séparateur,
-/// l'image « après » à droite. Le séparateur se déplace au doigt (ou par les
-/// gestes d'ajustement de TalkBack) ; l'appui long montre l'image d'origine
-/// entière.
+/// l'image « après » à droite. Le séparateur se déplace au doigt ; l'appui long
+/// montre l'image d'origine entière. Avec TalkBack, il se règle comme un
+/// curseur, et les images sont décrites à part : sinon, leur description serait
+/// relue à chaque réglage.
 class AvantApres extends StatefulWidget {
   const AvantApres({
     super.key,
@@ -17,6 +18,9 @@ class AvantApres extends StatefulWidget {
     this.etiquetteAvant = 'Avant',
     this.etiquetteApres = 'Après',
   });
+
+  /// Nom du réglage, pour TalkBack.
+  static const String nom = 'Séparateur';
 
   final Widget avant, apres;
 
@@ -50,81 +54,91 @@ class _AvantApresState extends State<AvantApres> {
     final nomApres = _enPhrase(widget.etiquetteApres);
     return Semantics(
       container: true,
-      slider: true,
+      image: true,
       label:
           '${widget.etiquetteAvant} / $nomApres$espaceInsecable: '
           '${widget.description}',
-      value: '$pourcent % $nomAvant',
-      increasedValue:
-          '${(_position * 100 + 10).clamp(0, 100).round()} % $nomAvant',
-      decreasedValue:
-          '${(_position * 100 - 10).clamp(0, 100).round()} % $nomAvant',
-      onIncrease: () => _placer(_position + 0.1),
-      onDecrease: () => _placer(_position - 0.1),
-      child: AspectRatio(
-        aspectRatio: widget.rapport,
-        child: LayoutBuilder(
-          builder: (context, contraintes) {
-            final largeur = contraintes.maxWidth;
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragUpdate: (d) =>
-                  _placer(d.localPosition.dx / largeur),
-              onTapUp: (d) => _placer(d.localPosition.dx / largeur),
-              onLongPressStart: (_) => setState(() => _origine = true),
-              onLongPressEnd: (_) => setState(() => _origine = false),
-              child: ExcludeSemantics(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(rayonCarte),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      widget.apres,
-                      ClipRect(clipper: _Gauche(position), child: widget.avant),
-                      Positioned(
-                        left: largeur * position - 1,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(width: 2, color: Colors.white),
-                      ),
-                      Positioned(
-                        left: largeur * position - zoneTactileMin / 2,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(
-                          child: Container(
-                            width: zoneTactileMin,
-                            height: zoneTactileMin,
-                            decoration: BoxDecoration(
-                              color: c.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: c.accent, width: 2),
-                            ),
-                            child: Icon(
-                              Icons.compare_arrows,
-                              color: c.textePrincipal,
+      child: Semantics(
+        container: true,
+        slider: true,
+        label: AvantApres.nom,
+        value: '$pourcent % $nomAvant',
+        increasedValue:
+            '${(_position * 100 + 10).clamp(0, 100).round()} % $nomAvant',
+        decreasedValue:
+            '${(_position * 100 - 10).clamp(0, 100).round()} % $nomAvant',
+        onIncrease: () => _placer(_position + 0.1),
+        onDecrease: () => _placer(_position - 0.1),
+        child: AspectRatio(
+          aspectRatio: widget.rapport,
+          child: LayoutBuilder(
+            builder: (context, contraintes) {
+              final largeur = contraintes.maxWidth;
+              return GestureDetector(
+                // Le double appui de TalkBack enverrait le séparateur au bord.
+                excludeFromSemantics: true,
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragUpdate: (d) =>
+                    _placer(d.localPosition.dx / largeur),
+                onTapUp: (d) => _placer(d.localPosition.dx / largeur),
+                onLongPressStart: (_) => setState(() => _origine = true),
+                onLongPressEnd: (_) => setState(() => _origine = false),
+                child: ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(rayonCarte),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        widget.apres,
+                        ClipRect(
+                          clipper: _Gauche(position),
+                          child: widget.avant,
+                        ),
+                        Positioned(
+                          left: largeur * position - 1,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(width: 2, color: Colors.white),
+                        ),
+                        Positioned(
+                          left: largeur * position - zoneTactileMin / 2,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: Container(
+                              width: zoneTactileMin,
+                              height: zoneTactileMin,
+                              decoration: BoxDecoration(
+                                color: c.surface,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: c.accent, width: 2),
+                              ),
+                              child: Icon(
+                                Icons.compare_arrows,
+                                color: c.textePrincipal,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (position > 0.05)
-                        Positioned(
-                          left: espace8,
-                          top: espace8,
-                          child: _Etiquette(widget.etiquetteAvant),
-                        ),
-                      if (position < 0.95)
-                        Positioned(
-                          right: espace8,
-                          top: espace8,
-                          child: _Etiquette(widget.etiquetteApres),
-                        ),
-                    ],
+                        if (position > 0.05)
+                          Positioned(
+                            left: espace8,
+                            top: espace8,
+                            child: _Etiquette(widget.etiquetteAvant),
+                          ),
+                        if (position < 0.95)
+                          Positioned(
+                            right: espace8,
+                            top: espace8,
+                            child: _Etiquette(widget.etiquetteApres),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
