@@ -6,6 +6,20 @@ void main() {
     expect(outils.map((o) => o.id), unorderedEquals(OutilId.values));
   });
 
+  test('Collimateurs et mise au point : sur le terrain, avant la Prise de '
+      'vue', () {
+    final ids = [
+      for (final o in outils)
+        if (o.rubrique == RubriqueId.surLeTerrain) o.id,
+    ];
+    expect(ids, [
+      OutilId.heureDoree,
+      OutilId.composition,
+      OutilId.collimateurs,
+      OutilId.priseDeVue,
+    ]);
+  });
+
   test('La compression JPEG ouvre la Post-production, avant Développer un '
       'RAW', () {
     final ids = [

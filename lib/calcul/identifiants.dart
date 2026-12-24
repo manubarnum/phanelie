@@ -13,6 +13,7 @@ enum OutilId {
   raw,
   heureDoree,
   composition,
+  collimateurs,
   priseDeVue,
   compressionJpeg,
   developpement,
@@ -83,6 +84,11 @@ const List<DescriptionOutil> outils = [
     OutilId.composition,
     RubriqueId.surLeTerrain,
     'Cadrage et composition',
+  ),
+  DescriptionOutil(
+    OutilId.collimateurs,
+    RubriqueId.surLeTerrain,
+    'Collimateurs et mise au point',
   ),
   DescriptionOutil(OutilId.priseDeVue, RubriqueId.surLeTerrain, 'Prise de vue'),
   DescriptionOutil(

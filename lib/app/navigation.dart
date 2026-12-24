@@ -8,6 +8,7 @@ import '../calcul/prise_de_vue.dart' show OrigineReglages;
 import '../commun/plateforme.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
+import '../outils/collimateurs/ecran_collimateurs.dart';
 import '../outils/composition/ecran_composition.dart';
 import '../outils/compression_jpeg/ecran_compression_jpeg.dart';
 import '../outils/developpement/ecran_developpement.dart';
@@ -50,6 +51,7 @@ Widget? ecranOutil(
     vitesse: prereglage?.vitesse,
   ),
   OutilId.composition => const EcranComposition(),
+  OutilId.collimateurs => const EcranCollimateurs(),
   OutilId.compressionJpeg => const EcranCompressionJpeg(),
   OutilId.developpement => EcranDeveloppement(
     etape: prereglage?.etapeDeveloppement,

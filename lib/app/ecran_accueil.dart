@@ -23,6 +23,7 @@ IconData iconeOutil(OutilId id) => switch (id) {
   OutilId.raw => Icons.grain,
   OutilId.heureDoree => Icons.wb_twilight,
   OutilId.composition => Icons.grid_on,
+  OutilId.collimateurs => Icons.filter_center_focus,
   OutilId.priseDeVue => Icons.photo_camera_outlined,
   OutilId.compressionJpeg => Icons.compress,
   OutilId.developpement => Icons.tune,

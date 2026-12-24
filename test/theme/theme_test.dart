@@ -64,6 +64,11 @@ void main() {
     });
   }
 
+  test('cerne d’un tracé sur une photo : blanc le jour, noir la nuit', () {
+    expect(cerneContraste(CouleursPhanelie.jour.accent), Colors.white);
+    expect(cerneContraste(CouleursPhanelie.nuit.accent), Colors.black);
+  });
+
   test('contrastes annoncés par la charte', () {
     const j = CouleursPhanelie.jour;
     const n = CouleursPhanelie.nuit;
