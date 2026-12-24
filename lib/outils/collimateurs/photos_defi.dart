@@ -78,8 +78,8 @@ final List<PhotoDefi> photosDefi = [
     auteur: 'kevchin17',
     page: 'https://wordpress.org/photos/photo/4886b163b7/',
     description:
-        'Viseur : une clôture de fil barbelé et son poteau rouge, puis de '
-        'longs bâtiments aux toits rouges, et des collines boisées.',
+        'Une clôture de fil barbelé et son poteau rouge, puis de longs '
+        'bâtiments aux toits rouges, et des collines boisées.',
     explication:
         'Un seul collimateur, celui du bas, est sur la clôture : cela suffit '
         "à l'Auto, qui prend le plan le plus proche. Sept autres visent les "
@@ -116,8 +116,8 @@ final List<PhotoDefi> photosDefi = [
     auteur: 'appealdahal',
     page: 'https://wordpress.org/photos/photo/5756b18112/',
     description:
-        'Viseur : à droite, un bananier devant une rizière dorée ; au loin, '
-        'un village et des montagnes.',
+        'À droite, un bananier devant une rizière dorée ; au loin, un village '
+        'et des montagnes.',
     explication:
         'Le bananier est sur le côté, mais le collimateur de droite est sur '
         "une de ses feuilles : cela suffit à l'Auto. Les trois collimateurs "
@@ -155,8 +155,8 @@ final List<PhotoDefi> photosDefi = [
     auteur: 'Sagar Tamang',
     page: 'https://wordpress.org/photos/photo/5536954df9/',
     description:
-        'Viseur : des drapeaux de prières sur une clôture, une prairie sèche '
-        'et, plus haut, un animal à cornes couché.',
+        'Des drapeaux de prières sur une clôture, une prairie sèche et, plus '
+        'haut, un animal à cornes couché.',
     explication:
         "L'animal est petit et loin : un seul collimateur, celui du haut, est "
         'dessus. Si aucun ne tombe sur votre sujet, faites le point avec '

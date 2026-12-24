@@ -21,6 +21,9 @@ const defi = Prereglage(modeCollimateurs: ModeCollimateurs.defi);
 
 final viseur = find.byType(ViseurCollimateurs);
 
+/// Le réglage du viseur, dans l'arbre lu par TalkBack.
+final reglageViseur = find.semantics.byLabel(ViseurCollimateurs.nom);
+
 /// Ouvre l'écran ; en mode Défi, une fois les photos lues.
 Future<void> ouvrir(
   WidgetTester tester, {

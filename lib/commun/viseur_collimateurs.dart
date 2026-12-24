@@ -9,7 +9,8 @@ import '../theme/theme.dart';
 ///
 /// Toucher l'image choisit le collimateur le plus proche du doigt : ils sont
 /// trop serrés pour avoir chacun une zone tactile de 48 dp. Avec TalkBack, le
-/// viseur se règle comme un curseur, d'un collimateur au suivant.
+/// viseur se règle comme un curseur, d'un collimateur au suivant ; l'image est
+/// décrite à part, sinon sa description serait relue à chaque réglage.
 class ViseurCollimateurs extends StatelessWidget {
   const ViseurCollimateurs({
     super.key,
@@ -23,6 +24,9 @@ class ViseurCollimateurs extends StatelessWidget {
     this.onCollimateur,
   });
 
+  /// Nom du réglage, pour TalkBack.
+  static const String nom = 'Viseur';
+
   final Widget child;
 
   /// Largeur / hauteur de l'image.
@@ -34,8 +38,11 @@ class ViseurCollimateurs extends StatelessWidget {
   /// Collimateur d'où partent les gestes de TalkBack.
   final int collimateur;
 
-  /// Ce que montre l'image, puis l'état du viseur, pour TalkBack.
-  final String libelle, valeur;
+  /// Ce que montre l'image, pour TalkBack.
+  final String libelle;
+
+  /// Où est le point : « Collimateur droite : le chat ».
+  final String valeur;
 
   /// État du viseur une fois un autre collimateur choisi.
   final String Function(int collimateur) valeurPour;
@@ -46,55 +53,66 @@ class ViseurCollimateurs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final choisir = onCollimateur;
-    final precedent = choisir != null && collimateur > 0;
-    final suivant = choisir != null && collimateur < collimateurs.length - 1;
     return Semantics(
       container: true,
-      slider: choisir != null,
-      image: choisir == null,
+      image: true,
       label: libelle,
+      value: choisir == null ? valeur : null,
+      child: choisir == null ? _image(null) : _reglage(choisir),
+    );
+  }
+
+  Widget _reglage(ValueChanged<int> choisir) {
+    final precedent = collimateur > 0;
+    final suivant = collimateur < collimateurs.length - 1;
+    return Semantics(
+      container: true,
+      slider: true,
+      label: nom,
       value: valeur,
       decreasedValue: precedent ? valeurPour(collimateur - 1) : null,
       increasedValue: suivant ? valeurPour(collimateur + 1) : null,
       onDecrease: precedent ? () => choisir(collimateur - 1) : null,
       onIncrease: suivant ? () => choisir(collimateur + 1) : null,
-      child: AspectRatio(
-        aspectRatio: rapport,
-        child: LayoutBuilder(
-          builder: (context, contraintes) => GestureDetector(
-            // Le double appui de TalkBack viserait le coin de l'image.
-            excludeFromSemantics: true,
-            onTapUp: choisir == null
-                ? null
-                : (d) => choisir(
-                    collimateurProche(
-                      d.localPosition.dx / contraintes.maxWidth,
-                      d.localPosition.dy / contraintes.maxHeight,
-                      rapport,
-                    ),
-                  ),
-            child: ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(rayonCarte),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    RepaintBoundary(child: child),
-                    CustomPaint(
-                      painter: PeintreCollimateurs(
-                        allumes: allumes,
-                        accent: context.couleurs.accent,
-                      ),
-                    ),
-                  ],
+      child: _image(choisir),
+    );
+  }
+
+  Widget _image(ValueChanged<int>? choisir) => AspectRatio(
+    aspectRatio: rapport,
+    child: LayoutBuilder(
+      builder: (context, contraintes) => GestureDetector(
+        // Le double appui de TalkBack viserait le coin de l'image.
+        excludeFromSemantics: true,
+        onTapUp: choisir == null
+            ? null
+            : (d) => choisir(
+                collimateurProche(
+                  d.localPosition.dx / contraintes.maxWidth,
+                  d.localPosition.dy / contraintes.maxHeight,
+                  rapport,
                 ),
               ),
+        child: ExcludeSemantics(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(rayonCarte),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(child: child),
+                CustomPaint(
+                  painter: PeintreCollimateurs(
+                    allumes: allumes,
+                    accent: context.couleurs.accent,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Les collimateurs : petits carrés blancs ; allumés, plus grands, plus épais

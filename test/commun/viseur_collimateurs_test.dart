@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
@@ -38,6 +39,10 @@ Future<List<int>> poser(
   return choisis;
 }
 
+/// Le réglage du viseur, dans l'arbre lu par TalkBack.
+SemanticsNode reglage() =>
+    find.semantics.byLabel(ViseurCollimateurs.nom).evaluate().single;
+
 void main() {
   final viseur = find.byType(ViseurCollimateurs);
 
@@ -64,14 +69,24 @@ void main() {
   }
 
   testWidgets('TalkBack : réglable, d’un collimateur au suivant, sans action '
-      '« toucher »', (tester) async {
+      '« toucher » ; l’image est décrite à part', (tester) async {
     final semantique = tester.ensureSemantics();
     final choisis = await poser(tester, collimateur: 5);
     expect(
       tester.getSemantics(viseur),
       isSemantics(
-        isSlider: true,
+        isImage: true,
+        isSlider: false,
         label: 'Une scène',
+        value: '',
+        hasIncreaseAction: false,
+      ),
+    );
+    expect(
+      reglage(),
+      isSemantics(
+        isSlider: true,
+        label: 'Viseur',
         value: 'valeur 5',
         increasedValue: 'valeur 6',
         decreasedValue: 'valeur 4',
@@ -80,7 +95,7 @@ void main() {
         hasTapAction: false,
       ),
     );
-    final noeud = find.semantics.byLabel('Une scène');
+    final noeud = find.semantics.byLabel('Viseur');
     tester.semantics.increase(noeud);
     tester.semantics.decrease(noeud);
     expect(choisis, [6, 4]);
@@ -93,12 +108,12 @@ void main() {
     final semantique = tester.ensureSemantics();
     await poser(tester, collimateur: 0);
     expect(
-      tester.getSemantics(viseur),
+      reglage(),
       isSemantics(hasIncreaseAction: true, hasDecreaseAction: false),
     );
     await poser(tester, collimateur: collimateurs.length - 1);
     expect(
-      tester.getSemantics(viseur),
+      reglage(),
       isSemantics(hasIncreaseAction: false, hasDecreaseAction: true),
     );
     semantique.dispose();
@@ -117,10 +132,12 @@ void main() {
         isImage: true,
         isSlider: false,
         label: 'Une scène',
+        value: 'valeur 4',
         hasIncreaseAction: false,
         hasDecreaseAction: false,
       ),
     );
+    expect(find.semantics.byLabel('Viseur'), findsNothing);
     semantique.dispose();
   });
 

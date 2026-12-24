@@ -172,9 +172,12 @@ void main() {
     );
     expect(
       tester.getSemantics(viseur),
+      isSemantics(isImage: true, label: photo.description),
+    );
+    expect(
+      reglageViseur.evaluate().single,
       isSemantics(
         isSlider: true,
-        label: photo.description,
         value: 'Auto$ins: la clôture',
         increasedValue: 'Collimateur droite$ins: les bâtiments',
         decreasedValue: 'Collimateur gauche$ins: les bâtiments',
@@ -182,7 +185,7 @@ void main() {
         hasLongPressAction: false,
       ),
     );
-    tester.semantics.increase(find.semantics.byLabel(photo.description));
+    tester.semantics.increase(reglageViseur);
     await tester.pump();
     verifier(tester, 0, essai: 5, trouve: true);
     final retour = retourDefi(photo.scene, 5, montre: false);

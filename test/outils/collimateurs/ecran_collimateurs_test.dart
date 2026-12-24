@@ -268,9 +268,12 @@ void main() {
     await ouvrir(tester);
     expect(
       tester.getSemantics(viseur),
+      isSemantics(isImage: true, label: descriptionBranche),
+    );
+    expect(
+      reglageViseur.evaluate().single,
       isSemantics(
         isSlider: true,
-        label: descriptionBranche,
         value: 'Auto$ins: la branche',
         increasedValue: 'Collimateur droite$ins: le chat',
         decreasedValue: 'Collimateur gauche$ins: la branche',
@@ -278,11 +281,11 @@ void main() {
         hasLongPressAction: false,
       ),
     );
-    tester.semantics.increase(find.semantics.byLabel(descriptionBranche));
+    tester.semantics.increase(reglageViseur);
     await tester.pump();
     verifier(tester, unique, 5, net: chat, allumes: {5});
     expect(
-      tester.getSemantics(viseur),
+      reglageViseur.evaluate().single,
       isSemantics(value: 'Collimateur droite$ins: le chat'),
     );
     final message = messageMiseAuPoint(sceneBranche, unique, 5);
