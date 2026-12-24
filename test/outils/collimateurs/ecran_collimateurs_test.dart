@@ -9,6 +9,7 @@ import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/textes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_mouvement.dart';
+import 'package:phanelie/outils/mesure_lumiere/ecran_mesure_lumiere.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -442,12 +443,27 @@ void main() {
     });
   });
 
+  testWidgets('« Voir aussi » mène à la Mesure de la lumière', (tester) async {
+    await ouvrir(tester);
+    final lien = find.text(texteVoirAussi(voirAussiCollimateurs.single));
+    await tester.tap(lien);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(EcranMesureLumiere), findsOneWidget);
+  });
+
   // ── Chaque mode, sur chaque écran ──
 
   // Largeur de l'image à 360 × 780, puis sur un petit écran, texte ×2. Celles
   // du Défi sont verticales, avec leur crédit dessous.
   for (final (nom, prereglage, image, (largeur, petite), fin) in [
-    ('Découverte', null, viseur, (328, 160), aSavoirDecouverte.last.texte),
+    (
+      'Découverte',
+      null,
+      viseur,
+      (328, 160),
+      texteVoirAussi(voirAussiCollimateurs.last),
+    ),
     ('Mouvement', mouvement, photo, (328, 160), aSavoirMouvement.last.texte),
     ('Défi', defi, viseur, (240, 120), legendeDefi(photosDefi.first.scene)),
   ]) {

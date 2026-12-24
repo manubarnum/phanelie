@@ -3,7 +3,10 @@
 
 import '../../calcul/collimateurs.dart';
 import '../../calcul/exposition.dart';
+import '../../calcul/identifiants.dart';
 import '../../calcul/mesure_lumiere.dart';
+import '../../calcul/prereglage.dart';
+import '../../calcul/raw.dart' show EtapeRaw;
 import '../../commun/a_savoir.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
@@ -288,3 +291,26 @@ final List<PointASavoir> aSavoirDecouverte = pointsASavoir(const [
         'souvent à côté est la correction.',
   ),
 ]);
+
+const List<VoirAussi> voirAussiMesure = [
+  (
+    outil: OutilId.collimateurs,
+    apport: 'choisir où est la netteté',
+    prereglage: null,
+  ),
+  (
+    outil: OutilId.exposition,
+    apport: "régler l'ouverture, la vitesse et l'ISO",
+    prereglage: null,
+  ),
+  (
+    outil: OutilId.raw,
+    apport: "ce que le RAW garde d'une photo trop claire",
+    prereglage: Prereglage(etapeRaw: EtapeRaw.rawContreJpeg),
+  ),
+  (
+    outil: OutilId.priseDeVue,
+    apport: 'essayer avec votre téléphone',
+    prereglage: null,
+  ),
+];

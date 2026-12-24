@@ -3,6 +3,7 @@
 
 import '../../calcul/collimateurs.dart';
 import '../../calcul/exposition.dart' show libelleOuverture;
+import '../../calcul/identifiants.dart';
 import '../../calcul/mise_au_point.dart';
 import '../../calcul/profondeur_champ.dart' show ZoneNettete;
 import '../../commun/a_savoir.dart';
@@ -280,3 +281,13 @@ String retourDefi(SceneMiseAuPoint s, int collimateur, {required bool montre}) {
 /// Vrai si un seul collimateur vise le sujet.
 bool _reponseUnique(SceneMiseAuPoint s) =>
     s.planVise.where((plan) => plan == s.planSujet).length == 1;
+
+// ── Voir aussi ──
+
+const List<VoirAussi> voirAussiCollimateurs = [
+  (
+    outil: OutilId.mesureLumiere,
+    apport: 'pourquoi une photo sort trop claire ou trop sombre',
+    prereglage: null,
+  ),
+];

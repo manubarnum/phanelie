@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
+import 'package:phanelie/commun/a_savoir.dart';
 import 'package:phanelie/outils/mesure_lumiere/textes_mesure_lumiere.dart';
 
 const ins = '\u00A0';
@@ -182,6 +183,7 @@ void main() {
       legendeParts,
       for (final m in ModeMesure.values) legendeMesure(m),
       for (final p in aSavoirDecouverte) '${p.titre}${p.texte}',
+      for (final l in voirAussiMesure) '${texteVoirAussi(l)}.',
     ];
     for (final t in textes) {
       expect(t.toLowerCase(), isNot(contains('posem')), reason: t);

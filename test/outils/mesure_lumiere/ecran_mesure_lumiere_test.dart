@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
+import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/a_savoir.dart';
 import 'package:phanelie/commun/jauge_il.dart';
 import 'package:phanelie/commun/message_reessayer.dart';
@@ -11,6 +13,7 @@ import 'package:phanelie/commun/viseur_collimateurs.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
 import 'package:phanelie/outils/mesure_lumiere/scenes_mesure.dart';
 import 'package:phanelie/outils/mesure_lumiere/textes_mesure_lumiere.dart';
+import 'package:phanelie/outils/raw/ecran_raw.dart';
 
 import '../../commun/aide_widgets.dart';
 import 'aide_mesure_lumiere.dart';
@@ -58,7 +61,7 @@ void verifier(
     find.byIcon(reussi ? Icons.check_circle : Icons.info_outline),
     findsOneWidget,
   );
-  expect(find.textContaining('la vitesse'), findsOneWidget);
+  expect(find.textContaining('règle la vitesse'), findsOneWidget);
   expect(find.textContaining('vitesse\u00A0: $vitesse'), findsOneWidget);
 
   final z = zone(tester);
@@ -439,6 +442,34 @@ void main() {
     semantique.dispose();
   });
 
+  testWidgets('« Voir aussi » : quatre outils, sans la Prise de vue sur le '
+      'web ; le RAW s’ouvre à la page qui en parle', (tester) async {
+    for (final web in [false, true]) {
+      await ouvrir(tester, web: web);
+      await montrer(tester, find.text(titreVoirAussi));
+      for (final lien in voirAussiMesure) {
+        expect(
+          find.text(texteVoirAussi(lien)),
+          web && lien.outil == OutilId.priseDeVue
+              ? findsNothing
+              : findsOneWidget,
+          reason: '${lien.outil.name}, web : $web',
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+    await ouvrir(tester);
+    final raw = voirAussiMesure.singleWhere((l) => l.outil == OutilId.raw);
+    await montrer(tester, find.text(texteVoirAussi(raw)));
+    await tester.tap(find.text(texteVoirAussi(raw)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      tester.widget<EcranRaw>(find.byType(EcranRaw)).prereglage!.etapeRaw,
+      EtapeRaw.rawContreJpeg,
+    );
+  });
+
   testWidgets('zones tactiles ≥ 48 dp, toutes nommées', (tester) async {
     final semantique = tester.ensureSemantics();
     await ouvrir(tester);
@@ -463,11 +494,11 @@ void main() {
       await montrer(tester, find.text(nomMesure(spot)));
       await choisirMesure(tester, spot);
       expect(zone(tester).mode, spot);
-      for (var i = 0; i < 40; i++) {
+      for (var i = 0; i < 60; i++) {
         await tester.drag(find.byType(ListView), const Offset(0, -300));
         await tester.pump();
       }
-      expect(find.textContaining(aSavoirDecouverte.last.texte), findsOneWidget);
+      expect(find.text(texteVoirAussi(voirAussiMesure.last)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -489,7 +520,7 @@ void main() {
     }
     expect(tester.getRect(viseur), avant);
     expect(
-      tester.getRect(find.textContaining(aSavoirDecouverte.last.texte)).bottom,
+      tester.getRect(find.text(texteVoirAussi(voirAussiMesure.last))).bottom,
       inInclusiveRange(avant.bottom, 780),
     );
   });

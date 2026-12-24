@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../app/lien_outil.dart';
 import '../../calcul/collimateurs.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/mesure_lumiere.dart';
@@ -15,6 +16,7 @@ import '../../commun/jauge_il.dart';
 import '../../commun/message_reessayer.dart';
 import '../../commun/onglets_modes.dart';
 import '../../commun/photo_illustration.dart';
+import '../../commun/plateforme.dart';
 import '../../commun/precharger_images.dart';
 import '../../commun/viseur_collimateurs.dart';
 import '../../commun/vue_histogramme.dart';
@@ -29,7 +31,12 @@ import 'zone_mesuree.dart';
 /// (choisir où mesurer, mémoriser l'exposition, corriger) et Défi (trouver la
 /// correction de trois photos).
 class EcranMesureLumiere extends StatefulWidget {
-  const EcranMesureLumiere({super.key, this.prereglage, this.lirePhoto});
+  const EcranMesureLumiere({
+    super.key,
+    this.prereglage,
+    this.lirePhoto,
+    this.web = surLeWeb,
+  });
 
   /// Mode d'ouverture et première photo du Défi : `modeMesureLumiere` et
   /// `sceneMesure`.
@@ -38,6 +45,9 @@ class EcranMesureLumiere extends StatefulWidget {
   /// Lecture de la photo de la Découverte (remplacée dans les tests) ;
   /// [chargerPhotoMesure] par défaut.
   final Future<PixelsPhoto> Function()? lirePhoto;
+
+  /// Version web : pas de lien vers la Prise de vue.
+  final bool web;
 
   @override
   State<EcranMesureLumiere> createState() => _EcranMesureLumiereState();
@@ -428,6 +438,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       TexteOutil(libelleParts(rendu.brulee, rendu.bouchee)),
       LegendeOutil(legendeParts),
       ...blocsASavoir(aSavoirDecouverte),
+      ...blocsVoirAussi(voirAussiMesure, web: widget.web),
     ];
   }
 

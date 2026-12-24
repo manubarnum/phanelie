@@ -41,6 +41,7 @@ Future<void> ouvrir(
   Size taille = const Size(800, 3000),
   double echelle = 1,
   Future<PixelsPhoto> Function()? lirePhoto,
+  bool web = false,
 }) async {
   tester.view
     ..physicalSize = taille
@@ -54,6 +55,7 @@ Future<void> ouvrir(
       home: EcranMesureLumiere(
         prereglage: prereglage,
         lirePhoto: lirePhoto ?? () async => statue,
+        web: web,
       ),
     ),
   );
