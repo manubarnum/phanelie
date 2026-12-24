@@ -48,6 +48,9 @@ String descriptionOutil(OutilId id) => switch (id) {
   OutilId.composition =>
     'Placer le sujet et guider le regard$_ins: règle des tiers, lignes, '
         'recadrage.',
+  OutilId.collimateurs =>
+    'Choisir où l’appareil fait la netteté, et la garder sur un sujet qui '
+        'bouge.',
   OutilId.priseDeVue =>
     'Prenez une photo et voyez l’effet de vos réglages sur '
         'l’image$_ins: flou, filé, grain, exposition.',

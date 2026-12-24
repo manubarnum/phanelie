@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
+import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
 import 'scenes_composition.dart';
 import 'textes_composition.dart';
@@ -248,20 +249,12 @@ class PeintreReponse extends CustomPainter {
   final Point<double>? touche;
   final Color accent;
 
-  /// Cerne qui contraste le plus avec [accent] : blanc sous le mauve foncé
-  /// du thème jour, noir sous le mauve clair du thème nuit.
-  static Color cerne(Color accent) {
-    final l = accent.computeLuminance();
-    final surBlanc = 1.05 / (l + 0.05), surNoir = (l + 0.05) / 0.05;
-    return surBlanc > surNoir ? Colors.white : Colors.black;
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     final centre = Offset(interet.x * echelle, interet.y * echelle);
     final r = rayon * echelle;
     final ombre = Paint()
-      ..color = cerne(accent).withValues(alpha: 0.8)
+      ..color = cerneContraste(accent).withValues(alpha: 0.8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5;
     final trait = Paint()

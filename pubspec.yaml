@@ -70,6 +70,7 @@ flutter:
     - assets/images/logo/
     - assets/images/photos/
     - assets/images/compression/
+    - assets/images/plans/
     - assets/fonts/licences/
 
   # Polices variables : un seul fichier contient toutes les graisses.

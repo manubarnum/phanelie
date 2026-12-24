@@ -3,9 +3,11 @@ import 'package:phanelie/app/navigation.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
+import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
 import 'package:phanelie/outils/developpement/ecran_developpement.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 
@@ -33,6 +35,23 @@ void main() {
     expect((ecran! as EcranDeveloppement).etape, EtapeDeveloppement.exposition);
     expect(
       (ecranOutil(OutilId.developpement)! as EcranDeveloppement).etape,
+      isNull,
+    );
+  });
+
+  test('Collimateurs : mode d’ouverture du préréglage', () {
+    final ecran = ecranOutil(
+      OutilId.collimateurs,
+      prereglage: const Prereglage(
+        modeCollimateurs: ModeCollimateurs.mouvement,
+      ),
+    );
+    expect(
+      (ecran! as EcranCollimateurs).prereglage!.modeCollimateurs,
+      ModeCollimateurs.mouvement,
+    );
+    expect(
+      (ecranOutil(OutilId.collimateurs)! as EcranCollimateurs).prereglage,
       isNull,
     );
   });

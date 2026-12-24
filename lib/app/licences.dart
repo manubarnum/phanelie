@@ -6,6 +6,7 @@ import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
 import '../outils/balance_blancs/photo_balance_blancs.dart';
 import '../outils/capteurs/photo_capteurs.dart';
+import '../outils/collimateurs/photos_defi.dart';
 import '../outils/composition/scenes_composition.dart';
 import '../outils/compression_jpeg/images_compression_jpeg.dart';
 import '../outils/developpement/photos_developpement.dart';
@@ -70,6 +71,7 @@ void declarerLicencesPhotos() {
             'donné par courtoisie. Elles ne sont pas couvertes par la licence '
             'MIT de l’appli.',
         for (final p in photosIntegrees) '${p.auteur} — ${p.page}',
+        for (final p in photosDefi) '${p.auteur} — ${p.page}',
         'Extrait de l’outil «${espaceInsecable}La compression '
             'JPEG$espaceInsecable»$espaceInsecable: '
             '${photoSourceCompression.auteur} — ${photoSourceCompression.page}',

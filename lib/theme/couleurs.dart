@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../calcul/exposition.dart' show EtatExposition;
 
+/// Cerne qui contraste le plus avec [couleur], pour qu'un tracé reste lisible
+/// sur une photo : blanc sous le mauve foncé du thème jour, noir sous le mauve
+/// clair du thème nuit.
+Color cerneContraste(Color couleur) {
+  final l = couleur.computeLuminance();
+  final surBlanc = 1.05 / (l + 0.05), surNoir = (l + 0.05) / 0.05;
+  return surBlanc > surNoir ? Colors.white : Colors.black;
+}
+
 /// Palette de la charte graphique, dans ses versions jour (« carnet ») et
 /// nuit (« chambre noire »), aux couleurs de Spiphoto depuis le 19/12/2026 :
 /// olive pour les boutons principaux, mauve pour l'accent. Les couleurs

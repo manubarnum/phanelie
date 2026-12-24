@@ -13,6 +13,10 @@ const String dossierPhotos = 'assets/images/photos';
 /// Licence commune des photos intégrées (répertoire Photos de WordPress.org).
 const String licencePhotos = 'CC0';
 
+/// Crédit d'une photo intégrée, affiché dessous.
+String creditPhoto(String auteur) =>
+    'Photo$espaceInsecable: $auteur ($licencePhotos)';
+
 /// Photo d'illustration intégrée à l'appli, avec son crédit.
 ///
 /// Les photos sont réduites à 1 440 px au plus grand côté et sans
@@ -46,7 +50,7 @@ class PhotoIllustration {
   double get rapport => largeur / hauteur;
 
   /// Crédit affiché sous la photo.
-  String get credit => 'Photo$espaceInsecable: $auteur ($licencePhotos)';
+  String get credit => creditPhoto(auteur);
 }
 
 /// Photo d'illustration sur toute la largeur disponible, sans dépasser
