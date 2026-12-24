@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../app/navigation.dart';
@@ -9,10 +7,12 @@ import '../../calcul/identifiants.dart';
 import '../../calcul/mise_au_point.dart';
 import '../../calcul/prereglage.dart';
 import '../../commun/barre_outil.dart';
+import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/message_reessayer.dart';
 import '../../commun/onglets_modes.dart';
+import '../../commun/precharger_images.dart';
 import '../../commun/viseur_collimateurs.dart';
 import '../../theme/theme.dart';
 import 'bande_distances.dart';
@@ -165,15 +165,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
   Future<void> _lirePhotos() async {
     for (final photo in photosDefi.skip(_photo).take(2)) {
       if (_lues.contains(photo)) continue;
-      var lue = true;
-      await Future.wait([
-        for (final calque in photo.calques)
-          precacheImage(
-            AssetImage(calque),
-            context,
-            onError: (_, _) => lue = false,
-          ),
-      ]);
+      final lue = await prechargerImages(context, photo.calques);
       if (!mounted) return;
       setState(() {
         if (lue) {
@@ -183,22 +175,6 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         }
       });
     }
-  }
-
-  /// En paysage, l'image suit les onglets : la hauteur qui reste dessous,
-  /// jusqu'aux barres du système, pour qu'elle se voie entière. En portrait,
-  /// [DispositionOutil] la limite davantage.
-  double _hauteurImage() {
-    const onglets = 76.0; // marges comprises
-    // Plus basse, elle ne permettrait plus de viser : elle défile alors.
-    const min = 160.0;
-    return math.max(
-      min,
-      MediaQuery.sizeOf(context).height -
-          MediaQuery.paddingOf(context).vertical -
-          hauteurBarre(context) -
-          onglets,
-    );
   }
 
   @override
@@ -245,10 +221,10 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
               ),
             ),
             ...switch (_mode) {
-              ModeCollimateurs.decouverte => [_legende(legendeVue(_scene))],
+              ModeCollimateurs.decouverte => [LegendeOutil(legendeVue(_scene))],
               ModeCollimateurs.mouvement => [
-                _texte(introMouvement(_cycliste)),
-                _legende(legendeMouvement(_cycliste)),
+                TexteOutil(introMouvement(_cycliste)),
+                LegendeOutil(legendeMouvement(_cycliste)),
               ],
               ModeCollimateurs.defi => const [],
             },
@@ -265,20 +241,20 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
   }
 
   Widget _limiter(Widget image) => ConstrainedBox(
-    constraints: BoxConstraints(maxHeight: _hauteurImage()),
+    constraints: BoxConstraints(maxHeight: hauteurImageSousOnglets(context)),
     child: image,
   );
 
   // ── Découverte ──
 
   List<Widget> _reglagesDecouverte() => [
-    _resultat(
+    CarteResultat(
       messageMiseAuPoint(_scene, _choix, _collimateur),
       reussi:
           faireLePoint(_scene, _choix, _collimateur).plan == _scene.planSujet,
     ),
-    _texte(introDecouverte),
-    _pastilles(
+    TexteOutil(introDecouverte),
+    ChoixPastilles(
       titre: titreChoix,
       valeurs: ChoixCollimateur.values,
       nom: nomChoix,
@@ -294,7 +270,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         distanceM: _scene.plans[_scene.planSujet].distanceM,
       ),
     ),
-    ..._aSavoir(aSavoirDecouverte),
+    ...blocsASavoir(aSavoirDecouverte),
   ];
 
   Widget _viseurBranche() => _viseur(
@@ -339,7 +315,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
   List<Widget> _reglagesMouvement() {
     final photo = _cycliste.photo(_modeAf, _delaiS);
     return [
-      _pastilles(
+      ChoixPastilles(
         titre: titreModeAf,
         valeurs: ModeAf.values,
         nom: nomModeAf,
@@ -359,13 +335,13 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         onPlus: _delai < _delaiMax ? () => _changerDelai(_delai + 1) : null,
         onIndex: _changerDelai,
       ),
-      _resultat(
+      CarteResultat(
         messageMouvement(_cycliste, _modeAf, _delaiS),
         reussi: photo.net,
         aide: _modeAf == ModeAf.continu ? aideSuivi : null,
       ),
       Padding(
-        padding: _marges,
+        padding: margesBloc,
         child: BandeDistances(
           zone: photo.zone,
           pointMm: photo.pointMm,
@@ -379,7 +355,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
           distanceM: _cycliste.departM,
         ),
       ),
-      ..._aSavoir(aSavoirMouvement),
+      ...blocsASavoir(aSavoirMouvement),
     ];
   }
 
@@ -432,16 +408,16 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
     final essai = _essai;
     final derniere = _photo == photosDefi.length - 1;
     return [
-      _legende(numeroPhoto(_photo, photosDefi.length)),
-      _texte(consigneDefi(s), annonce: true),
+      LegendeOutil(numeroPhoto(_photo, photosDefi.length)),
+      TexteOutil(consigneDefi(s), annonce: true),
       if (essai != null)
-        _resultat(
+        CarteResultat(
           retourDefi(s, essai, montre: _montre),
           reussi: s.planVise[essai] == s.planSujet,
         ),
-      if (_trouve) _texte(photo.explication),
+      if (_trouve) TexteOutil(photo.explication),
       Padding(
-        padding: _marges,
+        padding: margesBloc,
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
           child: _trouve
@@ -456,7 +432,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
                 ),
         ),
       ),
-      _legende(legendeDefi(s)),
+      LegendeOutil(legendeDefi(s)),
     ];
   }
 
@@ -508,88 +484,8 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
     );
   }
 
-  static const _marges = EdgeInsets.fromLTRB(espace16, espace8, espace16, 0);
-
-  /// [annonce] : TalkBack lit le texte quand il change.
-  Widget _texte(String texte, {bool annonce = false}) => Padding(
-    padding: _marges,
-    child: Semantics(
-      liveRegion: annonce,
-      child: Text(texte, style: context.styles.corps),
-    ),
-  );
-
-  Widget _legende(String texte) => Padding(
-    padding: _marges,
-    child: Text(texte, style: context.styles.legende),
-  );
-
-  /// Ce que donne la mise au point : annoncé par TalkBack à chaque choix.
-  Widget _resultat(String message, {required bool reussi, String? aide}) {
-    final c = context.couleurs;
-    final s = context.styles;
-    return Card(
-      margin: _marges,
-      child: Padding(
-        padding: const EdgeInsets.all(espace12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ExcludeSemantics(
-              child: Icon(
-                reussi ? Icons.check_circle : Icons.info_outline,
-                color: reussi ? c.etatCorrecte : c.texteSecondaire,
-              ),
-            ),
-            const SizedBox(width: espace8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(message, style: s.corps),
-                  ),
-                  if (aide != null) ...[
-                    const SizedBox(height: espace4),
-                    Text(aide, style: s.legende),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _pastilles<T>({
-    required String titre,
-    required List<T> valeurs,
-    required String Function(T) nom,
-    required T choisie,
-    required ValueChanged<T> onChoix,
-  }) => Padding(
-    padding: _marges,
-    child: Semantics(
-      label: titre,
-      container: true,
-      child: Wrap(
-        spacing: espace8,
-        children: [
-          for (final v in valeurs)
-            ChoiceChip(
-              label: Text(nom(v)),
-              selected: v == choisie,
-              onSelected: (_) => onChoix(v),
-            ),
-        ],
-      ),
-    ),
-  );
-
   Widget _lienProfondeur(Prereglage prereglage) => Padding(
-    padding: _marges,
+    padding: margesBloc,
     child: TextButton.icon(
       onPressed: () =>
           ouvrirOutil(context, OutilId.profondeurChamp, prereglage: prereglage),
@@ -597,30 +493,4 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       label: const Text(lienProfondeur),
     ),
   );
-
-  List<Widget> _aSavoir(List<PointASavoir> points) => [
-    Padding(
-      padding: _marges,
-      child: Semantics(
-        header: true,
-        child: Text(titreASavoir, style: context.styles.sousTitre),
-      ),
-    ),
-    for (final p in points)
-      Padding(
-        padding: _marges,
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: p.titre,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              TextSpan(text: p.texte),
-            ],
-          ),
-          style: context.styles.corps,
-        ),
-      ),
-  ];
 }

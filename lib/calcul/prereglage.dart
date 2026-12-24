@@ -2,6 +2,7 @@ import 'balance_blancs.dart' show ModeBalanceBlancs;
 import 'capteurs.dart' show CapteurId;
 import 'developpement.dart' show EtapeDeveloppement;
 import 'exposition.dart' show Exposition, ModeExposition, Reglage;
+import 'mesure_lumiere.dart' show ModeMesureLumiere, SceneMesureId;
 import 'mise_au_point.dart' show ModeCollimateurs;
 import 'raw.dart' show EtapeRaw;
 
@@ -29,6 +30,8 @@ class Prereglage {
     this.etapeRaw,
     this.etapeDeveloppement,
     this.modeCollimateurs,
+    this.modeMesureLumiere,
+    this.sceneMesure,
   });
 
   /// Lit un préréglage ; les enums sont désignés par leur nom.
@@ -69,6 +72,12 @@ class Prereglage {
         'modeCollimateurs',
         ModeCollimateurs.values,
       ),
+      modeMesureLumiere: _lireEnum(
+        j,
+        'modeMesureLumiere',
+        ModeMesureLumiere.values,
+      ),
+      sceneMesure: _lireEnum(j, 'sceneMesure', SceneMesureId.values),
     );
   }
 
@@ -116,6 +125,12 @@ class Prereglage {
 
   /// Mode d'ouverture de l'outil Collimateurs et mise au point.
   final ModeCollimateurs? modeCollimateurs;
+
+  /// Mode d'ouverture de l'outil Mesure de la lumière.
+  final ModeMesureLumiere? modeMesureLumiere;
+
+  /// Première photo du Défi du même outil.
+  final SceneMesureId? sceneMesure;
 }
 
 T? _lire<T extends Object>(Map<String, dynamic> j, String cle) {

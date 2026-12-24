@@ -6,8 +6,8 @@ void main() {
     expect(outils.map((o) => o.id), unorderedEquals(OutilId.values));
   });
 
-  test('Collimateurs et mise au point : sur le terrain, avant la Prise de '
-      'vue', () {
+  test('Sur le terrain : Collimateurs, puis Mesure de la lumière, avant la '
+      'Prise de vue', () {
     final ids = [
       for (final o in outils)
         if (o.rubrique == RubriqueId.surLeTerrain) o.id,
@@ -16,6 +16,7 @@ void main() {
       OutilId.heureDoree,
       OutilId.composition,
       OutilId.collimateurs,
+      OutilId.mesureLumiere,
       OutilId.priseDeVue,
     ]);
   });

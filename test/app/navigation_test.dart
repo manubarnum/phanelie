@@ -3,12 +3,14 @@ import 'package:phanelie/app/navigation.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
 import 'package:phanelie/outils/developpement/ecran_developpement.dart';
+import 'package:phanelie/outils/mesure_lumiere/ecran_mesure_lumiere.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 
 void main() {
@@ -52,6 +54,23 @@ void main() {
     );
     expect(
       (ecranOutil(OutilId.collimateurs)! as EcranCollimateurs).prereglage,
+      isNull,
+    );
+  });
+
+  test('Mesure de la lumière : mode et photo du préréglage', () {
+    final ecran = ecranOutil(
+      OutilId.mesureLumiere,
+      prereglage: const Prereglage(
+        modeMesureLumiere: ModeMesureLumiere.defi,
+        sceneMesure: SceneMesureId.animalNoir,
+      ),
+    );
+    final prereglage = (ecran! as EcranMesureLumiere).prereglage!;
+    expect(prereglage.modeMesureLumiere, ModeMesureLumiere.defi);
+    expect(prereglage.sceneMesure, SceneMesureId.animalNoir);
+    expect(
+      (ecranOutil(OutilId.mesureLumiere)! as EcranMesureLumiere).prereglage,
       isNull,
     );
   });

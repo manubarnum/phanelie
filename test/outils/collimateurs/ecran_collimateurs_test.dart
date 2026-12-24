@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
+import 'package:phanelie/commun/a_savoir.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/bande_distances.dart';
 import 'package:phanelie/outils/collimateurs/photos_defi.dart';
