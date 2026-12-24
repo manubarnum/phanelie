@@ -8,13 +8,13 @@ Phanélie est développée bénévolement pour l'association photo [Spiphoto](ht
 
 ## Contenu
 
-**Dix outils, en trois rubriques**
+**Onze outils, en trois rubriques**
 
 | Rubrique | Outils |
 |---|---|
 | **Comprendre** | Exposition · Profondeur de champ · Capteurs et focales · Balance des blancs · Du capteur à l'image (RAW) |
 | **Sur le terrain** | Heure dorée et heure bleue · Cadrage et composition · Prise de vue |
-| **Post-production** | Développer un RAW · Retouches élémentaires |
+| **Post-production** | La compression JPEG · Développer un RAW · Retouches élémentaires |
 
 **Par sujet** : neuf fiches (portrait, paysage, sport et action, animaux, macro, nuit et étoiles, architecture, photo de rue, filé et pose longue). Chacune donne les réglages de départ et les pièges à éviter, et ouvre les outils avec ces réglages.
 
