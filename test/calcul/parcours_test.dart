@@ -12,6 +12,7 @@ import 'package:phanelie/calcul/developpement.dart' show EtapeDeveloppement;
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/fiches.dart' show erreursPrereglage;
 import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/parcours.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 
@@ -210,6 +211,55 @@ void main() {
         ),
         erreur,
       );
+    });
+
+    test('liens facultatifs', () {
+      Map<String, dynamic> avecLiens(Object? liens) {
+        final j = jsonDecode(jsonEncode(exemple())) as Map<String, dynamic>;
+        ((j['etapes'] as List)[0] as Map<String, dynamic>)['liens'] = liens;
+        return j;
+      }
+
+      final etapes = etapesDepuisJson(
+        jsonEncode(
+          avecLiens([
+            {'outil': 'mesureLumiere', 'libelle': "D'où vient la mesure ?"},
+            {
+              'outil': 'collimateurs',
+              'libelle': 'AF continu',
+              'prereglage': {'modeCollimateurs': 'mouvement'},
+            },
+          ]),
+        ),
+      );
+      final [mesure, collimateurs] = etapes[0].liens;
+      expect(mesure.outil, OutilId.mesureLumiere);
+      expect(mesure.libelle, 'D’où vient la mesure\u00A0?');
+      expect(mesure.prereglage, isNull);
+      expect(collimateurs.outil, OutilId.collimateurs);
+      expect(
+        collimateurs.prereglage!.modeCollimateurs,
+        ModeCollimateurs.mouvement,
+      );
+      // Sans `liens`, une étape se lit comme avant.
+      expect(etapes[1].liens, isEmpty);
+
+      for (final faux in [
+        'collimateurs',
+        ['collimateurs'],
+        [
+          {'outil': 'inconnu', 'libelle': 'a'},
+        ],
+        [
+          {'outil': 'collimateurs'},
+        ],
+      ]) {
+        expect(
+          () => etapesDepuisJson(jsonEncode(avecLiens(faux))),
+          throwsFormatException,
+          reason: '$faux',
+        );
+      }
     });
 
     test('conditions et niveau lus depuis le JSON', () {
@@ -861,6 +911,51 @@ void main() {
           expect(erreursPrereglage(d.outil!, p), isEmpty, reason: e.id.name);
         }
       }
+    });
+
+    test('liens des étapes 6, 7 et 10', () {
+      expect(
+        {
+          for (final e in etapes)
+            if (e.liens.isNotEmpty) e.id: [for (final l in e.liens) l.outil],
+        },
+        {
+          EtapeParcoursId.prioriteOuverture: [
+            OutilId.collimateurs,
+            OutilId.mesureLumiere,
+          ],
+          EtapeParcoursId.prioriteVitesse: [OutilId.collimateurs],
+          EtapeParcoursId.modeManuel: [OutilId.mesureLumiere],
+        },
+      );
+      final vitesse = etapes[EtapeParcoursId.prioriteVitesse.index];
+      expect(
+        vitesse.liens.single.prereglage!.modeCollimateurs,
+        ModeCollimateurs.mouvement,
+      );
+    });
+
+    test('parcours terminé avec la version 1.0.1 : tout reste fait', () {
+      // Ce que cette version enregistrait sur le téléphone.
+      final p = ProgressionParcours.depuisJson(
+        jsonDecode('''
+{"version": 1, "profil": "reflexOuHybride",
+ "decouvertesReussies": {
+   "appareilEtModes": [0], "triangleExposition": [0],
+   "ouvertureEtFlou": [0, 1], "vitesseEtMouvement": [0, 1],
+   "isoEtBruit": [0], "prioriteOuverture": [0], "prioriteVitesse": [0],
+   "composerImage": [0], "couleurLumiere": [0, 1], "modeManuel": [0, 1],
+   "capteursEtFocales": [0], "rawImageFinale": [0, 1, 2]},
+ "quizReussis": [
+   "appareilEtModes", "triangleExposition", "ouvertureEtFlou",
+   "vitesseEtMouvement", "isoEtBruit", "prioriteOuverture",
+   "prioriteVitesse", "composerImage", "couleurLumiere", "modeManuel",
+   "capteursEtFocales", "rawImageFinale"],
+ "missionsDeclarees": []}
+''') as Map<String, dynamic>,
+      );
+      expect(p.nombreFaites(etapes), 12);
+      expect(p.etapeSuivante(etapes), isNull);
     });
   });
 }

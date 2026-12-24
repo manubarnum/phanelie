@@ -11,6 +11,7 @@ import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
+import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
 import 'package:phanelie/outils/developpement/photos_developpement.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/parcours/carte_reprendre_parcours.dart';
@@ -394,6 +395,34 @@ void main() {
         ProgressionParcours.depuisJson(j as Map<String, dynamic>),
         depot.progression.value,
       );
+    });
+
+    testWidgets('étape 7 : le lien ouvre l’outil sans rien valider ; sur le '
+        'web aussi', (tester) async {
+      await depot.enregistrer(
+        const ProgressionParcours(profil: ProfilAppareil.reflexOuHybride),
+      );
+      final e = etape(EtapeParcoursId.prioriteVitesse);
+      for (final web in [false, true]) {
+        await ouvrir(
+          tester,
+          EcranEtapeParcours(
+            key: UniqueKey(),
+            donnees: donnees,
+            etape: e,
+            web: web,
+          ),
+        );
+        await toucher(tester, find.text(e.liens.single.libelle));
+        final outil = tester.widget<EcranCollimateurs>(
+          find.byType(EcranCollimateurs),
+        );
+        expect(outil.prereglage, same(e.liens.single.prereglage));
+        await tester.tap(find.byTooltip('Retour'));
+        await tester.pumpAndSettle();
+        expect(find.text(e.titre), findsOneWidget);
+        expect(depot.progression.value.decouvertesReussies, isEmpty);
+      }
     });
 
     testWidgets('dernière bonne réponse : le quiz et son explication restent '

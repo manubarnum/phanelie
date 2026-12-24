@@ -368,6 +368,16 @@
         "À f/2.8, le fond se fond dans le flou ; à f/8, il redevient lisible.",
         "Surveillez la vitesse affichée : si elle devient trop lente, montez l'ISO."
       ],
+      "liens": [
+        {
+          "outil": "collimateurs",
+          "libelle": "Choisir son collimateur"
+        },
+        {
+          "outil": "mesureLumiere",
+          "libelle": "Un sujet sombre devant un fond clair : où mesurer ?"
+        }
+      ],
       "consigneTelephone": "Votre téléphone n'a pas de mode A : son mode Portrait simule le flou. Comparez-le au réglage f/2.8 de la fiche",
       "quiz": [
         {
@@ -421,6 +431,15 @@
         "En S/Tv, vous choisissez la vitesse ; l'appareil calcule l'ouverture.",
         "À 1/1000 s, un coureur est figé ; à 1/60 s, ses jambes deviennent floues.",
         "Si la lumière manque, l'ouverture atteint sa limite : montez l'ISO pour garder la vitesse."
+      ],
+      "liens": [
+        {
+          "outil": "collimateurs",
+          "libelle": "AF ponctuel ou AF continu ?",
+          "prereglage": {
+            "modeCollimateurs": "mouvement"
+          }
+        }
       ],
       "consigneTelephone": "En mode Pro, réglez la vitesse ; sans mode Pro, photographiez en pleine lumière et en rafale : la vitesse sera plus rapide.",
       "quiz": [
@@ -607,6 +626,12 @@
         "En M, la jauge indique l'écart, en IL, entre vos réglages et la mesure de l'appareil.",
         "Ramener la jauge à 0 donne l'exposition mesurée ; s'en écarter est un choix : image plus claire ou plus sombre.",
         "Un filtre ND1000 retire 10 IL : en plein jour, 1/125 s devient environ 8 s, de quoi lisser l'eau."
+      ],
+      "liens": [
+        {
+          "outil": "mesureLumiere",
+          "libelle": "D'où vient la mesure de l'appareil ?"
+        }
       ],
       "consigneTelephone": "En mode Pro, réglez vitesse et ISO ; sans mode Pro, l'outil Prise de vue simule la pose longue",
       "consigneTelephoneWeb": "En mode Pro, réglez vitesse et ISO ; sans mode Pro, l'outil Prise de vue de l'appli Android simule la pose longue",

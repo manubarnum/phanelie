@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../app/lien_outil.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
@@ -119,7 +120,8 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
             gauche: [
               _entete(p),
               _blocDecouvrir(p, profil),
-              if (_etape.comprendre.isNotEmpty) _blocComprendre(),
+              if (_etape.comprendre.isNotEmpty || _etape.liens.isNotEmpty)
+                _blocComprendre(),
             ],
             droite: [
               _blocVerifier(p, profil),
@@ -258,6 +260,14 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
         Padding(
           padding: const EdgeInsets.only(top: espace8),
           child: Text(phrase, style: context.styles.corps),
+        ),
+      if (_etape.liens.isNotEmpty) const SizedBox(height: espace8),
+      for (final lien in _etape.liens)
+        LienOutil(
+          lien.outil,
+          texte: lien.libelle,
+          prereglage: lien.prereglage,
+          web: widget.web,
         ),
     ],
   );

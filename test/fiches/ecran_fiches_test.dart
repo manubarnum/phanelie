@@ -12,8 +12,10 @@ import 'package:phanelie/fiches/ecran_fiche_sujet.dart';
 import 'package:phanelie/fiches/ecran_liste_fiches.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/capteurs/ecran_capteurs.dart';
+import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
+import 'package:phanelie/outils/mesure_lumiere/ecran_mesure_lumiere.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'package:phanelie/theme/styles.dart';
@@ -326,11 +328,13 @@ void main() {
       grandEcran(tester);
       final f = fiche(FicheSujetId.portrait);
       await afficherFiche(tester, f);
+      // Le libellé s'affiche avec une capitale.
+      Finder libelle(Essai e) => find.textContaining(e.libelle.substring(1));
       Rect carte(Essai e) => tester.getRect(
-        find.ancestor(of: find.text(e.libelle), matching: find.byType(Card)),
+        find.ancestor(of: libelle(e), matching: find.byType(Card)),
       );
       await tester.scrollUntilVisible(
-        find.text(f.essais[1].libelle),
+        libelle(f.essais[1]),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -532,7 +536,9 @@ void main() {
               case EcranExposition(:final prereglage) ||
                   EcranProfondeurChamp(:final prereglage) ||
                   EcranCapteurs(:final prereglage) ||
-                  EcranBalanceBlancs(:final prereglage):
+                  EcranBalanceBlancs(:final prereglage) ||
+                  EcranCollimateurs(:final prereglage) ||
+                  EcranMesureLumiere(:final prereglage):
                 expect(prereglage, same(e.prereglage));
               case EcranPriseDeVue(
                 :final ouverture,
@@ -555,7 +561,7 @@ void main() {
             }
           }
         }
-        expect(essais, 37);
+        expect(essais, 44);
       },
     );
 

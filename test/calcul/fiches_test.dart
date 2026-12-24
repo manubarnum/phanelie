@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/fiches.dart';
 import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/calcul/mesure_lumiere.dart';
+import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/profondeur_champ.dart';
 
@@ -490,19 +492,65 @@ void main() {
       }
     });
 
-    test('37 essais (4 + 4 + 4 + 4 + 3 + 5 + 5 + 4 + 4)', () {
+    test('44 essais (6 + 5 + 5 + 6 + 3 + 5 + 5 + 5 + 4)', () {
       expect(fiches.map((f) => f.essais.length).toList(), [
-        4,
-        4,
-        4,
-        4,
+        6,
+        5,
+        5,
+        6,
         3,
         5,
         5,
-        4,
+        5,
         4,
       ]);
-      expect(fiches.fold<int>(0, (n, f) => n + f.essais.length), 37);
+      expect(fiches.fold<int>(0, (n, f) => n + f.essais.length), 44);
+    });
+
+    test('essais Collimateurs et Mesure de la lumière : mode et photo de la '
+        'fiche', () {
+      final attendus = {
+        (FicheSujetId.portrait, OutilId.collimateurs): null,
+        (FicheSujetId.portrait, OutilId.mesureLumiere): null,
+        (FicheSujetId.paysage, OutilId.mesureLumiere): SceneMesureId.neige,
+        (FicheSujetId.sportAction, OutilId.collimateurs):
+            ModeCollimateurs.mouvement,
+        (FicheSujetId.animaux, OutilId.collimateurs): null,
+        (FicheSujetId.animaux, OutilId.mesureLumiere): SceneMesureId.animalNoir,
+        (FicheSujetId.photoDeRue, OutilId.mesureLumiere): null,
+      };
+      final essais = {
+        for (final f in fiches)
+          for (final e in f.essais)
+            if (e.outil == OutilId.collimateurs ||
+                e.outil == OutilId.mesureLumiere)
+              (f.id, e.outil): e.prereglage,
+      };
+      expect({
+        for (final MapEntry(:key, value: p) in essais.entries)
+          key: p?.modeCollimateurs ?? p?.sceneMesure,
+      }, attendus);
+      // Une photo du Défi n'a de sens que dans le mode Défi.
+      for (final p in essais.values) {
+        expect(
+          p?.modeMesureLumiere,
+          p?.sceneMesure == null ? isNull : ModeMesureLumiere.defi,
+        );
+      }
+    });
+
+    test('spot sur le visage, et zone de collimateurs', () {
+      final contreJour = fiche(FicheSujetId.portrait).pieges
+          .singleWhere((p) => p.titre == 'Contre-jour');
+      expect(
+        contreJour.texte,
+        endsWith(
+          'spot sur le visage, avec +2/3 à +1\u00A0IL pour une peau claire.',
+        ),
+      );
+      final zone = fiche(FicheSujetId.photoDeRue).pourquoi
+          .singleWhere((p) => p.titre == 'Mise au point de zone');
+      expect(zone.texte, contains('zone de collimateurs'));
     });
 
     test('chaque fiche est valide', () {
