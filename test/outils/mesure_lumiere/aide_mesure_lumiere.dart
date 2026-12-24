@@ -4,14 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
+import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/commun/photo_illustration.dart';
+import 'package:phanelie/commun/precharger_images.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
 import 'package:phanelie/outils/mesure_lumiere/ecran_mesure_lumiere.dart';
 import 'package:phanelie/outils/mesure_lumiere/photo_mesure.dart';
+import 'package:phanelie/outils/mesure_lumiere/scenes_mesure.dart';
 import 'package:phanelie/outils/mesure_lumiere/textes_mesure_lumiere.dart';
 import 'package:phanelie/outils/mesure_lumiere/zone_mesuree.dart';
 
 import '../../commun/aide_widgets.dart';
+
+const defi = Prereglage(modeMesureLumiere: ModeMesureLumiere.defi);
 
 final viseur = find.byType(ViseurCollimateurs);
 
@@ -28,9 +33,10 @@ Future<void> lireStatue() async {
   statue = await chargerPhotoMesure();
 }
 
-/// Ouvre l'écran, une fois la photo mesurée.
+/// Ouvre l'écran ; en mode Défi, une fois les photos lues.
 Future<void> ouvrir(
   WidgetTester tester, {
+  Prereglage? prereglage,
   ThemeData? theme,
   Size taille = const Size(800, 3000),
   double echelle = 1,
@@ -45,9 +51,34 @@ Future<void> ouvrir(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? themes['jour'],
-      home: EcranMesureLumiere(lirePhoto: lirePhoto ?? () async => statue),
+      home: EcranMesureLumiere(
+        prereglage: prereglage,
+        lirePhoto: lirePhoto ?? () async => statue,
+      ),
     ),
   );
+  await tester.pump();
+  if (prereglage?.modeMesureLumiere == ModeMesureLumiere.defi) {
+    await lireDefis(tester);
+  }
+}
+
+/// Laisse se lire les photos du Défi, hors du temps simulé.
+Future<void> lireDefis(WidgetTester tester) async {
+  final contexte = tester.element(find.byType(EcranMesureLumiere));
+  await tester.runAsync(
+    () => prechargerImages(contexte, [
+      for (final d in defisMesure) d.photo.chemin,
+    ]),
+  );
+  // La photo affichée, puis la suivante.
+  await tester.pump();
+  await tester.pump();
+  await tester.pump();
+}
+
+Future<void> changerMode(WidgetTester tester, ModeMesureLumiere mode) async {
+  await tester.tap(find.text(nomModeOutil(mode)));
   await tester.pump();
 }
 

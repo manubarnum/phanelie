@@ -53,7 +53,7 @@ Widget? ecranOutil(
   ),
   OutilId.composition => const EcranComposition(),
   OutilId.collimateurs => EcranCollimateurs(prereglage: prereglage),
-  OutilId.mesureLumiere => const EcranMesureLumiere(),
+  OutilId.mesureLumiere => EcranMesureLumiere(prereglage: prereglage),
   OutilId.compressionJpeg => const EcranCompressionJpeg(),
   OutilId.developpement => EcranDeveloppement(
     etape: prereglage?.etapeDeveloppement,

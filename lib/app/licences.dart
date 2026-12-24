@@ -57,6 +57,7 @@ List<PhotoIllustration> get photosIntegrees => [
   for (final e in ExtraitRaw.values) e.photo,
   ...photosComposition,
   photoStatue,
+  for (final d in defisMesure) d.photo,
   photoDeveloppement,
   photoVerticales,
   photoRetouche,

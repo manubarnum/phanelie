@@ -37,6 +37,9 @@ enum Cible { sujet, bord, fond }
 /// Les scènes du Défi.
 enum SceneMesureId { neige, animalNoir, contreJour }
 
+/// Ce que vaut une correction choisie dans le Défi.
+enum VerdictCorrection { mauvaisSens, tropPeu, bonne, trop }
+
 /// Luminance donnée par l'appareil à ce qu'il mesure.
 const double grisMoyen = 0.18;
 
@@ -326,12 +329,23 @@ class SceneMesure {
   /// Correction, en tiers d'IL, que montre le fichier tel quel.
   final int correctionDuFichier;
 
-  /// Corrections conseillées, en tiers d'IL, bornes comprises.
+  /// Corrections conseillées, en tiers d'IL, bornes comprises et de même signe.
   final int plageMin, plageMax;
+
+  /// La réponse montrée : le milieu de la plage.
+  int get reponse => (plageMin + plageMax) ~/ 2;
 
   /// Vrai si [correction] est dans la plage, à un tiers d'IL près.
   bool accepte(int correction) =>
       correction >= plageMin - 1 && correction <= plageMax + 1;
+
+  VerdictCorrection verdict(int correction) {
+    if (accepte(correction)) return VerdictCorrection.bonne;
+    if (correction.sign == -reponse.sign) return VerdictCorrection.mauvaisSens;
+    return correction.abs() < reponse.abs()
+        ? VerdictCorrection.tropPeu
+        : VerdictCorrection.trop;
+  }
 
   /// Écart, en tiers d'IL, à donner au fichier pour montrer la photo prise
   /// avec [correction].

@@ -5,13 +5,17 @@ import 'package:flutter/material.dart';
 import '../../calcul/collimateurs.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/mesure_lumiere.dart';
+import '../../calcul/prereglage.dart';
+import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/jauge_il.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/onglets_modes.dart';
 import '../../commun/photo_illustration.dart';
+import '../../commun/precharger_images.dart';
 import '../../commun/viseur_collimateurs.dart';
 import '../../commun/vue_histogramme.dart';
 import '../../theme/theme.dart';
@@ -21,13 +25,18 @@ import 'scenes_mesure.dart';
 import 'textes_mesure_lumiere.dart';
 import 'zone_mesuree.dart';
 
-/// Outil 12 : comment l'appareil mesure la lumière. Choisir où mesurer,
-/// mémoriser l'exposition, corriger, et voir ce que devient la photo.
+/// Outil 12 : comment l'appareil mesure la lumière. Deux modes : Découverte
+/// (choisir où mesurer, mémoriser l'exposition, corriger) et Défi (trouver la
+/// correction de trois photos).
 class EcranMesureLumiere extends StatefulWidget {
-  const EcranMesureLumiere({super.key, this.lirePhoto});
+  const EcranMesureLumiere({super.key, this.prereglage, this.lirePhoto});
 
-  /// Lecture de la photo (remplacée dans les tests) ; [chargerPhotoMesure] par
-  /// défaut.
+  /// Mode d'ouverture et première photo du Défi : `modeMesureLumiere` et
+  /// `sceneMesure`.
+  final Prereglage? prereglage;
+
+  /// Lecture de la photo de la Découverte (remplacée dans les tests) ;
+  /// [chargerPhotoMesure] par défaut.
   final Future<PixelsPhoto> Function()? lirePhoto;
 
   @override
@@ -37,6 +46,13 @@ class EcranMesureLumiere extends StatefulWidget {
 class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
   /// Correction la plus forte, en tiers d'IL.
   static const int _correctionMax = demiEtendueJaugeTiers;
+
+  static const double _rapport = 3 / 2;
+
+  late ModeMesureLumiere _mode =
+      widget.prereglage?.modeMesureLumiere ?? ModeMesureLumiere.decouverte;
+
+  // ── Découverte ──
 
   /// `null` pendant la lecture.
   PhotoMesuree? _photo;
@@ -52,6 +68,33 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
 
   /// Écart mémorisé sur la statue, en tiers d'IL ; `null` : aucun.
   int? _memorisee;
+
+  // ── Défi ──
+
+  /// Place dans [defisMesure].
+  late int _defi = max(
+    0,
+    defisMesure.indexWhere((d) => d.scene.id == widget.prereglage?.sceneMesure),
+  );
+
+  /// Correction du curseur, pas encore validée.
+  int _essai = 0;
+
+  /// Dernière correction validée ; `null` : la photo sans correction.
+  int? _validee;
+
+  /// Vrai si [_validee] vient de « Voir la réponse ».
+  bool _montre = false;
+
+  /// Vrai une fois la correction trouvée : on peut encore essayer, ou
+  /// continuer.
+  bool _trouve = false;
+
+  /// Photos du Défi en mémoire.
+  final _lues = <DefiMesure>{};
+
+  /// Vrai si la photo du Défi affichée n'a pas pu être lue.
+  bool _defiIllisible = false;
 
   @override
   void initState() {
@@ -75,23 +118,37 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
     _lirePhoto();
   }
 
-  void _reinitialiser() => setState(() {
-    _mesure = ModeMesure.evaluative;
-    _place = PlaceSpot.centre;
-    _collimateur = sceneStatue.collimateurDepart;
-    _correction = 0;
-    _oublier();
-  });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_mode == ModeMesureLumiere.defi) _lireDefis();
+  }
+
+  void _changerMode(ModeMesureLumiere mode) {
+    setState(() => _mode = mode);
+    if (mode == ModeMesureLumiere.defi) _lireDefis();
+  }
+
+  void _reinitialiser() {
+    switch (_mode) {
+      case ModeMesureLumiere.decouverte:
+        setState(() {
+          _mesure = ModeMesure.evaluative;
+          _place = PlaceSpot.centre;
+          _collimateur = sceneStatue.collimateurDepart;
+          _correction = 0;
+          _oublier();
+        });
+      case ModeMesureLumiere.defi:
+        _montrerDefi(0);
+    }
+  }
 
   /// Oublie l'exposition mémorisée et revient au cadrage.
   void _oublier() {
     _memorisee = null;
     _vise = false;
   }
-
-  void _corriger(int correction) => setState(
-    () => _correction = correction.clamp(-_correctionMax, _correctionMax),
-  );
 
   CadreMesure _cadre(PhotoMesuree photo) => _vise ? photo.visee : photo.cadrage;
 
@@ -104,6 +161,41 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
     memorisee: _memorisee,
     correction: _correction,
   );
+
+  void _montrerDefi(int defi) {
+    setState(() {
+      _defi = defi;
+      _essai = 0;
+      _validee = null;
+      _montre = false;
+      _trouve = false;
+      _defiIllisible = false;
+    });
+    _lireDefis();
+  }
+
+  void _valider(int correction, {bool montre = false}) => setState(() {
+    _essai = correction;
+    _validee = correction;
+    _montre = montre;
+    if (defisMesure[_defi].scene.accepte(correction)) _trouve = true;
+  });
+
+  /// Lit la photo affichée, puis d'avance la suivante.
+  Future<void> _lireDefis() async {
+    for (final defi in defisMesure.skip(_defi).take(2)) {
+      if (_lues.contains(defi)) continue;
+      final lue = await prechargerImages(context, [defi.photo.chemin]);
+      if (!mounted) return;
+      setState(() {
+        if (lue) {
+          _lues.add(defi);
+        } else if (defi == defisMesure[_defi]) {
+          _defiIllisible = true;
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,17 +211,59 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       body: SafeArea(
         top: false,
         child: DispositionOutil(
-          fixe: _image(photo),
-          gauche: [TexteOutil(introDecouverte)],
-          droite: photo == null ? const [] : _reglages(photo),
+          page: (_mode, _defi),
+          fixe: switch (_mode) {
+            ModeMesureLumiere.decouverte => _image(
+              photoStatue,
+              photo == null ? null : _viseur(photo),
+              illisible: _illisible,
+              onReessayer: _reessayer,
+            ),
+            ModeMesureLumiere.defi => _image(
+              defisMesure[_defi].photo,
+              _lues.contains(defisMesure[_defi]) ? _photoDefi() : null,
+              illisible: _defiIllisible,
+              onReessayer: () => _montrerDefi(_defi),
+            ),
+          },
+          placeFixe: 1,
+          gauche: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                espace16,
+                0,
+                espace16,
+                espace8,
+              ),
+              child: OngletsModes(
+                modes: ModeMesureLumiere.values,
+                nom: nomModeOutil,
+                choisi: _mode,
+                onChoix: _changerMode,
+              ),
+            ),
+            if (_mode == ModeMesureLumiere.decouverte)
+              TexteOutil(introDecouverte),
+          ],
+          // Le résultat vite atteint : visible à côté de l'image en paysage.
+          droite: switch (_mode) {
+            ModeMesureLumiere.decouverte =>
+              photo == null ? const [] : _reglages(photo),
+            ModeMesureLumiere.defi => _jeuDefi(),
+          },
         ),
       ),
     );
   }
 
-  /// La photo dans le viseur, et son crédit, qui reste dessous. L'image
-  /// rétrécit si la hauteur manque.
-  Widget _image(PhotoMesuree? photo) => Padding(
+  /// [vue] de [photo], et son crédit, qui reste dessous. L'image rétrécit si
+  /// la hauteur manque. [vue] absente : pas encore lue, ou illisible.
+  Widget _image(
+    PhotoIllustration photo,
+    Widget? vue, {
+    required bool illisible,
+    required VoidCallback onReessayer,
+  }) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: espace16),
     child: Center(
       heightFactor: 1,
@@ -141,27 +275,44 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
               constraints: BoxConstraints(
                 maxHeight: hauteurImageSousOnglets(context),
               ),
-              child: photo == null
-                  ? AspectRatio(
-                      aspectRatio: _rapport,
-                      child: _illisible
-                          ? MessageReessayer(
-                              message: messagePhotoIllisible,
-                              onReessayer: _reessayer,
-                            )
-                          : const Center(child: CircularProgressIndicator()),
-                    )
-                  : _viseur(photo),
+              child:
+                  vue ??
+                  AspectRatio(
+                    aspectRatio: _rapport,
+                    child: illisible
+                        ? MessageReessayer(
+                            message: messagePhotoIllisible,
+                            onReessayer: onReessayer,
+                          )
+                        : const Center(child: CircularProgressIndicator()),
+                  ),
             ),
           ),
           const SizedBox(height: espace4),
-          Text(photoStatue.credit, style: context.styles.legende),
+          Text(photo.credit, style: context.styles.legende),
         ],
       ),
     ),
   );
 
-  static const double _rapport = 3 / 2;
+  Widget _curseurCorrection(int correction, ValueChanged<int> onCorrection) =>
+      CurseurGradue(
+        nom: nomCorrection,
+        valeur: ecartIL(correction),
+        index: correction + _correctionMax,
+        indexMax: 2 * _correctionMax,
+        aideMoins: 'Assombrir',
+        aidePlus: 'Éclaircir',
+        onMoins: correction > -_correctionMax
+            ? () => onCorrection(correction - 1)
+            : null,
+        onPlus: correction < _correctionMax
+            ? () => onCorrection(correction + 1)
+            : null,
+        onIndex: (i) => onCorrection(i - _correctionMax),
+      );
+
+  // ── Découverte ──
 
   Widget _viseur(PhotoMesuree photo) {
     final points = _cadre(photo).points;
@@ -210,7 +361,6 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
     a.height,
   );
 
-  // Le résultat vite atteint : visible à côté de l'image en paysage.
   List<Widget> _reglages(PhotoMesuree photo) {
     final ecart = _ecart(photo);
     final cadre = _cadre(photo);
@@ -267,20 +417,9 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         _boutonsMemoire(photo),
       ],
       const SizedBox(height: espace8),
-      CurseurGradue(
-        nom: nomCorrection,
-        valeur: ecartIL(_correction),
-        index: _correction + _correctionMax,
-        indexMax: 2 * _correctionMax,
-        aideMoins: 'Assombrir',
-        aidePlus: 'Éclaircir',
-        onMoins: _correction > -_correctionMax
-            ? () => _corriger(_correction - 1)
-            : null,
-        onPlus: _correction < _correctionMax
-            ? () => _corriger(_correction + 1)
-            : null,
-        onIndex: (i) => _corriger(i - _correctionMax),
+      _curseurCorrection(
+        _correction,
+        (correction) => setState(() => _correction = correction),
       ),
       const SizedBox(height: espace8),
       JaugeIL(ecartTiers: _correction, libelle: libelleCorrection(_correction)),
@@ -319,6 +458,105 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
           child: const Text(revenir),
         ),
       ],
+    ),
+  );
+
+  // ── Défi ──
+
+  /// La photo sans correction ; une fois une correction validée, les deux de
+  /// part et d'autre du trait.
+  Widget _photoDefi() {
+    final DefiMesure(:scene, :photo) = defisMesure[_defi];
+    final validee = _validee;
+    final sans = PhotoExposee(photo, ecart: scene.ecart(0));
+    if (validee == null) {
+      return Semantics(
+        container: true,
+        image: true,
+        label: descriptionSansCorrection(photo.description),
+        child: AspectRatio(
+          aspectRatio: _rapport,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(rayonCarte),
+            child: sans,
+          ),
+        ),
+      );
+    }
+    return AvantApres(
+      etiquetteAvant: sansCorrection,
+      etiquetteApres: corrigee,
+      description: photo.description,
+      avant: sans,
+      apres: PhotoExposee(photo, ecart: scene.ecart(validee)),
+    );
+  }
+
+  /// Le retour prend la place de la consigne : le curseur ne bouge pas entre
+  /// deux essais, et le retour se voit à côté de l'image en paysage.
+  List<Widget> _jeuDefi() {
+    final defi = defisMesure[_defi];
+    final validee = _validee;
+    final derniere = _defi == defisMesure.length - 1;
+    return [
+      LegendeOutil(numeroPhoto(_defi, defisMesure.length)),
+      if (validee == null)
+        TexteOutil(defi.consigne, annonce: true)
+      else
+        _retour(defi, validee),
+      if (_trouve) ...[
+        TexteOutil(defi.explication),
+        _aDroite([
+          FilledButton(
+            onPressed: () => _montrerDefi(derniere ? 0 : _defi + 1),
+            child: Text(derniere ? premierePhoto : photoSuivante),
+          ),
+        ]),
+      ],
+      const SizedBox(height: espace8),
+      _curseurCorrection(
+        _essai,
+        (correction) => setState(() => _essai = correction),
+      ),
+      _aDroite([
+        if (_trouve)
+          OutlinedButton(
+            onPressed: () => _valider(_essai),
+            child: const Text(valider),
+          )
+        else ...[
+          TextButton(
+            onPressed: () => _valider(defi.scene.reponse, montre: true),
+            child: const Text(voirReponse),
+          ),
+          FilledButton(
+            onPressed: () => _valider(_essai),
+            child: const Text(valider),
+          ),
+        ],
+      ]),
+      LegendeOutil(legendeDefi),
+    ];
+  }
+
+  Widget _retour(DefiMesure defi, int validee) {
+    final verdict = defi.scene.verdict(validee);
+    return CarteResultat(
+      retourDefi(validee, verdict, defi.effets[verdict]!, montre: _montre),
+      reussi: verdict == VerdictCorrection.bonne,
+    );
+  }
+
+  Widget _aDroite(List<Widget> boutons) => Padding(
+    padding: margesBloc,
+    child: Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: espace8,
+        runSpacing: espace8,
+        children: boutons,
+      ),
     ),
   );
 }

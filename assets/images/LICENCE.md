@@ -2,7 +2,7 @@
 
 Photos du répertoire Photos de WordPress.org, publiées par leurs auteurs sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
-Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10 et le contre-jour de l'outil 9 sont recadrées en 3:2 ; celles de l'outil 5 sont des extraits carrés de 256 px.
+Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10, le contre-jour de l'outil 9, la neige et l'animal noir de l'outil 12 sont recadrés en 3:2 ; celles de l'outil 5 sont des extraits carrés de 256 px.
 
 | Usage | Fichier (`photos/`) | Auteur | Page d'origine |
 |---|---|---|---|
@@ -28,6 +28,9 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 | outil9-contre-jour | outil9-contre-jour-wp-706af0ae93.jpg | mrahat9 | https://wordpress.org/photos/photo/706af0ae93/ |
 | outil9-verticales | outil9-verticales-wp-5696ac096c.jpg | gavande1 | https://wordpress.org/photos/photo/5696ac096c/ |
 | outil12-statue | outil12-statue-wp-3396a262c3.jpg | Safal Paudel | https://wordpress.org/photos/photo/3396a262c3/ |
+| outil12-neige | outil12-neige-wp-4567f90d91.jpg | Topher | https://wordpress.org/photos/photo/4567f90d91/ |
+| outil12-animal-noir | outil12-animal-noir-wp-1676ae9764.jpg | vanessartavia | https://wordpress.org/photos/photo/1676ae9764/ |
+| outil12-contre-jour | outil12-contre-jour-wp-243677d1b2.jpg | Nilo Velez | https://wordpress.org/photos/photo/243677d1b2/ |
 
 ## Extrait de l'outil « La compression JPEG » (`compression/`)
 

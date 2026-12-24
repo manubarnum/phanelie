@@ -187,6 +187,54 @@ String effetEnAv(int vitesse) {
   );
 }
 
+// ── Défi ──
+
+const String valider = 'Valider';
+const String voirReponse = 'Voir la réponse';
+const String photoSuivante = 'Photo suivante';
+const String premierePhoto = 'Revenir à la première photo';
+
+/// Noms des deux images comparées une fois la correction validée.
+const String sansCorrection = 'Sans correction', corrigee = 'Corrigée';
+
+/// « Photo 1 sur 3 ».
+String numeroPhoto(int photo, int total) => 'Photo ${photo + 1} sur $total';
+
+/// La photo à corriger, pour TalkBack.
+String descriptionSansCorrection(String description) =>
+    typographier('Photo sans correction : $description');
+
+final String legendeDefi = typographier(
+  "Exposition simulée : l'appli éclaircit ou assombrit une même photo.",
+);
+
+/// Retour sur la [correction] validée, ou après « Voir la réponse »
+/// ([montre]). [effet] : ce que devient la photo.
+String retourDefi(
+  int correction,
+  VerdictCorrection verdict,
+  String effet, {
+  required bool montre,
+}) {
+  final avec = correction == 0
+      ? 'sans correction'
+      : 'avec ${ecartIL(correction)}';
+  final debut = montre
+      ? 'Réponse'
+      : verdict == VerdictCorrection.bonne
+      ? 'Bien vu'
+      : 'Pas tout à fait';
+  final conseil = switch (verdict) {
+    VerdictCorrection.mauvaisSens => " Corrigez dans l'autre sens.",
+    VerdictCorrection.tropPeu when correction != 0 => ' Corrigez davantage.',
+    VerdictCorrection.trop => ' Corrigez moins.',
+    _ => '',
+  };
+  return typographier('$debut : $avec, $effet.$conseil');
+}
+
+// ── À savoir ──
+
 final List<PointASavoir> aSavoirDecouverte = pointsASavoir(const [
   (
     'Gris moyen',

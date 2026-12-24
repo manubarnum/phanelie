@@ -300,4 +300,43 @@ void main() {
     );
     expect([scene.ecart(0), scene.ecart(4), scene.ecart(6)], [-4, 0, 2]);
   });
+
+  test('Défi : la réponse, et ce que vaut chaque correction', () {
+    const eclaircir = SceneMesure(
+      id: SceneMesureId.neige,
+      correctionDuFichier: 4,
+      plageMin: 3,
+      plageMax: 5,
+    );
+    const assombrir = SceneMesure(
+      id: SceneMesureId.animalNoir,
+      correctionDuFichier: -6,
+      plageMin: -2,
+      plageMax: -2,
+    );
+    expect((eclaircir.reponse, assombrir.reponse), (4, -2));
+
+    const mauvais = VerdictCorrection.mauvaisSens;
+    const peu = VerdictCorrection.tropPeu;
+    const bonne = VerdictCorrection.bonne;
+    const trop = VerdictCorrection.trop;
+    expect(
+      [for (var c = -9; c <= 9; c++) eclaircir.verdict(c)],
+      [
+        ...List.filled(9, mauvais), // −9 à −1
+        ...[peu, peu], // 0 et +1
+        ...List.filled(5, bonne), // +2 à +6
+        ...[trop, trop, trop], // +7 à +9
+      ],
+    );
+    expect(
+      [for (var c = -9; c <= 9; c++) assombrir.verdict(c)],
+      [
+        ...List.filled(6, trop), // −9 à −4
+        ...[bonne, bonne, bonne], // −3 à −1
+        peu, // 0
+        ...List.filled(9, mauvais), // +1 à +9
+      ],
+    );
+  });
 }
