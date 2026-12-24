@@ -101,8 +101,8 @@ class ChoixPastilles<T> extends StatelessWidget {
   );
 }
 
-/// Ce que donnent les réglages, annoncé par TalkBack à chaque changement.
-/// L'icône dit si le résultat est [reussi] ; [aide] le précise.
+/// Ce que donnent les réglages : [message], annoncé par TalkBack à chaque
+/// changement, et [aide], lue à part. L'icône dit si le résultat est [reussi].
 class CarteResultat extends StatelessWidget {
   const CarteResultat(
     this.message, {
@@ -138,12 +138,16 @@ class CarteResultat extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Text(message, style: s.corps),
                   ),
                   if (aide case final aide?) ...[
                     const SizedBox(height: espace4),
-                    Text(aide, style: s.legende),
+                    Semantics(
+                      container: true,
+                      child: Text(aide, style: s.legende),
+                    ),
                   ],
                 ],
               ),
