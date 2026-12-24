@@ -14,9 +14,14 @@ class AvantApres extends StatefulWidget {
     required this.apres,
     required this.description,
     this.rapport = 3 / 2,
+    this.etiquetteAvant = 'Avant',
+    this.etiquetteApres = 'Après',
   });
 
   final Widget avant, apres;
+
+  /// Noms des deux images, affichés sur elles et lus par TalkBack.
+  final String etiquetteAvant, etiquetteApres;
 
   /// Ce que montre la comparaison, pour TalkBack.
   final String description;
@@ -41,13 +46,19 @@ class _AvantApresState extends State<AvantApres> {
     final c = context.couleurs;
     final position = _origine ? 1.0 : _position;
     final pourcent = (_position * 100).round();
+    final nomAvant = _enPhrase(widget.etiquetteAvant);
+    final nomApres = _enPhrase(widget.etiquetteApres);
     return Semantics(
       container: true,
       slider: true,
-      label: 'Avant / après$espaceInsecable: ${widget.description}',
-      value: '$pourcent % avant',
-      increasedValue: '${(_position * 100 + 10).clamp(0, 100).round()} % avant',
-      decreasedValue: '${(_position * 100 - 10).clamp(0, 100).round()} % avant',
+      label:
+          '${widget.etiquetteAvant} / $nomApres$espaceInsecable: '
+          '${widget.description}',
+      value: '$pourcent % $nomAvant',
+      increasedValue:
+          '${(_position * 100 + 10).clamp(0, 100).round()} % $nomAvant',
+      decreasedValue:
+          '${(_position * 100 - 10).clamp(0, 100).round()} % $nomAvant',
       onIncrease: () => _placer(_position + 0.1),
       onDecrease: () => _placer(_position - 0.1),
       child: AspectRatio(
@@ -97,16 +108,16 @@ class _AvantApresState extends State<AvantApres> {
                         ),
                       ),
                       if (position > 0.05)
-                        const Positioned(
+                        Positioned(
                           left: espace8,
                           top: espace8,
-                          child: _Etiquette('Avant'),
+                          child: _Etiquette(widget.etiquetteAvant),
                         ),
                       if (position < 0.95)
-                        const Positioned(
+                        Positioned(
                           right: espace8,
                           top: espace8,
-                          child: _Etiquette('Après'),
+                          child: _Etiquette(widget.etiquetteApres),
                         ),
                     ],
                   ),
@@ -119,6 +130,10 @@ class _AvantApresState extends State<AvantApres> {
     );
   }
 }
+
+/// [nom] au milieu d'une phrase : « avant », mais « RAW » (sigle).
+String _enPhrase(String nom) =>
+    nom == nom.toUpperCase() ? nom : nom.toLowerCase();
 
 class _Gauche extends CustomClipper<Rect> {
   _Gauche(this.position);

@@ -61,13 +61,13 @@ void main() {
   }
 
   for (final echelle in [1.0, 2.0]) {
-    testWidgets('les dix noms d’outils à 360 dp, texte ×$echelle : titre '
+    testWidgets('les onze noms d’outils à 360 dp, texte ×$echelle : titre '
         'entier, jamais coupé', (tester) async {
       tester.view
         ..physicalSize = const Size(360, 640)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      expect(outils, hasLength(10));
+      expect(outils, hasLength(11));
       for (final outil in outils) {
         // Appli neuve à chaque outil : la page ouverte au tour précédent
         // resterait au-dessus.

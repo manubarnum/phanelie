@@ -57,8 +57,7 @@ String explicationEtape(EtapeRaw e) => switch (e) {
         'Assombrir la photo ne le fait pas revenir. Le RAW est un verre plus '
         'grand, avec environ 1${_ins}IL de marge$_ins: les détails sont '
         'encore dans le fichier. Au-delà de cette marge, le RAW déborde '
-        'aussi. Sur une photo trop sombre, il garde aussi plus de détails, '
-        'mais l’écart est plus discret.',
+        'aussi. Sur une photo trop sombre, il garde aussi plus de détails.',
 };
 
 /// Niveaux d'un codage dans les ombres : « 8 bits sans courbe : 4 niveaux »,
@@ -149,6 +148,9 @@ String libelleGrisMoyen(double dosage) =>
     '${(courbeTonale(0.18, dosage) * 255).round()} sur 255';
 
 const String lienBalance = 'Ouvrir l’outil Balance des blancs';
+
+/// Page 6 : ouvre l'outil « La compression JPEG ».
+const String lienCompression = 'Et sur une photo trop sombre$_ins?';
 
 String nomFormat(FormatFichier f) => switch (f) {
   FormatFichier.raw => 'RAW',

@@ -17,6 +17,7 @@ import '../../commun/message_reessayer.dart';
 import '../../theme/theme.dart';
 import '../balance_blancs/ecran_balance_blancs.dart';
 import '../balance_blancs/textes_balance_blancs.dart' show libelleKelvin;
+import '../compression_jpeg/ecran_compression_jpeg.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 import 'extraits_raw.dart';
 import 'textes_raw.dart';
@@ -709,6 +710,18 @@ class _EcranRawState extends State<EcranRaw> {
         ),
       _intertitre(titrePourquoi),
       _explication(),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: espace16),
+        child: OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const EcranCompressionJpeg(),
+            ),
+          ),
+          icon: const Icon(Icons.compress),
+          label: const Text(lienCompression),
+        ),
+      ),
       const SizedBox(height: espace12),
     ];
   }

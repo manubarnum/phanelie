@@ -16,6 +16,10 @@ void main() {
       explicationEtape(EtapeRaw.rawContreJpeg),
       contains('perdu dès l’enregistrement'),
     );
+    expect(
+      explicationEtape(EtapeRaw.rawContreJpeg),
+      endsWith('Sur une photo trop sombre, il garde aussi plus de détails.'),
+    );
   });
 
   test('matrice de Bayer : presque tous les appareils (décision 20)', () {
