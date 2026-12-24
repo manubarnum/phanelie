@@ -5,15 +5,12 @@ import '../../calcul/collimateurs.dart';
 import '../../calcul/exposition.dart' show libelleOuverture;
 import '../../calcul/mise_au_point.dart';
 import '../../calcul/profondeur_champ.dart' show ZoneNettete;
+import '../../commun/a_savoir.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
 import '../profondeur_champ/textes_profondeur_champ.dart'
     show libelleDistance, libelleFocale;
 
-/// Une entrée de « À savoir ».
-typedef PointASavoir = ({String titre, String texte});
-
-const String titreASavoir = 'À savoir';
 const String lienProfondeur = 'Voir la profondeur de champ';
 
 String nomMode(ModeCollimateurs m) => switch (m) {
@@ -100,7 +97,7 @@ String _situer(PlanScene p) {
 String _majuscule(String t) => t[0].toUpperCase() + t.substring(1);
 
 /// « À savoir » du mode Découverte : choisir où faire le point.
-final List<PointASavoir> aSavoirDecouverte = _points(const [
+final List<PointASavoir> aSavoirDecouverte = pointsASavoir(const [
   (
     'Auto',
     "pratique pour un sujet seul et dégagé, risqué dès qu'il y a un premier "
@@ -221,7 +218,7 @@ String descriptionBande(ZoneNettete zone, double pointMm, double sujetMm) =>
     );
 
 /// « À savoir » du mode Mouvement : garder le point ou le faire suivre.
-final List<PointASavoir> aSavoirMouvement = _points(const [
+final List<PointASavoir> aSavoirMouvement = pointsASavoir(const [
   (
     'AF ponctuel (One-Shot, AF-S)',
     'le point est fait une fois, puis bloqué tant que le déclencheur reste à '
@@ -283,8 +280,3 @@ String retourDefi(SceneMiseAuPoint s, int collimateur, {required bool montre}) {
 /// Vrai si un seul collimateur vise le sujet.
 bool _reponseUnique(SceneMiseAuPoint s) =>
     s.planVise.where((plan) => plan == s.planSujet).length == 1;
-
-List<PointASavoir> _points(List<(String, String)> points) => [
-  for (final (titre, texte) in points)
-    (titre: typographier('$titre : '), texte: typographier(texte)),
-];
