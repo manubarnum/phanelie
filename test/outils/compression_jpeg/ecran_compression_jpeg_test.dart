@@ -99,7 +99,7 @@ bool listEquals(Uint8List a, Uint8List b) {
 }
 
 String valeurTrait(WidgetTester tester) =>
-    tester.getSemantics(find.byType(AvantApres)).value;
+    find.semantics.byLabel(AvantApres.nom).evaluate().single.value;
 
 bool choisi(WidgetTester tester, String nom) =>
     tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nom)).selected;
@@ -231,9 +231,12 @@ void main() {
     await ouvrir(tester);
     expect(
       tester.getSemantics(find.byType(AvantApres)),
+      isSemantics(isImage: true, label: 'RAW / JPEG$ins: $descriptionExtrait'),
+    );
+    expect(
+      find.semantics.byLabel(AvantApres.nom).evaluate().single,
       isSemantics(
         isSlider: true,
-        label: 'RAW / JPEG$ins: $descriptionExtrait',
         value: '50 % RAW',
         increasedValue: '60 % RAW',
         decreasedValue: '40 % RAW',
