@@ -51,7 +51,7 @@ Widget? ecranOutil(
     vitesse: prereglage?.vitesse,
   ),
   OutilId.composition => const EcranComposition(),
-  OutilId.collimateurs => const EcranCollimateurs(),
+  OutilId.collimateurs => EcranCollimateurs(prereglage: prereglage),
   OutilId.compressionJpeg => const EcranCompressionJpeg(),
   OutilId.developpement => EcranDeveloppement(
     etape: prereglage?.etapeDeveloppement,

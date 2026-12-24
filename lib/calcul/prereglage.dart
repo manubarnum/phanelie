@@ -2,6 +2,7 @@ import 'balance_blancs.dart' show ModeBalanceBlancs;
 import 'capteurs.dart' show CapteurId;
 import 'developpement.dart' show EtapeDeveloppement;
 import 'exposition.dart' show Exposition, ModeExposition, Reglage;
+import 'mise_au_point.dart' show ModeCollimateurs;
 import 'raw.dart' show EtapeRaw;
 
 /// État d'ouverture d'un outil, demandé par une fiche ou une étape du
@@ -27,6 +28,7 @@ class Prereglage {
     this.manches,
     this.etapeRaw,
     this.etapeDeveloppement,
+    this.modeCollimateurs,
   });
 
   /// Lit un préréglage ; les enums sont désignés par leur nom.
@@ -61,6 +63,11 @@ class Prereglage {
         j,
         'etapeDeveloppement',
         EtapeDeveloppement.values,
+      ),
+      modeCollimateurs: _lireEnum(
+        j,
+        'modeCollimateurs',
+        ModeCollimateurs.values,
       ),
     );
   }
@@ -106,6 +113,9 @@ class Prereglage {
 
   /// Étape d'ouverture de l'outil Développement.
   final EtapeDeveloppement? etapeDeveloppement;
+
+  /// Mode d'ouverture de l'outil Collimateurs et mise au point.
+  final ModeCollimateurs? modeCollimateurs;
 }
 
 T? _lire<T extends Object>(Map<String, dynamic> j, String cle) {

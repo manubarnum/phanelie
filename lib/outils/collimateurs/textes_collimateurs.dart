@@ -2,7 +2,10 @@
 // import Flutter, testées).
 
 import '../../calcul/collimateurs.dart';
+import '../../calcul/exposition.dart' show libelleOuverture;
 import '../../calcul/mise_au_point.dart';
+import '../../calcul/profondeur_champ.dart' show ZoneNettete;
+import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
 import '../profondeur_champ/textes_profondeur_champ.dart'
     show libelleDistance, libelleFocale;
@@ -10,9 +13,18 @@ import '../profondeur_champ/textes_profondeur_champ.dart'
 /// Une entrée de « À savoir ».
 typedef PointASavoir = ({String titre, String texte});
 
-const String titreChoix = 'Choix des collimateurs';
 const String titreASavoir = 'À savoir';
 const String lienProfondeur = 'Voir la profondeur de champ';
+
+String nomMode(ModeCollimateurs m) => switch (m) {
+  ModeCollimateurs.decouverte => 'Découverte',
+  ModeCollimateurs.mouvement => 'Mouvement',
+  ModeCollimateurs.defi => 'Défi',
+};
+
+// ── Découverte ──
+
+const String titreChoix = 'Choix des collimateurs';
 
 String nomChoix(ChoixCollimateur c) => switch (c) {
   ChoixCollimateur.auto => 'Auto',
@@ -84,55 +96,142 @@ String _situer(PlanScene p) =>
 String _majuscule(String t) => t[0].toUpperCase() + t.substring(1);
 
 /// « À savoir » du mode Découverte : choisir où faire le point.
-final List<PointASavoir> aSavoirDecouverte = [
-  for (final (titre, texte) in const [
-    (
-      'Auto',
-      "pratique pour un sujet seul et dégagé, risqué dès qu'il y a un premier "
-          "plan. L'appli prend toujours le plan le plus proche ; un vrai "
-          'boîtier tient aussi compte du contraste, et parfois du sujet '
-          'reconnu.',
-    ),
-    (
-      'Point unique',
-      "le plus sûr pour un sujet immobile. En portrait : l'œil le plus proche.",
-    ),
-    (
-      'Zone',
-      'plus facile pour un sujet mobile, difficile à garder sous un seul '
-          "point. Tous les boîtiers ne l'ont pas.",
-    ),
-    (
-      'Neuf collimateurs',
-      'leur nombre et leur place changent selon le boîtier.',
-    ),
-    (
-      'Collimateur central',
-      'souvent le plus sensible sur un reflex, utile en faible lumière.',
-    ),
-    (
-      'Du contraste',
-      "l'autofocus hésite sur un mur uni, un ciel ou dans le noir. Visez un "
-          'bord contrasté.',
-    ),
-    (
-      'Mémoriser puis recadrer',
-      'faites le point, gardez le déclencheur à mi-course, recadrez. À 85 mm '
-          "et 2 m, placer l'œil au tiers de l'image ne décale la netteté que "
-          "de 5 mm : sans effet, même à f/1.4. L'amener presque au bord la "
-          'décale de 3 cm : encore net à f/2.8, flou à f/1.4. Choisissez '
-          "alors un collimateur déjà placé sur l'œil.",
-    ),
-    (
-      'Hybrides récents',
-      "la détection de l'œil ou du sujet choisit le point. Vérifiez qu'elle a "
-          'pris le bon.',
-    ),
-    (
-      'Téléphone',
-      "toucher l'écran choisit le point, un appui long le verrouille souvent. "
-          'Le flou y est bien plus faible : le capteur est petit.',
-    ),
-  ])
+final List<PointASavoir> aSavoirDecouverte = _points(const [
+  (
+    'Auto',
+    "pratique pour un sujet seul et dégagé, risqué dès qu'il y a un premier "
+        "plan. L'appli prend toujours le plan le plus proche ; un vrai "
+        'boîtier tient aussi compte du contraste, et parfois du sujet '
+        'reconnu.',
+  ),
+  (
+    'Point unique',
+    "le plus sûr pour un sujet immobile. En portrait : l'œil le plus proche.",
+  ),
+  (
+    'Zone',
+    'plus facile pour un sujet mobile, difficile à garder sous un seul '
+        "point. Tous les boîtiers ne l'ont pas.",
+  ),
+  ('Neuf collimateurs', 'leur nombre et leur place changent selon le boîtier.'),
+  (
+    'Collimateur central',
+    'souvent le plus sensible sur un reflex, utile en faible lumière.',
+  ),
+  (
+    'Du contraste',
+    "l'autofocus hésite sur un mur uni, un ciel ou dans le noir. Visez un "
+        'bord contrasté.',
+  ),
+  (
+    'Mémoriser puis recadrer',
+    'faites le point, gardez le déclencheur à mi-course, recadrez. À 85 mm '
+        "et 2 m, placer l'œil au tiers de l'image ne décale la netteté que "
+        "de 5 mm : sans effet, même à f/1.4. L'amener presque au bord la "
+        'décale de 3 cm : encore net à f/2.8, flou à f/1.4. Choisissez '
+        "alors un collimateur déjà placé sur l'œil.",
+  ),
+  (
+    'Hybrides récents',
+    "la détection de l'œil ou du sujet choisit le point. Vérifiez qu'elle a "
+        'pris le bon.',
+  ),
+  (
+    'Téléphone',
+    "toucher l'écran choisit le point, un appui long le verrouille souvent. "
+        'Le flou y est bien plus faible : le capteur est petit.',
+  ),
+]);
+
+// ── Mouvement ──
+
+const String titreModeAf = 'Mode autofocus';
+const String nomDelai = 'Délai avant la photo';
+
+String nomModeAf(ModeAf m) => switch (m) {
+  ModeAf.ponctuel => 'AF ponctuel',
+  ModeAf.continu => 'AF continu',
+};
+
+/// « 0,2 s ».
+String libelleDelai(double tempsS) =>
+    '${formaterDecimal(tempsS, decimales: 2)}${espaceInsecable}s';
+
+String introMouvement(SceneMouvement s) => typographier(
+  'Un cycliste approche à ${formaterDecimal(s.vitesseKmh)} km/h. Vous faites '
+  'le point sur lui, à ${libelleDistance(s.departM * 1000)}, puis la photo '
+  'part un peu plus tard.',
+);
+
+/// Sous l'image : d'où vient le flou, et ce que montre la loupe.
+String legendeMouvement(SceneMouvement s) => typographier(
+  'Flou simulé, comme au ${libelleFocale(s.focaleMm)}, à '
+  '${libelleOuverture(s.ouverture)}. La loupe grossit le visage six fois.',
+);
+
+/// Ce que devient la netteté du cycliste, [tempsS] secondes après la mise au
+/// point.
+String messageMouvement(SceneMouvement s, ModeAf mode, double tempsS) {
+  if (mode == ModeAf.continu) {
+    return typographier(
+      'AF continu : le point suit le cycliste, il reste net.',
+    );
+  }
+  final depart = libelleDistance(s.departM * 1000);
+  if (tempsS == 0) {
+    return typographier(
+      "AF ponctuel : le point est à $depart. La photo part aussitôt, le "
+      "cycliste n'a pas le temps d'avancer : il est net.",
+    );
+  }
+  final photo = s.photo(mode, tempsS);
+  final parcouru = formaterDecimal(s.departM - photo.sujetMm / 1000);
+  return typographier(
+    'AF ponctuel : le point est resté à $depart. En ${libelleDelai(tempsS)}, '
+    'le cycliste a avancé de $parcouru m : '
+    '${photo.net ? 'il est encore dans' : 'il est sorti de'} la zone nette.',
+  );
+}
+
+/// En AF continu : la simplification de l'appli.
+final String aideSuivi = typographier(
+  'Suivi supposé parfait : un vrai autofocus peut décrocher.',
+);
+
+/// Ce que montre la photo, pour TalkBack.
+String descriptionMouvement({required bool net}) => typographier(
+  'Photo : un cycliste vu de face, sur un chemin. Dans la loupe, son visage '
+  'est ${net ? 'net' : 'flou'}.',
+);
+
+/// Repères de la bande des distances.
+const String libelleZoneNette = 'zone nette';
+const String libellePoint = 'point';
+
+/// La bande des distances, pour TalkBack.
+String descriptionBande(ZoneNettete zone, double pointMm, double sujetMm) =>
+    typographier(
+      'Vue de profil : zone nette de ${libelleDistance(zone.procheMm)} à '
+      '${libelleDistance(zone.lointaineMm)}, point à '
+      '${libelleDistance(pointMm)}, cycliste à ${libelleDistance(sujetMm)}.',
+    );
+
+/// « À savoir » du mode Mouvement : garder le point ou le faire suivre.
+final List<PointASavoir> aSavoirMouvement = _points(const [
+  (
+    'AF ponctuel (One-Shot, AF-S)',
+    'le point est fait une fois, puis bloqué tant que le déclencheur reste à '
+        'mi-course.',
+  ),
+  ('AF continu (AI Servo, AF-C)', 'la mise au point suit le sujet.'),
+  (
+    'AF automatique (AI Focus, AF-A)',
+    "l'appareil passe de l'un à l'autre. Pour un sujet qui bouge, choisissez "
+        "vous-même l'AF continu.",
+  ),
+]);
+
+List<PointASavoir> _points(List<(String, String)> points) => [
+  for (final (titre, texte) in points)
     (titre: typographier('$titre : '), texte: typographier(texte)),
 ];

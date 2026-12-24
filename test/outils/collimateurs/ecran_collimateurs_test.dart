@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
+import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
+import 'package:phanelie/outils/collimateurs/bande_distances.dart';
 import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/textes_collimateurs.dart';
+import 'package:phanelie/outils/collimateurs/vue_mouvement.dart';
 import 'package:phanelie/outils/collimateurs/vue_trois_plans.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,9 +26,13 @@ const zone = ChoixCollimateur.zone;
 const branche = 0, chat = 1, fond = 2;
 
 final viseur = find.byType(ViseurCollimateurs);
+final photo = find.byType(VueMouvement);
+
+const mouvement = Prereglage(modeCollimateurs: ModeCollimateurs.mouvement);
 
 Future<void> ouvrir(
   WidgetTester tester, {
+  Prereglage? prereglage,
   ThemeData? theme,
   Size taille = const Size(800, 3000),
   double echelle = 1,
@@ -39,7 +46,7 @@ Future<void> ouvrir(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? themes['jour'],
-      home: const EcranCollimateurs(),
+      home: EcranCollimateurs(prereglage: prereglage),
     ),
   );
 }
@@ -61,8 +68,9 @@ Future<void> choisir(WidgetTester tester, ChoixCollimateur choix) async {
   await tester.pump();
 }
 
+/// Flou de chaque plan de l'image (en Mouvement, la loupe a les mêmes).
 List<double> taches(WidgetTester tester) =>
-    tester.widget<VueTroisPlans>(find.byType(VueTroisPlans)).taches;
+    tester.widget<VueTroisPlans>(find.byType(VueTroisPlans).first).taches;
 
 /// Vérifie le choix, les collimateurs allumés, le seul plan net, le message
 /// et son icône.
@@ -98,6 +106,63 @@ void verifier(
   expect(
     find.byIcon(Icons.info_outline),
     net == chat ? findsNothing : findsOneWidget,
+  );
+}
+
+Future<void> changerMode(WidgetTester tester, ModeCollimateurs mode) async {
+  await tester.tap(find.text(nomMode(mode)));
+  await tester.pump();
+}
+
+Future<void> choisirAf(WidgetTester tester, ModeAf mode) async {
+  await tester.tap(find.widgetWithText(ChoiceChip, nomModeAf(mode)));
+  await tester.pump();
+}
+
+/// Place le curseur du délai sur [i] vingtièmes de seconde.
+Future<void> regler(WidgetTester tester, int i) async {
+  tester.widget<Slider>(find.byType(Slider)).onChanged!(i.toDouble());
+  await tester.pump();
+}
+
+/// Vérifie le mode Mouvement : le choix d'AF, le délai ([i] vingtièmes de
+/// seconde), la netteté du cycliste, la bande, le message et son icône.
+void verifierMouvement(WidgetTester tester, ModeAf mode, int i) {
+  final attendu = sceneCycliste.photo(mode, i / 20);
+  for (final m in ModeAf.values) {
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nomModeAf(m)))
+          .selected,
+      m == mode,
+      reason: m.name,
+    );
+  }
+  expect(find.text(libelleDelai(i / 20)), findsOneWidget);
+  final vue = tester.widget<VueMouvement>(photo);
+  expect((vue.sujetMm, vue.pointMm), (attendu.sujetMm, attendu.pointMm));
+  expect(vue.libelle, descriptionMouvement(net: attendu.net));
+  final bande = tester.widget<BandeDistances>(find.byType(BandeDistances));
+  expect((bande.sujetMm, bande.pointMm), (attendu.sujetMm, attendu.pointMm));
+  expect(
+    (bande.zone.procheMm, bande.zone.lointaineMm),
+    (attendu.zone.procheMm, attendu.zone.lointaineMm),
+  );
+  expect(
+    find.text(messageMouvement(sceneCycliste, mode, i / 20)),
+    findsOneWidget,
+  );
+  expect(
+    find.byIcon(Icons.check_circle),
+    attendu.net ? findsOneWidget : findsNothing,
+  );
+  expect(
+    find.byIcon(Icons.info_outline),
+    attendu.net ? findsNothing : findsOneWidget,
+  );
+  expect(
+    find.text(aideSuivi),
+    mode == ModeAf.continu ? findsOneWidget : findsNothing,
   );
 }
 
@@ -268,59 +333,220 @@ void main() {
     semantique.dispose();
   });
 
-  testWidgets('360 × 780 : l’image reste en haut, « À savoir » se lit '
-      'jusqu’au bout', (tester) async {
-    await ouvrir(tester, taille: const Size(360, 780));
-    final avant = tester.getRect(viseur);
-    expect(avant.width, 328);
-    for (var i = 0; i < 8; i++) {
-      await tester.drag(find.byType(ListView), const Offset(0, -600));
-      await tester.pumpAndSettle();
-    }
-    expect(tester.getRect(viseur), avant);
-    final fin = find.textContaining(aSavoirDecouverte.last.texte);
-    expect(tester.getRect(fin).bottom, inInclusiveRange(avant.bottom, 780));
-  });
+  group('Mouvement', () {
+    const ponctuel = ModeAf.ponctuel, continu = ModeAf.continu;
 
-  testWidgets('paysage : le résultat se voit à côté de l’image', (
-    tester,
-  ) async {
-    await ouvrir(tester, taille: const Size(780, 360));
-    await viser(tester, 5);
-    final message = find.text(messageMiseAuPoint(sceneBranche, unique, 5));
-    expect(tester.getRect(message).bottom, lessThan(360));
-    expect(
-      tester.getRect(message).left,
-      greaterThan(tester.getRect(viseur).right),
-    );
-  });
-
-  testWidgets('zones tactiles ≥ 48 dp, toutes nommées', (tester) async {
-    final semantique = tester.ensureSemantics();
-    await ouvrir(tester);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    semantique.dispose();
-  });
-
-  for (final MapEntry(key: nom, value: theme) in themes.entries) {
-    testWidgets('320 × 640, texte ×2, thème $nom : aucun débordement', (
+    testWidgets('départ : AF ponctuel, 0,2 s, le cycliste est déjà flou', (
       tester,
     ) async {
+      await ouvrir(tester);
+      expect(photo, findsNothing);
+      await changerMode(tester, ModeCollimateurs.mouvement);
+      expect(viseur, findsNothing);
+      expect(find.text(introMouvement(sceneCycliste)), findsOneWidget);
+      verifierMouvement(tester, ponctuel, 4);
+      expect(taches(tester).first, greaterThan(0));
+    });
+
+    testWidgets('ouverture directe par un préréglage', (tester) async {
+      await ouvrir(tester, prereglage: mouvement);
+      verifierMouvement(tester, ponctuel, 4);
+    });
+
+    testWidgets('AF ponctuel : net jusqu’à 0,1 s, flou ensuite ; AF continu : '
+        'net à tous les délais', (tester) async {
+      await ouvrir(tester, prereglage: mouvement);
+      final curseur = tester.widget<Slider>(find.byType(Slider));
+      expect((curseur.min, curseur.max), (0, 8));
+      for (final mode in ModeAf.values) {
+        await choisirAf(tester, mode);
+        final nets = <int>[];
+        for (var i = 0; i <= 8; i++) {
+          await regler(tester, i);
+          verifierMouvement(tester, mode, i);
+          if (find.byIcon(Icons.check_circle).evaluate().isNotEmpty) {
+            nets.add(i);
+          }
+        }
+        expect(nets, mode == continu ? List.generate(9, (i) => i) : [0, 1, 2]);
+      }
+    });
+
+    testWidgets('délai : un vingtième de seconde par appui, de 0 à 0,4 s', (
+      tester,
+    ) async {
+      await ouvrir(tester, prereglage: mouvement);
+      Future<bool> appuyer(String aide) async {
+        final bouton = find.ancestor(
+          of: find.byTooltip(aide),
+          matching: find.byType(IconButton),
+        );
+        if (tester.widget<IconButton>(bouton).onPressed == null) return false;
+        await tester.tap(bouton);
+        await tester.pump();
+        return true;
+      }
+
+      for (var i = 5; i <= 8; i++) {
+        expect(await appuyer('Allonger le délai'), isTrue);
+        verifierMouvement(tester, ponctuel, i);
+      }
+      expect(await appuyer('Allonger le délai'), isFalse);
+      for (var i = 7; i >= 0; i--) {
+        expect(await appuyer('Réduire le délai'), isTrue);
+        verifierMouvement(tester, ponctuel, i);
+      }
+      expect(await appuyer('Réduire le délai'), isFalse);
+    });
+
+    testWidgets('chaque mode garde ses réglages ; réinitialiser ne touche que '
+        'le mode affiché', (tester) async {
+      await ouvrir(tester);
+      await viser(tester, 5);
+      await changerMode(tester, ModeCollimateurs.mouvement);
+      await choisirAf(tester, continu);
+      await regler(tester, 7);
+      await changerMode(tester, ModeCollimateurs.decouverte);
+      verifier(tester, unique, 5, net: chat, allumes: {5});
+      await changerMode(tester, ModeCollimateurs.mouvement);
+      verifierMouvement(tester, continu, 7);
+
+      final reinitialiser = find.byTooltip('Revenir aux réglages de départ');
+      await tester.tap(reinitialiser);
+      await tester.pump();
+      verifierMouvement(tester, ponctuel, 4);
+      await changerMode(tester, ModeCollimateurs.decouverte);
+      verifier(tester, unique, 5, net: chat, allumes: {5});
+
+      await changerMode(tester, ModeCollimateurs.mouvement);
+      await regler(tester, 1);
+      await changerMode(tester, ModeCollimateurs.decouverte);
+      await tester.tap(reinitialiser);
+      await tester.pump();
+      verifier(tester, auto, 4, net: branche, allumes: {1, 3, 4});
+      await changerMode(tester, ModeCollimateurs.mouvement);
+      verifierMouvement(tester, ponctuel, 1);
+    });
+
+    testWidgets('lien : Profondeur de champ à 200 mm, f/4, 20 m', (
+      tester,
+    ) async {
+      await ouvrir(tester, prereglage: mouvement);
+      await tester.tap(find.text(lienProfondeur));
+      await tester.pumpAndSettle();
+      final p = tester
+          .widget<EcranProfondeurChamp>(find.byType(EcranProfondeurChamp))
+          .prereglage!;
+      expect((p.focaleEqMm, p.ouverture, p.distanceM), (200, 9, 20));
+      expect(find.text('f/4'), findsOneWidget);
+      expect(find.text('200${ins}mm'), findsOneWidget);
+      expect(find.text('20${ins}m'), findsOneWidget);
+    });
+
+    testWidgets('TalkBack : la photo, la bande et le résultat sont décrits', (
+      tester,
+    ) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(tester, prereglage: mouvement);
+      for (final i in [4, 0]) {
+        await regler(tester, i);
+        final attendu = sceneCycliste.photo(ponctuel, i / 20);
+        expect(
+          tester.getSemantics(photo),
+          isSemantics(
+            label: descriptionMouvement(net: attendu.net),
+            isImage: true,
+          ),
+        );
+        final message = messageMouvement(sceneCycliste, ponctuel, i / 20);
+        expect(
+          tester.getSemantics(find.text(message)),
+          isSemantics(label: message, isLiveRegion: true),
+        );
+        expect(
+          find.semantics.byLabel(
+            descriptionBande(attendu.zone, attendu.pointMm, attendu.sujetMm),
+          ),
+          findsOne,
+        );
+      }
+      semantique.dispose();
+    });
+  });
+
+  // ── Chaque mode, sur chaque écran ──
+
+  for (final (nom, prereglage, image, fin) in [
+    ('Découverte', null, viseur, aSavoirDecouverte.last.texte),
+    ('Mouvement', mouvement, photo, aSavoirMouvement.last.texte),
+  ]) {
+    testWidgets('$nom, 360 × 780 : l’image reste en haut, « À savoir » se lit '
+        'jusqu’au bout', (tester) async {
       await ouvrir(
         tester,
-        theme: theme,
-        taille: const Size(320, 640),
-        echelle: 2,
+        prereglage: prereglage,
+        taille: const Size(360, 780),
       );
-      // L'image rétrécit, mais les collimateurs restent distincts.
-      expect(tester.getSize(viseur).width, greaterThan(120));
-      await viser(tester, 5);
-      for (var i = 0; i < 25; i++) {
-        await tester.drag(find.byType(ListView), const Offset(0, -300));
-        await tester.pump();
+      final avant = tester.getRect(image);
+      expect(avant.width, 328);
+      for (var i = 0; i < 8; i++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -600));
+        await tester.pumpAndSettle();
       }
-      expect(tester.takeException(), isNull);
+      expect(tester.getRect(image), avant);
+      expect(
+        tester.getRect(find.textContaining(fin)).bottom,
+        inInclusiveRange(avant.bottom, 780),
+      );
     });
+
+    testWidgets('$nom : zones tactiles ≥ 48 dp, toutes nommées', (
+      tester,
+    ) async {
+      final semantique = tester.ensureSemantics();
+      await ouvrir(tester, prereglage: prereglage);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantique.dispose();
+    });
+
+    for (final MapEntry(key: jourNuit, value: theme) in themes.entries) {
+      testWidgets('$nom, 320 × 640, texte ×2, thème $jourNuit : aucun '
+          'débordement', (tester) async {
+        await ouvrir(
+          tester,
+          prereglage: prereglage,
+          theme: theme,
+          taille: const Size(320, 640),
+          echelle: 2,
+        );
+        // L'image rétrécit, mais collimateurs et loupe restent lisibles.
+        expect(tester.getSize(image).width, greaterThanOrEqualTo(160));
+        for (var i = 0; i < 25; i++) {
+          await tester.drag(find.byType(ListView), const Offset(0, -300));
+          await tester.pump();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
+
+  // En dernier : les vraies polices, plus étroites que celle des tests,
+  // restent chargées.
+  testWidgets('paysage : les réglages et le résultat se voient à côté de '
+      'l’image', (tester) async {
+    await chargerPolices(tester);
+    await ouvrir(tester, taille: const Size(780, 360));
+    await viser(tester, 5);
+    void aCote(Finder image, String message) {
+      final texte = tester.getRect(find.text(message));
+      expect(texte.bottom, lessThan(360));
+      expect(texte.left, greaterThan(tester.getRect(image).right));
+    }
+
+    aCote(viseur, messageMiseAuPoint(sceneBranche, unique, 5));
+    await changerMode(tester, ModeCollimateurs.mouvement);
+    aCote(photo, messageMouvement(sceneCycliste, ModeAf.ponctuel, 0.2));
+    expect(find.byType(Slider).hitTestable(), findsOneWidget);
+  });
 }

@@ -31,3 +31,12 @@ const List<Widget> calquesBranche = [
   CustomPaint(painter: PeintreChat()),
   CustomPaint(painter: PeintreCampagne()),
 ];
+
+/// Mouvement : un cycliste qui approche, le point fait à 20 m.
+const SceneMouvement sceneCycliste = SceneMouvement(
+  focaleMm: 200,
+  ouverture: 9, // f/4
+  departM: 20,
+  vitesseKmh: 40,
+  fondM: 60,
+);

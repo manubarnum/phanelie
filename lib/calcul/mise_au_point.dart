@@ -10,7 +10,10 @@
 
 import 'dart:math' as math;
 
+import 'capteurs.dart';
 import 'collimateurs.dart';
+import 'exposition.dart';
+import 'profondeur_champ.dart';
 
 /// Pages de l'outil.
 enum ModeCollimateurs { decouverte, mouvement, defi }
@@ -74,6 +77,51 @@ bool estNet(
 /// en partant de [departMm] : d₀ − v·t.
 double distanceSujetMm(double departMm, double vitesseKmh, double tempsS) =>
     departMm - vitesseKmh * 1e6 / 3600 * tempsS;
+
+/// Un sujet qui approche, à vitesse constante, une fois le point fait sur lui.
+class SceneMouvement {
+  const SceneMouvement({
+    required this.focaleMm,
+    required this.ouverture,
+    required this.departM,
+    required this.vitesseKmh,
+    required this.fondM,
+  });
+
+  final double focaleMm;
+
+  /// Index en tiers d'IL dans la table de `exposition.dart`.
+  final int ouverture;
+
+  /// Distance du sujet quand le point est fait, et distance du fond, en
+  /// mètres.
+  final double departM, fondM;
+
+  final double vitesseKmh;
+
+  /// Ce que donne une photo prise [tempsS] secondes après la mise au point, en
+  /// plein format : distances du sujet et du point, zone nette, et si le sujet
+  /// y est. En AF continu, le suivi est supposé parfait.
+  ({double sujetMm, double pointMm, ZoneNettete zone, bool net}) photo(
+    ModeAf mode,
+    double tempsS,
+  ) {
+    final departMm = departM * 1000;
+    final sujetMm = distanceSujetMm(departMm, vitesseKmh, tempsS);
+    final pointMm = switch (mode) {
+      ModeAf.ponctuel => departMm,
+      ModeAf.continu => sujetMm,
+    };
+    final n = nombreOuvertureExact(ouverture);
+    final cercle = cercleConfusionMm(1);
+    return (
+      sujetMm: sujetMm,
+      pointMm: pointMm,
+      zone: zoneNettete(focaleMm, n, cercle, pointMm),
+      net: estNet(focaleMm, n, cercle, pointMm, sujetMm),
+    );
+  }
+}
 
 /// Mémoriser le point puis recadrer : de combien la netteté passe derrière le
 /// sujet, en mm, quand l'appareil tourne de [angleDeg] degrés après un point

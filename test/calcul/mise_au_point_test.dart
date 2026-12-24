@@ -166,30 +166,52 @@ void main() {
   });
 
   group('cycliste à 40 km/h, 200 mm à f/4, point à 20 m', () {
-    final n = nombreOuvertureExact(9);
-    const depart = 20000.0;
+    const scene = SceneMouvement(
+      focaleMm: 200,
+      ouverture: 9,
+      departM: 20,
+      vitesseKmh: 40,
+      fondM: 60,
+    );
 
-    test('zone nette de 18,879 à 21,263 m', () {
-      final z = zoneNettete(200, n, cercle, depart);
-      expect(z.procheMm, closeTo(18879, 1));
-      expect(z.lointaineMm, closeTo(21263, 1));
+    test('AF ponctuel : le point et la zone nette restent sur place', () {
+      for (final t in [0.0, 0.2, 0.4]) {
+        final p = scene.photo(ModeAf.ponctuel, t);
+        expect(p.pointMm, 20000);
+        expect(p.zone.procheMm, closeTo(18879, 1));
+        expect(p.zone.lointaineMm, closeTo(21263, 1));
+      }
     });
 
-    test('AF ponctuel : net à 0,05 s, flou à 0,2 s', () {
-      final tot = distanceSujetMm(depart, 40, 0.05);
-      expect(tot, closeTo(19444.4, 0.1));
-      expect(estNet(200, n, cercle, depart, tot), isTrue);
-
-      final tard = distanceSujetMm(depart, 40, 0.2);
-      expect(tard, closeTo(17777.8, 0.1));
-      expect(estNet(200, n, cercle, depart, tard), isFalse);
-      expect(tacheRelative(200, n, depart, tard) * 100, closeTo(0.175, 0.002));
+    test('AF ponctuel : net jusqu’à 0,1 s, flou ensuite', () {
+      double distance(double t) => scene.photo(ModeAf.ponctuel, t).sujetMm;
+      expect(distance(0), 20000);
+      expect(distance(0.05), closeTo(19444.4, 0.1));
+      expect(distance(0.2), closeTo(17777.8, 0.1));
+      expect(distance(0.4), closeTo(15555.6, 0.1));
+      expect(
+        [
+          for (final t in [0.0, 0.05, 0.1, 0.15, 0.2, 0.4])
+            scene.photo(ModeAf.ponctuel, t).net,
+        ],
+        [true, true, true, false, false, false],
+      );
+      expect(
+        tacheRelative(200, nombreOuvertureExact(9), 20000, distance(0.2)) * 100,
+        closeTo(0.175, 0.002),
+      );
     });
 
-    test('AF continu : net à tous les délais', () {
+    test('AF continu : le point suit, net à tous les délais', () {
       for (final t in [0.0, 0.05, 0.2, 0.4]) {
-        final d = distanceSujetMm(depart, 40, t);
-        expect(estNet(200, n, cercle, d, d), isTrue, reason: '$t s');
+        final p = scene.photo(ModeAf.continu, t);
+        expect(p.pointMm, p.sujetMm);
+        expect(p.sujetMm, scene.photo(ModeAf.ponctuel, t).sujetMm);
+        expect(p.net, isTrue, reason: '$t s');
+        expect(
+          p.sujetMm,
+          inInclusiveRange(p.zone.procheMm, p.zone.lointaineMm),
+        );
       }
     });
   });

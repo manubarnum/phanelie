@@ -3,6 +3,7 @@ import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/calcul/capteurs.dart';
 import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/calcul/exposition.dart';
+import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/raw.dart';
 
@@ -27,6 +28,7 @@ void main() {
       'manches': 3,
       'etapeRaw': 'matriceBayer',
       'etapeDeveloppement': 'exposition',
+      'modeCollimateurs': 'mouvement',
     });
     expect((p.ouverture, p.vitesse, p.iso, p.filtreNd), (15, 9, 0, 30));
     expect(p.mode, ModeExposition.libre);
@@ -41,6 +43,7 @@ void main() {
     expect(p.manches, 3);
     expect(p.etapeRaw, EtapeRaw.matriceBayer);
     expect(p.etapeDeveloppement, EtapeDeveloppement.exposition);
+    expect(p.modeCollimateurs, ModeCollimateurs.mouvement);
   });
 
   test('champs absents → null', () {
@@ -51,6 +54,7 @@ void main() {
     expect(p.focaleEqMm, isNull);
     expect(p.manches, isNull);
     expect(p.etapeDeveloppement, isNull);
+    expect(p.modeCollimateurs, isNull);
   });
 
   test('type faux, enum inconnu ou référence incomplète → FormatException', () {
@@ -63,6 +67,7 @@ void main() {
       {'capteur': 'apsc'},
       {'manches': '3'},
       {'etapeDeveloppement': 'contraste'},
+      {'modeCollimateurs': 'auto'},
       {'reference': 15},
       {
         'reference': {'ouverture': 15},
