@@ -22,10 +22,14 @@ IconData iconeEtat(EtatExposition etat) => switch (etat) {
 /// l'extérieur ; le libellé donne la valeur exacte. Le déplacement est animé,
 /// sauf si « réduire les animations » est actif.
 class JaugeIL extends StatelessWidget {
-  const JaugeIL({super.key, required this.ecartTiers});
+  const JaugeIL({super.key, required this.ecartTiers, this.libelle});
 
   /// Écart avec l'exposition de référence, en tiers d'IL.
   final int ecartTiers;
+
+  /// Texte neutre à la place de l'état, quand l'écart est voulu : une neige
+  /// bien corrigée n'est pas « Surexposée ». Ni icône ni couleur d'état.
+  final String? libelle;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class JaugeIL extends StatelessWidget {
     final s = context.styles;
     final etat = etatExposition(ecartTiers);
     final couleurEtat = c.couleurEtat(etat);
-    final libelle = libelleEcart(ecartTiers);
+    final texte = libelle ?? libelleEcart(ecartTiers);
     final styleChiffres = s.legende.copyWith(
       fontFamily: s.valeurReglage.fontFamily,
       fontVariations: s.valeurReglage.fontVariations,
@@ -57,7 +61,7 @@ class JaugeIL extends StatelessWidget {
     return Semantics(
       container: true,
       label: 'Jauge d’exposition',
-      value: libelle,
+      value: texte,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: espace16),
         child: Column(
@@ -87,13 +91,17 @@ class JaugeIL extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(iconeEtat(etat), color: couleurEtat),
-                const SizedBox(width: espace8),
+                if (libelle == null) ...[
+                  Icon(iconeEtat(etat), color: couleurEtat),
+                  const SizedBox(width: espace8),
+                ],
                 Flexible(
                   child: ExcludeSemantics(
                     child: Text(
-                      libelle,
-                      style: s.corps.copyWith(color: couleurEtat),
+                      texte,
+                      style: libelle == null
+                          ? s.corps.copyWith(color: couleurEtat)
+                          : s.corps,
                       textAlign: TextAlign.center,
                     ),
                   ),

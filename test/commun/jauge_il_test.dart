@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/commun/jauge_il.dart';
 import 'package:phanelie/theme/couleurs.dart';
+import 'package:phanelie/theme/theme.dart';
 
 import 'aide_widgets.dart';
 
@@ -37,6 +38,28 @@ void main() {
       }
     });
   }
+
+  testWidgets('libellé donné : texte neutre, sans icône ni couleur d’état', (
+    tester,
+  ) async {
+    final semantique = tester.ensureSemantics();
+    await tester.pumpWidget(
+      enveloppe(const JaugeIL(ecartTiers: 4, libelle: 'Correction')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(Icon), findsNothing);
+    expect(find.text(libelleEcart(4)), findsNothing);
+    final c = themeJour.extension<CouleursPhanelie>()!;
+    final texte = tester.widget<Text>(find.text('Correction'));
+    expect(texte.style!.color, c.textePrincipal);
+    expect(
+      tester.getSemantics(find.byType(JaugeIL)),
+      isSemantics(label: 'Jauge d’exposition', value: 'Correction'),
+    );
+    // La règle ne change pas.
+    expect(peintre(tester).position, 4);
+    semantique.dispose();
+  });
 
   testWidgets('au-delà de ±3 IL : butée avec flèche, valeur exacte', (
     tester,
