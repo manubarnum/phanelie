@@ -120,7 +120,7 @@ void main() {
       validee: 4,
       trouve: true,
       retour:
-          'Bien vu\u00A0: avec +1\u00A0IL\u00A01/3, la neige redevient '
+          'Bien vu\u00A0! Avec +1\u00A0IL\u00A01/3, la neige redevient '
           'claire.',
     );
 

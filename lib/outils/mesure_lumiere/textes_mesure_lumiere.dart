@@ -216,21 +216,22 @@ String retourDefi(
   String effet, {
   required bool montre,
 }) {
-  final avec = correction == 0
-      ? 'sans correction'
-      : 'avec ${ecartIL(correction)}';
   final debut = montre
-      ? 'Réponse'
+      ? 'Réponse : avec'
       : verdict == VerdictCorrection.bonne
-      ? 'Bien vu'
-      : 'Pas tout à fait';
+      ? 'Bien vu ! Avec'
+      : 'Pas tout à fait : avec';
+  // Aucune photo du Défi n'est réussie sans correction.
+  final essai = correction == 0
+      ? 'Pas tout à fait : sans correction'
+      : '$debut ${ecartIL(correction)}';
   final conseil = switch (verdict) {
     VerdictCorrection.mauvaisSens => " Corrigez dans l'autre sens.",
     VerdictCorrection.tropPeu when correction != 0 => ' Corrigez davantage.',
     VerdictCorrection.trop => ' Corrigez moins.',
     _ => '',
   };
-  return typographier('$debut : $avec, $effet.$conseil');
+  return typographier('$essai, $effet.$conseil');
 }
 
 // ── À savoir ──
