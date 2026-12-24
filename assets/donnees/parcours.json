@@ -723,7 +723,7 @@
           "prereglage": {
             "etapeRaw": "rawContreJpeg"
           },
-          "consigne": "Choisissez « Trop claire » et comparez le ciel en RAW et en JPEG."
+          "consigne": "Assombrissez la photo trop claire jusqu'au bout, puis comparez le ciel en RAW et en JPEG."
         },
         {
           "outil": "developpement",

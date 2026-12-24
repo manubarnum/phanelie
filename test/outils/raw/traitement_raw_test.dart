@@ -66,12 +66,8 @@ void main() {
 
     test('paysage : des nuages récupérables en RAW seulement', () {
       final s = scenes[ExtraitRaw.paysage]!;
-      final jpeg = partEcretee(
-        s,
-        CasRawJpeg.hautesLumieres,
-        FormatFichier.jpeg,
-      );
-      final raw = partEcretee(s, CasRawJpeg.hautesLumieres, FormatFichier.raw);
+      final jpeg = partEcretee(s, FormatFichier.jpeg);
+      final raw = partEcretee(s, FormatFichier.raw);
       expect(jpeg, greaterThan(0.05));
       expect(raw, lessThan(jpeg / 2));
     });
@@ -79,18 +75,11 @@ void main() {
     test('paysage à +4 tiers : ni photosite saturé ni pixel écrêté dans le '
         'RAW, comme à la page 6 (E1)', () {
       final s = scenes[ExtraitRaw.paysage]!;
-      expect(tiersPrise(CasRawJpeg.hautesLumieres), 4);
+      expect(tiersPrise, 4);
       expect(partSatureeGris(s, 4), 0);
-      expect(partEcretee(s, CasRawJpeg.hautesLumieres, FormatFichier.raw), 0);
+      expect(partEcretee(s, FormatFichier.raw), 0);
       // Au-delà, la page 1 montre bien la saturation.
       expect(partSatureeGris(s, 9), greaterThan(0.3));
-    });
-
-    test('paysage : une zone d’ombre très sombre', () {
-      final s = scenes[ExtraitRaw.paysage]!;
-      final (x, y) = ExtraitRaw.paysage.zoneOmbres!;
-      final i = (y.round() * coteExtrait + x.round()) * 3;
-      expect(s.donnees[i + 1], lessThan(0.04));
     });
   });
 

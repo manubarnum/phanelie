@@ -187,17 +187,34 @@ void main() {
     expect(demandes.last.dosage, closeTo(0.05, 1e-9));
   });
 
-  testWidgets('page 6 : RAW puis JPEG, trop sombre', (tester) async {
+  testWidgets('page 6 : photo ratée, assombrie, puis RAW et JPEG', (
+    tester,
+  ) async {
     await ouvrir(tester, etape: EtapeRaw.rawContreJpeg);
+    expect(demandes.last.correction, 0, reason: 'la photo ratée d’abord');
+    expect(find.textContaining('trop de lumière'), findsOneWidget);
+    await toucher(tester, find.byTooltip('Assombrir'));
+    expect(demandes.last.correction, -1);
+    expect(find.textContaining('Continuez'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await toucher(tester, find.byTooltip('Assombrir'));
+    }
     expect(demandes.last.correction, -4);
-    expect(find.textContaining('dans le RAW'), findsOneWidget);
-    await toucher(tester, find.text('JPEG (8${ins}bits)'));
+    expect(find.textContaining('sont revenus'), findsOneWidget);
+    await toucher(tester, find.text('JPEG'));
     expect(demandes.last.format, FormatFichier.jpeg);
-    expect(find.textContaining('pixels écrêtés dans le JPEG'), findsOneWidget);
-    await toucher(tester, find.text('Trop sombre'));
-    expect(demandes.last.cas, CasRawJpeg.ombres);
-    expect(demandes.last.correction, 6);
-    expect(find.text('Prise sous-exposée de 2${ins}IL'), findsOneWidget);
+    expect(find.textContaining('mauvaise couleur'), findsOneWidget);
+  });
+
+  testWidgets('page 6 : deux gestes dans l’ordre, puis « Pourquoi »', (
+    tester,
+  ) async {
+    await ouvrir(tester, etape: EtapeRaw.rawContreJpeg);
+    final hauteurs = [
+      for (final t in [titreCorriger, titreComparer, titrePourquoi])
+        tester.getTopLeft(find.text(t)).dy,
+    ];
+    expect(hauteurs, [...hauteurs]..sort());
   });
 
   testWidgets('légende à jour dès les extraits chargés, avant toute image', (
@@ -214,7 +231,7 @@ void main() {
       },
     );
     expect(demandes, isNotEmpty);
-    expect(find.textContaining('dans le RAW'), findsOneWidget);
+    expect(find.textContaining('trop de lumière'), findsOneWidget);
   });
 
   testWidgets('un seul calcul à la fois ; la même vue demandée deux fois ne '
@@ -419,9 +436,17 @@ void main() {
       await finirDefilement(tester);
       expect(defilement(tester), greaterThan(0));
       expect(tester.getRect(extrait), avant);
-      final curseur = tester.getRect(
-        find.widgetWithText(CurseurGradue, 'Correction au développement'),
+      // Le curseur, plus haut dans la page, se règle avec la photo en vue.
+      final reglage = find.widgetWithText(CurseurGradue, 'Assombrir la photo');
+      await tester.dragUntilVisible(
+        reglage,
+        find.byType(ListView),
+        const Offset(0, 60),
       );
+      await tester.ensureVisible(reglage);
+      await finirDefilement(tester);
+      expect(tester.getRect(extrait), avant);
+      final curseur = tester.getRect(reglage);
       expect(curseur.top, greaterThan(avant.bottom));
       expect(
         curseur.bottom,

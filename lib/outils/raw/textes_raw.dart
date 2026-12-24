@@ -2,9 +2,9 @@
 // Flutter, testées). Espace fine insécable pour les milliers
 // (« 16 384 »), espace insécable avant « % », l'unité et les deux-points.
 
-import '../../calcul/exposition.dart' show quantiteIL;
 import '../../calcul/raw.dart';
 import '../../commun/format_nombres.dart';
+import '../exposition/textes_exposition.dart' show ecartIL;
 
 const _ins = espaceInsecable;
 
@@ -52,13 +52,13 @@ String explicationEtape(EtapeRaw e) => switch (e) {
         'applique une courbe (gamma) qui éclaircit les ombres et les tons '
         'moyens.',
   EtapeRaw.rawContreJpeg =>
-    'Le boîtier place le blanc d’un JPEG environ 1${_ins}IL sous la '
-        'saturation des photosites$_ins: ce qui dépasse est écrêté à '
-        'l’enregistrement, et perdu. Le RAW garde tout jusqu’à la '
-        'saturation, sur 16\u202F384 niveaux. Sur une photo trop claire, on '
-        'assombrit le RAW au développement et presque toutes les hautes '
-        'lumières reviennent$_ins; le JPEG ne rend qu’un aplat uniforme, '
-        'sans détail. Dans les ombres, l’écart est plus discret.',
+    'Imaginez deux verres que l’on remplit de lumière. Le JPEG est le petit '
+        'verre$_ins: ce qui déborde est perdu dès l’enregistrement. '
+        'Assombrir la photo ne le fait pas revenir. Le RAW est un verre plus '
+        'grand, avec environ 1${_ins}IL de marge$_ins: les détails sont '
+        'encore dans le fichier. Au-delà de cette marge, le RAW déborde '
+        'aussi. Sur une photo trop sombre, il garde aussi plus de détails, '
+        'mais l’écart est plus discret.',
 };
 
 /// Niveaux d'un codage dans les ombres : « 8 bits sans courbe : 4 niveaux »,
@@ -151,39 +151,45 @@ String libelleGrisMoyen(double dosage) =>
 const String lienBalance = 'Ouvrir l’outil Balance des blancs';
 
 String nomFormat(FormatFichier f) => switch (f) {
-  FormatFichier.raw => 'RAW (14${_ins}bits)',
-  FormatFichier.jpeg => 'JPEG (8${_ins}bits)',
+  FormatFichier.raw => 'RAW',
+  FormatFichier.jpeg => 'JPEG',
 };
 
-String nomCas(CasRawJpeg c) => switch (c) {
-  CasRawJpeg.hautesLumieres => 'Trop claire',
-  CasRawJpeg.ombres => 'Trop sombre',
-};
+/// Page 6 : les deux gestes, dans l'ordre, puis l'explication.
+const String titreCorriger = '1. Assombrissez la photo';
+const String titreComparer = '2. Comparez RAW et JPEG';
+const String titrePourquoi = 'Pourquoi$_ins?';
 
-/// Ce que montre chaque cas.
-String legendeCas(CasRawJpeg c) => switch (c) {
-  CasRawJpeg.hautesLumieres =>
-    'Assombrie au développement$_ins: le RAW retrouve les zones claires et '
-        'leurs détails. Dans le JPEG, elles restent écrêtées$_ins: aplats '
-        'gris, couleurs faussées.',
-  CasRawJpeg.ombres =>
-    'Éclaircie au développement$_ins: ici, RAW et JPEG se ressemblent, avec '
-        'le même bruit. Sur une vraie photo, la compression du JPEG efface en '
-        'plus des détails sombres$_ins: le RAW garde l’avantage.',
-};
+/// « Jusqu'au bout : −1 IL 1/3 ».
+final String detailCorrection = 'Jusqu’au bout$_ins: ${ecartIL(-tiersPrise)}';
 
-/// « Prise surexposée de 1 IL 1/3 », « Prise sous-exposée de 2 IL ».
-String detailPrise(int tiers) => switch (tiers.sign) {
-  1 => 'Prise surexposée de ${quantiteIL(tiers)}',
-  -1 => 'Prise sous-exposée de ${quantiteIL(tiers)}',
-  _ => 'Prise bien exposée',
-};
+/// Sous la photo : ce que l'on voit et le geste suivant.
+String legendeRawJpeg(int correction) {
+  if (correction == 0) {
+    return 'Cette photo est ratée$_ins: elle a reçu trop de lumière. Ses '
+        'zones claires ont perdu des détails ou changé de couleur. '
+        'Assombrissez-la avec le curseur.';
+  }
+  if (correction != -tiersPrise) return 'Continuez jusqu’au bout du curseur.';
+  return 'Photo corrigée. Comparez RAW et JPEG (2).';
+}
 
-/// « 40 % des pixels écrêtés dans le JPEG ».
-String libelleEcretes(double part, FormatFichier f) {
-  final fichier = f == FormatFichier.raw ? 'le RAW' : 'le JPEG';
-  final p = _pourcentage(part);
-  return p == null
-      ? 'Aucun pixel écrêté dans $fichier'
-      : '$p des pixels écrêtés dans $fichier';
+/// Sous les boutons RAW et JPEG : ce que montre le fichier choisi.
+/// [partPerdue] : part des pixels écrêtés dans le JPEG.
+String resultatRawJpeg(
+  FormatFichier format,
+  int correction,
+  double partPerdue,
+) {
+  if (correction != -tiersPrise) return 'Assombrissez d’abord la photo (1).';
+  if (format == FormatFichier.raw) {
+    return 'RAW$_ins: les détails des zones claires sont revenus. Touchez '
+        'maintenant JPEG.';
+  }
+  final p = _pourcentage(partPerdue);
+  return 'JPEG$_ins: les zones claires restent ternes ou de la mauvaise '
+      'couleur. '
+      '${p == null ? '' : '$p de la photo a débordé$_ins: '}'
+      '${p == null ? 'Ces' : 'ces'} détails n’ont pas été enregistrés en '
+      'entier.';
 }

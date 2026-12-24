@@ -548,22 +548,11 @@ void main() {
     });
 
     test('prises de la page 6', () {
-      expect(tiersPrise(CasRawJpeg.hautesLumieres), 4);
-      expect(tiersPrise(CasRawJpeg.ombres), -6);
+      expect(tiersPrise, 4);
       // Nuage à 0,6 : récupéré en RAW, aplat en JPEG.
       final nuage = imageUniforme(2, 2, 0.6, 0.6, 0.6);
-      final raw = developperPrise(
-        nuage,
-        CasRawJpeg.hautesLumieres,
-        FormatFichier.raw,
-        -4,
-      );
-      final jpeg = developperPrise(
-        nuage,
-        CasRawJpeg.hautesLumieres,
-        FormatFichier.jpeg,
-        -4,
-      );
+      final raw = developperPrise(nuage, FormatFichier.raw, -4);
+      final jpeg = developperPrise(nuage, FormatFichier.jpeg, -4);
       expect(raw.donnees[0], closeTo(0.6, 0.01));
       expect(jpeg.donnees[0], closeTo(0.39685, 0.01));
     });
@@ -571,15 +560,8 @@ void main() {
     test('part écrêtée : RAW au-delà de 2, JPEG au-delà de 1', () {
       final scene = imageDegrade(100, 1); // 0 à 1
       // +4 tiers (× 2,52) : JPEG écrête au-dessus de 0,397, RAW de 0,794.
-      expect(
-        partEcretee(scene, CasRawJpeg.hautesLumieres, FormatFichier.jpeg),
-        closeTo(0.6, 0.02),
-      );
-      expect(
-        partEcretee(scene, CasRawJpeg.hautesLumieres, FormatFichier.raw),
-        closeTo(0.2, 0.02),
-      );
-      expect(partEcretee(scene, CasRawJpeg.ombres, FormatFichier.jpeg), 0);
+      expect(partEcretee(scene, FormatFichier.jpeg), closeTo(0.6, 0.02));
+      expect(partEcretee(scene, FormatFichier.raw), closeTo(0.2, 0.02));
     });
   });
 }

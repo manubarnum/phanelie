@@ -14,7 +14,7 @@ void main() {
     }
     expect(
       explicationEtape(EtapeRaw.rawContreJpeg),
-      contains('presque toutes les hautes lumières reviennent'),
+      contains('perdu dès l’enregistrement'),
     );
   });
 
@@ -46,18 +46,10 @@ void main() {
     expect(legendeNiveaux, contains('sa courbe (page 5)'));
   });
 
-  test('saturation et écrêtage', () {
+  test('saturation', () {
     expect(libelleSaturation(0), 'Aucun photosite saturé');
     expect(libelleSaturation(0.004), 'Moins de 1$ins% des photosites saturés');
     expect(libelleSaturation(0.12), '12$ins% des photosites saturés');
-    expect(
-      libelleEcretes(0, FormatFichier.raw),
-      'Aucun pixel écrêté dans le RAW',
-    );
-    expect(
-      libelleEcretes(0.4, FormatFichier.jpeg),
-      '40$ins% des pixels écrêtés dans le JPEG',
-    );
   });
 
   test('dématriçage : mosaïque puis les deux méthodes', () {
@@ -99,30 +91,34 @@ void main() {
     expect(libelleGrisMoyen(0), endsWith('à 46 sur 255'));
   });
 
-  test('RAW contre JPEG', () {
-    expect(nomFormat(FormatFichier.raw), 'RAW (14${ins}bits)');
-    expect(nomCas(CasRawJpeg.hautesLumieres), 'Trop claire');
-    // Les trois extraits, pas seulement le ciel ; rien de « presque » face à
-    // « Aucun pixel écrêté dans le RAW » (E6).
-    expect(legendeCas(CasRawJpeg.hautesLumieres), contains('zones claires'));
+  test('RAW contre JPEG : la légende guide pas à pas', () {
+    const raw = FormatFichier.raw;
+    const jpeg = FormatFichier.jpeg;
+    expect(nomFormat(raw), 'RAW');
+    expect(detailCorrection, 'Jusqu’au bout$ins: −1${ins}IL${ins}1/3');
+    expect(legendeRawJpeg(0), contains('trop de lumière'));
+    expect(legendeRawJpeg(0), contains('changé de couleur'));
+    expect(legendeRawJpeg(-2), contains('Continuez'));
+    expect(legendeRawJpeg(-4), contains('Comparez'));
+    expect(resultatRawJpeg(jpeg, 0, 0.4), contains('d’abord'));
+    expect(resultatRawJpeg(raw, -4, 0.4), contains('sont revenus'));
     expect(
-      legendeCas(CasRawJpeg.hautesLumieres),
-      contains('couleurs faussées'),
+      resultatRawJpeg(jpeg, -4, 0.4),
+      'JPEG$ins: les zones claires restent ternes ou de la mauvaise couleur. '
+      '40$ins% de la photo a débordé$ins: ces détails n’ont pas été '
+      'enregistrés en entier.',
     );
-    for (final c in CasRawJpeg.values) {
-      expect(legendeCas(c), isNot(contains('ciel')), reason: c.name);
-      expect(legendeCas(c), isNot(contains('presque')), reason: c.name);
+    expect(resultatRawJpeg(jpeg, -4, 0), contains('. Ces détails'));
+    // Les trois extraits, pas seulement le ciel ; aucun mot technique. Sur
+    // « Briques », rien ne devient blanc ni gris : la couleur est faussée.
+    for (final f in FormatFichier.values) {
+      for (final n in [0, -1, -tiersPrise]) {
+        final t = '${legendeRawJpeg(n)} ${resultatRawJpeg(f, n, 0.4)}';
+        expect(t, isNot(contains('ciel')));
+        expect(t, isNot(contains('écrêt')));
+        expect(t, isNot(contains('blanches')));
+        expect(t, isNot(contains('grises')));
+      }
     }
-    // « Trop sombre » : RAW et JPEG identiques à l'écran, sans compression
-    // simulée ; la légende le dit (E5).
-    expect(legendeCas(CasRawJpeg.ombres), contains('se ressemblent'));
-    expect(legendeCas(CasRawJpeg.ombres), contains('compression'));
-    expect(
-      explicationEtape(EtapeRaw.rawContreJpeg),
-      contains('l’écart est plus discret'),
-    );
-    expect(detailPrise(4), 'Prise surexposée de 1${ins}IL${ins}1/3');
-    expect(detailPrise(-6), 'Prise sous-exposée de 2${ins}IL');
-    expect(detailPrise(0), 'Prise bien exposée');
   });
 }

@@ -18,7 +18,6 @@ typedef DemandeVue = ({
   bool balance,
   double reglageK,
   double dosage,
-  CasRawJpeg cas,
   FormatFichier format,
   int correction,
 });
@@ -33,7 +32,6 @@ DemandeVue demandeVue({
   bool balance = false,
   double reglageK = lumiereExtraitsK,
   double dosage = 1,
-  CasRawJpeg cas = CasRawJpeg.hautesLumieres,
   FormatFichier format = FormatFichier.raw,
   int correction = 0,
 }) {
@@ -51,7 +49,6 @@ DemandeVue demandeVue({
         ? reglageK
         : lumiereExtraitsK,
     dosage: e == EtapeRaw.courbeGamma ? dosage : 1,
-    cas: e == EtapeRaw.rawContreJpeg ? cas : CasRawJpeg.hautesLumieres,
     format: e == EtapeRaw.rawContreJpeg ? format : FormatFichier.raw,
     correction: e == EtapeRaw.rawContreJpeg ? correction : 0,
   );
@@ -80,12 +77,7 @@ Uint8List calculerVue(DemandeVue d, ImageLineaire scene) {
       brut(),
       multiplicateursBalance(lumiereExtraitsK),
     ),
-    EtapeRaw.rawContreJpeg => developperPrise(
-      scene,
-      d.cas,
-      d.format,
-      d.correction,
-    ),
+    EtapeRaw.rawContreJpeg => developperPrise(scene, d.format, d.correction),
   };
   return versRgba8(appliquerGamma(vue, dosage: d.dosage));
 }
