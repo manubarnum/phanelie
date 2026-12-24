@@ -31,6 +31,9 @@ enum PlaceSpot { centre, collimateur }
 /// Luminosité du sujet sur la photo.
 enum EtatSujet { tropSombre, correct, tropClair }
 
+/// Ce que vise un collimateur, ou ce que couvre le cercle du spot.
+enum Cible { sujet, bord, fond }
+
 /// Les scènes du Défi.
 enum SceneMesureId { neige, animalNoir, contreJour }
 
@@ -92,31 +95,23 @@ class PlanLuminance {
   final Float32List valeurs;
 }
 
-/// Moyennes de [p] dans le disque de centre ([cx], [cy]) et de rayon [rayon],
-/// en pixels, et en dehors. Un pixel est dans le disque si son centre y est.
-({double dedans, double dehors}) _moyennes(
-  PlanLuminance p,
-  double cx,
-  double cy,
-  double rayon,
-) {
-  var dedans = 0.0, dehors = 0.0;
-  var n = 0;
-  for (var y = 0; y < p.hauteur; y++) {
-    final dy = y + 0.5 - cy;
-    for (var x = 0; x < p.largeur; x++) {
-      final dx = x + 0.5 - cx;
-      final v = p.valeurs[y * p.largeur + x];
-      if (dx * dx + dy * dy <= rayon * rayon) {
-        dedans += v;
-        n++;
-      } else {
-        dehors += v;
-      }
-    }
-  }
-  return (dedans: dedans / n, dehors: dehors / (p.valeurs.length - n));
+/// Pixels de [p] dont le centre est dans le disque de centre ([cx], [cy]) et de
+/// rayon [rayon], en pixels. Près d'un bord, ceux qui sont dans l'image.
+List<double> _disque(PlanLuminance p, double cx, double cy, double rayon) {
+  final x0 = math.max(0, (cx - rayon).floor());
+  final x1 = math.min(p.largeur, (cx + rayon).ceil());
+  final y0 = math.max(0, (cy - rayon).floor());
+  final y1 = math.min(p.hauteur, (cy + rayon).ceil());
+  double carre(double v) => v * v;
+  return [
+    for (var y = y0; y < y1; y++)
+      for (var x = x0; x < x1; x++)
+        if (carre(x + 0.5 - cx) + carre(y + 0.5 - cy) <= rayon * rayon)
+          p.valeurs[y * p.largeur + x],
+  ];
 }
+
+double _somme(List<double> valeurs) => valeurs.fold(0, (a, b) => a + b);
 
 /// Rayon du cercle du spot dans un cadre de [largeur] × [hauteur], dans la même
 /// unité : 9,2 % de la largeur en 3:2.
@@ -125,24 +120,31 @@ double rayonSpot(double largeur, double hauteur) =>
 
 /// Mesure spot : la moyenne du cercle centré en ([x], [y]). Près d'un bord,
 /// seule compte la partie qui est dans l'image.
-double mesureSpot(PlanLuminance p, double x, double y) => _moyennes(
-  p,
-  x * p.largeur,
-  y * p.hauteur,
-  // Sur une image minuscule, au moins le pixel visé.
-  math.max(rayonSpot(p.largeur.toDouble(), p.hauteur.toDouble()), math.sqrt1_2),
-).dedans;
+double mesureSpot(PlanLuminance p, double x, double y) {
+  final rayon = rayonSpot(p.largeur.toDouble(), p.hauteur.toDouble());
+  final cercle = _disque(
+    p,
+    x * p.largeur,
+    y * p.hauteur,
+    // Sur une image minuscule, au moins le pixel visé.
+    math.max(rayon, math.sqrt1_2),
+  );
+  return _somme(cercle) / cercle.length;
+}
 
 /// Mesure pondérée centrale : le disque central compte pour les trois quarts,
 /// le reste de l'image pour un quart.
 double mesurePonderee(PlanLuminance p) {
-  final m = _moyennes(
+  final centre = _disque(
     p,
     p.largeur / 2,
     p.hauteur / 2,
     p.largeur * rayonCentral,
   );
-  return 0.75 * m.dedans + 0.25 * m.dehors;
+  final somme = _somme(centre);
+  final reste = _somme(p.valeurs) - somme;
+  return 0.75 * somme / centre.length +
+      0.25 * reste / (p.valeurs.length - centre.length);
 }
 
 /// Mesure évaluative, en approximation : chaque marque a la sienne, qu'elle ne
@@ -222,6 +224,22 @@ int vitesseEnAv(int ecart, int ecartDepart) =>
       0,
       Reglage.vitesse.indexMax,
     );
+
+/// Ce que couvre le disque de centre ([x], [y]), dans une image où le sujet est
+/// plus sombre que [seuil] et le fond plus clair. [rayon] : en part de la
+/// largeur. Au bord du sujet, le disque couvre les deux.
+Cible cibleVisee(
+  PlanLuminance p,
+  double x,
+  double y, {
+  required double rayon,
+  required double seuil,
+}) {
+  final disque = _disque(p, x * p.largeur, y * p.hauteur, rayon * p.largeur);
+  final part = disque.where((v) => v < seuil).length / disque.length;
+  if (part > 0.9) return Cible.sujet;
+  return part < 0.1 ? Cible.fond : Cible.bord;
+}
 
 /// État d'un sujet de luminance [luminanceSujet] sur une photo décalée de
 /// [ecart] tiers d'IL : correct à 1 IL près du gris moyen.

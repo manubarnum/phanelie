@@ -180,6 +180,25 @@ void main() {
     );
   });
 
+  test('cible : le sujet, le fond, ou les deux au bord du sujet', () {
+    // Le sujet va de 0,6 à 0,87 de la largeur.
+    Cible cible(double x, double rayon) =>
+        cibleVisee(sujet, x, 0.5, rayon: rayon, seuil: 0.25);
+    final cercle = rayonSpot(3, 2) / 3;
+    for (final (i, point, spot) in [
+      (3, Cible.fond, Cible.fond),
+      (4, Cible.fond, Cible.fond),
+      (5, Cible.sujet, Cible.sujet),
+    ]) {
+      expect(cible(collimateurs[i].x, 0.02), point, reason: '$i');
+      expect(cible(collimateurs[i].x, cercle), spot, reason: '$i');
+    }
+    // Près du bord, le point est sur le fond, le cercle déborde sur le sujet.
+    expect(cible(0.57, 0.02), Cible.fond);
+    expect(cible(0.57, cercle), Cible.bord);
+    expect(cible(0.6, 0.02), Cible.bord);
+  });
+
   test('correction et exposition mémorisée', () {
     expect(ecartApplique(-6, correction: 6), 0);
     expect(ecartApplique(-6, memorisee: 3), 3);
