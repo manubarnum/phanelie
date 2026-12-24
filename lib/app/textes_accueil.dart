@@ -51,6 +51,9 @@ String descriptionOutil(OutilId id) => switch (id) {
   OutilId.priseDeVue =>
     'Prenez une photo et voyez l’effet de vos réglages sur '
         'l’image$_ins: flou, filé, grain, exposition.',
+  OutilId.compressionJpeg =>
+    'Ce que le JPEG jette pour prendre moins de place, et pourquoi cela se '
+        'voit quand on éclaircit une photo.',
   OutilId.developpement =>
     'Du fichier RAW à l’image finale, étape par étape$_ins: exposition, '
         'couleurs, contraste.',

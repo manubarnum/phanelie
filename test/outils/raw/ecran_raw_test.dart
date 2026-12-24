@@ -12,6 +12,7 @@ import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
+import 'package:phanelie/outils/compression_jpeg/ecran_compression_jpeg.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
 import 'package:phanelie/outils/raw/textes_raw.dart';
@@ -215,6 +216,19 @@ void main() {
         tester.getTopLeft(find.text(t)).dy,
     ];
     expect(hauteurs, [...hauteurs]..sort());
+  });
+
+  testWidgets('page 6 : sous « Pourquoi », le bouton ouvre La compression '
+      'JPEG', (tester) async {
+    await ouvrir(tester, etape: EtapeRaw.rawContreJpeg);
+    final bouton = find.text('Et sur une photo trop sombre$ins?');
+    expect(
+      tester.getTopLeft(bouton).dy,
+      greaterThan(tester.getTopLeft(find.text(titrePourquoi)).dy),
+    );
+    await toucher(tester, bouton);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(EcranCompressionJpeg), findsOneWidget);
   });
 
   testWidgets('légende à jour dès les extraits chargés, avant toute image', (

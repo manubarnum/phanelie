@@ -504,6 +504,8 @@ void main() {
       final zone = find.byType(AvantApres);
       SemanticsNode noeud() => tester.getSemantics(zone);
       expect(noeud().value, '50 % avant');
+      expect(noeud().label, 'Avant / après\u00A0: essai');
+      expect(noeud().increasedValue, '60 % avant');
 
       await tester.tapAt(tester.getTopLeft(zone) + const Offset(75, 50));
       await tester.pump();

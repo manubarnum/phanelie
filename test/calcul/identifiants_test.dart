@@ -6,6 +6,19 @@ void main() {
     expect(outils.map((o) => o.id), unorderedEquals(OutilId.values));
   });
 
+  test('La compression JPEG ouvre la Post-production, avant Développer un '
+      'RAW', () {
+    final ids = [
+      for (final o in outils)
+        if (o.rubrique == RubriqueId.postProduction) o.id,
+    ];
+    expect(ids, [
+      OutilId.compressionJpeg,
+      OutilId.developpement,
+      OutilId.retouche,
+    ]);
+  });
+
   test('les outils d\'une même rubrique se suivent', () {
     final rubriques = <RubriqueId>[];
     for (final outil in outils) {

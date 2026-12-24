@@ -9,6 +9,7 @@ import '../commun/plateforme.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/composition/ecran_composition.dart';
+import '../outils/compression_jpeg/ecran_compression_jpeg.dart';
 import '../outils/developpement/ecran_developpement.dart';
 import '../outils/exposition/ecran_exposition.dart';
 import '../outils/heure_doree/ecran_heure_doree.dart';
@@ -49,6 +50,7 @@ Widget? ecranOutil(
     vitesse: prereglage?.vitesse,
   ),
   OutilId.composition => const EcranComposition(),
+  OutilId.compressionJpeg => const EcranCompressionJpeg(),
   OutilId.developpement => EcranDeveloppement(
     etape: prereglage?.etapeDeveloppement,
   ),

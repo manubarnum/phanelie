@@ -27,3 +27,14 @@ Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont rédu
 | outil7-tiers | outil7-tiers-wp-2446b145bd.jpg | andresper07 | https://wordpress.org/photos/photo/2446b145bd/ |
 | outil9-contre-jour | outil9-contre-jour-wp-706af0ae93.jpg | mrahat9 | https://wordpress.org/photos/photo/706af0ae93/ |
 | outil9-verticales | outil9-verticales-wp-5696ac096c.jpg | gavande1 | https://wordpress.org/photos/photo/5696ac096c/ |
+
+## Extrait de l'outil « La compression JPEG » (`compression/`)
+
+Extrait de 160 × 160 px de la photo de la fiche Animaux, elle aussi sous licence CC0 1.0. Les trois JPEG sont assombris de 4 IL, puis compressés à dessein : ne pas les recompresser ni les optimiser, leurs défauts sont le contenu de l'outil.
+
+| Usage | Fichier (`compression/`) | Auteur | Page d'origine |
+|---|---|---|---|
+| extrait d'origine | outil13-faucon-wp-7416a2af01.png | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
+| compression légère | outil13-faucon-wp-7416a2af01-sombre-legere.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
+| compression moyenne | outil13-faucon-wp-7416a2af01-sombre-moyenne.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |
+| compression forte | outil13-faucon-wp-7416a2af01-sombre-forte.jpg | Nilesh Shiragave | https://wordpress.org/photos/photo/7416a2af01/ |

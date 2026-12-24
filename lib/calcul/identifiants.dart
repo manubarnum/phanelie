@@ -14,6 +14,7 @@ enum OutilId {
   heureDoree,
   composition,
   priseDeVue,
+  compressionJpeg,
   developpement,
   retouche,
 }
@@ -84,6 +85,11 @@ const List<DescriptionOutil> outils = [
     'Cadrage et composition',
   ),
   DescriptionOutil(OutilId.priseDeVue, RubriqueId.surLeTerrain, 'Prise de vue'),
+  DescriptionOutil(
+    OutilId.compressionJpeg,
+    RubriqueId.postProduction,
+    'La compression JPEG',
+  ),
   DescriptionOutil(
     OutilId.developpement,
     RubriqueId.postProduction,
