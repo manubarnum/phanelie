@@ -7,6 +7,7 @@ import 'package:phanelie/commun/cles_preferences.dart';
 import 'package:phanelie/commun/message_limite.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/exposition/preferences_exposition.dart';
+import 'package:phanelie/outils/exposition/vignette_exposition.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
@@ -208,6 +209,19 @@ void main() {
       expect(find.text('Exposition correcte'), findsOneWidget);
     });
   }
+
+  testWidgets('vignette : le paysage flouté dépasse du cadre, sinon la page se '
+      'voit au bord dans un navigateur', (tester) async {
+    await ouvrir(tester);
+    final vignette = find.byType(VignetteExposition);
+    Rect dans(Type t) => tester.getRect(
+      find.descendant(of: vignette, matching: find.byType(t)).first,
+    );
+    expect(
+      dans(ImageFiltered),
+      dans(ClipRRect).inflate(VignetteExposition.fondPerdu),
+    );
+  });
 
   testWidgets('bouton vers la Prise de vue sous Android, pas sur le web', (
     tester,

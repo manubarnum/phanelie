@@ -23,6 +23,11 @@ class VignetteExposition extends StatelessWidget {
   /// Écart type du flou à f/1.4.
   static const double _flouMax = 7;
 
+  /// Ce que l'arrière-plan montre au-delà du cadre, de chaque côté, en dp : le
+  /// flou y puise la suite du paysage. Sans lui, un navigateur laisserait voir
+  /// la page au bord (`TileMode` n'y change rien). Soit trois écarts types.
+  static const double fondPerdu = 3 * _flouMax;
+
   /// Matrice de couleur pour un écart de [ecart] tiers d'IL : mélange vers
   /// le blanc (surexposition) ou assombrissement (sous-exposition) selon une
   /// courbe douce, pour que la scène reste lisible au-delà de ±3 IL.
@@ -68,16 +73,25 @@ class VignetteExposition extends StatelessWidget {
               width: double.infinity,
               child: ColorFiltered(
                 colorFilter: ColorFilter.matrix(_luminosite(ecart)),
+                // La pile coupe ce qui dépasse du cadre.
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(
-                        sigmaX: flou,
-                        sigmaY: flou,
-                        tileMode: TileMode.clamp,
+                    Positioned(
+                      left: -fondPerdu,
+                      top: -fondPerdu,
+                      right: -fondPerdu,
+                      bottom: -fondPerdu,
+                      child: ImageFiltered(
+                        imageFilter: ui.ImageFilter.blur(
+                          sigmaX: flou,
+                          sigmaY: flou,
+                          tileMode: TileMode.decal,
+                        ),
+                        child: const CustomPaint(
+                          painter: _ArrierePlan(fondPerdu),
+                        ),
                       ),
-                      child: const CustomPaint(painter: _ArrierePlan()),
                     ),
                     CustomPaint(
                       painter: _Ballon(
@@ -141,30 +155,37 @@ class _Legende extends StatelessWidget {
 }
 
 /// Paysage d'arrière-plan : ciel, collines, arbres, guirlande lumineuse
-/// (des points qui deviennent des disques flous à grande ouverture).
+/// (des points qui deviennent des disques flous à grande ouverture). Le
+/// cadre est à [marge] du bord ; le paysage continue autour.
 class _ArrierePlan extends CustomPainter {
-  const _ArrierePlan();
+  const _ArrierePlan(this.marge);
+
+  final double marge;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
+    canvas.translate(marge, marge);
+    final m = marge, w = size.width - 2 * m, h = size.height - 2 * m;
+    final cadre = Offset.zero & Size(w, h);
 
     canvas.drawRect(
-      Offset.zero & size,
+      cadre.inflate(m),
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [Color(0xFF8EC5E8), Color(0xFFDCEFF7)],
-        ).createShader(Offset.zero & size),
+        ).createShader(cadre),
     );
 
     final collines = Path()
-      ..moveTo(0, h * 0.55)
+      ..moveTo(-m, h * 0.55)
+      ..lineTo(0, h * 0.55)
       ..quadraticBezierTo(w * 0.2, h * 0.35, w * 0.45, h * 0.5)
       ..quadraticBezierTo(w * 0.7, h * 0.62, w, h * 0.42)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
+      ..lineTo(w + m, h * 0.42)
+      ..lineTo(w + m, h + m)
+      ..lineTo(-m, h + m)
       ..close();
     canvas.drawPath(collines, Paint()..color = const Color(0xFF8FB07F));
 
@@ -193,13 +214,13 @@ class _ArrierePlan extends CustomPainter {
     }
 
     canvas.drawRect(
-      Rect.fromLTWH(0, h * 0.72, w, h * 0.28),
+      Rect.fromLTRB(-m, h * 0.72, w + m, h + m),
       Paint()..color = const Color(0xFFB5C98F),
     );
   }
 
   @override
-  bool shouldRepaint(_ArrierePlan oldDelegate) => false;
+  bool shouldRepaint(_ArrierePlan old) => old.marge != marge;
 }
 
 /// Ballon roulant vers la droite, avec une traînée proportionnelle à
