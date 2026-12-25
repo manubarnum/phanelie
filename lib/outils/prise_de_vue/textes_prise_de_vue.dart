@@ -3,7 +3,11 @@
 // décimale ailleurs ; espace fine insécable pour les milliers.
 
 import '../../calcul/exposition.dart';
+import '../../calcul/identifiants.dart';
+import '../../calcul/prereglage.dart';
 import '../../calcul/prise_de_vue.dart';
+import '../../calcul/raw.dart' show EtapeRaw;
+import '../../commun/a_savoir.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
@@ -32,6 +36,19 @@ String libelleReglagesPhoto(ReglagesPhoto r) => typographier(
 const String reglagesInconnus =
     'Ce téléphone n’indique pas les réglages de la photo$_ins: les '
     'simulations ne sont pas possibles.';
+
+/// Sous l'examen de la photo : un choix que la simulation ne montre pas.
+final String rawOuJpeg = typographier(
+  'RAW ou JPEG ? Ce choix se fait avant la photo : le RAW garde plus de '
+  'détails à récupérer ensuite.',
+);
+
+/// Sous [rawOuJpeg] : l'outil RAW, à la page qui compare les deux.
+const VoirAussi lienRawOuJpeg = (
+  outil: OutilId.raw,
+  apport: 'comparer RAW et JPEG',
+  prereglage: Prereglage(etapeRaw: EtapeRaw.rawContreJpeg),
+);
 
 /// Écart d'exposition de la simulation avec la photo.
 String libelleEcartPhoto(int tiers) => switch (tiers.sign) {

@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:phanelie/calcul/prise_de_vue.dart';
+import 'package:phanelie/calcul/raw.dart';
+import 'package:phanelie/commun/a_savoir.dart';
 import 'package:phanelie/commun/bouton_essayer_photo.dart';
 import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/commun/grille_composition.dart';
@@ -18,6 +20,7 @@ import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 import 'package:phanelie/outils/prise_de_vue/examen_photo.dart';
 import 'package:phanelie/outils/prise_de_vue/service_prise_de_vue.dart';
 import 'package:phanelie/outils/prise_de_vue/textes_prise_de_vue.dart';
+import 'package:phanelie/outils/raw/ecran_raw.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
@@ -594,6 +597,55 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ExamenPhoto), findsNothing);
       expect(service.etat.value, EtatPriseDeVue.prete);
+    });
+
+    testWidgets('« RAW ou JPEG ? » : le lien compare les deux, la photo reste '
+        'au retour', (tester) async {
+      final service = await ouvrir(
+        tester,
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+      );
+      expect(find.text(rawOuJpeg), findsNothing);
+      await prendre(tester);
+      expect(find.text(rawOuJpeg), findsOneWidget);
+      final lien = find.text(texteVoirAussi(lienRawOuJpeg));
+      await tester.ensureVisible(lien);
+      await tester.tap(lien);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        tester.widget<EcranRaw>(find.byType(EcranRaw)).prereglage!.etapeRaw,
+        EtapeRaw.rawContreJpeg,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(EcranRaw), findsNothing);
+      expect(find.byType(ExamenPhoto), findsOneWidget);
+      expect(service.etat.value, EtatPriseDeVue.fermee);
+    });
+
+    testWidgets('320 × 640, texte ×2 : « RAW ou JPEG ? » s’atteint en '
+        'défilant', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await ouvrir(
+        tester,
+        taille: const Size(320, 640),
+        photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
+      );
+      await prendre(tester);
+      final lien = find.text(texteVoirAussi(lienRawOuJpeg));
+      await tester.scrollUntilVisible(
+        lien,
+        200,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(tester.getRect(lien).right, lessThanOrEqualTo(320));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('sans réglages : photo seule et message', (tester) async {
