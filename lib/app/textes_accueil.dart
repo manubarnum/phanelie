@@ -10,9 +10,9 @@ const _ins = espaceInsecable;
 /// Version de l'appli, la seule du code : affichée dans « À propos » et
 /// envoyée dans le `User-Agent` de l'outil Heure dorée. Doit suivre
 /// `version:` de pubspec.yaml, sans le numéro de compilation (testé).
-const String versionAppli = '1.1.1';
+const String versionAppli = '1.1.2';
 
-/// Version montrée à l'utilisateur : « 1.1.1 », ou « 1.1.1 (web) ».
+/// Version montrée à l'utilisateur : « 1.1.2 », ou « 1.1.2 (web) ».
 String versionAffichee({bool web = surLeWeb}) =>
     web ? '$versionAppli (web)' : versionAppli;
 
