@@ -95,7 +95,7 @@ const List<DescriptionOutil> outils = [
   DescriptionOutil(
     OutilId.raw,
     RubriqueId.postProduction,
-    "Du capteur à l'image (RAW)",
+    'Du capteur à l’image (RAW)',
   ),
   DescriptionOutil(
     OutilId.compressionJpeg,
