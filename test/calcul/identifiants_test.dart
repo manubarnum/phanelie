@@ -21,13 +21,30 @@ void main() {
     ]);
   });
 
-  test('La compression JPEG ouvre la Post-production, avant Développer un '
-      'RAW', () {
+  test(
+    'Comprendre : la Balance des blancs en dernier, avant l’Heure dorée',
+    () {
+      final ids = [
+        for (final o in outils)
+          if (o.rubrique == RubriqueId.comprendre) o.id,
+      ];
+      expect(ids, [
+        OutilId.exposition,
+        OutilId.profondeurChamp,
+        OutilId.capteurs,
+        OutilId.balanceBlancs,
+      ]);
+    },
+  );
+
+  test('Post-production : du capteur à l’image, puis La compression JPEG, '
+      'avant Développer un RAW', () {
     final ids = [
       for (final o in outils)
         if (o.rubrique == RubriqueId.postProduction) o.id,
     ];
     expect(ids, [
+      OutilId.raw,
       OutilId.compressionJpeg,
       OutilId.developpement,
       OutilId.retouche,
