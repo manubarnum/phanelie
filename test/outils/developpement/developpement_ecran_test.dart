@@ -142,31 +142,44 @@ void main() {
         final s = tester.widget<Slider>(curseur);
         double a(double part) => s.min + part * (s.max - s.min);
 
+        // Chaque calcul affiche un nouvel histogramme : il est alors fini, et
+        // le suivant peut partir. Compter des tours d'attente ne suffit pas
+        // quand la machine est chargée.
+        Histogramme? affiche() => find.byType(VueHistogramme).evaluate().isEmpty
+            ? null
+            : tester
+                  .widget<VueHistogramme>(find.byType(VueHistogramme).first)
+                  .histogramme;
+        Future<void> calculFini(Histogramme? avant, String raison) =>
+            attendreQue(tester, () => !identical(affiche(), avant), raison);
+
+        await calculFini(null, 'ouverture');
+        var avant = affiche();
         regler(a(0.2)); // aucun calcul mesuré : en direct
-        await attendreQue(tester, () => demandes.length == 2, 'premier');
-        await attendre(tester);
+        await calculFini(avant, 'premier');
         demandes.clear();
 
+        avant = affiche();
         regler(a(0.4));
-        await attendre(tester);
         await tester.pump(PauseGeste.repos ~/ 2);
         expect(demandes, hasLength(web ? 0 : 1));
+        if (!web) await calculFini(avant, 'deuxième');
+        avant = affiche();
         regler(a(0.8));
         // Le temps simulé avance : le geste est fini.
-        for (var i = 0; i < 4; i++) {
-          await tester.pump(PauseGeste.repos);
-          await attendre(tester);
-        }
+        await tester.pump(PauseGeste.repos);
+        await tester.pump(PauseGeste.repos);
+        await calculFini(avant, 'dernier');
         expect(demandes, hasLength(web ? 1 : 2));
         // Le dernier réglage est toujours celui qui s'affiche.
         final derniere = demandes.last.reglages.temperatureK;
         demandes.clear();
+        avant = affiche();
         regler(a(0.8));
-        for (var i = 0; i < 3; i++) {
-          await tester.pump(PauseGeste.repos);
-          await attendre(tester);
-        }
-        expect(demandes.last.reglages.temperatureK, derniere);
+        await tester.pump(PauseGeste.repos);
+        await tester.pump(PauseGeste.repos);
+        await calculFini(avant, 'le même réglage');
+        expect(demandes.single.reglages.temperatureK, derniere);
       },
     );
   }
