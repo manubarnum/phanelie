@@ -170,12 +170,14 @@ void main() {
   testWidgets('page 4 : régler la température dès l’ouverture applique la '
       'balance (E7)', (tester) async {
     await ouvrir(tester, etape: EtapeRaw.balanceEtCouleurs);
-    SegmentedButton<bool> choix() => tester.widget<SegmentedButton<bool>>(
-      find.byType(SegmentedButton<bool>),
-    );
-    expect(choix().selected, {false}, reason: 'Brut à l’ouverture');
+    bool choisie(String nom) => tester
+        .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nom))
+        .selected;
+    expect(choisie('Brut'), isTrue, reason: 'à l’ouverture');
+    expect(choisie('Balance appliquée'), isFalse);
     await toucher(tester, find.byTooltip('Température plus basse'));
-    expect(choix().selected, {true});
+    expect(choisie('Brut'), isFalse);
+    expect(choisie('Balance appliquée'), isTrue);
     expect(demandes.last.balance, isTrue);
     expect(demandes.last.reglageK, lessThan(lumiereExtraitsK));
   });
@@ -565,4 +567,45 @@ void main() {
       verifier('paysage');
     });
   });
+
+  // En dernier : les vraies polices restent chargées.
+  for (final (etape, noms) in [
+    (EtapeRaw.matriceBayer, ['Valeurs brutes', 'Filtres colorés']),
+    (EtapeRaw.dematricage, ['Mosaïque', 'Plus proche voisin', 'Bilinéaire']),
+    (EtapeRaw.balanceEtCouleurs, ['Brut', 'Balance appliquée']),
+    (EtapeRaw.rawContreJpeg, ['RAW', 'JPEG']),
+  ]) {
+    testWidgets('320 dp, texte ×2, ${etape.name} : les choix restent entiers, '
+        'sur une ligne', (tester) async {
+      await chargerPolices(tester);
+      tester.view
+        ..physicalSize = const Size(320, 6000)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await ouvrir(tester, etape: etape, grand: false);
+      for (final nom in noms) {
+        final pastille = find.widgetWithText(ChoiceChip, nom);
+        await tester.ensureVisible(pastille);
+        await tester.pump();
+        final cadre = tester.getRect(pastille);
+        expect(cadre.left, greaterThanOrEqualTo(16), reason: nom);
+        expect(cadre.right, lessThanOrEqualTo(304), reason: nom);
+        final texte = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.descendant(of: pastille, matching: find.text(nom)),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(texte.size.height, lessThan(60), reason: '$nom : une ligne');
+        expect(
+          texte.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(texte.size.width + 0.5),
+          reason: '$nom : entier',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

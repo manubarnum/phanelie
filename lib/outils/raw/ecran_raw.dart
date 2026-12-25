@@ -10,6 +10,7 @@ import '../../calcul/image_lineaire.dart';
 import '../../calcul/prereglage.dart';
 import '../../calcul/raw.dart';
 import '../../commun/barre_outil.dart';
+import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
@@ -464,23 +465,6 @@ class _EcranRawState extends State<EcranRaw> {
     ),
   );
 
-  Widget _segments<T>(
-    List<(T, String)> valeurs,
-    T choisie,
-    ValueChanged<T> onChoix,
-  ) => Padding(
-    padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
-    child: SegmentedButton<T>(
-      segments: [
-        for (final (v, libelle) in valeurs)
-          ButtonSegment(value: v, label: Text(libelle)),
-      ],
-      selected: {choisie},
-      showSelectedIcon: false,
-      onSelectionChanged: (choix) => onChoix(choix.first),
-    ),
-  );
-
   List<Widget> _reglagesPhotosites() {
     final s = context.styles;
     final c = context.couleurs;
@@ -553,10 +537,12 @@ class _EcranRawState extends State<EcranRaw> {
   }
 
   List<Widget> _reglagesBayer() => [
-    _segments(
-      const [(false, 'Valeurs brutes'), (true, 'Filtres colorés')],
-      _filtres,
-      (v) => _changer(() => _filtres = v),
+    ChoixPastilles(
+      titre: 'Affichage de la mosaïque',
+      valeurs: const [false, true],
+      nom: (v) => v ? 'Filtres colorés' : 'Valeurs brutes',
+      choisie: _filtres,
+      onChoix: (v) => _changer(() => _filtres = v),
     ),
     const SizedBox(height: espace8),
     Padding(
@@ -574,12 +560,12 @@ class _EcranRawState extends State<EcranRaw> {
   ];
 
   List<Widget> _reglagesDematricage() => [
-    _segments<Dematricage?>(
-      [
-        for (final m in [null, ...Dematricage.values]) (m, nomMethode(m)),
-      ],
-      _methode,
-      (v) => _changer(() => _methode = v),
+    ChoixPastilles<Dematricage?>(
+      titre: 'Méthode de dématriçage',
+      valeurs: const [null, ...Dematricage.values],
+      nom: nomMethode,
+      choisie: _methode,
+      onChoix: (v) => _changer(() => _methode = v),
     ),
   ];
 
@@ -594,11 +580,14 @@ class _EcranRawState extends State<EcranRaw> {
     final plusBas = kelvinVoisin(_reglageK, -1);
     final plusHaut = kelvinVoisin(_reglageK, 1);
     return [
-      _segments(
-        const [(false, 'Brut'), (true, 'Balance appliquée')],
-        _balance,
-        (v) => _changer(() => _balance = v),
+      ChoixPastilles(
+        titre: 'Balance des blancs',
+        valeurs: const [false, true],
+        nom: (v) => v ? 'Balance appliquée' : 'Brut',
+        choisie: _balance,
+        onChoix: (v) => _changer(() => _balance = v),
       ),
+      const SizedBox(height: espace8),
       CurseurGradue(
         nom: 'Réglage de l’appareil',
         valeur: libelleKelvin(_reglageK),
@@ -688,11 +677,14 @@ class _EcranRawState extends State<EcranRaw> {
         },
       ),
       _intertitre(titreComparer),
-      _segments(
-        [for (final f in FormatFichier.values) (f, nomFormat(f))],
-        _format,
-        (v) => _changer(() => _format = v),
+      ChoixPastilles(
+        titre: 'Format du fichier',
+        valeurs: FormatFichier.values,
+        nom: nomFormat,
+        choisie: _format,
+        onChoix: (v) => _changer(() => _format = v),
       ),
+      const SizedBox(height: espace8),
       if (_scene case final scene?)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: espace16),
