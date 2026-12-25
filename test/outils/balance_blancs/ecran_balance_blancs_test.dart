@@ -448,4 +448,33 @@ void main() {
       expect(photo.point, isNull);
     });
   });
+
+  // En dernier : les vraies polices restent chargées.
+  testWidgets('320 × 640, texte ×2 : les onglets restent entiers, sur une '
+      'ligne', (tester) async {
+    await chargerPolices(tester);
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await ouvrir(tester, grand: false);
+    final onglets = find.byType(SegmentedButton<ModeBalanceBlancs>);
+    final cadre = tester.getRect(onglets);
+    final largeur = cadre.width / 3;
+    for (final (i, nom) in ['Découverte', 'Défi', 'Pipette'].indexed) {
+      final texte = find.descendant(of: onglets, matching: find.text(nom));
+      final r = tester.getRect(texte);
+      expect(r.left, greaterThanOrEqualTo(cadre.left + i * largeur));
+      expect(r.right, lessThanOrEqualTo(cadre.left + (i + 1) * largeur));
+      // Une seule ligne : la hauteur du mot le plus court.
+      expect(
+        tester.getSize(texte).height,
+        tester.getSize(find.text('Défi')).height,
+        reason: nom,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
 }

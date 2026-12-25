@@ -11,6 +11,13 @@ const _ins = espaceInsecable;
 /// voit pas.
 const double _seuilTeinte = 0.2;
 
+/// Nom d'un onglet de l'outil.
+String nomModeOutil(ModeBalanceBlancs m) => switch (m) {
+  ModeBalanceBlancs.decouverte => 'Découverte',
+  ModeBalanceBlancs.defi => 'Défi',
+  ModeBalanceBlancs.pipette => 'Pipette',
+};
+
 /// Nom d'un préréglage, avec majuscule : « Ampoule », « Néon ».
 String nomPrereglage(PrereglageLumiere p) =>
     p.nom[0].toUpperCase() + p.nom.substring(1);

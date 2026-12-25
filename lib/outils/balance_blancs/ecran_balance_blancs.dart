@@ -9,6 +9,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/onglets_modes.dart';
 import '../../theme/theme.dart';
 import 'photo_balance_blancs.dart';
 import 'preferences_balance_blancs.dart';
@@ -273,25 +274,11 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
                 espace16,
                 espace8,
               ),
-              child: SegmentedButton<ModeBalanceBlancs>(
-                segments: const [
-                  ButtonSegment(
-                    value: ModeBalanceBlancs.decouverte,
-                    label: Text('Découverte'),
-                  ),
-                  ButtonSegment(
-                    value: ModeBalanceBlancs.defi,
-                    label: Text('Défi'),
-                  ),
-                  ButtonSegment(
-                    value: ModeBalanceBlancs.pipette,
-                    label: Text('Pipette'),
-                  ),
-                ],
-                selected: {_mode},
-                showSelectedIcon: false,
-                onSelectionChanged: (choix) =>
-                    setState(() => _mode = choix.first),
+              child: OngletsModes(
+                modes: ModeBalanceBlancs.values,
+                nom: nomModeOutil,
+                choisi: _mode,
+                onChoix: (mode) => setState(() => _mode = mode),
               ),
             ),
             ...apercu.avant,
