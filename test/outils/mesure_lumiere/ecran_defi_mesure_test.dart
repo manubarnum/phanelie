@@ -78,6 +78,7 @@ void main() {
     await lireDefis(tester);
     verifier(tester, 0);
     expect(viseur, findsNothing);
+    expect(find.text(introMiCourse), findsNothing);
     expect(find.text(introDecouverte), findsNothing);
   });
 

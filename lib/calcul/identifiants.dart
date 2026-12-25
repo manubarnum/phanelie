@@ -72,11 +72,6 @@ const List<DescriptionOutil> outils = [
     'Balance des blancs',
   ),
   DescriptionOutil(
-    OutilId.raw,
-    RubriqueId.comprendre,
-    "Du capteur à l'image (RAW)",
-  ),
-  DescriptionOutil(
     OutilId.heureDoree,
     RubriqueId.surLeTerrain,
     'Heure dorée et heure bleue',
@@ -97,6 +92,11 @@ const List<DescriptionOutil> outils = [
     'Mesure de la lumière',
   ),
   DescriptionOutil(OutilId.priseDeVue, RubriqueId.surLeTerrain, 'Prise de vue'),
+  DescriptionOutil(
+    OutilId.raw,
+    RubriqueId.postProduction,
+    "Du capteur à l'image (RAW)",
+  ),
   DescriptionOutil(
     OutilId.compressionJpeg,
     RubriqueId.postProduction,

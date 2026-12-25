@@ -3,8 +3,11 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../app/lien_outil.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/prise_de_vue.dart';
+import '../../commun/a_savoir.dart';
+import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
@@ -243,6 +246,16 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
             child: _ligne(calculImage),
           ),
         _boutons(),
+        TexteOutil(rawOuJpeg),
+        Padding(
+          // Le bouton a sa propre marge : l'icône s'aligne sur le texte.
+          padding: const EdgeInsets.symmetric(horizontal: espace4),
+          child: LienOutil(
+            lienRawOuJpeg.outil,
+            texte: texteVoirAussi(lienRawOuJpeg),
+            prereglage: lienRawOuJpeg.prereglage,
+          ),
+        ),
       ],
     );
   }
