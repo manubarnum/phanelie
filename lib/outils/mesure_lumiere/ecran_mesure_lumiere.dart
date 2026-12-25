@@ -252,8 +252,10 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
                 onChoix: _changerMode,
               ),
             ),
-            if (_mode == ModeMesureLumiere.decouverte)
+            if (_mode == ModeMesureLumiere.decouverte) ...[
+              TexteOutil(introMiCourse),
               TexteOutil(introDecouverte),
+            ],
           ],
           // Le résultat vite atteint : visible à côté de l'image en paysage.
           droite: switch (_mode) {

@@ -38,6 +38,12 @@ String nomPlace(PlaceSpot p) => switch (p) {
   PlaceSpot.collimateur => 'Suit le collimateur',
 };
 
+/// En tête de la Découverte : le lien avec l'outil Collimateurs, juste avant.
+final String introMiCourse = typographier(
+  "À mi-course, l'appareil fait deux choses à la fois : il fait le point et il "
+  'mesure la lumière. Vous avez vu la première, voici la seconde.',
+);
+
 final String introDecouverte = typographier(
   "L'appareil ne sait pas ce qu'il photographie : il règle l'exposition pour "
   'que la zone mesurée sorte en gris moyen.',

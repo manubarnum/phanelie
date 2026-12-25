@@ -113,7 +113,10 @@ void main() {
       fin: grise,
       vitesse: '1/125\u00A0s.',
     );
-    expect(find.text(introDecouverte), findsOneWidget);
+    expect(
+      tester.getRect(find.text(introMiCourse)).bottom,
+      lessThan(tester.getRect(find.text(introDecouverte)).top),
+    );
     expect(find.text(photoStatue.credit), findsOneWidget);
     expect(find.text(libelleParts(0, 0)), findsOneWidget);
     // Les choix du spot n'apparaissent qu'avec lui.

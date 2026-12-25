@@ -178,6 +178,7 @@ void main() {
 
   test('« la mesure de l’appareil », jamais « posemètre »', () {
     final textes = [
+      introMiCourse,
       introDecouverte,
       consigneMemoriser,
       legendeParts,
