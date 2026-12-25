@@ -6,6 +6,15 @@ void main() {
     expect(outils.map((o) => o.id), unorderedEquals(OutilId.values));
   });
 
+  test('noms affichés : apostrophes typographiques', () {
+    for (final nom in [
+      for (final o in outils) o.nom,
+      for (final r in RubriqueId.values) nomRubrique(r),
+    ]) {
+      expect(nom, isNot(contains("'")));
+    }
+  });
+
   test('Sur le terrain : Collimateurs, puis Mesure de la lumière, avant la '
       'Prise de vue', () {
     final ids = [
