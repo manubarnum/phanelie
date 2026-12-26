@@ -40,7 +40,8 @@ final fiches = fichesDepuisJson(
   fail('$chemin : marqueur SOF introuvable');
 }
 
-/// Début de la page d'origine d'une photo, selon sa licence.
+/// Début de la page d'origine d'une photo, selon sa licence. Une photo prêtée
+/// n'en a pas.
 const origines = {
   LicencePhoto.cc0: 'https://wordpress.org/photos/photo/',
   LicencePhoto.unsplash: 'https://unsplash.com/photos/',
@@ -50,13 +51,9 @@ void main() {
   // Fiches et outils : toutes les photos intégrées.
   final toutes = photosIntegrees;
 
-  test('chaque fiche a sa photo, sauf le portrait (à venir)', () {
+  test('chaque fiche a sa photo', () {
     for (final id in FicheSujetId.values) {
-      expect(
-        photosFiches[id] ?? const [],
-        id == FicheSujetId.portrait ? isEmpty : isNotEmpty,
-        reason: id.name,
-      );
+      expect(photosFiches[id] ?? const [], isNotEmpty, reason: id.name);
     }
     // Le filé d'abord, puis la pose longue.
     final file = photosFiches[FicheSujetId.filePoseLongue]!;
@@ -88,17 +85,28 @@ void main() {
     expect(fichiers, {for (final p in toutes) p.fichier});
     final licence = File('assets/images/LICENCE.md').readAsStringSync();
     for (final p in toutes) {
-      expect(licence, contains('| ${p.fichier} | ${p.auteur} | ${p.page} |'));
-      expect(p.page, startsWith(origines[p.licence]!), reason: p.fichier);
+      expect(
+        licence,
+        contains('| ${p.fichier} | ${p.auteur} | ${p.page ?? 'non publiée'} |'),
+      );
+      final origine = origines[p.licence];
+      expect(
+        p.page,
+        origine == null ? isNull : startsWith(origine),
+        reason: p.fichier,
+      );
       expect(p.description, isNot(contains('  ')));
     }
   });
 
   test('crédit : auteur, et licence du site d’origine', () {
     for (final p in toutes) {
-      final licence = p.page.startsWith('https://unsplash.com/')
-          ? 'licence Unsplash'
-          : 'CC0';
+      final licence = switch (p.page) {
+        null => 'tous droits réservés',
+        final page when page.startsWith('https://unsplash.com/') =>
+          'licence Unsplash',
+        _ => 'CC0',
+      };
       expect(p.credit, 'Photo\u00A0: ${p.auteur} ($licence)');
     }
   });
@@ -115,16 +123,23 @@ void main() {
         .map((p) => p.text)
         .join('\n');
     // Chaque photo est citée sous l'introduction de sa licence.
-    final parties = texte.split('Photos publiées sur Unsplash');
-    expect(parties, hasLength(2));
-    expect(parties.first, contains('CC0'));
-    expect(parties.last, contains('licence Unsplash'));
+    final parties = texte.split(
+      RegExp('Photos publiées sur Unsplash|Photos prêtées par leur auteur'),
+    );
+    expect(parties, hasLength(3));
+    expect(parties[0], contains('CC0'));
+    expect(parties[1], contains('licence Unsplash'));
+    expect(parties[2], contains('tous droits réservés'));
     for (final p in toutes) {
-      final (sienne, autre) = p.licence == LicencePhoto.cc0
-          ? (parties.first, parties.last)
-          : (parties.last, parties.first);
-      expect(sienne, contains('${p.auteur} — ${p.page}'));
-      expect(autre, isNot(contains(p.page)));
+      final citation =
+          '${p.auteur} — ${p.page ?? 'fiche «\u00A0Portrait\u00A0»'}';
+      for (final licence in LicencePhoto.values) {
+        expect(
+          parties[licence.index].contains(citation),
+          licence == p.licence,
+          reason: '$citation, ${licence.name}',
+        );
+      }
     }
   });
 

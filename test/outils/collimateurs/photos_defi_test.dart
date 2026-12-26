@@ -164,14 +164,14 @@ void main() {
     for (final p in photosDefi) {
       expect(lignes, contains('${p.auteur} — ${p.page}'));
     }
-    // Celle du chat vient juste après l'introduction des photos prêtées.
+    // Le portrait et le chat suivent l'introduction des photos prêtées.
     final textes = lignes.toList();
     final intro = textes.indexOf(introPhotosReservees);
     expect(intro, isNonNegative);
-    expect(
-      textes[intro + 1],
+    expect(textes.sublist(intro + 1, intro + 3), [
+      'Emmanuel Enkirche — fiche «\u00A0Portrait\u00A0»',
       'Emmanuel Enkirche — outil «\u00A0Collimateurs et mise au '
-      'point\u00A0»',
-    );
+          'point\u00A0»',
+    ]);
   });
 }

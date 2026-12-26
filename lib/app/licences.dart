@@ -17,7 +17,7 @@ import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
 import 'textes_accueil.dart'
-    show creditPhotoOutil, introPhotosReservees, nomAppli;
+    show creditPhotoOutil, introPhotosReservees, nomAppli, usagePhotoPortrait;
 
 const _licencesPolices = {
   policeTitres: 'assets/fonts/licences/Fraunces-OFL.txt',
@@ -90,7 +90,8 @@ void declarerLicencesPhotos() {
         for (final licence in LicencePhoto.values) ...[
           _introduction(licence),
           for (final p in photosIntegrees)
-            if (p.licence == licence) '${p.auteur} — ${p.page}',
+            if (p.licence == licence)
+              '${p.auteur} — ${p.page ?? usagePhotoPortrait}',
           if (licence == LicencePhoto.cc0) ...[
             for (final p in photosDefi) '${p.auteur} — ${p.page}',
             'Extrait de l’outil «${espaceInsecable}La compression '

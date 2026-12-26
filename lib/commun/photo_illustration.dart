@@ -38,7 +38,7 @@ class PhotoIllustration {
     required this.largeur,
     required this.hauteur,
     required this.auteur,
-    required this.page,
+    this.page,
     required this.description,
     this.licence = LicencePhoto.cc0,
   });
@@ -51,8 +51,8 @@ class PhotoIllustration {
   /// Nom de l'auteur, tel qu'il est publié.
   final String auteur;
 
-  /// Page d'origine de la photo.
-  final String page;
+  /// Page d'origine de la photo, si elle est publiée.
+  final String? page;
 
   /// Description lue par TalkBack.
   final String description;

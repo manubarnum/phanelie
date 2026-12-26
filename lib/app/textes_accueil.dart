@@ -13,6 +13,10 @@ const String introPhotosReservees =
     'est limité à Phanélie. Elles ne sont pas couvertes par la licence MIT de '
     'l’appli.';
 
+/// Usage de la photo du portrait, sans page d'origine à citer, dans la page
+/// « Licences ».
+const String usagePhotoPortrait = 'fiche «${_ins}Portrait$_ins»';
+
 /// Crédit de la photo du chat, dans la page « Licences ».
 String creditPhotoOutil(String auteur, String outil) =>
     '$auteur — outil «$_ins$outil$_ins»';
