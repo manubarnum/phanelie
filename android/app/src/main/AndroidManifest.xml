@@ -47,9 +47,11 @@
              version de l'appli, identifiant d'installation, mesures de
              performance) : le service qui leur donne une destination est
              retiré du manifeste fusionné ; sans lui, elles ne partent pas.
-             Non documenté par Google : à vérifier sur un téléphone (aucune
-             requête vers firebaselogging.googleapis.com après un
-             détourage). Décision 18 du 22/12/2026. -->
+             Non documenté par Google : vérifié le 26/12/2026 sur un
+             émulateur (aucun octet envoyé par l'appli après deux
+             détourages), à refaire à chaque nouvelle version de ML Kit. La
+             politique de confidentialité le promet. Décision 18 du
+             22/12/2026. -->
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
             tools:node="remove" />

@@ -36,7 +36,7 @@ Elle est essayée dans Chromium. Firefox, Safari et l'iPhone restent à vérifie
 - Aucun compte, aucune publicité, aucune statistique d'usage collectée par l'application.
 - Dans l'application Android, seules deux fonctions utilisent le réseau :
   - la recherche de commune de l'outil Heure dorée, par la Géoplateforme de l'IGN (les villes d'Europe sont cherchées dans l'application) ;
-  - le téléchargement unique, par les services Google Play, du modèle de détourage ML Kit de l'outil Prise de vue. L'analyse se fait sur le téléphone. ML Kit peut toutefois envoyer à Google des données de diagnostic et de performances, sans les photos.
+  - le téléchargement unique, par les services Google Play, du modèle de détourage ML Kit de l'outil Prise de vue. L'analyse se fait sur le téléphone, et l'envoi de statistiques prévu par ML Kit est désactivé.
 - Autorisations demandées :
   - position **approximative** (Heure dorée) ;
   - appareil photo (Prise de vue) ;
