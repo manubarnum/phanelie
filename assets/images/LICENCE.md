@@ -1,6 +1,6 @@
 # Photos intégrées à Phanélie
 
-Chaque photo porte sa licence. Sauf les trois photos Unsplash, décrites en bas de page, elles viennent du répertoire Photos de WordPress.org, où leurs auteurs les ont publiées sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
+Chaque photo porte sa licence. Sauf les trois photos Unsplash et la photo du chat, décrites en bas de page, elles viennent du répertoire Photos de WordPress.org, où leurs auteurs les ont publiées sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
 Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10, le contre-jour de l'outil 9, la neige et l'animal noir de l'outil 12 sont recadrés en 3:2 ; celles de l'outil 5 sont des extraits carrés de 256 px.
 
@@ -50,6 +50,14 @@ Trois photos de la même origine, elles aussi sous licence CC0 1.0, recadrées �
 | première photo | `cloture-*.webp` | kevchin17 | https://wordpress.org/photos/photo/4886b163b7/ |
 | deuxième photo | `riziere-*.webp` | appealdahal | https://wordpress.org/photos/photo/5756b18112/ |
 | troisième photo | `drapeaux-*.webp` | Sagar Tamang | https://wordpress.org/photos/photo/5536954df9/ |
+
+## Photo de la Découverte de l'outil « Collimateurs et mise au point » (`plans/`)
+
+Photo prêtée par son auteur, **tous droits réservés** : son usage est limité à Phanélie. Elle n'est couverte ni par la licence MIT du dépôt, ni par une licence libre ; pour toute autre utilisation, demander l'accord de l'auteur. Recadrée à 1 050 px au plus grand côté, dépourvue de métadonnées et découpée en trois calques par le même script.
+
+| Usage | Fichiers (`plans/`) | Auteur | Page d'origine |
+|---|---|---|---|
+| chat derrière une branche | `branche-*.webp` | Emmanuel Enkirche | non publiée |
 
 ## Photos Unsplash (`photos/`)
 

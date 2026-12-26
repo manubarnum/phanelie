@@ -1,19 +1,21 @@
-"""Découpe en trois calques les photos du Défi de l'outil « Collimateurs et
-mise au point » : le premier plan, le milieu et le fond. L'appli les
+"""Découpe en trois calques les photos de l'outil « Collimateurs et mise au
+point » (Découverte et Défi) : le premier plan, le milieu et le fond. L'appli les
 superpose et floute chacun selon sa distance.
 
 À lancer à la main, dans un environnement Python hors du dépôt :
     pip install numpy opencv-python-headless pillow
     python design/plans/decouper.py <originaux> <calques> [<contrôle>]
 
-<originaux> contient les photos de `SCENES`, à télécharger à leur adresse ;
+<originaux> contient les photos de `SCENES`, à télécharger à leur adresse
+(celle du chat n'est pas publiée : une photo absente est passée) ;
 <calques> reçoit `<photo>-avant.webp`, `-milieu.webp` et `-fond.webp`
 (`assets/images/plans/` dans l'appli) ; <contrôle>, une planche par photo : le
 point fait sur chaque plan. Un morceau oublié dans le mauvais plan s'y voit.
 
 Les contours ont été relevés à la main, en pixels de l'original redressé :
 `avant` à peu près, puis ajusté à l'image ; `avant_exact` au pixel près ;
-`hors_avant` pour ce qui se voit au travers.
+`hors_avant` pour ce qui se voit au travers ; `branches`, l'axe d'une branche
+et sa largeur (x, y, largeur) ; `milieu_ajuste`, comme `avant`, mais au milieu.
 """
 
 import io
@@ -180,6 +182,46 @@ SCENES = {
         # Le sol est continu entre la prairie et l'animal : un fondu large.
         limite=[(0, 2712), (3000, 2712)], fondu=42, sol_continu=True,
     ),
+    # Photo d'Emmanuel Enkirche, tous droits réservés, non publiée.
+    'branche': dict(
+        fichier='chat.jpg', cadre=(630, 1727, 1530), vertical=False, distances=(12, 15, 40), focale=400, n=5.6,
+        avant=[], fils_avant=[],
+        branches=[
+            [(480, 2489, 16), (571, 2470, 16), (659, 2450, 16), (748, 2430, 16), (837, 2404, 16), (879, 2389, 14), (923, 2375, 13), (1008, 2342, 13), (1092, 2305, 14), (1133, 2286, 15),
+             (1175, 2272, 14), (1219, 2266, 13), (1310, 2254, 14), (1400, 2236, 14), (1445, 2226, 14), (1488, 2212, 16), (1533, 2202, 14), (1577, 2190, 18), (1600, 2190, 14), (1622, 2191, 11),
+             (1667, 2188, 12), (1713, 2179, 13), (1756, 2166, 13), (1800, 2153, 14), (1845, 2139, 14), (1885, 2121, 12)],
+            [(480, 2415, 30), (515, 2389, 26), (545, 2370, 20), (606, 2332, 18), (664, 2291, 18), (691, 2271, 16)],
+            [(486, 2154, 18), (511, 2132, 17), (537, 2111, 15), (569, 2102, 12), (602, 2092, 11), (636, 2085, 12), (668, 2075, 8), (733, 2052, 7), (796, 2025, 7), (830, 2021, 6)],
+            [(1160, 2262, 16), (1170, 2213, 12), (1197, 2130, 12), (1225, 2049, 11), (1240, 2008, 9), (1256, 1968, 7)],
+            [(501, 2372, 15), (508, 2330, 16), (511, 2260, 17), (494, 2240, 14), (478, 2217, 13)],
+            [(526, 2404, 14), (539, 2417, 13), (563, 2424, 12), (612, 2425, 13), (632, 2427, 13), (648, 2440, 10)],
+            [(845, 2405, 12), (860, 2424, 10), (884, 2433, 9), (907, 2438, 8), (935, 2443, 6)],
+            [(502, 2873, 14), (529, 2854, 11), (549, 2826, 10), (567, 2796, 11), (579, 2765, 10), (586, 2731, 7), (590, 2698, 6), (596, 2664, 6), (595, 2632, 5)],
+            [(676, 2870, 9), (702, 2841, 8), (722, 2809, 7), (738, 2776, 7)],
+            [(1518, 2878, 14), (1543, 2844, 13), (1570, 2810, 11), (1595, 2776, 10), (1620, 2741, 9), (1645, 2700, 8), (1688, 2634, 8)],
+            [(1487, 2208, 14), (1501, 2196, 9), (1530, 2167, 7), (1543, 2152, 6)],
+            [(1586, 2184, 16), (1588, 2166, 9), (1590, 2152, 7), (1593, 2138, 7)],
+            [(528, 2100, 11), (523, 2070, 10), (509, 2034, 9), (495, 2004, 7), (478, 1965, 6)],
+        ],
+        # Le muret : son bloc du haut, son arête, puis son bout à droite.
+        limite=[(470, 1598), (600, 1605), (832, 1624), (836, 1640), (843, 1700), (850, 1800), (855, 1850), (862, 1925), (870, 1925), (900, 1940), (950, 1948), (1000, 1955),
+                (1060, 1960), (1110, 1955), (1160, 1958), (1250, 1968), (1300, 1973), (1390, 1975), (1400, 1983), (1408, 2150), (1413, 2310), (1580, 2285), (1590, 2262),
+                (1605, 2250), (1640, 2246), (1690, 2246), (1715, 2250), (1740, 2262), (1760, 2280), (1775, 2310), (1780, 2380), (1787, 2460), (1790, 2560), (1790, 2680),
+                (1795, 2760), (1800, 2890), (1801, 2990), (2320, 2990)],
+        fondu=1.5,
+        milieu_ajuste=[
+            [(1268, 1972), (1285, 1945), (1300, 1915), (1330, 1890), (1365, 1880), (1390, 1868), (1410, 1860), (1440, 1858), (1465, 1868), (1490, 1872), (1520, 1885), (1540, 1900),
+             (1570, 1903), (1600, 1905), (1615, 1915), (1640, 1920), (1660, 1910), (1698, 1898), (1690, 1920), (1675, 1945), (1685, 1975), (1690, 2000), (1690, 2040), (1685, 2055),
+             (1675, 2068), (1668, 2090), (1665, 2115), (1660, 2140), (1652, 2170), (1642, 2200), (1628, 2230), (1608, 2252), (1590, 2262), (1585, 2295), (1400, 2325), (1395, 1990)],
+        ],
+        # Entre le bloc et le chat, puis sous la patte : pas de trou.
+        milieu=[
+            [(1392, 1980), (1425, 1985), (1440, 2040), (1450, 2320), (1400, 2325)],
+            [(1560, 2240), (1610, 2240), (1604, 2262), (1585, 2300), (1555, 2300)],
+        ],
+        efface=9,
+        fond_prolonge=True,
+    ),
 }
 
 
@@ -196,6 +238,17 @@ def ouvrir(chemin):
 
 def disque(r):
     return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+
+
+def etendre(propre, poids, portees=(1, 3, 9, 27, 81)):
+    """Prolonge de proche en proche une image connue là où [poids] vaut 1 ;
+    [propre] est déjà multipliée par [poids]."""
+    etendue, total = propre.copy(), poids.copy()
+    for sigma in portees:
+        k = .001 ** sigma if sigma < 9 else 1e-30
+        total += k * cv2.GaussianBlur(poids, (0, 0), sigma)
+        etendue += k * cv2.GaussianBlur(propre, (0, 0), sigma)
+    return etendue / np.maximum(total, 1e-38)[..., None]
 
 
 class Decoupe:
@@ -230,6 +283,18 @@ class Decoupe:
             cv2.polylines(m, [self.points(c)], False, 255, 2 * demi_epaisseur)
         return m
 
+    def tracer(self, branches):
+        """Branches de largeur variable : (x, y, largeur) le long de l'axe."""
+        m = np.zeros((self.h, self.w), np.uint8)
+        for b in branches:
+            b = np.asarray(b, np.float32) - (self.x, self.y, 0)
+            for (x1, y1, l1), (x2, y2, l2) in zip(b, b[1:]):
+                n = np.array([y1 - y2, x2 - x1]) / np.hypot(x2 - x1, y2 - y1) / 2
+                bord = [(x1, y1) + n * l1, (x2, y2) + n * l2, (x2, y2) - n * l2, (x1, y1) - n * l1]
+                cv2.fillPoly(m, [np.round(bord).astype(np.int32)], 255)
+                cv2.circle(m, (round(x2), round(y2)), round(l2 / 2), 255, -1)
+        return m
+
     def affiner(self, contours, dehors, dedans):
         """Ajuste chaque contour à l'image, de [dehors] px au plus vers
         l'extérieur et de [dedans] vers l'intérieur."""
@@ -249,7 +314,9 @@ class Decoupe:
     def masques_avant(self):
         """Le premier plan, puis ses fils, trop fins pour en séparer le bord."""
         s = self.scene
-        contours = np.maximum(self.affiner(s['avant'], 14, 8), self.remplir(s.get('avant_exact', [])))
+        contours = np.maximum(self.remplir(s.get('avant_exact', [])), self.tracer(s.get('branches', [])))
+        if s['avant']:
+            contours = np.maximum(contours, self.affiner(s['avant'], 14, 8))
         contours[self.remplir(s.get('hors_avant', [])) > 0] = 0
         return contours, self.remplir([], s['fils_avant'])
 
@@ -274,13 +341,7 @@ class Decoupe:
             sur = sur.astype(np.float32)
             poids = self.reduire(sur)
             propre = np.dstack([self.reduire(image[..., i] * sur) for i in range(3)])
-            etendue, total = propre.copy(), poids.copy()
-            for sigma in (1, 3, 9, 27, 81):  # de proche en proche
-                k = .001 ** sigma if sigma < 9 else 1e-30
-                total += k * cv2.GaussianBlur(poids, (0, 0), sigma)
-                etendue += k * cv2.GaussianBlur(propre, (0, 0), sigma)
-            etendue /= np.maximum(total, 1e-38)[..., None]
-            couleur = np.where((a > .995)[..., None], couleur, etendue)
+            couleur = np.where((a > .995)[..., None], couleur, etendre(propre, poids))
         return np.dstack([np.clip(couleur, 0, 255), a * 255]).round().astype(np.uint8)
 
     def calques(self):
@@ -295,6 +356,8 @@ class Decoupe:
         # Milieu : sous la limite, et ce qui en dépasse.
         rampe = self.rampe()
         contours, fils = self.remplir(s.get('milieu', [])), self.remplir([], s.get('fils_milieu', []))
+        if 'milieu_ajuste' in s:
+            contours = np.maximum(contours, self.affiner(s['milieu_ajuste'], 4, 8))
         dessus = np.maximum(contours, fils)
         milieu = np.maximum(rampe, dessus / 255)
         lignes = np.arange(self.h)[:, None]
@@ -303,6 +366,13 @@ class Decoupe:
             cache = self.limite + s['fondu'] + 90
         else:
             sur_milieu = (cv2.erode(np.maximum(contours, (rampe > .99) * np.uint8(255)), disque(2)) > 0) | (fils > 0)
+        if s.get('fond_prolonge'):
+            # Le milieu cache aussi le fond de côté : il se prolonge de partout.
+            vu = (cv2.dilate((milieu > .01) * np.uint8(255), disque(4)) == 0).astype(np.float32)
+            flou = etendre(sans_avant * vu[..., None], vu, (1, 3, 9, 27, 81, 243))
+            fond = np.where(vu[..., None] > 0, sans_avant, flou).astype(np.uint8)
+            cache = np.full(self.w, self.h * 2.)
+        elif not s.get('sol_continu'):
             # Derrière le milieu, le bas du fond se prolonge en s'adoucissant :
             # seul le flou le montre.
             fond = cv2.inpaint(sans_avant, cv2.dilate(dessus, disque(3)), 5, cv2.INPAINT_TELEA)
@@ -320,9 +390,11 @@ class Decoupe:
                 self.calque(fond, np.ones((self.h, self.w)))]
 
 
-def tache(scene, point, plan, focale=200., n=4.):
-    """Tache de flou, en part de la largeur du cadre (200 mm, f/4)."""
+def tache(scene, point, plan):
+    """Tache de flou, en part de la largeur du cadre (200 mm, f/4, sauf
+    indication)."""
     s, d = point * 1000, plan * 1000
+    focale, n = scene.get('focale', 200.), scene.get('n', 4.)
     return focale * focale / (n * (s - focale)) * abs(1 - s / d) / (24 if scene['vertical'] else 36)
 
 
@@ -378,5 +450,6 @@ if __name__ == '__main__':
     for dossier in filter(None, (sortie, controle)):
         os.makedirs(dossier, exist_ok=True)
     with ProcessPoolExecutor() as bassin:
-        for ligne in bassin.map(traiter, SCENES, *([v] * len(SCENES) for v in (originaux, sortie, controle))):
+        noms = [n for n, s in SCENES.items() if os.path.exists(os.path.join(originaux, s['fichier']))]
+        for ligne in bassin.map(traiter, noms, *([v] * len(noms) for v in (originaux, sortie, controle))):
             print(ligne)

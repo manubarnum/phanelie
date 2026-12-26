@@ -7,6 +7,16 @@ import '../commun/plateforme.dart';
 
 const _ins = espaceInsecable;
 
+/// Dans la page « Licences », au-dessus des photos prêtées par leur auteur.
+const String introPhotosReservees =
+    'Photos prêtées par leur auteur, tous droits réservés$_ins: leur usage '
+    'est limité à Phanélie. Elles ne sont pas couvertes par la licence MIT de '
+    'l’appli.';
+
+/// Crédit de la photo du chat, dans la page « Licences ».
+String creditPhotoOutil(String auteur, String outil) =>
+    '$auteur — outil «$_ins$outil$_ins»';
+
 /// Version de l'appli, la seule du code : affichée dans « À propos » et
 /// envoyée dans le `User-Agent` de l'outil Heure dorée. Doit suivre
 /// `version:` de pubspec.yaml, sans le numéro de compilation (testé).

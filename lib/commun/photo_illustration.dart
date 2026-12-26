@@ -13,7 +13,10 @@ const String dossierPhotos = 'assets/images/photos';
 /// Licence d'une photo intégrée.
 enum LicencePhoto {
   cc0('CC0'),
-  unsplash('licence Unsplash');
+  unsplash('licence Unsplash'),
+
+  /// Photo prêtée par son auteur, pour Phanélie seulement.
+  reservee('tous droits réservés');
 
   const LicencePhoto(this.libelle);
 

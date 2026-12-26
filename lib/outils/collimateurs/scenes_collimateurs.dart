@@ -1,12 +1,13 @@
 // Scènes de l'outil « Collimateurs et mise au point » : distances, plan visé
-// par chaque collimateur, calques.
-
-import 'package:flutter/widgets.dart';
+// par chaque collimateur, photo.
 
 import '../../calcul/mise_au_point.dart';
-import 'scene_branche.dart';
+import '../../commun/photo_illustration.dart';
+import 'photo_plans.dart';
+import 'textes_collimateurs.dart';
 
-/// Découverte : un chat derrière une branche, au téléobjectif.
+/// Découverte : un chat derrière une branche, au téléobjectif. Le muret est à
+/// la même distance que lui.
 const SceneMiseAuPoint sceneBranche = SceneMiseAuPoint(
   id: 'branche',
   focaleMm: 400,
@@ -18,19 +19,25 @@ const SceneMiseAuPoint sceneBranche = SceneMiseAuPoint(
       flou: 'est floue',
       distanceM: 12,
     ),
-    PlanScene(nom: 'le chat', net: 'est net', flou: 'est flou', distanceM: 15),
+    PlanScene(
+      nom: 'le chat et le muret',
+      net: 'sont nets',
+      flou: 'sont flous',
+      distanceM: 15,
+    ),
     PlanScene(nom: 'le fond', net: 'est net', flou: 'est flou', distanceM: 40),
   ],
-  planVise: [2, 0, 1, 0, 0, 1, 2, 1, 2],
+  planVise: [1, 1, 1, 1, 0, 2, 1, 1, 1],
   planSujet: 1,
 );
 
-/// Calques de [sceneBranche], dans l'ordre de ses plans.
-const List<Widget> calquesBranche = [
-  CustomPaint(painter: PeintreBranche()),
-  CustomPaint(painter: PeintreChat()),
-  CustomPaint(painter: PeintreCampagne()),
-];
+/// La photo de [sceneBranche].
+final PhotoPlans photoBranche = PhotoPlans(
+  scene: sceneBranche,
+  auteur: 'Emmanuel Enkirche',
+  licence: LicencePhoto.reservee,
+  description: descriptionBranche,
+);
 
 /// Mouvement : un cycliste qui approche, le point fait à 20 m.
 const SceneMouvement sceneCycliste = SceneMouvement(
