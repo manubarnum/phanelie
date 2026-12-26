@@ -222,7 +222,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
               ),
               child: OngletsModes(
                 modes: ModeCollimateurs.values,
-                nom: nomMode,
+                nom: (v) => nomMode(context.textes, v),
                 choisi: _mode,
                 onChoix: _changerMode,
               ),
@@ -261,15 +261,15 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
 
   List<Widget> _reglagesDecouverte() => [
     CarteResultat(
-      messageMiseAuPoint(context.textes, _scene, _choix, _collimateur),
+      messageMiseAuPoint(context.textes, photoBranche, _choix, _collimateur),
       reussi:
           faireLePoint(_scene, _choix, _collimateur).plan == _scene.planSujet,
     ),
-    TexteOutil(introDecouverte),
+    TexteOutil(context.textes.mapIntro),
     ChoixPastilles(
-      titre: titreChoix,
+      titre: context.textes.mapTitreChoix,
       valeurs: ChoixCollimateur.values,
-      nom: nomChoix,
+      nom: (v) => nomChoix(context.textes, v),
       choisie: _choix,
       onChoix: (choix) => setState(() => _choix = choix),
     ),
@@ -282,8 +282,8 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         distanceM: _scene.plans[_scene.planSujet].distanceM,
       ),
     ),
-    ...blocsASavoir(context, aSavoirDecouverte),
-    ...blocsVoirAussi(context, voirAussiCollimateurs),
+    ...blocsASavoir(context, aSavoirDecouverte(context.textes)),
+    ...blocsVoirAussi(context, voirAussiCollimateurs(context.textes)),
   ];
 
   Widget _photoBranche() => _photoPlans(
@@ -296,12 +296,12 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
 
   /// Orienté comme dans les autres outils : vers la droite, plus ouvert.
   Widget _curseurOuverture() => CurseurGradue(
-    nom: 'Ouverture',
+    nom: context.textes.reglageOuverture,
     valeur: libelleOuverture(_ouverture),
     index: _plusFerme - _ouverture,
     indexMax: _plusFerme - _plusOuvert,
-    aideMoins: 'Fermer le diaphragme',
-    aidePlus: 'Ouvrir le diaphragme',
+    aideMoins: context.textes.fermerDiaphragme,
+    aidePlus: context.textes.ouvrirDiaphragme,
     onMoins: _ouverture < _plusFerme
         ? () => _changerOuverture(_ouverture + 1)
         : null,
@@ -319,7 +319,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       scene: _cycliste,
       sujetMm: photo.sujetMm,
       pointMm: photo.pointMm,
-      libelle: descriptionMouvement(net: photo.net),
+      libelle: descriptionMouvement(context.textes, net: photo.net),
     );
   }
 
@@ -327,21 +327,21 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
     final photo = _cycliste.photo(_modeAf, _delaiS);
     return [
       ChoixPastilles(
-        titre: titreModeAf,
+        titre: context.textes.mapModeAf,
         valeurs: ModeAf.values,
-        nom: nomModeAf,
+        nom: (v) => nomModeAf(context.textes, v),
         choisie: _modeAf,
         onChoix: (mode) => setState(() => _modeAf = mode),
       ),
       const SizedBox(height: espace8),
       CurseurGradue(
-        nom: nomDelai,
-        valeur: libelleDelai(_delaiS),
+        nom: context.textes.mapDelai,
+        valeur: libelleDelai(context.textes, _delaiS),
         index: _delai,
         indexMax: _delaiMax,
         crans: 2,
-        aideMoins: 'Réduire le délai',
-        aidePlus: 'Allonger le délai',
+        aideMoins: context.textes.mapDelaiReduire,
+        aidePlus: context.textes.mapDelaiAllonger,
         onMoins: _delai > 0 ? () => _changerDelai(_delai - 1) : null,
         onPlus: _delai < _delaiMax ? () => _changerDelai(_delai + 1) : null,
         onIndex: _changerDelai,
@@ -349,7 +349,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       CarteResultat(
         messageMouvement(context.textes, _cycliste, _modeAf, _delaiS),
         reussi: photo.net,
-        aide: _modeAf == ModeAf.continu ? aideSuivi : null,
+        aide: _modeAf == ModeAf.continu ? context.textes.mapAideSuivi : null,
       ),
       Padding(
         padding: margesBloc,
@@ -366,7 +366,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
           distanceM: _cycliste.departM,
         ),
       ),
-      ...blocsASavoir(context, aSavoirMouvement),
+      ...blocsASavoir(context, aSavoirMouvement(context.textes)),
     ];
   }
 
@@ -402,14 +402,14 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
     final essai = _essai;
     final derniere = _photo == photosDefi.length - 1;
     return [
-      LegendeOutil(numeroPhoto(_photo, photosDefi.length)),
-      TexteOutil(consigneDefi(s), annonce: true),
+      LegendeOutil(numeroPhoto(context.textes, _photo, photosDefi.length)),
+      TexteOutil(photo.consigne(context.textes), annonce: true),
       if (essai != null)
         CarteResultat(
-          retourDefi(context.textes, s, essai, montre: _montre),
+          retourDefi(context.textes, photo, essai, montre: _montre),
           reussi: s.planVise[essai] == s.planSujet,
         ),
-      if (_trouve) TexteOutil(photo.explication),
+      if (_trouve) TexteOutil(photo.explication(context.textes)),
       Padding(
         padding: margesBloc,
         child: Align(
@@ -417,12 +417,16 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
           child: _trouve
               ? FilledButton(
                   onPressed: () => _montrerPhoto(derniere ? 0 : _photo + 1),
-                  child: Text(derniere ? premierePhoto : photoSuivante),
+                  child: Text(
+                    derniere
+                        ? context.textes.jeuPremierePhoto
+                        : context.textes.photoSuivante,
+                  ),
                 )
               : TextButton(
                   onPressed: () =>
                       _essayer(s.planVise.indexOf(s.planSujet), montre: true),
-                  child: const Text(voirReponse),
+                  child: Text(context.textes.voirReponse),
                 ),
         ),
       ),
@@ -484,9 +488,10 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         rapport: s.rapport,
         allumes: allumes,
         collimateur: collimateur,
-        libelle: photo.description,
-        valeur: valeurViseur(context.textes, s, choix, collimateur),
-        valeurPour: (i) => valeurViseur(context.textes, s, _manuel(choix), i),
+        libelle: photo.description(context.textes),
+        valeur: valeurViseur(context.textes, photo, choix, collimateur),
+        valeurPour: (i) =>
+            valeurViseur(context.textes, photo, _manuel(choix), i),
         onCollimateur: onCollimateur,
         child: VueTroisPlans(
           calques: [
@@ -516,7 +521,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       onPressed: () =>
           ouvrirOutil(context, OutilId.profondeurChamp, prereglage: prereglage),
       icon: const Icon(Icons.center_focus_strong_outlined),
-      label: const Text(lienProfondeur),
+      label: Text(context.textes.capteurLienProfondeur),
     ),
   );
 }

@@ -3328,5 +3328,803 @@
         "example": "Cadrage et composition"
       }
     }
+  },
+  "aSavoirEntree": "{titre}\u00a0:",
+  "@aSavoirEntree": {
+    "description": "Début d’une entrée de «\u00a0À savoir\u00a0», en gras, suivi du texte.",
+    "placeholders": {
+      "titre": {
+        "type": "String",
+        "example": "Gris moyen"
+      }
+    }
+  },
+  "mapTitreChoix": "Choix des collimateurs",
+  "mapIntro": "L’appareil ne sait pas quel est votre sujet. En Auto, il choisit lui-même, souvent ce qui est le plus proche. Touchez un collimateur pour décider à sa place.",
+  "@mapIntro": {
+    "description": "Auto\u00a0: choix automatique du collimateur."
+  },
+  "mapModeAf": "Mode autofocus",
+  "mapDelai": "Délai avant la photo",
+  "@mapDelai": {
+    "description": "Curseur."
+  },
+  "mapAideSuivi": "Suivi supposé parfait\u00a0: un vrai autofocus peut décrocher.",
+  "@mapAideSuivi": {
+    "description": "En AF continu\u00a0: simplification de l’appli."
+  },
+  "mapZoneNette": "zone nette",
+  "@mapZoneNette": {
+    "description": "Sur la bande des distances. Minuscule."
+  },
+  "mapPoint": "point",
+  "@mapPoint": {
+    "description": "Sur la bande des distances\u00a0: là où le point est fait. Minuscule."
+  },
+  "mapModeMouvement": "Mouvement",
+  "@mapModeMouvement": {
+    "description": "Mode de l’outil."
+  },
+  "mapAuto": "Auto",
+  "@mapAuto": {
+    "description": "Choix automatique du collimateur."
+  },
+  "mapPointUnique": "Point unique",
+  "@mapPointUnique": {
+    "description": "Choix des collimateurs."
+  },
+  "mapZone": "Zone",
+  "@mapZone": {
+    "description": "Choix des collimateurs."
+  },
+  "mapLegende": "Flou simulé, comme au {focale}. Appui long sur l’image\u00a0: tout est net.",
+  "@mapLegende": {
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "400 mm"
+      }
+    }
+  },
+  "photoChatBranche": "Un chat blanc, noir et roux sur un muret, derrière une fine branche\u00a0; au fond, des troncs et de l’herbe.",
+  "@photoChatBranche": {
+    "description": "Lu par TalkBack."
+  },
+  "mapPlusProche": "L’appareil a pris le plan le plus proche.",
+  "@mapPlusProche": {
+    "description": "Plan\u00a0: ce qui est à une même distance."
+  },
+  "mapZoneCouvreBranche": "La zone couvre aussi la branche.",
+  "@mapZoneCouvreBranche": {
+    "description": "Zone\u00a0: collimateurs voisins de celui choisi."
+  },
+  "mapViseurAuto": "Auto\u00a0: {plan}",
+  "@mapViseurAuto": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "example": "la branche"
+      }
+    }
+  },
+  "viseurCollimateur": "Collimateur {collimateur}\u00a0: {vise}",
+  "@viseurCollimateur": {
+    "description": "Lu par TalkBack\u00a0: ce que vise le collimateur.",
+    "placeholders": {
+      "collimateur": {
+        "type": "String",
+        "example": "haut droite"
+      },
+      "vise": {
+        "type": "String",
+        "example": "le fond"
+      }
+    }
+  },
+  "mapViseurZone": "Zone autour du collimateur {collimateur}\u00a0: {plan}",
+  "@mapViseurZone": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "collimateur": {
+        "type": "String",
+        "example": "droite"
+      },
+      "plan": {
+        "type": "String",
+        "example": "le fond"
+      }
+    }
+  },
+  "mapSavoirAuto": "pratique pour un sujet seul et dégagé, risqué dès qu’il y a un premier plan. L’appli prend toujours le plan le plus proche\u00a0; un vrai boîtier tient aussi compte du contraste, et parfois du sujet reconnu.",
+  "mapSavoirPointUnique": "le plus sûr pour un sujet immobile. En portrait\u00a0: l’œil le plus proche.",
+  "mapSavoirZone": "plus facile pour un sujet mobile, difficile à garder sous un seul point. Tous les boîtiers ne l’ont pas.",
+  "mapSavoirNeufTitre": "Neuf collimateurs",
+  "mapSavoirNeuf": "leur nombre et leur place changent selon le boîtier.",
+  "mapSavoirCentralTitre": "Collimateur central",
+  "mapSavoirCentral": "souvent le plus sensible sur un reflex, utile en faible lumière.",
+  "mapSavoirContrasteTitre": "Du contraste",
+  "mapSavoirContraste": "l’autofocus hésite sur un mur uni, un ciel ou dans le noir. Visez un bord contrasté.",
+  "mapSavoirMemoriserTitre": "Mémoriser puis recadrer",
+  "mapSavoirMemoriser": "faites le point, gardez le déclencheur à mi-course, recadrez. À 85\u00a0mm et 2\u00a0m, placer l’œil au tiers de l’image ne décale la netteté que de 5\u00a0mm\u00a0: sans effet, même à f/1.4. L’amener presque au bord la décale de 3\u00a0cm\u00a0: encore net à f/2.8, flou à f/1.4. Choisissez alors un collimateur déjà placé sur l’œil.",
+  "mapSavoirHybridesTitre": "Hybrides récents",
+  "@mapSavoirHybridesTitre": {
+    "description": "Appareils sans miroir."
+  },
+  "mapSavoirHybrides": "la détection de l’œil ou du sujet choisit le point. Vérifiez qu’elle a pris le bon.",
+  "mapSavoirTelephoneTitre": "Téléphone",
+  "mapSavoirTelephone": "toucher l’écran choisit le point, un appui long le verrouille souvent. Le flou y est bien plus faible\u00a0: le capteur est petit.",
+  "mapSavoirPonctuelTitre": "AF ponctuel (One-Shot, AF-S)",
+  "@mapSavoirPonctuelTitre": {
+    "description": "One-Shot\u00a0: Canon\u00a0; AF-S\u00a0: Nikon, Sony. Ne se traduisent pas."
+  },
+  "mapSavoirPonctuel": "le point est fait une fois, puis bloqué tant que le déclencheur reste à mi-course.",
+  "mapSavoirContinuTitre": "AF continu (AI Servo, AF-C)",
+  "@mapSavoirContinuTitre": {
+    "description": "AI Servo\u00a0: Canon\u00a0; AF-C\u00a0: Nikon, Sony. Ne se traduisent pas."
+  },
+  "mapSavoirContinu": "la mise au point suit le sujet.",
+  "mapSavoirAutomatiqueTitre": "AF automatique (AI Focus, AF-A)",
+  "@mapSavoirAutomatiqueTitre": {
+    "description": "AI Focus\u00a0: Canon\u00a0; AF-A\u00a0: Nikon, Sony. Ne se traduisent pas."
+  },
+  "mapSavoirAutomatique": "l’appareil passe de l’un à l’autre. Pour un sujet qui bouge, choisissez vous-même l’AF continu.",
+  "secondes": "{valeur}\u00a0s",
+  "@secondes": {
+    "placeholders": {
+      "valeur": {
+        "type": "String",
+        "example": "0,2"
+      }
+    }
+  },
+  "mapAfPonctuel": "AF ponctuel",
+  "@mapAfPonctuel": {
+    "description": "Mode autofocus."
+  },
+  "mapAfContinu": "AF continu",
+  "@mapAfContinu": {
+    "description": "Mode autofocus."
+  },
+  "mapIntroMouvement": "Un cycliste approche à {vitesse}\u00a0km/h. Vous faites le point sur lui, à {distance}, puis la photo part un peu plus tard.",
+  "@mapIntroMouvement": {
+    "placeholders": {
+      "vitesse": {
+        "type": "String",
+        "example": "40"
+      },
+      "distance": {
+        "type": "String",
+        "example": "20 m"
+      }
+    }
+  },
+  "mapLegendeMouvement": "Flou simulé, comme au {focale}, à {ouverture}. La loupe grossit le visage six fois.",
+  "@mapLegendeMouvement": {
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "200 mm"
+      },
+      "ouverture": {
+        "type": "String",
+        "example": "f/4"
+      }
+    }
+  },
+  "mapContinuNet": "AF continu\u00a0: le point suit le cycliste, il reste net.",
+  "mapPonctuelAussitot": "AF ponctuel\u00a0: le point est à {distance}. La photo part aussitôt, le cycliste n’a pas le temps d’avancer\u00a0: il est net.",
+  "@mapPonctuelAussitot": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "20 m"
+      }
+    }
+  },
+  "mapPonctuelNet": "AF ponctuel\u00a0: le point est resté à {distance}. En {duree}, le cycliste a avancé de {parcouru}\u00a0m\u00a0: il est encore dans la zone nette.",
+  "@mapPonctuelNet": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "20 m"
+      },
+      "duree": {
+        "type": "String",
+        "example": "0,1 s"
+      },
+      "parcouru": {
+        "type": "String",
+        "example": "1,1"
+      }
+    }
+  },
+  "mapPonctuelFlou": "AF ponctuel\u00a0: le point est resté à {distance}. En {duree}, le cycliste a avancé de {parcouru}\u00a0m\u00a0: il est sorti de la zone nette.",
+  "@mapPonctuelFlou": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "20 m"
+      },
+      "duree": {
+        "type": "String",
+        "example": "0,1 s"
+      },
+      "parcouru": {
+        "type": "String",
+        "example": "1,1"
+      }
+    }
+  },
+  "mapPhotoNette": "Photo\u00a0: un cycliste vu de face, sur un chemin. Dans la loupe, son visage est net.",
+  "@mapPhotoNette": {
+    "description": "Lu par TalkBack."
+  },
+  "mapPhotoFloue": "Photo\u00a0: un cycliste vu de face, sur un chemin. Dans la loupe, son visage est flou.",
+  "@mapPhotoFloue": {
+    "description": "Lu par TalkBack."
+  },
+  "mapBandeLue": "Vue de profil\u00a0: zone nette de {proche} à {lointaine}, point à {point}, cycliste à {cycliste}.",
+  "@mapBandeLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "proche": {
+        "type": "String",
+        "example": "18,88 m"
+      },
+      "lointaine": {
+        "type": "String",
+        "example": "21,26 m"
+      },
+      "point": {
+        "type": "String",
+        "example": "20 m"
+      },
+      "cycliste": {
+        "type": "String",
+        "example": "17,78 m"
+      }
+    }
+  },
+  "mapLegendeDefi": "Flou simulé, comme au {focale}, à {ouverture}. Appui long sur l’image\u00a0: tout est net.",
+  "@mapLegendeDefi": {
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "200 mm"
+      },
+      "ouverture": {
+        "type": "String",
+        "example": "f/4"
+      }
+    }
+  },
+  "mapBienVu": "Bien vu\u00a0!",
+  "mapReponse": "Réponse\u00a0: collimateur {collimateur}.",
+  "@mapReponse": {
+    "placeholders": {
+      "collimateur": {
+        "type": "String",
+        "example": "haut"
+      }
+    }
+  },
+  "mapReponseExemple": "Réponse\u00a0: collimateur {collimateur}, par exemple.",
+  "@mapReponseExemple": {
+    "description": "D’autres collimateurs conviennent aussi.",
+    "placeholders": {
+      "collimateur": {
+        "type": "String",
+        "example": "haut gauche"
+      }
+    }
+  },
+  "mapVersMesure": "pourquoi une photo sort trop claire ou trop sombre",
+  "@mapVersMesure": {
+    "description": "Après «\u00a0Mesure de la lumière\u00a0:\u00a0»."
+  },
+  "mapDelaiReduire": "Réduire le délai",
+  "@mapDelaiReduire": {
+    "description": "Bouton −."
+  },
+  "mapDelaiAllonger": "Allonger le délai",
+  "@mapDelaiAllonger": {
+    "description": "Bouton +."
+  },
+  "mapPlanBranche": "la branche",
+  "@mapPlanBranche": {
+    "description": "Lu par TalkBack, après «\u00a0Collimateur …\u00a0:\u00a0»."
+  },
+  "mapPointBranche": "Le point est sur la branche, à {distance}\u00a0: le chat et le muret, à {autre}, sont flous.",
+  "@mapPointBranche": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      },
+      "autre": {
+        "type": "String",
+        "example": "15 m"
+      }
+    }
+  },
+  "mapPlanChat": "le chat et le muret",
+  "mapPointChat": "Le point est sur le chat et le muret, à {distance}\u00a0: c’est le bon plan. La branche, à {autre}, est floue.",
+  "@mapPointChat": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      },
+      "autre": {
+        "type": "String",
+        "example": "15 m"
+      }
+    }
+  },
+  "mapPlanFond": "le fond",
+  "mapPointFond": "Le point est sur le fond, à {distance}\u00a0: le chat et le muret, à {autre}, sont flous.",
+  "@mapPointFond": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      },
+      "autre": {
+        "type": "String",
+        "example": "15 m"
+      }
+    }
+  },
+  "mapPlanCloture": "la clôture",
+  "@mapPlanCloture": {
+    "description": "Lu par TalkBack, après «\u00a0Collimateur …\u00a0:\u00a0»."
+  },
+  "mapPointCloture": "Pas tout à fait\u00a0: le point est sur la clôture, à {distance}.",
+  "@mapPointCloture": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapPlanBatiments": "les bâtiments",
+  "mapPointBatiments": "Le point est sur les bâtiments, à {distance}.",
+  "@mapPointBatiments": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapPlanCollines": "les collines",
+  "mapPointCollines": "Pas tout à fait\u00a0: le point est sur les collines, à {distance}.",
+  "@mapPointCollines": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapConsigneCloture": "En Auto, la clôture est nette. Touchez un collimateur qui rend les bâtiments nets.",
+  "photoCloture": "Une clôture de fil barbelé et son poteau rouge, puis de longs bâtiments aux toits rouges, et des collines boisées.",
+  "@photoCloture": {
+    "description": "Lu par TalkBack."
+  },
+  "mapExplicationCloture": "Un seul collimateur, celui du bas, est sur la clôture\u00a0: cela suffit à l’Auto, qui prend le plan le plus proche. Sept autres visent les bâtiments.",
+  "mapPlanBananier": "le bananier",
+  "@mapPlanBananier": {
+    "description": "Lu par TalkBack, après «\u00a0Collimateur …\u00a0:\u00a0»."
+  },
+  "mapPointBananier": "Pas tout à fait\u00a0: le point est sur le bananier, à {distance}.",
+  "@mapPointBananier": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapPlanRiziere": "la rizière",
+  "mapPointRiziere": "Le point est sur la rizière, à {distance}.",
+  "@mapPointRiziere": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapPlanArrierePlan": "l’arrière-plan",
+  "mapPointArrierePlan": "Pas tout à fait\u00a0: le point est sur l’arrière-plan, à {distance}.",
+  "@mapPointArrierePlan": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapConsigneRiziere": "En Auto, le bananier est net. Touchez un collimateur qui rend la rizière nette.",
+  "photoRiziere": "À droite, un bananier devant une rizière dorée\u00a0; au loin, un village et des montagnes.",
+  "@photoRiziere": {
+    "description": "Lu par TalkBack."
+  },
+  "mapExplicationRiziere": "Le bananier est sur le côté, mais le collimateur de droite est sur une de ses feuilles\u00a0: cela suffit à l’Auto. Les trois collimateurs du bas visent la rizière\u00a0; celui du centre, déjà l’arrière-plan.",
+  "mapPlanDrapeaux": "les drapeaux",
+  "@mapPlanDrapeaux": {
+    "description": "Lu par TalkBack, après «\u00a0Collimateur …\u00a0:\u00a0»."
+  },
+  "mapPointDrapeaux": "Pas tout à fait\u00a0: le point est sur les drapeaux, à {distance}.",
+  "@mapPointDrapeaux": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapPlanPrairie": "la prairie",
+  "mapPointPrairie": "Pas tout à fait\u00a0: le point est sur la prairie, à {distance}.",
+  "@mapPointPrairie": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapPlanAnimal": "l’animal",
+  "mapPointAnimal": "Le point est sur l’animal, à {distance}.",
+  "@mapPointAnimal": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "12 m"
+      }
+    }
+  },
+  "mapConsigneDrapeaux": "En Auto, les drapeaux sont nets. Touchez le collimateur qui rend l’animal net.",
+  "@mapConsigneDrapeaux": {
+    "description": "Un seul collimateur convient\u00a0: «\u00a0le\u00a0», et non «\u00a0un\u00a0»."
+  },
+  "photoDrapeaux": "Des drapeaux de prières sur une clôture, une prairie sèche et, plus haut, un animal à cornes couché.",
+  "@photoDrapeaux": {
+    "description": "Lu par TalkBack."
+  },
+  "mapExplicationDrapeaux": "L’animal est petit et loin\u00a0: un seul collimateur, celui du haut, est dessus. Si aucun ne tombe sur votre sujet, faites le point avec celui du centre, gardez le déclencheur à mi-course, puis recadrez.",
+  "mesTitreMesure": "Mode de mesure",
+  "mesTitrePlace": "Place du cercle",
+  "@mesTitrePlace": {
+    "description": "Cercle du spot."
+  },
+  "mesIntroMiCourse": "À mi-course, l’appareil fait deux choses à la fois\u00a0: il fait le point et il mesure la lumière. Vous avez vu la première, voici la seconde.",
+  "@mesIntroMiCourse": {
+    "description": "«\u00a0La première\u00a0»\u00a0: l’outil Collimateurs, juste avant. Mi-course\u00a0: du déclencheur."
+  },
+  "mesIntro": "L’appareil ne sait pas ce qu’il photographie\u00a0: il règle l’exposition pour que la zone mesurée sorte en gris moyen.",
+  "@mesIntro": {
+    "description": "Gris moyen\u00a0: ni clair ni sombre."
+  },
+  "mesConsigneMemoriser": "Pour mesurer la statue sans changer de cadrage\u00a0: visez-la, mémorisez l’exposition, puis recadrez.",
+  "mesViser": "Viser la statue",
+  "@mesViser": {
+    "description": "Bouton, premier geste."
+  },
+  "mesMemoriser": "Mémoriser (*)",
+  "@mesMemoriser": {
+    "description": "Bouton, deuxième geste. (*)\u00a0: la touche des appareils Canon."
+  },
+  "mesRevenir": "Revenir au cadrage",
+  "@mesRevenir": {
+    "description": "Bouton, troisième geste."
+  },
+  "mesCorrection": "Correction d’exposition",
+  "@mesCorrection": {
+    "description": "Curseur."
+  },
+  "mesLegendeParts": "Brûlé\u00a0: blanc, sans détail. Bouché\u00a0: noir, sans détail.",
+  "mesCorrigee": "Corrigée",
+  "@mesCorrigee": {
+    "description": "Photo avec la correction choisie."
+  },
+  "mesLegendeDefi": "Exposition simulée\u00a0: l’appli éclaircit ou assombrit une même photo.",
+  "mesSpot": "Spot",
+  "@mesSpot": {
+    "description": "Mode de mesure."
+  },
+  "mesPonderee": "Pondérée",
+  "@mesPonderee": {
+    "description": "Mode de mesure\u00a0: pondérée centrale, en court pour tenir sur la ligne."
+  },
+  "mesEvaluative": "Évaluative",
+  "@mesEvaluative": {
+    "description": "Mode de mesure\u00a0: évaluative ou matricielle."
+  },
+  "mesPlaceCollimateur": "Suit le collimateur",
+  "@mesPlaceCollimateur": {
+    "description": "Place du cercle du spot."
+  },
+  "mesPlaceCentre": "Au centre",
+  "@mesPlaceCentre": {
+    "description": "Place du cercle du spot."
+  },
+  "mesLegendeSpot": "Seul le cercle est mesuré\u00a0: 4\u00a0% de l’image.",
+  "mesLegendePonderee": "Toute l’image compte, mais le grand cercle fait les trois quarts de la mesure.",
+  "mesLegendeEvaluative": "Toutes les zones sont analysées\u00a0; celle du collimateur actif (trait épais) compte le plus. Approximation\u00a0: chaque marque a sa méthode.",
+  "mesAucuneCorrection": "Dans le viseur\u00a0: aucune correction",
+  "mesCorrectionDe": "Dans le viseur\u00a0: correction de {ecart}",
+  "@mesCorrectionDe": {
+    "placeholders": {
+      "ecart": {
+        "type": "String",
+        "example": "−1 IL 1/3"
+      }
+    }
+  },
+  "mesMemorisee": "Exposition mémorisée sur la statue\u00a0: recadrer ne la change plus.",
+  "mesCompromis": "L’appareil cherche un compromis entre la neige et la statue.",
+  "mesGrandCercle": "Le grand cercle est surtout sur la neige.",
+  "mesCercleStatue": "Le cercle est sur la statue\u00a0: l’appareil la rend en gris moyen.",
+  "mesCercleNeige": "Le cercle est sur la neige\u00a0: l’appareil la rend en gris moyen.",
+  "mesCercleBord": "Le cercle est à cheval sur la statue et la neige\u00a0: la mesure mélange les deux.",
+  "mesEclaircit": "La correction éclaircit ensuite de {quantite}.",
+  "@mesEclaircit": {
+    "description": "IL\u00a0: unité d’exposition.",
+    "placeholders": {
+      "quantite": {
+        "type": "String",
+        "example": "1 IL 1/3"
+      }
+    }
+  },
+  "mesAssombrit": "La correction assombrit ensuite de {quantite}.",
+  "@mesAssombrit": {
+    "description": "IL\u00a0: unité d’exposition.",
+    "placeholders": {
+      "quantite": {
+        "type": "String",
+        "example": "1 IL 1/3"
+      }
+    }
+  },
+  "mesStatueSombre": "la statue est trop sombre",
+  "@mesStatueSombre": {
+    "description": "Après «\u00a0Résultat\u00a0:\u00a0»."
+  },
+  "mesStatueBien": "la statue est bien exposée",
+  "@mesStatueBien": {
+    "description": "Après «\u00a0Résultat\u00a0:\u00a0»."
+  },
+  "mesStatueClaire": "la statue est trop claire",
+  "@mesStatueClaire": {
+    "description": "Après «\u00a0Résultat\u00a0:\u00a0»."
+  },
+  "mesNeigeBrulee": "la neige est brûlée",
+  "@mesNeigeBrulee": {
+    "description": "Après «\u00a0la statue est … et\u00a0» ou «\u00a0mais\u00a0». Brûlée\u00a0: blanche, sans détail."
+  },
+  "mesNeigeBruleeParEndroits": "la neige est brûlée par endroits",
+  "mesNeigeGrisFonce": "la neige est gris foncé",
+  "mesNeigeGrise": "la neige est grise",
+  "mesResultat": "Résultat\u00a0: {statue}.",
+  "@mesResultat": {
+    "placeholders": {
+      "statue": {
+        "type": "String",
+        "example": "la statue est bien exposée"
+      }
+    }
+  },
+  "mesResultatEt": "Résultat\u00a0: {statue} et {neige}.",
+  "@mesResultatEt": {
+    "placeholders": {
+      "statue": {
+        "type": "String",
+        "example": "la statue est trop sombre"
+      },
+      "neige": {
+        "type": "String",
+        "example": "la neige est grise"
+      }
+    }
+  },
+  "mesResultatMais": "Résultat\u00a0: {statue}, mais {neige}.",
+  "@mesResultatMais": {
+    "placeholders": {
+      "statue": {
+        "type": "String",
+        "example": "la statue est bien exposée"
+      },
+      "neige": {
+        "type": "String",
+        "example": "la neige est brûlée"
+      }
+    }
+  },
+  "mesAideRevenir": "Vous pouvez revenir au cadrage\u00a0: l’exposition restera la même.",
+  "mesAideMemoriser": "Mémorisez l’exposition avant de revenir au cadrage, sinon l’appareil mesurera de nouveau la neige.",
+  "mesNetteteStatue": "Netteté\u00a0: quelle que soit la mesure, le point est sur la statue. Touchez la photo pour le déplacer.",
+  "mesNetteteBord": "Netteté\u00a0: quelle que soit la mesure, le point est au bord de la statue\u00a0: il peut se faire sur la neige. Touchez la photo pour le déplacer.",
+  "mesNetteteNeige": "Netteté\u00a0: quelle que soit la mesure, le point est sur la neige\u00a0: la statue serait floue. Touchez la photo pour le déplacer.",
+  "mesCibleStatue": "la statue",
+  "@mesCibleStatue": {
+    "description": "Lu par TalkBack, après «\u00a0Collimateur …\u00a0:\u00a0»."
+  },
+  "mesCibleBord": "le bord de la statue",
+  "mesCibleNeige": "la neige",
+  "mesParts": "Brûlé\u00a0: {brulee} · Bouché\u00a0: {bouchee}",
+  "@mesParts": {
+    "description": "Parts de la photo sans détail.",
+    "placeholders": {
+      "brulee": {
+        "type": "String",
+        "example": "12 %"
+      },
+      "bouchee": {
+        "type": "String",
+        "example": "0 %"
+      }
+    }
+  },
+  "mesMoinsUnPourCent": "moins de 1\u00a0%",
+  "mesEffetEnAv": "En A / Av, à {ouverture} et {iso}, l’appareil règle la vitesse\u00a0: {vitesse}.",
+  "@mesEffetEnAv": {
+    "description": "A / Av\u00a0: priorité à l’ouverture.",
+    "placeholders": {
+      "ouverture": {
+        "type": "String",
+        "example": "f/8"
+      },
+      "iso": {
+        "type": "String",
+        "example": "ISO 100"
+      },
+      "vitesse": {
+        "type": "String",
+        "example": "1/125 → 1/60 s"
+      }
+    }
+  },
+  "mesPhotoSansCorrection": "Photo sans correction\u00a0: {description}",
+  "@mesPhotoSansCorrection": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "description": {
+        "type": "String",
+        "example": "Un banc couvert de neige."
+      }
+    }
+  },
+  "mesRetourSans": "Pas tout à fait\u00a0: sans correction, {effet}.",
+  "@mesRetourSans": {
+    "description": "{effet}\u00a0: phrase entière, minuscule au début.",
+    "placeholders": {
+      "effet": {
+        "type": "String",
+        "example": "la neige reste grise"
+      }
+    }
+  },
+  "mesRetourReponse": "Réponse\u00a0: avec {correction}, {effet}.",
+  "@mesRetourReponse": {
+    "placeholders": {
+      "correction": {
+        "type": "String",
+        "example": "+1 IL"
+      },
+      "effet": {
+        "type": "String",
+        "example": "la neige reste grise"
+      }
+    }
+  },
+  "mesRetourBon": "Bien vu\u00a0! Avec {correction}, {effet}.",
+  "@mesRetourBon": {
+    "placeholders": {
+      "correction": {
+        "type": "String",
+        "example": "+1 IL"
+      },
+      "effet": {
+        "type": "String",
+        "example": "la neige reste grise"
+      }
+    }
+  },
+  "mesRetourRate": "Pas tout à fait\u00a0: avec {correction}, {effet}.",
+  "@mesRetourRate": {
+    "placeholders": {
+      "correction": {
+        "type": "String",
+        "example": "+1 IL"
+      },
+      "effet": {
+        "type": "String",
+        "example": "la neige reste grise"
+      }
+    }
+  },
+  "mesCorrigerAutreSens": "Corrigez dans l’autre sens.",
+  "mesCorrigerPlus": "Corrigez davantage.",
+  "mesCorrigerMoins": "Corrigez moins.",
+  "mesSavoirGrisMoyenTitre": "Gris moyen",
+  "mesSavoirGrisMoyen": "ni clair ni sombre, il renvoie environ 18\u00a0% de la lumière. Le repère exact varie un peu d’une marque à l’autre.",
+  "mesSavoirEvaluativeTitre": "Évaluative (matricielle)",
+  "@mesSavoirEvaluativeTitre": {
+    "description": "Matricielle\u00a0: le nom chez Nikon."
+  },
+  "mesSavoirEvaluative": "elle analyse toute l’image, en tenant compte du collimateur actif. Bon choix par défaut. Chaque marque a sa méthode\u00a0: l’appli n’en montre qu’une approximation.",
+  "mesSavoirPondereeTitre": "Pondérée centrale",
+  "mesSavoirPonderee": "toute l’image compte, mais surtout le centre.",
+  "mesSavoirSpotTitre": "Spot",
+  "mesSavoirSpot": "une petite zone, environ 4\u00a0% de l’image. Précis, mais une erreur de visée fausse tout.",
+  "mesSavoirSelectiveTitre": "Sélective (Canon)",
+  "@mesSavoirSelectiveTitre": {
+    "description": "Mode de mesure propre à Canon."
+  },
+  "mesSavoirSelective": "comme le spot, sur une zone plus large (environ 9\u00a0% sur un EOS 550D).",
+  "mesSavoirSpotCollimateurTitre": "Le spot ne suit pas toujours le collimateur",
+  "mesSavoirSpotCollimateur": "sur beaucoup de Canon, il reste au centre\u00a0; sur un reflex Nikon, il suit le collimateur choisi. Voir la notice.",
+  "mesSavoirMemoriserTitre": "Mémoriser l’exposition",
+  "@mesSavoirMemoriserTitre": {
+    "description": "Touches des appareils\u00a0: ne se traduisent pas."
+  },
+  "mesSavoirMemoriser": "mesurez, appuyez sur la touche * (Canon) ou AE-L (Nikon, Sony), puis recadrez. Sur un Canon en évaluative et AF ponctuel, la mi-course suffit. En spot, non\u00a0: sans cette touche, l’exposition change quand vous recadrez.",
+  "mesSavoirVisageTitre": "Spot sur un visage",
+  "mesSavoirVisage": "une peau claire est plus lumineuse que le gris moyen, ajoutez +2/3 à +1\u00a0IL. Une peau foncée demande peu de correction, parfois une correction négative.",
+  "mesSavoirModeMTitre": "Mode M",
+  "mesSavoirModeM": "sans ISO\u00a0auto, la correction ne change en général pas l’exposition. Décalez vous-même la jauge.",
+  "mesSavoirTelephoneTitre": "Téléphone",
+  "mesSavoirTelephone": "toucher l’écran choisit la zone mesurée\u00a0; le curseur qui apparaît souvent à côté est la correction.",
+  "mesVersPriseDeVue": "essayer avec votre téléphone",
+  "@mesVersPriseDeVue": {
+    "description": "Après «\u00a0Prise de vue\u00a0:\u00a0»."
+  },
+  "mesVersRaw": "ce que le RAW garde d’une photo trop claire",
+  "@mesVersRaw": {
+    "description": "Après «\u00a0Du capteur à l’image\u00a0:\u00a0»."
+  },
+  "mesVersExposition": "régler l’ouverture, la vitesse et l’ISO",
+  "@mesVersExposition": {
+    "description": "Après «\u00a0Exposition\u00a0:\u00a0»."
+  },
+  "mesVersCollimateurs": "choisir où est la netteté",
+  "@mesVersCollimateurs": {
+    "description": "Après «\u00a0Collimateurs et mise au point\u00a0:\u00a0»."
+  },
+  "mesNeigeExplication": "La neige est bien plus claire que le gris moyen\u00a0: l’appareil l’assombrit. Corrigez de +1 à +1\u00a02/3\u00a0IL.",
+  "mesNeigeTrop": "la neige brûle et perd ses détails",
+  "mesNeigeBonne": "la neige redevient claire",
+  "mesNeigeTropPeu": "la neige reste grise",
+  "mesNeigeMauvaisSens": "la neige est encore plus sombre",
+  "@mesNeigeMauvaisSens": {
+    "description": "Après «\u00a0avec +1\u00a0IL,\u00a0». Minuscule, sans point final."
+  },
+  "mesNeigeConsigne": "Sans correction, la neige sort grise. Choisissez la correction qui lui rend sa clarté.",
+  "mesChatNoirExplication": "Le chat est plus sombre que le gris moyen\u00a0: l’appareil l’éclaircit, et le noir devient gris. Corrigez d’environ −2/3\u00a0IL.",
+  "mesChatNoirTrop": "toute la photo devient trop sombre",
+  "mesChatNoirBonne": "le chat redevient noir",
+  "mesChatNoirTropPeu": "le chat tire toujours vers le gris",
+  "mesChatNoirMauvaisSens": "le chat est encore plus clair",
+  "@mesChatNoirMauvaisSens": {
+    "description": "Après «\u00a0avec +1\u00a0IL,\u00a0». Minuscule, sans point final."
+  },
+  "mesChatNoirConsigne": "Sans correction, la photo sort trop claire\u00a0: l’herbe est trop vive, et le chat tire vers le gris. Choisissez la correction qui lui rend son noir.",
+  "mesContreJourExplication": "Le fond clair tire la mesure\u00a0: le sujet sort trop sombre. Corrigez de +2/3 à +2\u00a0IL selon la lumière\u00a0; le fond sera plus clair.",
+  "mesContreJourTrop": "le sol brûle et perd ses détails",
+  "mesContreJourBonne": "la personne ressort bien",
+  "mesContreJourTropPeu": "la personne reste trop sombre",
+  "mesContreJourMauvaisSens": "la personne est encore plus sombre",
+  "@mesContreJourMauvaisSens": {
+    "description": "Après «\u00a0avec +1\u00a0IL,\u00a0». Minuscule, sans point final."
+  },
+  "mesContreJourConsigne": "Sans correction, la personne sort trop sombre devant le fond au soleil. Choisissez la correction qui la fait ressortir.",
+  "pdvVersRaw": "comparer RAW et JPEG",
+  "@pdvVersRaw": {
+    "description": "Après «\u00a0Du capteur à l’image\u00a0:\u00a0»."
   }
 }

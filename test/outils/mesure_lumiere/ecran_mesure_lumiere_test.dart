@@ -66,11 +66,13 @@ void verifier(
   final z = zone(tester);
   expect((z.mode, z.collimateur, z.place), (mode, collimateur, place));
   expect(tester.widget<ViseurCollimateurs>(viseur).allumes, {collimateur});
-  expect(find.text(legendeMesure(mode)), findsOneWidget);
+  expect(find.text(legendeMesure(textes, mode)), findsOneWidget);
   for (final m in ModeMesure.values) {
     expect(
       tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nomMesure(m)))
+          .widget<ChoiceChip>(
+            find.widgetWithText(ChoiceChip, nomMesure(textes, m)),
+          )
           .selected,
       m == mode,
       reason: m.name,
@@ -84,7 +86,7 @@ void verifier(
 
 /// Les boutons de la mémoire, actifs ou non ; `null` : absents.
 void verifierBoutons(WidgetTester tester, Set<String>? actifs) {
-  for (final nom in [viser, memoriser, revenir]) {
+  for (final nom in [textes.mesViser, textes.mesMemoriser, textes.mesRevenir]) {
     final bouton = find.widgetWithText(OutlinedButton, nom);
     if (actifs == null) {
       expect(bouton, findsNothing);
@@ -113,13 +115,13 @@ void main() {
       vitesse: '1/125\u00A0s.',
     );
     expect(
-      tester.getRect(find.text(introMiCourse)).bottom,
-      lessThan(tester.getRect(find.text(introDecouverte)).top),
+      tester.getRect(find.text(textes.mesIntroMiCourse)).bottom,
+      lessThan(tester.getRect(find.text(textes.mesIntro)).top),
     );
     expect(find.text(photoStatue.credit(textes)), findsOneWidget);
-    expect(find.text(libelleParts(0, 0)), findsOneWidget);
+    expect(find.text(libelleParts(textes, 0, 0)), findsOneWidget);
     // Les choix du spot n'apparaissent qu'avec lui.
-    expect(find.text(nomPlace(PlaceSpot.centre)), findsNothing);
+    expect(find.text(nomPlace(textes, PlaceSpot.centre)), findsNothing);
     verifierBoutons(tester, null);
   });
 
@@ -168,7 +170,7 @@ void main() {
         collimateur: collimateur,
       );
     }
-    verifierBoutons(tester, {viser});
+    verifierBoutons(tester, {textes.mesViser});
   });
 
   testWidgets('spot sur le collimateur : la statue est bien exposée, la neige '
@@ -206,7 +208,7 @@ void main() {
       'recadrage', (tester) async {
     await ouvrir(tester);
     await choisirMesure(tester, spot);
-    await appuyer(tester, viser);
+    await appuyer(tester, textes.mesViser);
     void surLaStatue({required bool vise, required String debut}) => verifier(
       tester,
       ecart: 4,
@@ -218,25 +220,25 @@ void main() {
     );
     surLaStatue(vise: true, debut: surStatue);
     expect(find.textContaining('avant de revenir au cadrage'), findsOneWidget);
-    verifierBoutons(tester, {memoriser, revenir});
+    verifierBoutons(tester, {textes.mesMemoriser, textes.mesRevenir});
 
-    await appuyer(tester, memoriser);
+    await appuyer(tester, textes.mesMemoriser);
     surLaStatue(vise: true, debut: 'Exposition mémorisée');
-    verifierBoutons(tester, {revenir});
+    verifierBoutons(tester, {textes.mesRevenir});
 
-    await appuyer(tester, revenir);
+    await appuyer(tester, textes.mesRevenir);
     surLaStatue(vise: false, debut: 'Exposition mémorisée');
     expect(find.textContaining('le point est sur la statue.'), findsOneWidget);
-    verifierBoutons(tester, {viser});
+    verifierBoutons(tester, {textes.mesViser});
 
     // La correction s'ajoute à l'exposition mémorisée.
     await corriger(tester, -2);
     expect(photo(tester).ecart, 2);
 
     // Viser de nouveau recommence la mesure.
-    await appuyer(tester, viser);
+    await appuyer(tester, textes.mesViser);
     expect(find.textContaining('Exposition mémorisée'), findsNothing);
-    verifierBoutons(tester, {memoriser, revenir});
+    verifierBoutons(tester, {textes.mesMemoriser, textes.mesRevenir});
   });
 
   testWidgets('sans mémoriser, recadrer rend la main à la neige', (
@@ -244,8 +246,8 @@ void main() {
   ) async {
     await ouvrir(tester);
     await choisirMesure(tester, spot);
-    await appuyer(tester, viser);
-    await appuyer(tester, revenir);
+    await appuyer(tester, textes.mesViser);
+    await appuyer(tester, textes.mesRevenir);
     verifier(
       tester,
       ecart: -5,
@@ -264,15 +266,15 @@ void main() {
       () => choisirMesure(tester, evaluative),
       () => placerSpot(tester, PlaceSpot.collimateur),
     ]) {
-      await appuyer(tester, viser);
-      await appuyer(tester, memoriser);
+      await appuyer(tester, textes.mesViser);
+      await appuyer(tester, textes.mesMemoriser);
       await changer();
       await tester.pumpAndSettle();
       expect(photo(tester).cadre!.left, closeTo(320, 0.5));
       await choisirMesure(tester, spot);
       await placerSpot(tester, PlaceSpot.centre);
       expect(photo(tester).ecart, -5);
-      verifierBoutons(tester, {viser});
+      verifierBoutons(tester, {textes.mesViser});
     }
   });
 
@@ -335,8 +337,8 @@ void main() {
     await ouvrir(tester);
     await choisirMesure(tester, spot);
     await viserCollimateur(tester, 5);
-    await appuyer(tester, viser);
-    await appuyer(tester, memoriser);
+    await appuyer(tester, textes.mesViser);
+    await appuyer(tester, textes.mesMemoriser);
     await corriger(tester, 5);
     await tester.tap(find.byTooltip('Revenir aux réglages de départ'));
     await tester.pumpAndSettle();
@@ -350,7 +352,7 @@ void main() {
     // La place du spot et la mémoire aussi.
     await choisirMesure(tester, spot);
     expect(photo(tester).ecart, -5);
-    verifierBoutons(tester, {viser});
+    verifierBoutons(tester, {textes.mesViser});
   });
 
   testWidgets('visée : le cadre glisse, ou saute si les animations sont '
@@ -358,7 +360,7 @@ void main() {
     double gauche() => photo(tester).cadre!.left;
     await ouvrir(tester);
     await choisirMesure(tester, spot);
-    await tester.tap(find.widgetWithText(OutlinedButton, viser));
+    await tester.tap(find.widgetWithText(OutlinedButton, textes.mesViser));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(gauche(), inExclusiveRange(95, 315));
@@ -369,7 +371,7 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pump();
-    await tester.tap(find.widgetWithText(OutlinedButton, revenir));
+    await tester.tap(find.widgetWithText(OutlinedButton, textes.mesRevenir));
     await tester.pump();
     await tester.pump();
     expect(gauche(), closeTo(320, 0.5));
@@ -436,7 +438,7 @@ void main() {
 
     // Pendant la visée, la statue est au centre : la valeur suit.
     await choisirMesure(tester, spot);
-    await appuyer(tester, viser);
+    await appuyer(tester, textes.mesViser);
     expect(
       reglageViseur.evaluate().single,
       isSemantics(value: 'Collimateur centre\u00A0: la statue'),
@@ -449,7 +451,7 @@ void main() {
     for (final web in [false, true]) {
       await ouvrir(tester, web: web);
       await montrer(tester, find.text(textes.voirAussiTitre));
-      for (final lien in voirAussiMesure) {
+      for (final lien in voirAussiMesure(textes)) {
         expect(
           find.text(texteVoirAussi(textes, lien)),
           web && lien.outil == OutilId.priseDeVue
@@ -461,7 +463,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
     await ouvrir(tester);
-    final raw = voirAussiMesure.singleWhere((l) => l.outil == OutilId.raw);
+    final raw = voirAussiMesure(textes)
+        .singleWhere((l) => l.outil == OutilId.raw);
     await montrer(tester, find.text(texteVoirAussi(textes, raw)));
     await tester.tap(find.text(texteVoirAussi(textes, raw)));
     await tester.pump();
@@ -493,7 +496,7 @@ void main() {
       );
       // L'image rétrécit, mais les collimateurs restent lisibles.
       expect(tester.getSize(viseur).width, greaterThanOrEqualTo(160));
-      await montrer(tester, find.text(nomMesure(spot)));
+      await montrer(tester, find.text(nomMesure(textes, spot)));
       await choisirMesure(tester, spot);
       expect(zone(tester).mode, spot);
       for (var i = 0; i < 60; i++) {
@@ -501,7 +504,7 @@ void main() {
         await tester.pump();
       }
       expect(
-        find.text(texteVoirAussi(textes, voirAussiMesure.last)),
+        find.text(texteVoirAussi(textes, voirAussiMesure(textes).last)),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -526,7 +529,9 @@ void main() {
     expect(tester.getRect(viseur), avant);
     expect(
       tester
-          .getRect(find.text(texteVoirAussi(textes, voirAussiMesure.last)))
+          .getRect(
+            find.text(texteVoirAussi(textes, voirAussiMesure(textes).last)),
+          )
           .bottom,
       inInclusiveRange(avant.bottom, 780),
     );

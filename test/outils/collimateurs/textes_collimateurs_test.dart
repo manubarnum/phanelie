@@ -43,16 +43,15 @@ void main() {
       (zone, 2, 'La zone couvre aussi la branche. $surLaBranche'),
     ]) {
       expect(
-        messageMiseAuPoint(textes, sceneBranche, choix, collimateur),
+        messageMiseAuPoint(textes, photoBranche, choix, collimateur),
         attendu,
         reason: '${choix.name}, ${nomCollimateur(textes, collimateur)}',
       );
     }
     // La zone ne touche pas le sujet : « couvre aussi » serait faux.
     expect(
-      messageMiseAuPoint(textes, photosDefi[1].scene, zone, 0),
-      'Le point est sur l’arrière-plan, à 5${ins}km$ins: la rizière, à '
-      '30${ins}m, est floue.',
+      messageMiseAuPoint(textes, photosDefi[1], zone, 0),
+      'Pas tout à fait$ins: le point est sur l’arrière-plan, à 5${ins}km.',
     );
   });
 
@@ -63,7 +62,7 @@ void main() {
       (unique, 5, 'Collimateur droite$ins: le fond'),
       (zone, 5, 'Zone autour du collimateur droite$ins: le chat et le muret'),
     ]) {
-      expect(valeurViseur(textes, sceneBranche, choix, collimateur), attendu);
+      expect(valeurViseur(textes, photoBranche, choix, collimateur), attendu);
     }
   });
 
@@ -137,13 +136,19 @@ void main() {
       'Vue de profil$ins: zone nette de 18,88${ins}m à 21,26${ins}m, point à '
       '20${ins}m, cycliste à 17,78${ins}m.',
     );
-    expect(descriptionMouvement(net: true), endsWith('son visage est net.'));
-    expect(descriptionMouvement(net: false), endsWith('son visage est flou.'));
+    expect(
+      descriptionMouvement(textes, net: true),
+      endsWith('son visage est net.'),
+    );
+    expect(
+      descriptionMouvement(textes, net: false),
+      endsWith('son visage est flou.'),
+    );
   });
 
   test('Défi : consignes et légende', () {
     expect(
-      [for (final p in photosDefi) consigneDefi(p.scene)],
+      [for (final p in photosDefi) p.consigne(textes)],
       [
         'En Auto, la clôture est nette. Touchez un collimateur qui rend les '
             'bâtiments nets.',
@@ -159,7 +164,7 @@ void main() {
       'Flou simulé, comme au 200${ins}mm, à f/${gluon}4. Appui long sur '
       'l’image$ins: tout est net.',
     );
-    expect(numeroPhoto(2, 3), 'Photo 3 sur 3');
+    expect(numeroPhoto(textes, 2, 3), 'Photo 3 sur 3');
   });
 
   test('Défi : retours', () {
@@ -208,12 +213,7 @@ void main() {
       ),
     ]) {
       expect(
-        retourDefi(
-          textes,
-          photosDefi[photo].scene,
-          collimateur,
-          montre: montre,
-        ),
+        retourDefi(textes, photosDefi[photo], collimateur, montre: montre),
         attendu,
       );
     }
@@ -221,31 +221,34 @@ void main() {
 
   test('typographie : espaces insécables et apostrophes', () {
     for (final t in [
-      introDecouverte,
-      descriptionBranche,
+      textes.mapIntro,
+      photoBranche.description(textes),
       introMouvement(textes, sceneCycliste),
       legendeMouvement(textes, sceneCycliste),
-      aideSuivi,
-      descriptionMouvement(net: true),
+      textes.mapAideSuivi,
+      descriptionMouvement(textes, net: true),
       for (final mode in ModeAf.values)
         for (var i = 0; i <= 8; i++) ...[
-          libelleDelai(i / 20),
+          libelleDelai(textes, i / 20),
           messageMouvement(textes, sceneCycliste, mode, i / 20),
         ],
       for (final p in photosDefi) ...[
-        p.description,
-        p.explication,
-        consigneDefi(p.scene),
+        p.description(textes),
+        p.explication(textes),
+        p.consigne(textes),
         legendeDefi(textes, p.scene),
         for (var i = 0; i < collimateurs.length; i++)
-          for (final montre in [false, true])
-            retourDefi(textes, p.scene, i, montre: montre),
+          for (final montre in [
+            false,
+            if (p.scene.planVise[i] == p.scene.planSujet) true,
+          ])
+            retourDefi(textes, p, i, montre: montre),
       ],
-      for (final p in [...aSavoirDecouverte, ...aSavoirMouvement]) ...[
-        p.titre,
-        p.texte,
-      ],
-      for (final l in voirAussiCollimateurs) texteVoirAussi(textes, l),
+      for (final p in [
+        ...aSavoirDecouverte(textes),
+        ...aSavoirMouvement(textes),
+      ]) ...[p.titre, p.texte],
+      for (final l in voirAussiCollimateurs(textes)) texteVoirAussi(textes, l),
     ]) {
       expect(
         RegExp(r" [:;?!]|'|\d (?:m|mm|cm|s|km/h)\b").hasMatch(t),

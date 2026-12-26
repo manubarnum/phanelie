@@ -5,9 +5,6 @@ import 'package:phanelie/calcul/profondeur_champ.dart';
 
 const cercle = 0.030; // plein format, en mm
 
-PlanScene plan(String nom, double distanceM) =>
-    PlanScene(nom: nom, net: 'est net', flou: 'est flou', distanceM: distanceM);
-
 /// Un chat derrière une branche : 400 mm à f/5.6.
 SceneMiseAuPoint scene({
   List<int> planVise = const [2, 0, 1, 0, 0, 1, 2, 1, 2],
@@ -17,7 +14,11 @@ SceneMiseAuPoint scene({
   focaleMm: 400,
   ouverture: 12,
   vertical: vertical,
-  plans: [plan('la branche', 12), plan('le chat', 15), plan('le fond', 40)],
+  plans: const [
+    PlanScene(distanceM: 12),
+    PlanScene(distanceM: 15),
+    PlanScene(distanceM: 40),
+  ],
   planVise: planVise,
   planSujet: 1,
 );

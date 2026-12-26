@@ -613,7 +613,7 @@ void main() {
       expect(find.text(textes.pdvRawOuJpeg), findsNothing);
       await prendre(tester);
       expect(find.text(textes.pdvRawOuJpeg), findsOneWidget);
-      final lien = find.text(texteVoirAussi(textes, lienRawOuJpeg));
+      final lien = find.text(texteVoirAussi(textes, lienRawOuJpeg(textes)));
       await tester.ensureVisible(lien);
       await tester.tap(lien);
       await tester.pump();
@@ -640,7 +640,7 @@ void main() {
         photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
       );
       await prendre(tester);
-      final lien = find.text(texteVoirAussi(textes, lienRawOuJpeg));
+      final lien = find.text(texteVoirAussi(textes, lienRawOuJpeg(textes)));
       await tester.scrollUntilVisible(
         lien,
         200,

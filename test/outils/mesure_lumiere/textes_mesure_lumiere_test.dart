@@ -116,7 +116,7 @@ void main() {
 
   test('aide : le geste suivant pendant la visée, sinon la netteté', () {
     String aide(Cible point, {bool vise = false, bool memorisee = false}) =>
-        aideMesure(point: point, vise: vise, memorisee: memorisee);
+        aideMesure(textes, point: point, vise: vise, memorisee: memorisee);
     expect(aide(Cible.fond, vise: true), startsWith('Mémorisez l’exposition'));
     expect(
       aide(Cible.fond, vise: true, memorisee: true),
@@ -139,11 +139,11 @@ void main() {
 
   test('évaluative : dite « approximation »', () {
     expect(
-      legendeMesure(ModeMesure.evaluative),
+      legendeMesure(textes, ModeMesure.evaluative),
       contains('Approximation$ins: chaque marque a sa méthode.'),
     );
     expect(
-      aSavoirDecouverte
+      aSavoirDecouverte(textes)
           .firstWhere((p) => p.titre.startsWith('Évaluative'))
           .texte,
       contains('approximation'),
@@ -178,25 +178,31 @@ void main() {
         'En A / Av, à f/${gluon}8 et ISO${ins}100, l’appareil règle la '
         'vitesse$ins: ';
     final depart = expositionDeDepart.vitesse;
-    expect(effetEnAv(depart), '${debut}1/125${ins}s.');
-    expect(effetEnAv(depart + 3), '${debut}1/125 → 1/60${ins}s.');
-    expect(libelleParts(0.141, 0), 'Brûlé$ins: 14$ins% · Bouché$ins: 0$ins%');
+    expect(effetEnAv(textes, depart), '${debut}1/125${ins}s.');
+    expect(effetEnAv(textes, depart + 3), '${debut}1/125 → 1/60${ins}s.');
     expect(
-      libelleParts(0.0001, 0.009),
+      libelleParts(textes, 0.141, 0),
+      'Brûlé$ins: 14$ins% · Bouché$ins: 0$ins%',
+    );
+    expect(
+      libelleParts(textes, 0.0001, 0.009),
       'Brûlé$ins: moins de 1$ins% · Bouché$ins: moins de 1$ins%',
     );
-    expect(libelleParts(0.01, 1), 'Brûlé$ins: 1$ins% · Bouché$ins: 100$ins%');
+    expect(
+      libelleParts(textes, 0.01, 1),
+      'Brûlé$ins: 1$ins% · Bouché$ins: 100$ins%',
+    );
   });
 
   test('« la mesure de l’appareil », jamais « posemètre »', () {
     final tous = [
-      introMiCourse,
-      introDecouverte,
-      consigneMemoriser,
-      legendeParts,
-      for (final m in ModeMesure.values) legendeMesure(m),
-      for (final p in aSavoirDecouverte) '${p.titre}${p.texte}',
-      for (final l in voirAussiMesure) '${texteVoirAussi(textes, l)}.',
+      textes.mesIntroMiCourse,
+      textes.mesIntro,
+      textes.mesConsigneMemoriser,
+      textes.mesLegendeParts,
+      for (final m in ModeMesure.values) legendeMesure(textes, m),
+      for (final p in aSavoirDecouverte(textes)) '${p.titre}${p.texte}',
+      for (final l in voirAussiMesure(textes)) '${texteVoirAussi(textes, l)}.',
     ];
     for (final t in tous) {
       expect(t.toLowerCase(), isNot(contains('posem')), reason: t);

@@ -249,14 +249,14 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
               ),
               child: OngletsModes(
                 modes: ModeMesureLumiere.values,
-                nom: nomModeOutil,
+                nom: (v) => nomModeOutil(context.textes, v),
                 choisi: _mode,
                 onChoix: _changerMode,
               ),
             ),
             if (_mode == ModeMesureLumiere.decouverte) ...[
-              TexteOutil(introMiCourse),
-              TexteOutil(introDecouverte),
+              TexteOutil(context.textes.mesIntroMiCourse),
+              TexteOutil(context.textes.mesIntro),
             ],
           ],
           // Le résultat vite atteint : visible à côté de l'image en paysage.
@@ -311,12 +311,12 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
 
   Widget _curseurCorrection(int correction, ValueChanged<int> onCorrection) =>
       CurseurGradue(
-        nom: nomCorrection,
+        nom: context.textes.mesCorrection,
         valeur: ecartIL(context.textes, correction),
         index: correction + _correctionMax,
         indexMax: 2 * _correctionMax,
-        aideMoins: 'Assombrir',
-        aidePlus: 'Éclaircir',
+        aideMoins: context.textes.assombrir,
+        aidePlus: context.textes.eclaircir,
         onMoins: correction > -_correctionMax
             ? () => onCorrection(correction - 1)
             : null,
@@ -385,9 +385,9 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         _mesure == ModeMesure.spot && _place == PlaceSpot.centre;
     return [
       ChoixPastilles(
-        titre: titreMesure,
+        titre: context.textes.mesTitreMesure,
         valeurs: ModeMesure.values,
-        nom: nomMesure,
+        nom: (v) => nomMesure(context.textes, v),
         choisie: _mesure,
         onChoix: (mode) => setState(() {
           _mesure = mode;
@@ -396,9 +396,9 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       ),
       if (_mesure == ModeMesure.spot)
         ChoixPastilles(
-          titre: titrePlace,
+          titre: context.textes.mesTitrePlace,
           valeurs: PlaceSpot.values,
-          nom: nomPlace,
+          nom: (v) => nomPlace(context.textes, v),
           choisie: _place,
           onChoix: (place) => setState(() {
             _place = place;
@@ -421,14 +421,15 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         ),
         reussi: statue == EtatSujet.correct,
         aide: aideMesure(
+          context.textes,
           point: cadre.points[_collimateur],
           vise: _vise,
           memorisee: memorisee,
         ),
       ),
-      LegendeOutil(legendeMesure(_mesure)),
+      LegendeOutil(legendeMesure(context.textes, _mesure)),
       if (spotAuCentre) ...[
-        LegendeOutil(consigneMemoriser),
+        LegendeOutil(context.textes.mesConsigneMemoriser),
         _boutonsMemoire(photo),
       ],
       const SizedBox(height: espace8),
@@ -441,12 +442,18 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         ecartTiers: _correction,
         libelle: libelleCorrection(context.textes, _correction),
       ),
-      TexteOutil(effetEnAv(vitesseEnAv(ecart, photo.ecartDepart))),
+      TexteOutil(
+        effetEnAv(context.textes, vitesseEnAv(ecart, photo.ecartDepart)),
+      ),
       Padding(padding: margesBloc, child: VueHistogramme(rendu.histogramme)),
-      TexteOutil(libelleParts(rendu.brulee, rendu.bouchee)),
-      LegendeOutil(legendeParts),
-      ...blocsASavoir(context, aSavoirDecouverte),
-      ...blocsVoirAussi(context, voirAussiMesure, web: widget.web),
+      TexteOutil(libelleParts(context.textes, rendu.brulee, rendu.bouchee)),
+      LegendeOutil(context.textes.mesLegendeParts),
+      ...blocsASavoir(context, aSavoirDecouverte(context.textes)),
+      ...blocsVoirAussi(
+        context,
+        voirAussiMesure(context.textes),
+        web: widget.web,
+      ),
     ];
   }
 
@@ -464,17 +471,17 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
                   _memorisee = null;
                   _vise = true;
                 }),
-          child: const Text(viser),
+          child: Text(context.textes.mesViser),
         ),
         OutlinedButton(
           onPressed: _vise && _memorisee == null
               ? () => setState(() => _memorisee = _ecartMesure(photo))
               : null,
-          child: const Text(memoriser),
+          child: Text(context.textes.mesMemoriser),
         ),
         OutlinedButton(
           onPressed: _vise ? () => setState(() => _vise = false) : null,
-          child: const Text(revenir),
+          child: Text(context.textes.mesRevenir),
         ),
       ],
     ),
@@ -492,7 +499,10 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       return Semantics(
         container: true,
         image: true,
-        label: descriptionSansCorrection(photo.description(context.textes)),
+        label: descriptionSansCorrection(
+          context.textes,
+          photo.description(context.textes),
+        ),
         child: AspectRatio(
           aspectRatio: _rapport,
           child: ClipRRect(
@@ -503,8 +513,8 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       );
     }
     return AvantApres(
-      etiquetteAvant: sansCorrection,
-      etiquetteApres: corrigee,
+      etiquetteAvant: context.textes.sansCorrection,
+      etiquetteApres: context.textes.mesCorrigee,
       description: photo.description(context.textes),
       avant: sans,
       apres: PhotoExposee(photo, ecart: scene.ecart(validee)),
@@ -518,17 +528,21 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
     final validee = _validee;
     final derniere = _defi == defisMesure.length - 1;
     return [
-      LegendeOutil(numeroPhoto(_defi, defisMesure.length)),
+      LegendeOutil(numeroPhoto(context.textes, _defi, defisMesure.length)),
       if (validee == null)
-        TexteOutil(defi.consigne, annonce: true)
+        TexteOutil(defi.consigne(context.textes), annonce: true)
       else
         _retour(defi, validee),
       if (_trouve) ...[
-        TexteOutil(defi.explication),
+        TexteOutil(defi.explication(context.textes)),
         _aDroite([
           FilledButton(
             onPressed: () => _montrerDefi(derniere ? 0 : _defi + 1),
-            child: Text(derniere ? premierePhoto : photoSuivante),
+            child: Text(
+              derniere
+                  ? context.textes.jeuPremierePhoto
+                  : context.textes.photoSuivante,
+            ),
           ),
         ]),
       ],
@@ -541,20 +555,20 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         if (_trouve)
           OutlinedButton(
             onPressed: () => _valider(_essai),
-            child: const Text(valider),
+            child: Text(context.textes.valider),
           )
         else ...[
           TextButton(
             onPressed: () => _valider(defi.scene.reponse, montre: true),
-            child: const Text(voirReponse),
+            child: Text(context.textes.voirReponse),
           ),
           FilledButton(
             onPressed: () => _valider(_essai),
-            child: const Text(valider),
+            child: Text(context.textes.valider),
           ),
         ],
       ]),
-      LegendeOutil(legendeDefi),
+      LegendeOutil(context.textes.mesLegendeDefi),
     ];
   }
 
@@ -565,7 +579,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         context.textes,
         validee,
         verdict,
-        defi.effets[verdict]!,
+        defi.effets[verdict]!(context.textes),
         montre: _montre,
       ),
       reussi: verdict == VerdictCorrection.bonne,

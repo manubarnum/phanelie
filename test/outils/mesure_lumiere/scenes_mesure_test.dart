@@ -6,6 +6,8 @@ import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/outils/mesure_lumiere/scenes_mesure.dart';
 
+import '../../commun/aide_widgets.dart';
+
 /// [texte] avec des espaces ordinaires.
 String espaces(String texte) => texte.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
 
@@ -60,7 +62,7 @@ void main() {
       final scene = defi.scene;
       expect(espaces(conseil(sujet, titre)), contains(correction));
       expect(
-        espaces(defi.explication),
+        espaces(defi.explication(textes)),
         contains(correction.replaceFirst(' pour un animal noir', '')),
       );
       expect(scene.plageMin, inInclusiveRange(de, a));
@@ -75,7 +77,7 @@ void main() {
   test('un effet pour chaque verdict, à placer au milieu d’une phrase', () {
     for (final defi in defisMesure) {
       expect(defi.effets.keys, unorderedEquals(VerdictCorrection.values));
-      for (final effet in defi.effets.values) {
+      for (final effet in defi.effets.values.map((e) => e(textes))) {
         expect(effet[0], effet[0].toLowerCase());
         expect(effet, isNot(endsWith('.')));
       }

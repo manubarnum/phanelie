@@ -257,9 +257,12 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
           // Le bouton a sa propre marge : l'icône s'aligne sur le texte.
           padding: const EdgeInsets.symmetric(horizontal: espace4),
           child: LienOutil(
-            lienRawOuJpeg.outil,
-            texte: texteVoirAussi(context.textes, lienRawOuJpeg),
-            prereglage: lienRawOuJpeg.prereglage,
+            lienRawOuJpeg(context.textes).outil,
+            texte: texteVoirAussi(
+              context.textes,
+              lienRawOuJpeg(context.textes),
+            ),
+            prereglage: lienRawOuJpeg(context.textes).prereglage,
           ),
         ),
       ],

@@ -4,7 +4,6 @@ import 'dart:math';
 
 import '../../calcul/mesure_lumiere.dart';
 import '../../commun/photo_illustration.dart';
-import '../../commun/typographie.dart';
 import '../../langues/langues.dart';
 
 /// Photo de la Découverte : une statue sombre devant de la neige.
@@ -37,25 +36,24 @@ class DefiMesure {
   DefiMesure({
     required this.scene,
     required this.photo,
-    required String consigne,
+    required this.consigne,
     required this.effets,
-    required String explication,
-  }) : consigne = typographier(consigne),
-       explication = typographier(explication);
+    required this.explication,
+  });
 
   final SceneMesure scene;
   final PhotoIllustration photo;
 
   /// Ce que montre la photo sans correction, et ce qu'il faut lui rendre.
-  final String consigne;
+  final String Function(Textes t) consigne;
 
   /// Ce que devient la photo : « la neige reste grise ». Vrai pour toutes les
   /// corrections d'un même verdict, d'un bout à l'autre du curseur.
-  final Map<VerdictCorrection, String> effets;
+  final Map<VerdictCorrection, String Function(Textes t)> effets;
 
   /// Pourquoi l'appareil s'est trompé, et la règle à retenir : affiché une
   /// fois la correction trouvée.
-  final String explication;
+  final String Function(Textes t) explication;
 }
 
 /// Les photos du Défi.
@@ -75,18 +73,14 @@ final List<DefiMesure> defisMesure = [
       page: 'https://wordpress.org/photos/photo/4567f90d91/',
       description: _neige,
     ),
-    consigne:
-        'Sans correction, la neige sort grise. Choisissez la correction qui '
-        'lui rend sa clarté.',
-    effets: const {
-      VerdictCorrection.mauvaisSens: 'la neige est encore plus sombre',
-      VerdictCorrection.tropPeu: 'la neige reste grise',
-      VerdictCorrection.bonne: 'la neige redevient claire',
-      VerdictCorrection.trop: 'la neige brûle et perd ses détails',
+    consigne: (t) => t.mesNeigeConsigne,
+    effets: {
+      VerdictCorrection.mauvaisSens: (t) => t.mesNeigeMauvaisSens,
+      VerdictCorrection.tropPeu: (t) => t.mesNeigeTropPeu,
+      VerdictCorrection.bonne: (t) => t.mesNeigeBonne,
+      VerdictCorrection.trop: (t) => t.mesNeigeTrop,
     },
-    explication:
-        "La neige est bien plus claire que le gris moyen : l'appareil "
-        "l'assombrit. Corrigez de +1 à +1 2/3 IL.",
+    explication: (t) => t.mesNeigeExplication,
   ),
   DefiMesure(
     scene: const SceneMesure(
@@ -103,19 +97,14 @@ final List<DefiMesure> defisMesure = [
       page: 'https://wordpress.org/photos/photo/1676ae9764/',
       description: _chatNoir,
     ),
-    consigne:
-        "Sans correction, la photo sort trop claire : l'herbe est trop vive, "
-        'et le chat tire vers le gris. Choisissez la correction qui lui rend '
-        'son noir.',
-    effets: const {
-      VerdictCorrection.mauvaisSens: 'le chat est encore plus clair',
-      VerdictCorrection.tropPeu: 'le chat tire toujours vers le gris',
-      VerdictCorrection.bonne: 'le chat redevient noir',
-      VerdictCorrection.trop: 'toute la photo devient trop sombre',
+    consigne: (t) => t.mesChatNoirConsigne,
+    effets: {
+      VerdictCorrection.mauvaisSens: (t) => t.mesChatNoirMauvaisSens,
+      VerdictCorrection.tropPeu: (t) => t.mesChatNoirTropPeu,
+      VerdictCorrection.bonne: (t) => t.mesChatNoirBonne,
+      VerdictCorrection.trop: (t) => t.mesChatNoirTrop,
     },
-    explication:
-        "Le chat est plus sombre que le gris moyen : l'appareil l'éclaircit, "
-        "et le noir devient gris. Corrigez d'environ −2/3 IL.",
+    explication: (t) => t.mesChatNoirExplication,
   ),
   DefiMesure(
     scene: const SceneMesure(
@@ -132,18 +121,14 @@ final List<DefiMesure> defisMesure = [
       page: 'https://wordpress.org/photos/photo/243677d1b2/',
       description: _contreJour,
     ),
-    consigne:
-        'Sans correction, la personne sort trop sombre devant le fond au '
-        'soleil. Choisissez la correction qui la fait ressortir.',
-    effets: const {
-      VerdictCorrection.mauvaisSens: 'la personne est encore plus sombre',
-      VerdictCorrection.tropPeu: 'la personne reste trop sombre',
-      VerdictCorrection.bonne: 'la personne ressort bien',
-      VerdictCorrection.trop: 'le sol brûle et perd ses détails',
+    consigne: (t) => t.mesContreJourConsigne,
+    effets: {
+      VerdictCorrection.mauvaisSens: (t) => t.mesContreJourMauvaisSens,
+      VerdictCorrection.tropPeu: (t) => t.mesContreJourTropPeu,
+      VerdictCorrection.bonne: (t) => t.mesContreJourBonne,
+      VerdictCorrection.trop: (t) => t.mesContreJourTrop,
     },
-    explication:
-        'Le fond clair tire la mesure : le sujet sort trop sombre. Corrigez '
-        'de +2/3 à +2 IL selon la lumière ; le fond sera plus clair.',
+    explication: (t) => t.mesContreJourExplication,
   ),
 ];
 

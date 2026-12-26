@@ -129,17 +129,9 @@ class SceneMouvement {
 double decalageRecadrageMm(double pointMm, double angleDeg) =>
     pointMm * (1 - math.cos(angleDeg * math.pi / 180));
 
-/// Un plan d'une scène. Les accords sont écrits avec le nom : « le chat »,
-/// « est net », « est flou ».
+/// Un plan d'une scène.
 class PlanScene {
-  const PlanScene({
-    required this.nom,
-    required this.net,
-    required this.flou,
-    required this.distanceM,
-  });
-
-  final String nom, net, flou;
+  const PlanScene({required this.distanceM});
 
   /// Distance à l'appareil, en mètres.
   final double distanceM;
