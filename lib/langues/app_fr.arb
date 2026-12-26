@@ -2183,5 +2183,497 @@
   "bbTemperatureHaute": "Température plus haute",
   "@bbTemperatureHaute": {
     "description": "Bouton +."
+  },
+  "heureAideLumieres": "Heure dorée\u00a0: soleil bas, de 6° au-dessus de l’horizon à 4° au-dessous. Lumière chaude et rasante tant qu’il est levé, puis douce et colorée. Heure bleue\u00a0: soleil de 4° à 6° sous l’horizon, ciel bleu profond et lumières de la ville. Horaires pour un horizon dégagé\u00a0: une colline ou un immeuble cache le soleil plus tôt.",
+  "@heureAideLumieres": {
+    "description": "Bulle d’aide."
+  },
+  "boussoleEtalonnage": "Calibrez la boussole\u00a0: faites un mouvement en 8 avec le téléphone.",
+  "boussoleAide": "Tenez le téléphone à plat, haut de l’écran vers l’horizon, ou debout, objectif vers l’horizon. Éloignez-le des objets métalliques et des aimants.",
+  "@boussoleAide": {
+    "description": "Bulle d’aide."
+  },
+  "lieuNomCourt": "Tapez au moins 3\u00a0caractères. Pour un nom court, ajoutez le code postal\u00a0: «\u00a0Eu 76260\u00a0».",
+  "@lieuNomCourt": {
+    "description": "Eu\u00a0: commune de Seine-Maritime. Le service de recherche refuse moins de 3 caractères."
+  },
+  "boussoleAideCap": "Cap corrigé de la déclinaison magnétique du lieu choisi\u00a0: la boussole vise le nord géographique. Sans cette correction, l’écart atteindrait 4° en France métropolitaine, et de 9 à 19° outre-mer.",
+  "@boussoleAideCap": {
+    "description": "Bulle d’aide."
+  },
+  "jourSemaine": "{jour, select, n1{lundi} n2{mardi} n3{mercredi} n4{jeudi} n5{vendredi} n6{samedi} n7{dimanche} other{}}",
+  "@jourSemaine": {
+    "description": "n1\u00a0: lundi, n7\u00a0: dimanche. Avec la majuscule de la langue au milieu d’une phrase.",
+    "placeholders": {
+      "jour": {
+        "type": "String",
+        "example": "n6"
+      }
+    }
+  },
+  "nomMois": "{mois, select, n1{janvier} n2{février} n3{mars} n4{avril} n5{mai} n6{juin} n7{juillet} n8{août} n9{septembre} n10{octobre} n11{novembre} n12{décembre} other{}}",
+  "@nomMois": {
+    "description": "n1\u00a0: janvier, n12\u00a0: décembre. Avec la majuscule de la langue au milieu d’une phrase.",
+    "placeholders": {
+      "mois": {
+        "type": "String",
+        "example": "n12"
+      }
+    }
+  },
+  "dateJourMois": "{jour, plural, =1{1er} other{{jour}}} {mois}",
+  "@dateJourMois": {
+    "placeholders": {
+      "jour": {
+        "type": "int",
+        "example": "13"
+      },
+      "mois": {
+        "type": "String",
+        "example": "décembre"
+      }
+    }
+  },
+  "dateJourMoisAnnee": "{date} {annee}",
+  "@dateJourMoisAnnee": {
+    "description": "Date d’une autre année.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "1er janvier"
+      },
+      "annee": {
+        "type": "String",
+        "example": "2027"
+      }
+    }
+  },
+  "dateAujourdhui": "Aujourd’hui\n{semaine} {date}",
+  "@dateAujourdhui": {
+    "description": "Sur deux lignes.",
+    "placeholders": {
+      "semaine": {
+        "type": "String",
+        "example": "samedi"
+      },
+      "date": {
+        "type": "String",
+        "example": "19 décembre"
+      }
+    }
+  },
+  "heureDuJour": "{heures}\u00a0h\u00a0{minutes}",
+  "@heureDuJour": {
+    "description": "Heure affichée. Ailleurs qu’en français, plutôt «\u00a07:05\u00a0».",
+    "placeholders": {
+      "heures": {
+        "type": "String",
+        "example": "7"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "05"
+      }
+    }
+  },
+  "dureeMoinsUneMinute": "moins d’1\u00a0min",
+  "dureeMinutes": "{minutes}\u00a0min",
+  "@dureeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "38"
+      }
+    }
+  },
+  "dureeHeures": "{heures}\u00a0h",
+  "@dureeHeures": {
+    "description": "Durée.",
+    "placeholders": {
+      "heures": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "dureeHeuresMinutes": "{heures}\u00a0h\u00a0{minutes}",
+  "@dureeHeuresMinutes": {
+    "description": "Durée, et non heure du jour. En anglais, «\u00a01\u00a0h 12\u00a0min\u00a0».",
+    "placeholders": {
+      "heures": {
+        "type": "String",
+        "example": "1"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "lieuMaPosition": "Ma position",
+  "@lieuMaPosition": {
+    "description": "Version web."
+  },
+  "lieuPositionTelephone": "Position du téléphone",
+  "lieuUtiliserPosition": "Utiliser ma position",
+  "@lieuUtiliserPosition": {
+    "description": "Bouton, version web."
+  },
+  "lieuUtiliserPositionTelephone": "Utiliser la position du téléphone",
+  "@lieuUtiliserPositionTelephone": {
+    "description": "Bouton."
+  },
+  "heureFuseau": "Heures données à l’heure du téléphone, qui n’est sans doute pas celle de ce lieu.",
+  "heureFuseauWeb": "Heures données à l’heure de votre navigateur, qui n’est sans doute pas celle de ce lieu.",
+  "boussoleADroite": "Tournez-vous de {angle}° vers la droite.",
+  "@boussoleADroite": {
+    "placeholders": {
+      "angle": {
+        "type": "String",
+        "example": "32"
+      }
+    }
+  },
+  "boussoleAGauche": "Tournez-vous de {angle}° vers la gauche.",
+  "@boussoleAGauche": {
+    "placeholders": {
+      "angle": {
+        "type": "String",
+        "example": "90"
+      }
+    }
+  },
+  "soleilDejaLeve": "Déjà levé\u00a0: soleil de minuit.",
+  "@soleilDejaLeve": {
+    "description": "Régions polaires."
+  },
+  "soleilSansLever": "Le soleil ne se lève pas ce jour-là.",
+  "@soleilSansLever": {
+    "description": "Régions polaires."
+  },
+  "soleilSansCoucher": "Le soleil ne se couche pas ce jour-là.",
+  "@soleilSansCoucher": {
+    "description": "Régions polaires."
+  },
+  "boussoleFaceLever": "Vous faites face au lever du soleil.",
+  "boussoleFaceCoucher": "Vous faites face au coucher du soleil.",
+  "boussoleCapTelephone": "Téléphone orienté à {cap}",
+  "@boussoleCapTelephone": {
+    "placeholders": {
+      "cap": {
+        "type": "String",
+        "example": "212° SO"
+      }
+    }
+  },
+  "positionRefusee": "Sans l’accès à la position, choisissez une commune ou un lieu enregistré.",
+  "positionRefuseeSite": "L’accès à la position est refusé pour ce site. Autorisez-le dans les réglages du navigateur, ou choisissez une commune.",
+  "@positionRefuseeSite": {
+    "description": "Version web."
+  },
+  "positionRefuseeDefinitivement": "L’accès à la position est refusé pour Phanélie. Vous pouvez l’autoriser dans les réglages, ou choisir une commune.",
+  "positionDesactivee": "La localisation du téléphone est désactivée.",
+  "positionIndisponible": "Position introuvable pour le moment. Réessayez, ou choisissez une commune.",
+  "rechercheAucuneCommune": "Aucune commune trouvée.",
+  "rechercheHorsLigne": "Pas de connexion\u00a0: la recherche d’une commune a besoin du réseau. Les lieux enregistrés restent disponibles.",
+  "rechercheErreur": "La recherche n’a pas abouti. Réessayez dans un instant.",
+  "heureBleueAbsente": "Pas d’heure bleue complète ce jour-là",
+  "heureDoreeAbsente": "Pas d’heure dorée complète ce jour-là",
+  "heureDoreeSansInterruption": "Soleil bas toute la journée\u00a0: lumière dorée sans interruption",
+  "@heureDoreeSansInterruption": {
+    "description": "Régions polaires, en hiver."
+  },
+  "dateChoisir": "Choisir la date",
+  "dateRevenirAujourdhui": "Revenir à aujourd’hui",
+  "@dateRevenirAujourdhui": {
+    "description": "Bouton."
+  },
+  "momentMatin": "Matin",
+  "@momentMatin": {
+    "description": "Titre."
+  },
+  "momentSoir": "Soir",
+  "@momentSoir": {
+    "description": "Titre."
+  },
+  "soleilLever": "Lever",
+  "@soleilLever": {
+    "description": "Lever du soleil."
+  },
+  "soleilCoucher": "Coucher",
+  "@soleilCoucher": {
+    "description": "Coucher du soleil."
+  },
+  "heureBleue": "Heure bleue",
+  "@heureBleue": {
+    "description": "Moment de la journée."
+  },
+  "heureDoree": "Heure dorée",
+  "@heureDoree": {
+    "description": "Moment de la journée."
+  },
+  "lieuChanger": "Changer de lieu",
+  "lieuRetirerEnregistre": "Retirer des lieux enregistrés",
+  "@lieuRetirerEnregistre": {
+    "description": "Bouton\u00a0: ce lieu."
+  },
+  "lieuEnregistrer": "Enregistrer ce lieu",
+  "datePrecedente": "Jour précédent",
+  "dateSuivante": "Jour suivant",
+  "lieuChoisir": "Choisir le lieu",
+  "@lieuChoisir": {
+    "description": "Titre."
+  },
+  "lieuRecherchePosition": "Recherche de la position…",
+  "lieuRechercherCommune": "Rechercher une commune",
+  "@lieuRechercherCommune": {
+    "description": "Commune française."
+  },
+  "lieuEnregistres": "Lieux enregistrés",
+  "@lieuEnregistres": {
+    "description": "Titre."
+  },
+  "ouvrirReglages": "Ouvrir les réglages",
+  "@ouvrirReglages": {
+    "description": "Réglages du téléphone."
+  },
+  "lieuRetirer": "Retirer {lieu}",
+  "@lieuRetirer": {
+    "description": "Bouton lu par TalkBack.",
+    "placeholders": {
+      "lieu": {
+        "type": "String",
+        "example": "Gournay-en-Bray"
+      }
+    }
+  },
+  "boussoleLecture": "Lecture de la boussole…",
+  "boussole": "Boussole",
+  "@boussole": {
+    "description": "Titre."
+  },
+  "boussoleLeverA": "lever à {cap}",
+  "@boussoleLeverA": {
+    "description": "Après «\u00a0Téléphone orienté à 212° SO ·\u00a0». Lever du soleil.",
+    "placeholders": {
+      "cap": {
+        "type": "String",
+        "example": "127° SE"
+      }
+    }
+  },
+  "boussoleCoucherA": "coucher à {cap}",
+  "@boussoleCoucherA": {
+    "description": "Après «\u00a0Téléphone orienté à 212° SO ·\u00a0». Coucher du soleil.",
+    "placeholders": {
+      "cap": {
+        "type": "String",
+        "example": "233° SO"
+      }
+    }
+  },
+  "soleilDirectionLue": "Direction du soleil\u00a0: {cap}",
+  "@soleilDirectionLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "cap": {
+        "type": "String",
+        "example": "127° SE"
+      }
+    }
+  },
+  "heureFriseLue": "Frise de la journée\u00a0: nuit, heure bleue, heure dorée et jour",
+  "@heureFriseLue": {
+    "description": "Lu par TalkBack."
+  },
+  "pdvReglagesInconnus": "Ce téléphone n’indique pas les réglages de la photo\u00a0: les simulations ne sont pas possibles.",
+  "pdvPartageEchec": "Le partage n’a pas pu se faire. Réessayez.",
+  "pdvCalculImage": "Calcul de l’image…",
+  "pdvNeBougezPas": "Ne bougez pas…",
+  "@pdvNeBougezPas": {
+    "description": "Pendant la prise de la photo."
+  },
+  "pdvPriseEchec": "La photo n’a pas pu être prise. Réessayez.",
+  "pdvRemarqueCadre": "Le viseur n’a pas le même cadre que la photo\u00a0: le flou de l’arrière-plan n’est pas simulé en pose longue.",
+  "@pdvRemarqueCadre": {
+    "description": "Viseur\u00a0: image affichée à l’écran avant la photo."
+  },
+  "pdvRawOuJpeg": "RAW ou JPEG\u00a0? Ce choix se fait avant la photo\u00a0: le RAW garde plus de détails à récupérer ensuite.",
+  "pdvPhotoEnregistree": "Photo enregistrée dans la galerie (Images › Phanelie).",
+  "@pdvPhotoEnregistree": {
+    "description": "«\u00a0Images\u00a0»\u00a0: dossier du téléphone, dans sa langue. «\u00a0Phanelie\u00a0», sans accent, ne se traduit pas."
+  },
+  "pdvSimulationEnregistree": "Simulation enregistrée dans la galerie (Images › Phanelie).",
+  "pdvPlusClaire": "{ecart}\u00a0: plus claire que la photo",
+  "@pdvPlusClaire": {
+    "placeholders": {
+      "ecart": {
+        "type": "String",
+        "example": "+1 IL"
+      }
+    }
+  },
+  "pdvPlusSombre": "{ecart}\u00a0: plus sombre que la photo",
+  "@pdvPlusSombre": {
+    "placeholders": {
+      "ecart": {
+        "type": "String",
+        "example": "−2/3 IL"
+      }
+    }
+  },
+  "pdvMemeExposition": "Même exposition que la photo",
+  "pdvIsoMaximum": "ISO au maximum\u00a0: il manque {quantite} de lumière pour ces réglages. Ouvrez davantage ou posez plus longtemps.",
+  "@pdvIsoMaximum": {
+    "description": "Réglages simulés\u00a0: trop peu de lumière.",
+    "placeholders": {
+      "quantite": {
+        "type": "String",
+        "example": "1 IL 1/3"
+      }
+    }
+  },
+  "pdvIsoMinimum": "ISO au minimum\u00a0: {quantite} de lumière en trop pour ces réglages. Fermez davantage ou posez moins longtemps.",
+  "@pdvIsoMinimum": {
+    "description": "Réglages simulés\u00a0: trop de lumière.",
+    "placeholders": {
+      "quantite": {
+        "type": "String",
+        "example": "1 IL 1/3"
+      }
+    }
+  },
+  "pdvZonesBrulees": "Les zones déjà brûlées sur la photo restent sans détail\u00a0: une vraie photo moins exposée les garderait.",
+  "@pdvZonesBrulees": {
+    "description": "Brûlées\u00a0: blanches, sans détail."
+  },
+  "pdvDetourageEnCours": "Détourage du sujet…",
+  "@pdvDetourageEnCours": {
+    "description": "Détourage\u00a0: repérer le contour du sujet."
+  },
+  "pdvFlouSimule": "Flou de l’arrière-plan simulé comme sur un appareil plein format, en portrait serré. Un reflex APS-C en donne un peu moins, et le téléphone presque pas.",
+  "pdvAucunSujet": "Aucun sujet au premier plan\u00a0: le flou de l’arrière-plan n’est pas simulé.",
+  "pdvDetourageIndisponible": "Détourage indisponible pour l’instant (module Google téléchargé à la première utilisation, réseau requis)\u00a0: le flou de l’arrière-plan n’est pas simulé.",
+  "pdvDetourageEchec": "Le détourage n’a pas fonctionné\u00a0: le flou de l’arrière-plan n’est pas simulé.",
+  "pdvVitesseNonSimulable": "Plus rapide que la photo ({duree})\u00a0: un mouvement déjà flou ne peut pas être figé après coup. Il faut régler la vitesse à la prise de vue.",
+  "@pdvVitesseNonSimulable": {
+    "description": "Vitesse d’obturation.",
+    "placeholders": {
+      "duree": {
+        "type": "String",
+        "example": "1/50 s"
+      }
+    }
+  },
+  "pdvPoseTropCourte": "Trop court pour être simulé\u00a0: essayez {duree} ou plus long.",
+  "@pdvPoseTropCourte": {
+    "description": "Temps de pose.",
+    "placeholders": {
+      "duree": {
+        "type": "String",
+        "example": "1/15 s"
+      }
+    }
+  },
+  "pdvSansRafale": "Ce téléphone ne fournit pas les images du viseur\u00a0: la pose longue n’est pas simulée.",
+  "pdvPoseLongue": "Pose longue simulée sur {duree}\u00a0s au plus ({images} images du viseur).",
+  "@pdvPoseLongue": {
+    "placeholders": {
+      "duree": {
+        "type": "String",
+        "example": "0,5"
+      },
+      "images": {
+        "type": "String",
+        "example": "16"
+      }
+    }
+  },
+  "pdvTrainees": "Une vraie pose longue garde des traînées de lumière plus vives (phares, lampadaires)\u00a0: les images du viseur écrêtent les lumières fortes.",
+  "pdvFiltreNd": "Filtre {filtre} repris du calculateur, compté dans l’exposition simulée.",
+  "@pdvFiltreNd": {
+    "description": "Calculateur\u00a0: l’outil Exposition.",
+    "placeholders": {
+      "filtre": {
+        "type": "String",
+        "example": "ND8"
+      }
+    }
+  },
+  "pdvOrigineCalculateur": "Ouverture et vitesse reprises du calculateur, ISO ajusté à l’exposition de la photo.",
+  "@pdvOrigineCalculateur": {
+    "description": "Calculateur\u00a0: l’outil Exposition."
+  },
+  "pdvOrigineProfondeur": "Ouverture reprise de la profondeur de champ, ISO ajusté à l’exposition de la photo.",
+  "pdvOrigineFiche": "Réglage repris de la fiche, ISO ajusté à l’exposition de la photo.",
+  "pdvRefusee": "Phanélie n’a pas accès à l’appareil photo. Autorisez-le dans les réglages du téléphone (Applications › Phanélie › Autorisations), puis réessayez.",
+  "pdvAucuneCamera": "Ce téléphone n’a pas d’appareil photo utilisable.",
+  "pdvErreur": "L’appareil photo n’a pas pu démarrer. Fermez les autres applis qui l’utilisent, puis réessayez.",
+  "pdvAncienAndroid": "L’enregistrement demande Android 10 ou plus. Utilisez Partager.",
+  "pdvEnregistrementEchec": "L’enregistrement n’a pas pu se faire. Réessayez.",
+  "pdvMasquerGrille": "Masquer la grille des tiers",
+  "pdvAfficherGrille": "Afficher la grille des tiers",
+  "enregistrer": "Enregistrer",
+  "@enregistrer": {
+    "description": "Bouton\u00a0: garder l’image dans la galerie."
+  },
+  "partager": "Partager",
+  "@partager": {
+    "description": "Bouton."
+  },
+  "pdvReprendrePhoto": "Reprendre une photo",
+  "@pdvReprendrePhoto": {
+    "description": "Bouton\u00a0: photographier à nouveau."
+  },
+  "pdvPrendrePhoto": "Prendre la photo",
+  "@pdvPrendrePhoto": {
+    "description": "Déclencheur, lu par TalkBack."
+  },
+  "pdvReserveAndroid": "Disponible dans l’appli Android",
+  "@pdvReserveAndroid": {
+    "description": "Version web, à la place de l’outil."
+  },
+  "pdvPhotoLue": "Photo prise",
+  "@pdvPhotoLue": {
+    "description": "Lu par TalkBack."
+  },
+  "pdvSimulationLue": "Simulation des réglages choisis",
+  "@pdvSimulationLue": {
+    "description": "Lu par TalkBack."
+  },
+  "pdvAppuiLong": "Appui long pour voir la photo",
+  "@pdvAppuiLong": {
+    "description": "Lu par TalkBack."
+  },
+  "pdvSimulationEchec": "La simulation n’a pas pu être calculée.",
+  "pdvPhoto": "Photo",
+  "@pdvPhoto": {
+    "description": "Bouton\u00a0: la photo prise."
+  },
+  "pdvSimulation": "Simulation",
+  "@pdvSimulation": {
+    "description": "Bouton\u00a0: les réglages simulés."
+  },
+  "pdvPhotoBadge": "PHOTO",
+  "@pdvPhotoBadge": {
+    "description": "Étiquette en majuscules sur l’image."
+  },
+  "pdvSimulationBadge": "SIMULATION",
+  "@pdvSimulationBadge": {
+    "description": "Étiquette en majuscules sur l’image."
+  },
+  "pdvPhotoPriseA": "Photo prise à {reglages}",
+  "@pdvPhotoPriseA": {
+    "description": "Réglages, et non heure ou lieu.",
+    "placeholders": {
+      "reglages": {
+        "type": "String",
+        "example": "f/1.8 · 1/50 s · ISO 1 250"
+      }
+    }
+  },
+  "pdvReprendre": "Reprendre",
+  "@pdvReprendre": {
+    "description": "Bouton\u00a0: photographier à nouveau."
   }
 }

@@ -113,18 +113,26 @@ void main() {
       );
       expect(find.text('Gournay-en-Bray'), findsOneWidget);
       expect(
-        find.text(libelleDate(DateTime(2026, 6, 21), matin())),
+        find.text(libelleDate(textes, DateTime(2026, 6, 21), matin())),
         findsOneWidget,
       );
       expect(find.byType(FriseJournee), findsOneWidget);
       expect(find.text('Matin'), findsOneWidget);
       expect(find.text('Soir'), findsOneWidget);
-      expect(find.text(libelleHeure(cr.lever!.toLocal())), findsOneWidget);
-      expect(find.text(libelleHeure(cr.coucher!.toLocal())), findsOneWidget);
+      expect(
+        find.text(libelleHeure(textes, cr.lever!.toLocal())),
+        findsOneWidget,
+      );
+      expect(
+        find.text(libelleHeure(textes, cr.coucher!.toLocal())),
+        findsOneWidget,
+      );
       expect(find.text(libelleCap(textes, cr.azimutLeverDeg!)), findsOneWidget);
       final doree = cr.heureDoreeSoir!;
       expect(
-        find.text(libelleCreneau(doree.debut.toLocal(), doree.fin.toLocal())),
+        find.text(
+          libelleCreneau(textes, doree.debut.toLocal(), doree.fin.toLocal()),
+        ),
         findsOneWidget,
       );
       expect(find.byType(FlecheDirection), findsNWidgets(2));
@@ -194,7 +202,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(
-      find.text(libelleDate(DateTime(2026, 6, 25), matin())),
+      find.text(libelleDate(textes, DateTime(2026, 6, 25), matin())),
       findsOneWidget,
     );
   });
@@ -331,7 +339,7 @@ void main() {
       );
       await lire(tester);
       expect(find.text('Tournez-vous de 30° vers la droite.'), findsOneWidget);
-      expect(find.text(messageEtalonnage), findsNothing);
+      expect(find.text(textes.boussoleEtalonnage), findsNothing);
 
       await tester.tap(find.widgetWithText(ChoiceChip, 'Coucher'));
       await tester.pump();
@@ -376,7 +384,7 @@ void main() {
         lectures: () =>
             Stream.value(const LectureBoussole(disponible: true, cap: 90)),
       );
-      expect(find.text(messageEtalonnage), findsOneWidget);
+      expect(find.text(textes.boussoleEtalonnage), findsOneWidget);
     });
 
     testWidgets('l’après-midi, le coucher est choisi au départ', (
@@ -513,12 +521,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Eu');
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text(messageNomCourt), findsOneWidget);
+      expect(find.text(textes.lieuNomCourt), findsOneWidget);
       expect(cherches, isEmpty);
       // Champ vidé : plus de message.
       await tester.enterText(find.byType(TextField), '');
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text(messageNomCourt), findsNothing);
+      expect(find.text(textes.lieuNomCourt), findsNothing);
       expect(cherches, isEmpty);
     });
 
@@ -579,7 +587,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.text(
-          messageRecherche((etat: EtatRecherche.horsLigne, lieux: []))!,
+          messageRecherche(textes, (etat: EtatRecherche.horsLigne, lieux: []))!,
         ),
         findsOneWidget,
       );
@@ -596,7 +604,7 @@ void main() {
       await tester.tap(find.text('Utiliser la position du téléphone'));
       await tester.pumpAndSettle();
       expect(
-        find.text(messagePosition(EtatPosition.refuseeDefinitivement)!),
+        find.text(messagePosition(textes, EtatPosition.refuseeDefinitivement)!),
         findsOneWidget,
       );
       expect(find.text('Ouvrir les réglages'), findsOneWidget);
@@ -721,6 +729,7 @@ void main() {
       cr.heureBleueSoir!,
     ]) {
       final heures = libelleCreneau(
+        textes,
         creneau.debut.toLocal(),
         creneau.fin.toLocal(),
       );
@@ -734,6 +743,7 @@ void main() {
       expect(lignes, hasLength(1), reason: heures);
     }
     final duree = libelleDuree(
+      textes,
       Duration(minutes: cr.heureDoreeSoir!.dureeMinutes),
     );
     expect(find.text('Heure dorée · $duree'), findsWidgets);

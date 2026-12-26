@@ -109,8 +109,9 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
     } catch (e) {
       debugPrint('Prise de vue : $e');
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text(messagePriseEchec)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.textes.pdvPriseEchec)));
       }
     } finally {
       if (mounted) setState(() => _priseEnCours = false);
@@ -124,28 +125,31 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
 
   // Photo sans réglages connus : gardée ou partagée telle quelle.
   Future<void> _enregistrerPhoto(Uint8List jpeg) async {
+    final textes = context.textes;
     final messager = ScaffoldMessenger.of(context);
     final resultat = await enregistrerDansGalerie(
       jpeg,
       nomFichierPhoto(DateTime.now()),
     );
     messager.showSnackBar(
-      SnackBar(content: Text(messageEnregistrement(resultat, photo: true))),
+      SnackBar(
+        content: Text(messageEnregistrement(textes, resultat, photo: true)),
+      ),
     );
   }
 
   Future<void> _partagerPhoto(Uint8List jpeg) async {
-    final signature = context.textes.partageSignature;
+    final textes = context.textes;
     final messager = ScaffoldMessenger.of(context);
     try {
       await partagerImage(
         jpeg,
         nomFichierPhoto(DateTime.now()),
-        legende: signature,
+        legende: textes.partageSignature,
       );
     } catch (e) {
       debugPrint('Partage de la photo : $e');
-      messager.showSnackBar(const SnackBar(content: Text(messagePartageEchec)));
+      messager.showSnackBar(SnackBar(content: Text(textes.pdvPartageEchec)));
     }
   }
 
@@ -189,7 +193,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
     return ValueListenableBuilder<EtatPriseDeVue>(
       valueListenable: _service.etat,
       builder: (context, etat, _) {
-        final message = messageEtatPriseDeVue(etat);
+        final message = messageEtatPriseDeVue(context.textes, etat);
         if (message != null) return _messageEtat(message, etat);
         final service = _service;
         final controleur = service is PriseDeVueCamera
@@ -221,7 +225,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: espace8),
                   child: Text(
-                    neBougezPas,
+                    context.textes.pdvNeBougezPas,
                     textAlign: TextAlign.center,
                     style: context.styles.corps,
                   ),
@@ -242,8 +246,8 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
                   icon: Icon(_grille ? Icons.grid_on : Icons.grid_off),
                   isSelected: _grille,
                   tooltip: _grille
-                      ? 'Masquer la grille des tiers'
-                      : 'Afficher la grille des tiers',
+                      ? context.textes.pdvMasquerGrille
+                      : context.textes.pdvAfficherGrille,
                   onPressed: () => setState(() => _grille = !_grille),
                 ),
               ],
@@ -283,7 +287,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
                   _service.fermer();
                   _changer();
                 },
-                child: const Text('Réessayer'),
+                child: Text(context.textes.reessayer),
               ),
             ],
           ],
@@ -324,7 +328,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
       ),
       commandes: [
         Text(
-          reglagesInconnus,
+          context.textes.pdvReglagesInconnus,
           textAlign: TextAlign.center,
           style: context.styles.corps.copyWith(
             color: context.couleurs.texteSecondaire,
@@ -339,17 +343,17 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
             FilledButton.icon(
               onPressed: () => _enregistrerPhoto(photo.jpeg),
               icon: const Icon(Icons.save_alt),
-              label: const Text('Enregistrer'),
+              label: Text(context.textes.enregistrer),
             ),
             OutlinedButton.icon(
               onPressed: () => _partagerPhoto(photo.jpeg),
               icon: const Icon(Icons.share_outlined),
-              label: const Text('Partager'),
+              label: Text(context.textes.partager),
             ),
             OutlinedButton.icon(
               onPressed: _reprendre,
               icon: const Icon(Icons.photo_camera_outlined),
-              label: const Text('Reprendre une photo'),
+              label: Text(context.textes.pdvReprendrePhoto),
             ),
           ],
         ),
@@ -399,7 +403,7 @@ class _Declencheur extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: actif,
-      label: 'Prendre la photo',
+      label: context.textes.pdvPrendrePhoto,
       child: InkResponse(
         onTap: actif ? onPrendre : null,
         radius: 40,

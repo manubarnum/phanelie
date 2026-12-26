@@ -114,7 +114,7 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
       // Le jour affiché peut dépasser la dernière date (« Jour suivant »
       // depuis le 31/12) : le calendrier doit s'ouvrir dessus (E11).
       lastDate: DateTime(max(_aujourdhui().year, _jour.year) + 5, 12, 31),
-      helpText: 'Choisir la date',
+      helpText: context.textes.dateChoisir,
       // Texte du téléphone très grand : au-delà de ×1,3, les jours à deux
       // chiffres (« 25 ») passent sur deux lignes et sortent de leur case
       // (360 dp, texte ×2).
@@ -146,7 +146,7 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Revenir à aujourd’hui',
+        aideReinitialiser: context.textes.dateRevenirAujourdhui,
         onReinitialiser: _revenirAujourdhui,
       ),
       body: SafeArea(
@@ -171,7 +171,7 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                   lieu: lieu,
                   web: widget.web,
                   service: _service,
-                  libelleJour: libelleDate(_jour, _maintenant),
+                  libelleJour: libelleDate(context.textes, _jour, _maintenant),
                   estAujourdhui: _estAujourdhui,
                   onLieu: () => choisirLieu(context, _service, web: widget.web),
                   onDate: _choisirDate,
@@ -197,46 +197,46 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
               ],
               droite: [
                 _CarteMoment(
-                  titre: 'Matin',
+                  titre: context.textes.momentMatin,
                   lignes: [
                     _LigneCreneau(
-                      nom: 'Heure bleue',
                       bleue: true,
                       creneau: cr.heureBleueMatin,
                       hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneCreneau(
-                      nom: 'Heure dorée',
                       bleue: false,
                       creneau: cr.heureDoreeMatin,
                       hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneSoleil(
-                      nom: 'Lever',
+                      nom: context.textes.soleilLever,
                       instant: cr.lever,
                       azimutDeg: cr.azimutLeverDeg,
-                      absent: soleilSansLeverNiCoucher(cr, lever: true),
+                      absent: soleilSansLeverNiCoucher(
+                        context.textes,
+                        cr,
+                        lever: true,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: espace8),
                 _CarteMoment(
-                  titre: 'Soir',
+                  titre: context.textes.momentSoir,
                   lignes: [
                     _LigneCreneau(
-                      nom: 'Heure dorée',
                       bleue: false,
                       creneau: cr.heureDoreeSoir,
                       hauteurMidiDeg: cr.hauteurMidiDeg,
                     ),
                     _LigneSoleil(
-                      nom: 'Coucher',
+                      nom: context.textes.soleilCoucher,
                       instant: cr.coucher,
                       azimutDeg: cr.azimutCoucherDeg,
-                      absent: soleilSansLeverNiCoucher(cr),
+                      absent: soleilSansLeverNiCoucher(context.textes, cr),
                     ),
                     _LigneCreneau(
-                      nom: 'Heure bleue',
                       bleue: true,
                       creneau: cr.heureBleueSoir,
                       hauteurMidiDeg: cr.hauteurMidiDeg,
@@ -298,7 +298,7 @@ class _CarteLieuDate extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
-    final detail = detailLieu(lieu);
+    final detail = detailLieu(context.textes, lieu);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: espace16),
       clipBehavior: Clip.antiAlias,
@@ -311,7 +311,7 @@ class _CarteLieuDate extends StatelessWidget {
                   onTap: onLieu,
                   child: Semantics(
                     button: true,
-                    hint: 'Changer de lieu',
+                    hint: context.textes.lieuChanger,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
                         espace16,
@@ -333,7 +333,7 @@ class _CarteLieuDate extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  libelleLieu(lieu, web: web),
+                                  libelleLieu(context.textes, lieu, web: web),
                                   style: s.sousTitre,
                                 ),
                                 if (detail.isNotEmpty)
@@ -363,8 +363,8 @@ class _CarteLieuDate extends StatelessWidget {
                       color: enregistre ? c.accentTexte : c.texteSecondaire,
                       isSelected: enregistre,
                       tooltip: enregistre
-                          ? 'Retirer des lieux enregistrés'
-                          : 'Enregistrer ce lieu',
+                          ? context.textes.lieuRetirerEnregistre
+                          : context.textes.lieuEnregistrer,
                       onPressed: () => enregistre
                           ? service.retirer(lieu)
                           : service.enregistrer(lieu),
@@ -378,7 +378,7 @@ class _CarteLieuDate extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.chevron_left),
-                tooltip: 'Jour précédent',
+                tooltip: context.textes.datePrecedente,
                 onPressed: onVeille,
               ),
               Expanded(
@@ -393,12 +393,12 @@ class _CarteLieuDate extends StatelessWidget {
               if (!estAujourdhui)
                 IconButton(
                   icon: const Icon(Icons.today),
-                  tooltip: 'Revenir à aujourd’hui',
+                  tooltip: context.textes.dateRevenirAujourdhui,
                   onPressed: onAujourdhui,
                 ),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
-                tooltip: 'Jour suivant',
+                tooltip: context.textes.dateSuivante,
                 onPressed: onLendemain,
               ),
             ],
@@ -473,10 +473,10 @@ class _CarteFrise extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: espace12,
               children: [
-                pastille(c.heureBleue, 'Heure bleue'),
-                pastille(c.heureDoree, 'Heure dorée'),
+                pastille(c.heureBleue, context.textes.heureBleue),
+                pastille(c.heureDoree, context.textes.heureDoree),
                 Tooltip(
-                  message: aideLumieres,
+                  message: context.textes.heureAideLumieres,
                   triggerMode: TooltipTriggerMode.tap,
                   showDuration: const Duration(seconds: 8),
                   child: SizedBox.square(
@@ -499,7 +499,7 @@ class _CarteFrise extends StatelessWidget {
                     const SizedBox(width: espace8),
                     Expanded(
                       child: Text(
-                        avertissementFuseau(web: web),
+                        avertissementFuseau(context.textes, web: web),
                         style: s.corps,
                       ),
                     ),
@@ -549,13 +549,11 @@ class _CarteMoment extends StatelessWidget {
 /// ligne à 360 dp (décision 25). Ou créneau absent.
 class _LigneCreneau extends StatelessWidget {
   const _LigneCreneau({
-    required this.nom,
     required this.bleue,
     required this.creneau,
     required this.hauteurMidiDeg,
   });
 
-  final String nom;
   final bool bleue;
   final Creneau? creneau;
 
@@ -566,13 +564,14 @@ class _LigneCreneau extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
+    final nom = bleue ? context.textes.heureBleue : context.textes.heureDoree;
     final cr = creneau;
     final heures = cr == null
         ? null
-        : libelleCreneau(cr.debut.toLocal(), cr.fin.toLocal());
+        : libelleCreneau(context.textes, cr.debut.toLocal(), cr.fin.toLocal());
     final duree = cr == null
         ? null
-        : libelleDuree(Duration(minutes: cr.dureeMinutes));
+        : libelleDuree(context.textes, Duration(minutes: cr.dureeMinutes));
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: espace8),
@@ -596,7 +595,12 @@ class _LigneCreneau extends StatelessWidget {
                     style: s.legende.copyWith(color: c.texteSecondaire),
                   ),
                   Text(
-                    heures ?? creneauAbsent(nom.toLowerCase(), hauteurMidiDeg),
+                    heures ??
+                        creneauAbsent(
+                          context.textes,
+                          hauteurMidiDeg,
+                          bleue: bleue,
+                        ),
                     style: heures == null
                         ? s.corps.copyWith(color: c.texteSecondaire)
                         : s.valeurReglage.copyWith(fontSize: 24),
@@ -661,7 +665,10 @@ class _LigneSoleil extends StatelessWidget {
                       spacing: espace16,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(libelleHeure(t.toLocal()), style: s.valeurReglage),
+                        Text(
+                          libelleHeure(context.textes, t.toLocal()),
+                          style: s.valeurReglage,
+                        ),
                         if (a != null)
                           Semantics(
                             label: semantiqueDirection(context.textes, a),

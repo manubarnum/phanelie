@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/soleil.dart';
 import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
 import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
 
@@ -53,9 +54,7 @@ class FriseJournee extends StatelessWidget {
     final style = s.legende.copyWith(color: c.texteSecondaire);
     return Semantics(
       image: true,
-      label:
-          'Frise de la journée$espaceInsecable: nuit, heure bleue, heure '
-          'dorée et jour',
+      label: context.textes.heureFriseLue,
       child: SizedBox(
         height: 80 + echelle.scale(style.fontSize ?? 12) * 1.4,
         width: double.infinity,

@@ -28,8 +28,6 @@ class EcranPriseDeVue extends StatelessWidget {
   final int ecartEnTiers;
   final int filtreNd;
 
-  static const message = 'Disponible dans l’appli Android';
-
   @override
   Widget build(BuildContext context) {
     final nom = nomOutil(context.textes, OutilId.priseDeVue);
@@ -41,7 +39,7 @@ class EcranPriseDeVue extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(espace16),
             child: Text(
-              message,
+              context.textes.pdvReserveAndroid,
               textAlign: TextAlign.center,
               style: context.styles.corps,
             ),

@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/boussole.dart';
-import '../../commun/format_nombres.dart';
 import '../../langues/langues.dart';
 import '../../natif/boussole.dart';
 import '../../theme/couleurs.dart';
@@ -219,9 +218,11 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
     final surCoucher = coucher != null && (widget.coucher || lever == null);
     final cible = surCoucher ? coucher : lever!;
     final cap = lecture?.cap;
+    final t = context.textes;
+    final capCible = libelleCap(t, cible);
     final consigne = cap == null
-        ? 'Lecture de la boussole…'
-        : guideBoussole(angleRelatif(cible, cap), lever: !surCoucher);
+        ? t.boussoleLecture
+        : guideBoussole(t, angleRelatif(cible, cap), lever: !surCoucher);
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: espace16),
@@ -240,7 +241,7 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
               spacing: espace8,
               children: [
                 Tooltip(
-                  message: '$aideBoussole\n$aideCapMagnetique',
+                  message: '${t.boussoleAide}\n${t.boussoleAideCap}',
                   triggerMode: TooltipTriggerMode.tap,
                   showDuration: const Duration(seconds: 8),
                   child: ConstrainedBox(
@@ -250,7 +251,7 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Flexible(child: Text('Boussole', style: s.sousTitre)),
+                        Flexible(child: Text(t.boussole, style: s.sousTitre)),
                         const SizedBox(width: espace4),
                         Icon(
                           Icons.info_outline,
@@ -265,14 +266,14 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
                   spacing: espace8,
                   children: [
                     ChoiceChip(
-                      label: const Text('Lever'),
+                      label: Text(t.soleilLever),
                       selected: !surCoucher,
                       onSelected: lever == null
                           ? null
                           : (_) => widget.onChoix(false),
                     ),
                     ChoiceChip(
-                      label: const Text('Coucher'),
+                      label: Text(t.soleilCoucher),
                       selected: surCoucher,
                       onSelected: coucher == null
                           ? null
@@ -294,6 +295,7 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
                     cible: cible,
                     couleurs: c,
                     styleLettres: s.corps.copyWith(fontWeight: FontWeight.w700),
+                    textes: t,
                   ),
                 ),
               ),
@@ -310,8 +312,8 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
               Padding(
                 padding: const EdgeInsets.only(top: espace4),
                 child: Text(
-                  '${libelleCapTelephone(context.textes, cap)} · '
-                  '${surCoucher ? 'coucher' : 'lever'} à ${libelleCap(context.textes, cible)}',
+                  '${libelleCapTelephone(t, cap)} · '
+                  '${surCoucher ? t.boussoleCoucherA(cap: capCible) : t.boussoleLeverA(cap: capCible)}',
                   textAlign: TextAlign.center,
                   style: s.legende.copyWith(color: c.texteSecondaire),
                 ),
@@ -323,7 +325,7 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
                   children: [
                     Icon(Icons.screen_rotation_alt, color: c.accentTexte),
                     const SizedBox(width: espace8),
-                    Expanded(child: Text(messageEtalonnage, style: s.corps)),
+                    Expanded(child: Text(t.boussoleEtalonnage, style: s.corps)),
                   ],
                 ),
               ),
@@ -342,12 +344,16 @@ class _PeintreCadran extends CustomPainter {
     required this.cible,
     required this.couleurs,
     required this.styleLettres,
+    required this.textes,
   });
 
   final double? cap;
   final double cible;
   final CouleursPhanelie couleurs;
   final TextStyle styleLettres;
+
+  /// Pour les lettres des points cardinaux.
+  final Textes textes;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -381,7 +387,12 @@ class _PeintreCadran extends CustomPainter {
       );
     }
 
-    const lettres = {0: 'N', 90: 'E', 180: 'S', 270: 'O'};
+    final lettres = {
+      0: textes.cardinalNord,
+      90: textes.cardinalEst,
+      180: textes.cardinalSud,
+      270: textes.cardinalOuest,
+    };
     lettres.forEach((d, lettre) {
       final tp = TextPainter(
         text: TextSpan(
@@ -445,9 +456,10 @@ class _PeintreCadran extends CustomPainter {
       ancien.cap != cap ||
       ancien.cible != cible ||
       ancien.couleurs != couleurs ||
-      ancien.styleLettres != styleLettres;
+      ancien.styleLettres != styleLettres ||
+      ancien.textes != textes;
 }
 
 /// Pour TalkBack : « Direction du soleil : 127° SE ».
 String semantiqueDirection(Textes t, double azimutDeg) =>
-    'Direction du soleil$espaceInsecable: ${libelleCap(t, azimutDeg)}';
+    t.soleilDirectionLue(cap: libelleCap(t, azimutDeg));

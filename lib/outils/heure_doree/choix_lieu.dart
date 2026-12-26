@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/plateforme.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'service_lieu.dart';
 import 'textes_heure_doree.dart';
@@ -90,7 +91,8 @@ class _ChoixLieuState extends State<ChoixLieu> {
   static const Duration _pause = Duration(milliseconds: 450);
 
   void _nomCourt() {
-    if (mounted) setState(() => _messageRecherche = messageNomCourt);
+    if (!mounted) return;
+    setState(() => _messageRecherche = context.textes.lieuNomCourt);
   }
 
   Future<void> _chercher(String texte) async {
@@ -102,7 +104,7 @@ class _ChoixLieuState extends State<ChoixLieu> {
     setState(() {
       _rechercheEnCours = false;
       _resultats = r.lieux;
-      _messageRecherche = messageRecherche(r);
+      _messageRecherche = messageRecherche(context.textes, r);
     });
   }
 
@@ -144,7 +146,7 @@ class _ChoixLieuState extends State<ChoixLieu> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace24),
           children: [
-            Text('Choisir le lieu', style: s.sousTitre),
+            Text(context.textes.lieuChoisir, style: s.sousTitre),
             const SizedBox(height: espace12),
             OutlinedButton.icon(
               onPressed: _positionEnCours ? null : _position,
@@ -156,8 +158,8 @@ class _ChoixLieuState extends State<ChoixLieu> {
                   : const Icon(Icons.my_location),
               label: Text(
                 _positionEnCours
-                    ? 'Recherche de la position…'
-                    : libelleBoutonPosition(web: widget.web),
+                    ? context.textes.lieuRecherchePosition
+                    : libelleBoutonPosition(context.textes, web: widget.web),
               ),
             ),
             if (_etatPosition case final etat?)
@@ -177,7 +179,7 @@ class _ChoixLieuState extends State<ChoixLieu> {
               textInputAction: TextInputAction.search,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Rechercher une commune',
+                labelText: context.textes.lieuRechercherCommune,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _rechercheEnCours
                     ? const Padding(
@@ -215,7 +217,7 @@ class _ChoixLieuState extends State<ChoixLieu> {
                     Semantics(
                       header: true,
                       child: Text(
-                        'Lieux enregistrés',
+                        context.textes.lieuEnregistres,
                         style: s.legende.copyWith(
                           color: c.accentTexte,
                           fontWeight: FontWeight.w700,
@@ -254,7 +256,7 @@ class _MessagePosition extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
-    final message = messagePosition(etat, web: web);
+    final message = messagePosition(context.textes, etat, web: web);
     if (message == null) return const SizedBox.shrink();
     final reglages = switch (etat) {
       _ when web => null,
@@ -283,7 +285,7 @@ class _MessagePosition extends StatelessWidget {
                 if (reglages != null)
                   TextButton(
                     onPressed: reglages,
-                    child: const Text('Ouvrir les réglages'),
+                    child: Text(context.textes.ouvrirReglages),
                   ),
               ],
             ),
@@ -307,19 +309,21 @@ class _LigneLieu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final detail = detailLieu(lieu);
+    final detail = detailLieu(context.textes, lieu);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(
         lieu.estPosition ? Icons.my_location : Icons.place_outlined,
       ),
-      title: Text(libelleLieu(lieu)),
+      title: Text(libelleLieu(context.textes, lieu)),
       subtitle: detail.isEmpty ? null : Text(detail),
       trailing: onRetirer == null
           ? null
           : IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Retirer ${libelleLieu(lieu)}',
+              tooltip: context.textes.lieuRetirer(
+                lieu: libelleLieu(context.textes, lieu),
+              ),
               onPressed: onRetirer,
             ),
       onTap: onChoisir,
