@@ -121,7 +121,7 @@ void main() {
       expect(find.text('Soir'), findsOneWidget);
       expect(find.text(libelleHeure(cr.lever!.toLocal())), findsOneWidget);
       expect(find.text(libelleHeure(cr.coucher!.toLocal())), findsOneWidget);
-      expect(find.text(libelleCap(cr.azimutLeverDeg!)), findsOneWidget);
+      expect(find.text(libelleCap(textes, cr.azimutLeverDeg!)), findsOneWidget);
       final doree = cr.heureDoreeSoir!;
       expect(
         find.text(libelleCreneau(doree.debut.toLocal(), doree.fin.toLocal())),

@@ -15,6 +15,8 @@ import '../../commun/message_reessayer.dart';
 import '../../commun/onglets_modes.dart';
 import '../../commun/precharger_images.dart';
 import '../../commun/viseur_collimateurs.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import 'bande_distances.dart';
 import 'photo_plans.dart';
@@ -188,7 +190,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       backgroundColor: context.couleurs.fond,
       appBar: barreOutil(
         context,
-        titre: outils.firstWhere((o) => o.id == OutilId.collimateurs).nom,
+        titre: nomOutil(context.textes, OutilId.collimateurs),
         aideReinitialiser: 'Revenir aux réglages de départ',
         onReinitialiser: _reinitialiser,
       ),
@@ -281,7 +283,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       ),
     ),
     ...blocsASavoir(aSavoirDecouverte),
-    ...blocsVoirAussi(voirAussiCollimateurs),
+    ...blocsVoirAussi(context, voirAussiCollimateurs),
   ];
 
   Widget _photoBranche() => _photoPlans(
@@ -404,7 +406,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       TexteOutil(consigneDefi(s), annonce: true),
       if (essai != null)
         CarteResultat(
-          retourDefi(s, essai, montre: _montre),
+          retourDefi(context.textes, s, essai, montre: _montre),
           reussi: s.planVise[essai] == s.planSujet,
         ),
       if (_trouve) TexteOutil(photo.explication),
@@ -483,8 +485,8 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         allumes: allumes,
         collimateur: collimateur,
         libelle: photo.description,
-        valeur: valeurViseur(s, choix, collimateur),
-        valeurPour: (i) => valeurViseur(s, _manuel(choix), i),
+        valeur: valeurViseur(context.textes, s, choix, collimateur),
+        valeurPour: (i) => valeurViseur(context.textes, s, _manuel(choix), i),
         onCollimateur: onCollimateur,
         child: VueTroisPlans(
           calques: [

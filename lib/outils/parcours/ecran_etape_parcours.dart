@@ -3,12 +3,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../app/lien_outil.dart';
-import '../../calcul/identifiants.dart';
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/plateforme.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
 import 'depot_progression.dart';
@@ -51,7 +52,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
 
   String _nomCible(Decouverte d) {
     final outil = d.outil;
-    if (outil != null) return outils.firstWhere((o) => o.id == outil).nom;
+    if (outil != null) return nomOutil(context.textes, outil);
     return widget.donnees.fiche(d.fiche!).titre;
   }
 

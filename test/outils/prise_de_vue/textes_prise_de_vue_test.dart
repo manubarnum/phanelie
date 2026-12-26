@@ -3,6 +3,8 @@ import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/outils/prise_de_vue/textes_prise_de_vue.dart';
 
+import '../../commun/aide_widgets.dart';
+
 const ins = '\u00A0';
 const fine = '\u202F';
 const moins = '\u2212';
@@ -52,17 +54,21 @@ void main() {
   });
 
   test('écart avec la photo', () {
-    expect(libelleEcartPhoto(3), '+1${ins}IL$ins: plus claire que la photo');
     expect(
-      libelleEcartPhoto(-2),
+      libelleEcartPhoto(textes, 3),
+      '+1${ins}IL$ins: plus claire que la photo',
+    );
+    expect(
+      libelleEcartPhoto(textes, -2),
       '${moins}2/3${ins}IL$ins: plus sombre que la photo',
     );
-    expect(libelleEcartPhoto(0), 'Même exposition que la photo');
+    expect(libelleEcartPhoto(textes, 0), 'Même exposition que la photo');
   });
 
   test('aucune remarque pour une simulation sans effet', () {
     expect(
       remarquesSimulation(
+        textes,
         parametres(),
         reel: reel,
         choisie: choisie,
@@ -74,6 +80,7 @@ void main() {
 
   test('exposition baissée : les zones brûlées restent sans détail', () {
     List<String> pour(int ecart) => remarquesSimulation(
+      textes,
       parametres(ecart: ecart),
       reel: reel,
       choisie: choisie,
@@ -86,6 +93,7 @@ void main() {
 
   test('ISO en butée', () {
     final haut = remarquesSimulation(
+      textes,
       parametres(ecart: -4),
       reel: reel,
       choisie: Exposition(15, 15, Reglage.iso.indexMax),
@@ -95,6 +103,7 @@ void main() {
     expect(haut.first, startsWith('ISO au maximum$ins: il manque 1${ins}IL'));
     expect(haut.last, zonesBrulees);
     final bas = remarquesSimulation(
+      textes,
       parametres(ecart: 3),
       reel: reel,
       choisie: const Exposition(15, 15, 0),
@@ -105,6 +114,7 @@ void main() {
 
   test('détourage', () {
     List<String> avec(EtatDetourage? e) => remarquesSimulation(
+      textes,
       parametres(flou: 0.01),
       reel: reel,
       choisie: choisie,
@@ -136,6 +146,7 @@ void main() {
   test('vitesse et pose longue', () {
     expect(
       remarquesSimulation(
+        textes,
         parametres(nonSimulable: true),
         reel: reel,
         choisie: choisie,
@@ -145,6 +156,7 @@ void main() {
     );
     expect(
       remarquesSimulation(
+        textes,
         parametres(images: 16),
         reel: reel,
         choisie: choisie,
@@ -154,6 +166,7 @@ void main() {
     );
     expect(
       remarquesSimulation(
+        textes,
         parametres(images: 16, plafonnee: true),
         reel: reel,
         choisie: choisie,
@@ -168,6 +181,7 @@ void main() {
     // seule image du viseur : rien ne change, l'écran le dit (E7).
     expect(
       remarquesSimulation(
+        textes,
         parametres(),
         reel: reel,
         choisie: const Exposition(2, 21, 9),
@@ -178,6 +192,7 @@ void main() {
     // Même vitesse que la photo : aucune remarque.
     expect(
       remarquesSimulation(
+        textes,
         parametres(),
         reel: reel,
         choisie: const Exposition(2, 19, 9),
@@ -188,6 +203,7 @@ void main() {
     // Téléphone lent, 0,1 s par image mesurée : 16 images couvrent 1,6 s.
     expect(
       remarquesSimulation(
+        textes,
         parametres(images: 16, plafonnee: true, dureeImageS: 0.1),
         reel: reel,
         choisie: choisie,
@@ -198,6 +214,7 @@ void main() {
     // Pose longue simulée sans plafond : seule la remarque des traînées.
     expect(
       remarquesSimulation(
+        textes,
         parametres(images: 8),
         reel: reel,
         choisie: choisie,
@@ -208,6 +225,7 @@ void main() {
     // Pas de pose longue : pas de remarque sur les traînées.
     expect(
       remarquesSimulation(
+        textes,
         parametres(images: 1),
         reel: reel,
         choisie: choisie,
@@ -218,8 +236,8 @@ void main() {
   });
 
   test('filtre ND repris du calculateur', () {
-    expect(texteFiltreNd(9), contains('ND8'));
-    expect(texteFiltreNd(9), contains('repris du calculateur'));
+    expect(texteFiltreNd(textes, 9), contains('ND8'));
+    expect(texteFiltreNd(textes, 9), contains('repris du calculateur'));
   });
 
   test('origine des réglages', () {
@@ -235,9 +253,10 @@ void main() {
   });
 
   test('aucun « SPIPHOTO » ni « f/1,8 » dans les textes', () {
-    final textes = [
+    final tous = [
       reglagesInconnus,
       ...remarquesSimulation(
+        textes,
         parametres(ecart: -4, nonSimulable: true, flou: 0.01, images: 16),
         reel: reel,
         choisie: Exposition(15, 15, Reglage.iso.indexMax),
@@ -246,7 +265,7 @@ void main() {
       ),
       for (final o in OrigineReglages.values) texteOrigine(o),
     ];
-    for (final t in textes) {
+    for (final t in tous) {
       expect(t, isNot(contains('SPIPHOTO')));
       expect(t, isNot(contains('f/1,8')));
     }

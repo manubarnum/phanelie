@@ -4,7 +4,7 @@ import '../commun/barre_outil.dart';
 import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
 import '../commun/plateforme.dart';
-import '../langues/genere/textes.dart';
+import '../langues/langues.dart';
 import '../theme/theme.dart';
 import 'ecran_confidentialite.dart';
 import 'preferences_appli.dart';
@@ -34,7 +34,7 @@ class EcranAPropos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.styles;
-    final t = Textes.of(context);
+    final t = context.textes;
     final prefs = PreferencesAppli.instance;
     return Scaffold(
       appBar: AppBar(

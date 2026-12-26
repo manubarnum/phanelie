@@ -62,11 +62,13 @@ void main() {
               size: Size(320, 4000),
               textScaler: TextScaler.linear(2),
             ),
-            child: ListView(
-              children: blocsVoirAussi([
-                for (final o in OutilId.values)
-                  (outil: o, apport: 'ce qu’on y trouve', prereglage: null),
-              ]),
+            child: Builder(
+              builder: (context) => ListView(
+                children: blocsVoirAussi(context, [
+                  for (final o in OutilId.values)
+                    (outil: o, apport: 'ce qu’on y trouve', prereglage: null),
+                ]),
+              ),
             ),
           ),
         ),

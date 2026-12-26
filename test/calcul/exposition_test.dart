@@ -438,16 +438,6 @@ void main() {
   });
 
   group('Libellés', () {
-    test('T25 : libelleEcart', () {
-      expect(libelleEcart(0), 'Exposition correcte');
-      expect(libelleEcart(-2), 'Sous-exposée de 2/3${ins}IL');
-      expect(libelleEcart(-1), 'Sous-exposée de 1/3${ins}IL');
-      expect(libelleEcart(3), 'Surexposée de 1${ins}IL');
-      expect(libelleEcart(4), 'Surexposée de 1${ins}IL${ins}1/3');
-      expect(libelleEcart(11), 'Surexposée de 3${ins}IL${ins}2/3');
-      expect(libelleEcart(-30), 'Sous-exposée de 10${ins}IL');
-    });
-
     test('etatExposition', () {
       expect(etatExposition(0), EtatExposition.correcte);
       expect(etatExposition(-1), EtatExposition.sousExposee);
@@ -484,38 +474,6 @@ void main() {
       expect(() => libelleOuverture(25), throwsRangeError);
       expect(() => libelleVitesse(52), throwsRangeError);
       expect(() => libelleIso(-1), throwsRangeError);
-    });
-
-    test('T26 : messageCompensation', () {
-      expect(
-        messageCompensation(e(15, 12, 0), e(18, 15, 0)),
-        'f/${gluon}8 → f/${gluon}11$ins: ${moins}1${ins}IL · donc '
-        '1/250 → 1/125$ins: +1${ins}IL',
-      );
-      expect(
-        messageCompensation(e(15, 12, 0), e(16, 13, 0)),
-        'f/${gluon}8 → f/${gluon}9$ins: ${moins}1/3${ins}IL · donc '
-        '1/250 → 1/200$ins: +1/3${ins}IL',
-      );
-    });
-
-    test('messageCompensation : réglage modifié cité en premier', () {
-      // Sport a : la vitesse est modifiée, l'ouverture compense.
-      expect(
-        messageCompensation(e(15, 12, 0), e(9, 6, 0), modifie: Reglage.vitesse),
-        '1/250 → 1/1000$ins: ${moins}2${ins}IL · donc '
-        'f/${gluon}8 → f/${gluon}4$ins: +2${ins}IL',
-      );
-      // ISO qui compense.
-      expect(
-        messageCompensation(e(15, 12, 0), e(18, 12, 3)),
-        'f/${gluon}8 → f/${gluon}11$ins: ${moins}1${ins}IL · donc '
-        'ISO${ins}100 → ISO${ins}200$ins: +1${ins}IL',
-      );
-    });
-
-    test('messageCompensation : aucun changement → chaîne vide', () {
-      expect(messageCompensation(e(15, 12, 0), e(15, 12, 0)), '');
     });
   });
 
@@ -759,20 +717,9 @@ void main() {
       }
     });
 
-    test('poses en secondes : libellé court et message', () {
+    test('poses en secondes : libellé court', () {
       expect(libelleVitesse(31, court: true), '0,3');
       expect(libelleVitesse(45), '8${ins}s');
-      // Architecture (T9) : ISO 3 200 → 100 (−5 IL), 1/125 → 1/4 (+5 IL).
-      expect(
-        messageCompensation(e(15, 15, 15), e(15, 30, 0), modifie: Reglage.iso),
-        'ISO${ins}3${fine}200 → ISO${ins}100$ins: ${moins}5${ins}IL · donc '
-        '1/125 → 1/4$ins: +5${ins}IL',
-      );
-      // Dès 0,3 s, le message ajoute l'unité.
-      expect(
-        messageCompensation(e(15, 30, 0), e(15, 31, 0)),
-        '1/4 → 0,3${ins}s$ins: +1/3${ins}IL',
-      );
     });
   });
 

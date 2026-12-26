@@ -11,6 +11,8 @@ import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../natif/canal_galerie.dart';
 import '../../theme/theme.dart';
 import '../exposition/textes_exposition.dart';
@@ -162,8 +164,8 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
   }
 
   String _legende({required bool photo}) => photo
-      ? legendePartage(widget.reel.versExposition())
-      : legendePhoto(widget.reel, _choisie, effets: _effets);
+      ? legendePartage(context.textes, widget.reel.versExposition())
+      : legendePhoto(context.textes, widget.reel, _choisie, effets: _effets);
 
   String _nomFichier({required bool photo}) => photo
       ? nomFichierPhoto(DateTime.now())
@@ -204,6 +206,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     final images = _atelier.imagesUtilisables(p);
     final remarques = [
       ...remarquesSimulation(
+        context.textes,
         p,
         reel: widget.reel,
         choisie: _choisie,
@@ -225,13 +228,14 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       droite: [
         for (final r in Reglage.values) _curseur(r),
         if (widget.origine case final origine?) _ligne(texteOrigine(origine)),
-        if (_choisie.filtreNd > 0) _ligne(texteFiltreNd(_choisie.filtreNd)),
+        if (_choisie.filtreNd > 0)
+          _ligne(texteFiltreNd(context.textes, _choisie.filtreNd)),
         Padding(
           padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
           child: Semantics(
             liveRegion: true,
             child: Text(
-              libelleEcartPhoto(p.ecartEnTiers),
+              libelleEcartPhoto(context.textes, p.ecartEnTiers),
               textAlign: TextAlign.center,
               style: s.sousTitre.copyWith(color: c.textePrincipal),
             ),
@@ -252,7 +256,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
           padding: const EdgeInsets.symmetric(horizontal: espace4),
           child: LienOutil(
             lienRawOuJpeg.outil,
-            texte: texteVoirAussi(lienRawOuJpeg),
+            texte: texteVoirAussi(context.textes, lienRawOuJpeg),
             prereglage: lienRawOuJpeg.prereglage,
           ),
         ),

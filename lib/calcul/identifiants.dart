@@ -33,83 +33,28 @@ enum FicheSujetId {
   filePoseLongue,
 }
 
-/// Nom affiché d'une rubrique.
-String nomRubrique(RubriqueId rubrique) => switch (rubrique) {
-  RubriqueId.comprendre => 'Comprendre',
-  RubriqueId.surLeTerrain => 'Sur le terrain',
-  RubriqueId.postProduction => 'Post-production',
-  RubriqueId.parSujet => 'Par sujet',
-};
-
 /// Une entrée de la liste [outils].
 class DescriptionOutil {
-  const DescriptionOutil(this.id, this.rubrique, this.nom);
+  const DescriptionOutil(this.id, this.rubrique);
 
   final OutilId id;
   final RubriqueId rubrique;
-
-  /// Nom affiché.
-  final String nom;
 }
 
 /// La liste unique des outils : elle seule fixe l'ordre d'affichage et la
 /// rubrique de chacun.
 const List<DescriptionOutil> outils = [
-  DescriptionOutil(OutilId.exposition, RubriqueId.comprendre, 'Exposition'),
-  DescriptionOutil(
-    OutilId.profondeurChamp,
-    RubriqueId.comprendre,
-    'Profondeur de champ',
-  ),
-  DescriptionOutil(
-    OutilId.capteurs,
-    RubriqueId.comprendre,
-    'Capteurs et focales',
-  ),
-  DescriptionOutil(
-    OutilId.balanceBlancs,
-    RubriqueId.comprendre,
-    'Balance des blancs',
-  ),
-  DescriptionOutil(
-    OutilId.heureDoree,
-    RubriqueId.surLeTerrain,
-    'Heure dorée et heure bleue',
-  ),
-  DescriptionOutil(
-    OutilId.composition,
-    RubriqueId.surLeTerrain,
-    'Cadrage et composition',
-  ),
-  DescriptionOutil(
-    OutilId.collimateurs,
-    RubriqueId.surLeTerrain,
-    'Collimateurs et mise au point',
-  ),
-  DescriptionOutil(
-    OutilId.mesureLumiere,
-    RubriqueId.surLeTerrain,
-    'Mesure de la lumière',
-  ),
-  DescriptionOutil(OutilId.priseDeVue, RubriqueId.surLeTerrain, 'Prise de vue'),
-  DescriptionOutil(
-    OutilId.raw,
-    RubriqueId.postProduction,
-    'Du capteur à l’image (RAW)',
-  ),
-  DescriptionOutil(
-    OutilId.compressionJpeg,
-    RubriqueId.postProduction,
-    'La compression JPEG',
-  ),
-  DescriptionOutil(
-    OutilId.developpement,
-    RubriqueId.postProduction,
-    'Développer un RAW',
-  ),
-  DescriptionOutil(
-    OutilId.retouche,
-    RubriqueId.postProduction,
-    'Retouches élémentaires',
-  ),
+  DescriptionOutil(OutilId.exposition, RubriqueId.comprendre),
+  DescriptionOutil(OutilId.profondeurChamp, RubriqueId.comprendre),
+  DescriptionOutil(OutilId.capteurs, RubriqueId.comprendre),
+  DescriptionOutil(OutilId.balanceBlancs, RubriqueId.comprendre),
+  DescriptionOutil(OutilId.heureDoree, RubriqueId.surLeTerrain),
+  DescriptionOutil(OutilId.composition, RubriqueId.surLeTerrain),
+  DescriptionOutil(OutilId.collimateurs, RubriqueId.surLeTerrain),
+  DescriptionOutil(OutilId.mesureLumiere, RubriqueId.surLeTerrain),
+  DescriptionOutil(OutilId.priseDeVue, RubriqueId.surLeTerrain),
+  DescriptionOutil(OutilId.raw, RubriqueId.postProduction),
+  DescriptionOutil(OutilId.compressionJpeg, RubriqueId.postProduction),
+  DescriptionOutil(OutilId.developpement, RubriqueId.postProduction),
+  DescriptionOutil(OutilId.retouche, RubriqueId.postProduction),
 ];

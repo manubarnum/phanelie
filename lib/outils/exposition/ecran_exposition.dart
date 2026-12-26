@@ -14,6 +14,8 @@ import '../../commun/format_nombres.dart';
 import '../../commun/jauge_il.dart';
 import '../../commun/message_limite.dart';
 import '../../commun/plateforme.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import '../prise_de_vue/prise_de_vue.dart';
 import 'preferences_exposition.dart';
@@ -180,7 +182,7 @@ class _EcranExpositionState extends State<EcranExposition> {
       if (compensee == null) {
         _butee = true;
       } else {
-        _messageFiltre = messageFiltreNd(_expo, compensee);
+        _messageFiltre = messageFiltreNd(context.textes, _expo, compensee);
         _expo = compensee;
       }
     });
@@ -254,7 +256,12 @@ class _EcranExpositionState extends State<EcranExposition> {
         _messageFiltre ??
         (avant == null
             ? ''
-            : messageCompensation(avant, _expo, modifie: _modifie));
+            : messageCompensation(
+                context.textes,
+                avant,
+                _expo,
+                modifie: _modifie,
+              ));
     return texte.isEmpty ? consigneEquivalence : texte;
   }
 
@@ -284,7 +291,7 @@ class _EcranExpositionState extends State<EcranExposition> {
     final s = context.styles;
     final libre = _mode == ModeExposition.libre;
     final ecart = _expo.ecartEnTiers(_reference);
-    final nom = outils.firstWhere((o) => o.id == OutilId.exposition).nom;
+    final nom = nomOutil(context.textes, OutilId.exposition);
     _signalerEtat();
 
     return Scaffold(
@@ -573,7 +580,7 @@ class _ReglageFiltre extends StatelessWidget {
           if (libre)
             CurseurGradue(
               nom: 'Filtre ND',
-              valeur: libelleFiltreNd(tiers),
+              valeur: libelleFiltreNd(context.textes, tiers),
               index: position,
               indexMax: nombre,
               crans: 1,
@@ -646,7 +653,7 @@ class _PanneauLibre extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: espace16),
           child: Text(
-            libelleReference(reference),
+            libelleReference(context.textes, reference),
             textAlign: TextAlign.center,
             style: s.legende.copyWith(color: c.texteSecondaire),
           ),

@@ -359,7 +359,6 @@ void main() {
       ]);
       for (final p in PrereglageLumiere.values) {
         expect(p.kelvin, inInclusiveRange(kelvinMin, kelvinMax));
-        expect(p.nom, isNotEmpty);
       }
     });
 

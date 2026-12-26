@@ -4,6 +4,7 @@
 
 import '../../calcul/raw.dart';
 import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 
 const _ins = espaceInsecable;
@@ -163,7 +164,8 @@ const String titreComparer = '2. Comparez RAW et JPEG';
 const String titrePourquoi = 'Pourquoi$_ins?';
 
 /// « Jusqu'au bout : −1 IL 1/3 ».
-final String detailCorrection = 'Jusqu’au bout$_ins: ${ecartIL(-tiersPrise)}';
+String detailCorrection(Textes t) =>
+    'Jusqu’au bout$_ins: ${ecartIL(t, -tiersPrise)}';
 
 /// Sous la photo : ce que l'on voit et le geste suivant.
 String legendeRawJpeg(int correction) {

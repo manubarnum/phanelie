@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../calcul/exposition.dart';
+import '../langues/langues.dart';
+import '../langues/textes_calcul.dart';
 import '../theme/theme.dart';
 import 'format_nombres.dart';
 
@@ -37,7 +39,7 @@ class JaugeIL extends StatelessWidget {
     final s = context.styles;
     final etat = etatExposition(ecartTiers);
     final couleurEtat = c.couleurEtat(etat);
-    final texte = libelle ?? libelleEcart(ecartTiers);
+    final texte = libelle ?? libelleEcart(context.textes, ecartTiers);
     final styleChiffres = s.legende.copyWith(
       fontFamily: s.valeurReglage.fontFamily,
       fontVariations: s.valeurReglage.fontVariations,

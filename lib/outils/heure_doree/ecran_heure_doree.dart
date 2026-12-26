@@ -8,6 +8,8 @@ import '../../calcul/soleil.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/plateforme.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../natif/boussole.dart';
 import '../../theme/theme.dart';
 import 'choix_lieu.dart';
@@ -137,7 +139,7 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.heureDoree).nom;
+    final nom = nomOutil(context.textes, OutilId.heureDoree);
     final c = context.couleurs;
     return Scaffold(
       backgroundColor: c.fond,
@@ -662,7 +664,7 @@ class _LigneSoleil extends StatelessWidget {
                         Text(libelleHeure(t.toLocal()), style: s.valeurReglage),
                         if (a != null)
                           Semantics(
-                            label: semantiqueDirection(a),
+                            label: semantiqueDirection(context.textes, a),
                             child: ExcludeSemantics(
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -671,7 +673,7 @@ class _LigneSoleil extends StatelessWidget {
                                   const SizedBox(width: espace8),
                                   Flexible(
                                     child: Text(
-                                      libelleCap(a),
+                                      libelleCap(context.textes, a),
                                       style: s.corps.copyWith(
                                         fontWeight: FontWeight.w600,
                                       ),

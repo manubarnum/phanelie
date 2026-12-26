@@ -6,15 +6,17 @@ import '../../app/navigation.dart';
 import '../../calcul/capteurs.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
+import '../../calcul/parcours.dart' show EtatOutil;
 import '../../calcul/prereglage.dart';
 import '../../calcul/prise_de_vue.dart' show OrigineReglages;
-import '../../calcul/parcours.dart' show EtatOutil;
 import '../../calcul/profondeur_champ.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/bouton_essayer_photo.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/plateforme.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import '../capteurs/textes_capteurs.dart' show libelleCapteur;
 import '../prise_de_vue/prise_de_vue.dart';
@@ -189,7 +191,7 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
-    final nom = outils.firstWhere((o) => o.id == OutilId.profondeurChamp).nom;
+    final nom = nomOutil(context.textes, OutilId.profondeurChamp);
     final hyperfocale = _hyperfocaleMm;
     final zone = zoneNettete(_focaleMm, _n, _cercleMm, _distanceMm);
     // En macro, rien n'est transmis : la profondeur macro validerait

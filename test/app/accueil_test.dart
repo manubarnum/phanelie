@@ -12,6 +12,7 @@ import 'package:phanelie/app/textes_accueil.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/commun/carte_outil.dart';
 import 'package:phanelie/commun/cles_preferences.dart';
+import 'package:phanelie/langues/textes_calcul.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/parcours/depot_progression.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
@@ -137,7 +138,7 @@ void main() {
           theme.brightness,
         );
         for (final r in RubriqueId.values) {
-          expect(find.text(nomRubrique(r)), findsOneWidget);
+          expect(find.text(nomRubrique(textes, r)), findsOneWidget);
         }
         final cartes = tester
             .widgetList<CarteOutil>(find.byType(CarteOutil))
@@ -146,7 +147,8 @@ void main() {
         expect(cartes, [
           for (final r in RubriqueId.values) ...[
             if (r == RubriqueId.parSujet) titreParSujet,
-            for (final o in outils.where((o) => o.rubrique == r)) o.nom,
+            for (final o in outils.where((o) => o.rubrique == r))
+              nomOutil(textes, o.id),
           ],
         ]);
         expect(

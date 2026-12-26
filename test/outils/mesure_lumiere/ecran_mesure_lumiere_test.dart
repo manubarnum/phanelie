@@ -80,7 +80,7 @@ void verifier(
   expect(tester.widget<Slider>(find.byType(Slider)).value, correction + 9);
   final jauge = tester.widget<JaugeIL>(find.byType(JaugeIL));
   expect(jauge.ecartTiers, correction);
-  expect(jauge.libelle, libelleCorrection(correction));
+  expect(jauge.libelle, libelleCorrection(textes, correction));
 }
 
 /// Les boutons de la mémoire, actifs ou non ; `null` : absents.
@@ -452,7 +452,7 @@ void main() {
       await montrer(tester, find.text(titreVoirAussi));
       for (final lien in voirAussiMesure) {
         expect(
-          find.text(texteVoirAussi(lien)),
+          find.text(texteVoirAussi(textes, lien)),
           web && lien.outil == OutilId.priseDeVue
               ? findsNothing
               : findsOneWidget,
@@ -463,8 +463,8 @@ void main() {
     }
     await ouvrir(tester);
     final raw = voirAussiMesure.singleWhere((l) => l.outil == OutilId.raw);
-    await montrer(tester, find.text(texteVoirAussi(raw)));
-    await tester.tap(find.text(texteVoirAussi(raw)));
+    await montrer(tester, find.text(texteVoirAussi(textes, raw)));
+    await tester.tap(find.text(texteVoirAussi(textes, raw)));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(
@@ -501,7 +501,10 @@ void main() {
         await tester.drag(find.byType(ListView), const Offset(0, -300));
         await tester.pump();
       }
-      expect(find.text(texteVoirAussi(voirAussiMesure.last)), findsOneWidget);
+      expect(
+        find.text(texteVoirAussi(textes, voirAussiMesure.last)),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }
@@ -523,7 +526,9 @@ void main() {
     }
     expect(tester.getRect(viseur), avant);
     expect(
-      tester.getRect(find.text(texteVoirAussi(voirAussiMesure.last))).bottom,
+      tester
+          .getRect(find.text(texteVoirAussi(textes, voirAussiMesure.last)))
+          .bottom,
       inInclusiveRange(avant.bottom, 780),
     );
   });

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/outils/balance_blancs/textes_balance_blancs.dart';
 
+import '../../commun/aide_widgets.dart';
+
 const ins = '\u00A0';
 const fine = '\u202F';
 
@@ -10,17 +12,18 @@ void main() {
     expect(libelleKelvin(5500), '5${fine}500${ins}K');
     expect(libelleKelvin(10000), '10${fine}000${ins}K');
     expect(libelleKelvin(950), '950${ins}K');
-    expect(nomPrereglage(PrereglageLumiere.neon), 'Néon');
+    expect(nomPrereglage(textes, PrereglageLumiere.neon), 'Néon');
     expect(
-      semantiqueReglage(3200, PrereglageLumiere.ampoule),
+      semantiqueReglage(textes, 3200, PrereglageLumiere.ampoule),
       'Réglage de l’appareil$ins: 3${fine}200${ins}K, ampoule',
     );
-    expect(semantiqueReglage(4300, null), endsWith('K'));
+    expect(semantiqueReglage(textes, 4300, null), endsWith('K'));
   });
 
   test('message : réglage ampoule en plein soleil, la photo bleuit', () {
     expect(
       messageBalance(
+        textes,
         sceneK: 5500,
         scene: PrereglageLumiere.soleil,
         reglageK: 3200,
@@ -30,7 +33,7 @@ void main() {
       '(5${fine}500${ins}K)$ins: la photo bleuit.',
     );
     expect(
-      messageBalance(sceneK: 3200, reglageK: 5500),
+      messageBalance(textes, sceneK: 3200, reglageK: 5500),
       'Réglage à 5${fine}500${ins}K sous une lumière à 3${fine}200${ins}K'
       '$ins: la photo vire à l’orange.',
     );
@@ -38,6 +41,7 @@ void main() {
 
   test('E9 : scène flash nommée flash, pas « plein soleil »', () {
     final m = messageBalance(
+      textes,
       sceneK: 5500,
       scene: PrereglageLumiere.flash,
       reglageK: 3200,
@@ -49,6 +53,7 @@ void main() {
 
   test('E9 : réglage libre à 4 000 K non intitulé « néon »', () {
     final m = messageBalance(
+      textes,
       sceneK: 6500,
       scene: PrereglageLumiere.nuageux,
       reglageK: 4000,
@@ -58,6 +63,7 @@ void main() {
 
   test('E9 : néon, température accordée mais teinte restante', () {
     final m = messageBalance(
+      textes,
       sceneK: 4000,
       scene: PrereglageLumiere.neon,
       teinteScene: 0.5,
@@ -68,6 +74,7 @@ void main() {
     expect(messageTeinte(0.5, 0), contains('verte'));
     expect(
       messageBalance(
+        textes,
         sceneK: 4000,
         teinteScene: 0.5,
         reglageK: 4000,

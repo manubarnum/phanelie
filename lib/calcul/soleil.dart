@@ -288,16 +288,23 @@ CreneauxLumiere creneaux(
   );
 }
 
-const List<String> _pointsCardinaux = [
-  'N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO', //
-];
+/// Les huit directions, dans le sens horaire à partir du nord.
+enum PointCardinal {
+  nord,
+  nordEst,
+  est,
+  sudEst,
+  sud,
+  sudOuest,
+  ouest,
+  nordOuest,
+}
 
-/// Point cardinal (8 directions) d'un azimut en degrés (0 = nord, sens
-/// horaire) : « N », « NE », « E », « SE », « S », « SO », « O », « NO ».
+/// Direction d'un azimut en degrés (0 = nord, sens horaire).
 /// Indice = ⌊(azimut + 22,5) ÷ 45⌋ modulo 8.
-String pointCardinal(double azimutDeg) {
+PointCardinal pointCardinal(double azimutDeg) {
   final azimut = azimutDeg % 360;
-  return _pointsCardinaux[((azimut + 22.5) / 45).floor() % 8];
+  return PointCardinal.values[((azimut + 22.5) / 45).floor() % 8];
 }
 
 /// Vrai si le lieu est probablement dans un autre fuseau que le téléphone :

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../calcul/identifiants.dart';
 import '../calcul/balance_blancs.dart' show manchesDefi;
+import '../calcul/identifiants.dart';
 import '../calcul/parcours.dart' show EtatOutil;
 import '../calcul/prereglage.dart';
 import '../calcul/prise_de_vue.dart' show OrigineReglages;

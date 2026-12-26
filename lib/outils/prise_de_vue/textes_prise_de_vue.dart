@@ -10,6 +10,8 @@ import '../../calcul/raw.dart' show EtapeRaw;
 import '../../commun/a_savoir.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 
 const _ins = espaceInsecable;
@@ -50,9 +52,9 @@ const VoirAussi lienRawOuJpeg = (
 );
 
 /// Écart d'exposition de la simulation avec la photo.
-String libelleEcartPhoto(int tiers) => switch (tiers.sign) {
-  1 => '${ecartIL(tiers)}$_ins: plus claire que la photo',
-  -1 => '${ecartIL(tiers)}$_ins: plus sombre que la photo',
+String libelleEcartPhoto(Textes t, int tiers) => switch (tiers.sign) {
+  1 => '${ecartIL(t, tiers)}$_ins: plus claire que la photo',
+  -1 => '${ecartIL(t, tiers)}$_ins: plus sombre que la photo',
   _ => 'Même exposition que la photo',
 };
 
@@ -60,6 +62,7 @@ String libelleEcartPhoto(int tiers) => switch (tiers.sign) {
 /// nombre d'images du viseur réellement moyennées ; [choisie], les réglages
 /// simulés (ISO en butée) ; [detourage], `null` tant qu'il est en cours.
 List<String> remarquesSimulation(
+  Textes t,
   ParametresSimulation p, {
   required ReglagesPhoto reel,
   required Exposition choisie,
@@ -68,11 +71,11 @@ List<String> remarquesSimulation(
 }) {
   return [
     if (p.ecartEnTiers < 0 && choisie.iso == Reglage.iso.indexMax)
-      'ISO au maximum$_ins: il manque ${quantiteIL(p.ecartEnTiers)} de '
+      'ISO au maximum$_ins: il manque ${quantiteIL(t, p.ecartEnTiers)} de '
           'lumière pour ces réglages. Ouvrez davantage ou posez plus '
           'longtemps.'
     else if (p.ecartEnTiers > 0 && choisie.iso == 0)
-      'ISO au minimum$_ins: ${quantiteIL(p.ecartEnTiers)} de lumière en trop '
+      'ISO au minimum$_ins: ${quantiteIL(t, p.ecartEnTiers)} de lumière en trop '
           'pour ces réglages. Fermez davantage ou posez moins longtemps.',
     // Un ciel brûlé reste un aplat gris en baissant l'exposition : sans
     // cette remarque, on croirait que sous-exposer ne sauve rien.
@@ -124,8 +127,8 @@ List<String> remarquesSimulation(
 
 /// Rappel, sous les réglages, du filtre ND repris du calculateur ([tiers]
 /// en tiers d'IL).
-String texteFiltreNd(int tiers) =>
-    'Filtre ${libelleFiltreNd(tiers)} repris du calculateur, compté dans '
+String texteFiltreNd(Textes t, int tiers) =>
+    'Filtre ${libelleFiltreNd(t, tiers)} repris du calculateur, compté dans '
     'l’exposition simulée.';
 
 /// Rappel, sous les réglages, de leur origine.

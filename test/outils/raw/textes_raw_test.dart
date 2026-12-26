@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/outils/raw/textes_raw.dart';
 
+import '../../commun/aide_widgets.dart';
+
 const ins = '\u00A0';
 const fine = '\u202F';
 
@@ -99,7 +101,7 @@ void main() {
     const raw = FormatFichier.raw;
     const jpeg = FormatFichier.jpeg;
     expect(nomFormat(raw), 'RAW');
-    expect(detailCorrection, 'Jusqu’au bout$ins: −1${ins}IL${ins}1/3');
+    expect(detailCorrection(textes), 'Jusqu’au bout$ins: −1${ins}IL${ins}1/3');
     expect(legendeRawJpeg(0), contains('trop de lumière'));
     expect(legendeRawJpeg(0), contains('changé de couleur'));
     expect(legendeRawJpeg(-2), contains('Continuez'));

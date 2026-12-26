@@ -80,7 +80,7 @@ void main() {
     test('au centre : changer de collimateur ne change rien', () {
       for (var i = 0; i < collimateurs.length; i++) {
         final l = mesurer(sujet, ModeMesure.spot, i);
-        expect(ecartMesure(l), -6, reason: collimateurs[i].nom);
+        expect(ecartMesure(l), -6, reason: '$i');
       }
     });
 
@@ -263,9 +263,21 @@ void main() {
     test('le collimateur choisi tombe sur le sujet', () {
       for (final (i, c) in collimateurs.indexed) {
         final cadre = scene.cadreSurSujet(i);
-        expect((cadre.width, cadre.height), (960, 640), reason: c.nom);
-        expect(cadre.left + c.x * cadre.width, closeTo(720, 1), reason: c.nom);
-        expect(cadre.top + c.y * cadre.height, closeTo(480, 1), reason: c.nom);
+        expect(
+          (cadre.width, cadre.height),
+          (960, 640),
+          reason: '(${c.x}, ${c.y})',
+        );
+        expect(
+          cadre.left + c.x * cadre.width,
+          closeTo(720, 1),
+          reason: '(${c.x}, ${c.y})',
+        );
+        expect(
+          cadre.top + c.y * cadre.height,
+          closeTo(480, 1),
+          reason: '(${c.x}, ${c.y})',
+        );
       }
     });
 

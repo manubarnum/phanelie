@@ -1,7 +1,6 @@
 // Textes de l'outil « Mesure de la lumière » (fonctions pures, sans import
 // Flutter, testées).
 
-import '../../calcul/collimateurs.dart';
 import '../../calcul/exposition.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/mesure_lumiere.dart';
@@ -10,6 +9,8 @@ import '../../calcul/raw.dart' show EtapeRaw;
 import '../../commun/a_savoir.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 
 const _ins = espaceInsecable;
@@ -73,16 +74,17 @@ const String revenir = 'Revenir au cadrage';
 const String nomCorrection = 'Correction d’exposition';
 
 /// Sous la jauge, qui est celle qu'on voit dans le viseur de l'appareil.
-String libelleCorrection(int correction) => typographier(
+String libelleCorrection(Textes t, int correction) => typographier(
   correction == 0
       ? 'Dans le viseur : aucune correction'
-      : 'Dans le viseur : correction de ${ecartIL(correction)}',
+      : 'Dans le viseur : correction de ${ecartIL(t, correction)}',
 );
 
 /// Ce qui est mesuré, l'effet de la correction, puis le résultat. [cercle] :
 /// ce que couvre le cercle du spot ; [brulee] : part de l'image brûlée ;
 /// [neige] n'est dite que si elle sort trop sombre ou brûlée.
-String messageMesure({
+String messageMesure(
+  Textes t, {
   required ModeMesure mode,
   required Cible cercle,
   required bool memorisee,
@@ -110,7 +112,7 @@ String messageMesure({
   final corrige = correction == 0
       ? ''
       : ' La correction ${correction > 0 ? 'éclaircit' : 'assombrit'} ensuite '
-            'de ${quantiteIL(correction)}.';
+            'de ${quantiteIL(t, correction)}.';
   final sujet = switch (statue) {
     EtatSujet.tropSombre => 'trop sombre',
     EtatSujet.correct => 'bien exposée',
@@ -160,13 +162,13 @@ String aideMesure({
 }
 
 /// État du viseur pour TalkBack : « Collimateur gauche : la statue ».
-String valeurViseur(int collimateur, Cible point) {
+String valeurViseur(Textes t, int collimateur, Cible point) {
   final cible = switch (point) {
     Cible.sujet => 'la statue',
     Cible.bord => 'le bord de la statue',
     Cible.fond => 'la neige',
   };
-  return typographier('Collimateur ${collimateurs[collimateur].nom} : $cible');
+  return typographier('Collimateur ${nomCollimateur(t, collimateur)} : $cible');
 }
 
 /// « Brûlé : 12 % · Bouché : 0 % ».
@@ -220,6 +222,7 @@ final String legendeDefi = typographier(
 /// Retour sur la [correction] validée, ou après « Voir la réponse »
 /// ([montre]). [effet] : ce que devient la photo.
 String retourDefi(
+  Textes t,
   int correction,
   VerdictCorrection verdict,
   String effet, {
@@ -233,7 +236,7 @@ String retourDefi(
   // Aucune photo du Défi n'est réussie sans correction.
   final essai = correction == 0
       ? 'Pas tout à fait : sans correction'
-      : '$debut ${ecartIL(correction)}';
+      : '$debut ${ecartIL(t, correction)}';
   final conseil = switch (verdict) {
     VerdictCorrection.mauvaisSens => " Corrigez dans l'autre sens.",
     VerdictCorrection.tropPeu when correction != 0 => ' Corrigez davantage.',

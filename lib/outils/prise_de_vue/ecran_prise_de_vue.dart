@@ -7,6 +7,8 @@ import '../../calcul/identifiants.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/grille_composition.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../natif/canal_galerie.dart';
 import '../../theme/theme.dart';
 import 'atelier_simulation.dart';
@@ -133,12 +135,13 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
   }
 
   Future<void> _partagerPhoto(Uint8List jpeg) async {
+    final signature = context.textes.partageSignature;
     final messager = ScaffoldMessenger.of(context);
     try {
       await partagerImage(
         jpeg,
         nomFichierPhoto(DateTime.now()),
-        legende: signatureLegende,
+        legende: signature,
       );
     } catch (e) {
       debugPrint('Partage de la photo : $e');
@@ -155,7 +158,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.priseDeVue).nom;
+    final nom = nomOutil(context.textes, OutilId.priseDeVue);
     final photo = _photo;
     // Pendant l'examen, « retour » rouvre le viseur au lieu de quitter
     // l'outil et de perdre la photo.

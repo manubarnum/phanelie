@@ -31,7 +31,6 @@ class Capteur {
   /// Crée une ligne de la table.
   const Capteur({
     required this.id,
-    required this.nom,
     required this.largeurMm,
     required this.hauteurMm,
     required this.coefficient,
@@ -39,9 +38,6 @@ class Capteur {
 
   /// Identifiant fixe.
   final CapteurId id;
-
-  /// Nom affiché.
-  final String nom;
 
   /// Largeur réelle du capteur, en mm (angles et dessins).
   final double largeurMm;
@@ -61,42 +57,36 @@ class Capteur {
 const List<Capteur> capteurs = [
   Capteur(
     id: CapteurId.pleinFormat,
-    nom: 'Plein format',
     largeurMm: 36,
     hauteurMm: 24,
     coefficient: 1,
   ),
   Capteur(
     id: CapteurId.apscNikon,
-    nom: 'APS-C Nikon, Sony, Fuji',
     largeurMm: 23.5,
     hauteurMm: 15.6,
     coefficient: 1.5,
   ),
   Capteur(
     id: CapteurId.apscCanon,
-    nom: 'APS-C Canon',
     largeurMm: 22.3,
     hauteurMm: 14.9,
     coefficient: 1.6,
   ),
   Capteur(
     id: CapteurId.micro43,
-    nom: 'Micro 4/3',
     largeurMm: 17.3,
     hauteurMm: 13,
     coefficient: 2,
   ),
   Capteur(
     id: CapteurId.unPouce,
-    nom: '1 pouce',
     largeurMm: 13.2,
     hauteurMm: 8.8,
     coefficient: 2.7,
   ),
   Capteur(
     id: CapteurId.smartphone,
-    nom: 'Smartphone type 1/2″',
     largeurMm: 6.4,
     hauteurMm: 4.8,
     coefficient: 5.4,

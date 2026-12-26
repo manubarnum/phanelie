@@ -10,6 +10,8 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/onglets_modes.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import 'photo_balance_blancs.dart';
 import 'preferences_balance_blancs.dart';
@@ -241,7 +243,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.balanceBlancs).nom;
+    final nom = nomOutil(context.textes, OutilId.balanceBlancs);
     final apercu = switch (_mode) {
       ModeBalanceBlancs.decouverte => _apercuDecouverte(),
       ModeBalanceBlancs.defi => _apercuDefi(),
@@ -298,6 +300,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
 
   _Apercu _apercuDecouverte() {
     final message = messageBalance(
+      context.textes,
       sceneK: _sceneK,
       scene: _scene,
       teinteScene: _teinteScene,
@@ -340,14 +343,14 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
       choisie: _scene,
       semantique: (p) =>
           'Lumière de la scène$espaceInsecable: '
-          '${libelleKelvin(p.kelvin)}, ${p.nom}',
+          '${libelleKelvin(p.kelvin)}, ${nomLumiere(context.textes, p)}',
       onChoix: _choisirScene,
     ),
     const _Titre('Réglage de l’appareil'),
     _Pastilles(
       prereglages: prereglagesAppareil,
       choisie: _prereglage,
-      semantique: (p) => semantiqueReglage(p.kelvin, p),
+      semantique: (p) => semantiqueReglage(context.textes, p.kelvin, p),
       onChoix: _choisirPrereglage,
     ),
     const SizedBox(height: espace4),
@@ -355,7 +358,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
       kelvin: _reglageK,
       detail: _prereglage == null
           ? 'Réglage libre'
-          : 'Préréglage ${_prereglage!.nom}',
+          : 'Préréglage ${nomLumiere(context.textes, _prereglage!)}',
       onKelvin: _changerKelvin,
     ),
     const _Aide(aideReglageAppareil),
@@ -764,7 +767,10 @@ class _Pastilles extends StatelessWidget {
           for (final p in prereglages)
             ChoiceChip(
               avatar: Icon(iconeLumiere(p), size: 18),
-              label: Text(nomPrereglage(p), semanticsLabel: semantique(p)),
+              label: Text(
+                nomPrereglage(context.textes, p),
+                semanticsLabel: semantique(p),
+              ),
               selected: p == choisie,
               showCheckmark: false,
               onSelected: (_) => onChoix(p),

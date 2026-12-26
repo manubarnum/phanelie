@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/commun/jauge_il.dart';
+import 'package:phanelie/langues/textes_calcul.dart';
 import 'package:phanelie/theme/couleurs.dart';
 import 'package:phanelie/theme/theme.dart';
 
@@ -30,9 +30,11 @@ void main() {
           enveloppe(JaugeIL(ecartTiers: ecart), theme: theme),
         );
         await tester.pumpAndSettle();
-        expect(find.text(libelleEcart(ecart)), findsOneWidget);
+        expect(find.text(libelleEcart(textes, ecart)), findsOneWidget);
         expect(tester.widget<Icon>(find.byIcon(icone)).color, couleur);
-        final texte = tester.widget<Text>(find.text(libelleEcart(ecart)));
+        final texte = tester.widget<Text>(
+          find.text(libelleEcart(textes, ecart)),
+        );
         expect(texte.style!.color, couleur);
         expect(peintre(tester).accent, c.accent);
       }
@@ -48,7 +50,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(Icon), findsNothing);
-    expect(find.text(libelleEcart(4)), findsNothing);
+    expect(find.text(libelleEcart(textes, 4)), findsNothing);
     final c = themeJour.extension<CouleursPhanelie>()!;
     final texte = tester.widget<Text>(find.text('Correction'));
     expect(texte.style!.color, c.textePrincipal);

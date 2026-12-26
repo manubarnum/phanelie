@@ -446,7 +446,9 @@ void main() {
 
   testWidgets('« Voir aussi » mène à la Mesure de la lumière', (tester) async {
     await ouvrir(tester);
-    final lien = find.text(texteVoirAussi(voirAussiCollimateurs.single));
+    final lien = find.text(
+      texteVoirAussi(textes, voirAussiCollimateurs.single),
+    );
     await tester.tap(lien);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -463,7 +465,7 @@ void main() {
       null,
       viseur,
       (328, 160),
-      texteVoirAussi(voirAussiCollimateurs.last),
+      texteVoirAussi(textes, voirAussiCollimateurs.last),
     ),
     ('Mouvement', mouvement, photo, (328, 160), aSavoirMouvement.last.texte),
     ('Défi', defi, viseur, (240, 120), legendeDefi(photosDefi.first.scene)),
@@ -553,7 +555,10 @@ void main() {
       await changerMode(tester, ModeCollimateurs.defi);
       await lirePhotos(tester);
       await viser(tester, 5);
-      aCote(viseur, retourDefi(photosDefi.first.scene, 5, montre: false));
+      aCote(
+        viseur,
+        retourDefi(textes, photosDefi.first.scene, 5, montre: false),
+      );
     });
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
-import '../langues/genere/textes.dart';
+import '../langues/langues.dart';
 import '../outils/parcours/ecran_parcours.dart';
 import '../theme/theme.dart';
 import 'ecran_accueil.dart';
@@ -69,7 +69,7 @@ class EcranPortes extends StatelessWidget {
             const SizedBox(height: espace24),
             Semantics(header: true, child: const LogoPhanelie()),
             const SizedBox(height: espace8),
-            Text(Textes.of(context).accroche, style: s.annotation),
+            Text(context.textes.accroche, style: s.annotation),
             const SizedBox(height: espace16),
             Text(presentationAppli, style: s.corps),
             const SizedBox(height: espace32),

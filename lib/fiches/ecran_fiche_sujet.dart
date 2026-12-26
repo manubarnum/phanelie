@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../app/navigation.dart';
 import '../calcul/fiches.dart';
-import '../calcul/identifiants.dart';
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
 import '../commun/largeur_page.dart';
 import '../commun/photo_illustration.dart';
 import '../commun/plateforme.dart';
+import '../langues/langues.dart';
+import '../langues/textes_calcul.dart';
 import '../theme/theme.dart';
 import 'ecran_liste_fiches.dart';
 import 'icone_mode_scene.dart';
@@ -348,7 +349,7 @@ class _CarteEssai extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.styles;
-    final nom = outils.firstWhere((o) => o.id == essai.outil).nom;
+    final nom = nomOutil(context.textes, essai.outil);
     final disponible = outilDisponible(essai.outil);
     return Card(
       child: Padding(

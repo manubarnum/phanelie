@@ -70,5 +70,277 @@
   "licencesMention": "Licence MIT\u00a0— Association Spiphoto",
   "@licencesMention": {
     "description": "Sous le nom de l’appli, en tête de la page des licences."
+  },
+  "rubriqueComprendre": "Comprendre",
+  "@rubriqueComprendre": {
+    "description": "Rubrique de l’accueil : outils pour comprendre les notions."
+  },
+  "rubriqueSurLeTerrain": "Sur le terrain",
+  "@rubriqueSurLeTerrain": {
+    "description": "Rubrique de l’accueil : outils pour la prise de vue, dehors ou en intérieur."
+  },
+  "rubriquePostProduction": "Post-production",
+  "@rubriquePostProduction": {
+    "description": "Rubrique de l’accueil : traitement des photos après la prise de vue."
+  },
+  "rubriqueParSujet": "Par sujet",
+  "@rubriqueParSujet": {
+    "description": "Rubrique de l’accueil : fiches de réglages par type de photo (portrait, paysage…)."
+  },
+  "outilExposition": "Exposition",
+  "@outilExposition": {
+    "description": "Nom d’outil. La quantité de lumière reçue, pas une exposition de photos."
+  },
+  "outilProfondeurChamp": "Profondeur de champ",
+  "@outilProfondeurChamp": {
+    "description": "Nom d’outil."
+  },
+  "outilCapteurs": "Capteurs et focales",
+  "@outilCapteurs": {
+    "description": "Nom d’outil. Focales : les distances focales des objectifs."
+  },
+  "outilBalanceBlancs": "Balance des blancs",
+  "@outilBalanceBlancs": {
+    "description": "Nom d’outil."
+  },
+  "outilHeureDoree": "Heure dorée et heure bleue",
+  "@outilHeureDoree": {
+    "description": "Nom d’outil."
+  },
+  "outilComposition": "Cadrage et composition",
+  "@outilComposition": {
+    "description": "Nom d’outil."
+  },
+  "outilCollimateurs": "Collimateurs et mise au point",
+  "@outilCollimateurs": {
+    "description": "Nom d’outil. Collimateurs : les points de mise au point du viseur."
+  },
+  "outilMesureLumiere": "Mesure de la lumière",
+  "@outilMesureLumiere": {
+    "description": "Nom d’outil. Les modes de mesure de l’appareil."
+  },
+  "outilPriseDeVue": "Prise de vue",
+  "@outilPriseDeVue": {
+    "description": "Nom d’outil. L’action de prendre une photo."
+  },
+  "outilRaw": "Du capteur à l’image (RAW)",
+  "@outilRaw": {
+    "description": "Nom d’outil."
+  },
+  "outilCompressionJpeg": "La compression JPEG",
+  "@outilCompressionJpeg": {
+    "description": "Nom d’outil."
+  },
+  "outilDeveloppement": "Développer un RAW",
+  "@outilDeveloppement": {
+    "description": "Nom d’outil. Développer : traiter un fichier RAW."
+  },
+  "outilRetouche": "Retouches élémentaires",
+  "@outilRetouche": {
+    "description": "Nom d’outil."
+  },
+  "collimateurHaut": "haut",
+  "@collimateurHaut": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurHautGauche": "haut gauche",
+  "@collimateurHautGauche": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurHautDroite": "haut droite",
+  "@collimateurHautDroite": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurGauche": "gauche",
+  "@collimateurGauche": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurCentre": "centre",
+  "@collimateurCentre": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurDroite": "droite",
+  "@collimateurDroite": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurBasGauche": "bas gauche",
+  "@collimateurBasGauche": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurBasDroite": "bas droite",
+  "@collimateurBasDroite": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "collimateurBas": "bas",
+  "@collimateurBas": {
+    "description": "Place d’un collimateur dans le viseur, après « Collimateur » ou « Réponse : collimateur »."
+  },
+  "lumiereBougie": "bougie",
+  "@lumiereBougie": {
+    "description": "Source de lumière, et préréglage de la balance des blancs du même nom. En cours de phrase."
+  },
+  "lumiereAmpoule": "ampoule",
+  "@lumiereAmpoule": {
+    "description": "Source de lumière, et préréglage de la balance des blancs du même nom. En cours de phrase."
+  },
+  "lumiereNeon": "néon",
+  "@lumiereNeon": {
+    "description": "Source de lumière, et préréglage de la balance des blancs du même nom. En cours de phrase."
+  },
+  "lumiereSoleil": "soleil",
+  "@lumiereSoleil": {
+    "description": "Source de lumière, et préréglage de la balance des blancs du même nom. En cours de phrase."
+  },
+  "lumiereFlash": "flash",
+  "@lumiereFlash": {
+    "description": "Source de lumière, et préréglage de la balance des blancs du même nom. En cours de phrase."
+  },
+  "lumiereNuageux": "nuageux",
+  "@lumiereNuageux": {
+    "description": "Source de lumière, et préréglage de la balance des blancs du même nom. En cours de phrase."
+  },
+  "lumiereOmbre": "ombre",
+  "@lumiereOmbre": {
+    "description": "Source de lumière, et préréglage de la balance des blancs du même nom. En cours de phrase."
+  },
+  "cardinalNord": "N",
+  "@cardinalNord": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "cardinalNordEst": "NE",
+  "@cardinalNordEst": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "cardinalEst": "E",
+  "@cardinalEst": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "cardinalSudEst": "SE",
+  "@cardinalSudEst": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "cardinalSud": "S",
+  "@cardinalSud": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "cardinalSudOuest": "SO",
+  "@cardinalSudOuest": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "cardinalOuest": "O",
+  "@cardinalOuest": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "cardinalNordOuest": "NO",
+  "@cardinalNordOuest": {
+    "description": "Abréviation d’un point cardinal."
+  },
+  "quantiteILEntiers": "{entiers}\u00a0IL",
+  "@quantiteILEntiers": {
+    "description": "IL : indice de lumination, l’unité d’exposition (EV en anglais).",
+    "placeholders": {
+      "entiers": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "quantiteILTiers": "{tiers}/3\u00a0IL",
+  "@quantiteILTiers": {
+    "description": "Un ou deux tiers d’IL.",
+    "placeholders": {
+      "tiers": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "quantiteILMixte": "{entiers}\u00a0IL\u00a0{tiers}/3",
+  "@quantiteILMixte": {
+    "description": "Un nombre d’IL et un ou deux tiers.",
+    "placeholders": {
+      "entiers": {
+        "type": "String",
+        "example": "1"
+      },
+      "tiers": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "ecartCorrect": "Exposition correcte",
+  "@ecartCorrect": {
+    "description": "Sous la jauge d’exposition."
+  },
+  "ecartSousExposee": "Sous-exposée de {quantite}",
+  "@ecartSousExposee": {
+    "description": "La photo, trop sombre.",
+    "placeholders": {
+      "quantite": {
+        "type": "String",
+        "example": "2/3\u00a0IL"
+      }
+    }
+  },
+  "ecartSurexposee": "Surexposée de {quantite}",
+  "@ecartSurexposee": {
+    "description": "La photo, trop claire.",
+    "placeholders": {
+      "quantite": {
+        "type": "String",
+        "example": "1\u00a0IL"
+      }
+    }
+  },
+  "sansFiltreNd": "Sans filtre",
+  "@sansFiltreNd": {
+    "description": "Aucun filtre gris neutre (ND) devant l’objectif."
+  },
+  "compensationChangement": "{avant} → {apres}\u00a0: {effet}",
+  "@compensationChangement": {
+    "description": "Un réglage changé, et son effet sur la lumière.",
+    "placeholders": {
+      "avant": {
+        "type": "String",
+        "example": "f/8"
+      },
+      "apres": {
+        "type": "String",
+        "example": "f/11"
+      },
+      "effet": {
+        "type": "String",
+        "example": "−1\u00a0IL"
+      }
+    }
+  },
+  "compensationSuite": "{debut} · donc {suite}",
+  "@compensationSuite": {
+    "description": "Deux réglages changés : le second compense le premier.",
+    "placeholders": {
+      "debut": {
+        "type": "String",
+        "example": "f/8 → f/11\u00a0: −1\u00a0IL"
+      },
+      "suite": {
+        "type": "String",
+        "example": "1/250 → 1/125\u00a0: +1\u00a0IL"
+      }
+    }
+  },
+  "partageSimulation": "{reglages} (simulation)",
+  "@partageSimulation": {
+    "description": "Légende d’une photo partagée, dont l’effet des réglages est simulé.",
+    "placeholders": {
+      "reglages": {
+        "type": "String",
+        "example": "f/8 · 1/125 · ISO\u00a0100"
+      }
+    }
+  },
+  "partageSignature": "Phanélie – révéler l’image",
+  "@partageSignature": {
+    "description": "Dernière ligne de la légende d’une photo partagée. Même devise que « Révéler l’image »."
   }
 }

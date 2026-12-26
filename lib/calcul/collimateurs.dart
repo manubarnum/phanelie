@@ -8,29 +8,26 @@
 //   écarts sont les mêmes sur les deux axes : elle sert aussi à un cadre
 //   vertical.
 
-/// Un collimateur : sa place dans le cadre et son nom.
+/// Un collimateur : sa place dans le cadre.
 class Collimateur {
-  const Collimateur(this.x, this.y, this.nom);
+  const Collimateur(this.x, this.y);
 
   /// Place du centre, en parts de la largeur et de la hauteur du cadre.
   final double x, y;
-
-  /// Nom de la position (« haut gauche »), lu par TalkBack.
-  final String nom;
 }
 
 /// Les neuf collimateurs, en losange : de haut en bas, puis de gauche à
 /// droite.
 const List<Collimateur> collimateurs = [
-  Collimateur(0.50, 0.27, 'haut'),
-  Collimateur(0.385, 0.385, 'haut gauche'),
-  Collimateur(0.615, 0.385, 'haut droite'),
-  Collimateur(0.27, 0.50, 'gauche'),
-  Collimateur(0.50, 0.50, 'centre'),
-  Collimateur(0.73, 0.50, 'droite'),
-  Collimateur(0.385, 0.615, 'bas gauche'),
-  Collimateur(0.615, 0.615, 'bas droite'),
-  Collimateur(0.50, 0.73, 'bas'),
+  Collimateur(0.50, 0.27),
+  Collimateur(0.385, 0.385),
+  Collimateur(0.615, 0.385),
+  Collimateur(0.27, 0.50),
+  Collimateur(0.50, 0.50),
+  Collimateur(0.73, 0.50),
+  Collimateur(0.385, 0.615),
+  Collimateur(0.615, 0.615),
+  Collimateur(0.50, 0.73),
 ];
 
 /// Index du collimateur central.

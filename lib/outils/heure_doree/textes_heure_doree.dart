@@ -6,6 +6,8 @@ import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/plateforme.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 
 const _ins = espaceInsecable;
 
@@ -42,8 +44,8 @@ String libelleDuree(Duration d) {
 }
 
 /// « 127° SE ».
-String libelleCap(double azimutDeg) =>
-    '${(azimutDeg % 360).round() % 360}°$_ins${pointCardinal(azimutDeg)}';
+String libelleCap(Textes t, double azimutDeg) =>
+    '${(azimutDeg % 360).round() % 360}°$_ins${abreviationCardinale(t, pointCardinal(azimutDeg))}';
 
 /// Date sur deux lignes, toujours : le jour de la semaine, puis la date
 /// (« Samedi\n13 décembre »), avec l'année si elle diffère de celle de
@@ -130,8 +132,8 @@ String guideBoussole(double relatif, {required bool lever}) {
 }
 
 /// « Téléphone orienté à 212° SO ».
-String libelleCapTelephone(double cap) =>
-    'Téléphone orienté à ${libelleCap(cap)}';
+String libelleCapTelephone(Textes t, double cap) =>
+    'Téléphone orienté à ${libelleCap(t, cap)}';
 
 const String messageEtalonnage =
     'Calibrez la boussole$_ins: faites un mouvement en 8 avec le téléphone.';

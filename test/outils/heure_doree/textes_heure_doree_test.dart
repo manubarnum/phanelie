@@ -3,6 +3,8 @@ import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
 import 'package:phanelie/outils/heure_doree/textes_heure_doree.dart';
 
+import '../../commun/aide_widgets.dart';
+
 const ins = '\u00A0';
 
 void main() {
@@ -26,9 +28,12 @@ void main() {
   });
 
   test('caps : huit points cardinaux', () {
-    expect(libelleCap(127), '127°${ins}SE');
-    expect(libelleCap(359.7), '0°${ins}N');
-    expect(libelleCapTelephone(212), 'Téléphone orienté à 212°${ins}SO');
+    expect(libelleCap(textes, 127), '127°${ins}SE');
+    expect(libelleCap(textes, 359.7), '0°${ins}N');
+    expect(
+      libelleCapTelephone(textes, 212),
+      'Téléphone orienté à 212°${ins}SO',
+    );
   });
 
   test('dates', () {

@@ -7,7 +7,8 @@ import '../commun/carte_outil.dart';
 import '../commun/logo_phanelie.dart';
 import '../commun/plateforme.dart';
 import '../fiches/ecran_liste_fiches.dart';
-import '../langues/genere/textes.dart';
+import '../langues/langues.dart';
+import '../langues/textes_calcul.dart';
 import '../outils/parcours/carte_reprendre_parcours.dart';
 import '../theme/theme.dart';
 import 'demo_composants.dart';
@@ -57,7 +58,7 @@ class EcranAccueil extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
-            tooltip: Textes.of(context).aProposTitre,
+            tooltip: context.textes.aProposTitre,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const EcranAPropos()),
             ),
@@ -78,13 +79,13 @@ class EcranAccueil extends StatelessWidget {
                 espace32,
               ),
               children: [
-                Text(Textes.of(context).accroche, style: s.sousTitre),
+                Text(context.textes.accroche, style: s.sousTitre),
                 const SizedBox(height: espace4),
                 Text(presentationAppli, style: s.corps),
                 const SizedBox(height: espace16),
                 const CarteReprendreParcours(),
                 for (final r in RubriqueId.values) ...[
-                  _TitreRubrique(nomRubrique(r)),
+                  _TitreRubrique(nomRubrique(context.textes, r)),
                   _Grille(
                     colonnes: colonnes,
                     cartes: [
@@ -102,7 +103,7 @@ class EcranAccueil extends StatelessWidget {
                       for (final o in outils.where((o) => o.rubrique == r))
                         CarteOutil(
                           icone: iconeOutil(o.id),
-                          titre: o.nom,
+                          titre: nomOutil(context.textes, o.id),
                           description: descriptionOutil(o.id),
                           bientot: !outilDisponible(o.id, web: web),
                           reserveAndroid: outilReserveAndroid(o.id, web: web),

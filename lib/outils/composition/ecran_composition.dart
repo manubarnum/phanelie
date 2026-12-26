@@ -9,6 +9,8 @@ import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/largeur_page.dart';
 import '../../commun/photo_illustration.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import 'jeu_regard.dart';
 import 'recadreur.dart';
@@ -32,7 +34,7 @@ class _EcranCompositionState extends State<EcranComposition> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.composition).nom;
+    final nom = nomOutil(context.textes, OutilId.composition);
     return Scaffold(
       appBar: barreOutil(
         context,
@@ -191,7 +193,7 @@ class _LienOutil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == outil).nom;
+    final nom = nomOutil(context.textes, outil);
     return OutlinedButton.icon(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(zoneTactileMin, zoneTactileMin),

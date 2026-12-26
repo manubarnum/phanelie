@@ -5,6 +5,8 @@ import '../calcul/identifiants.dart';
 import '../commun/format_nombres.dart';
 import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
+import '../langues/genere/textes.dart';
+import '../langues/textes_calcul.dart';
 import '../outils/balance_blancs/photo_balance_blancs.dart';
 import '../outils/capteurs/photo_capteurs.dart';
 import '../outils/collimateurs/photos_defi.dart';
@@ -16,6 +18,7 @@ import '../outils/mesure_lumiere/scenes_mesure.dart';
 import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
+import 'appli.dart' show langueAppli;
 import 'textes_accueil.dart'
     show creditPhotoOutil, introPhotosReservees, nomAppli, usagePhotoPortrait;
 
@@ -102,7 +105,7 @@ void declarerLicencesPhotos() {
           if (licence == photoBranche.licence)
             creditPhotoOutil(
               photoBranche.auteur,
-              outils.firstWhere((o) => o.id == OutilId.collimateurs).nom,
+              nomOutil(lookupTextes(langueAppli), OutilId.collimateurs),
             ),
         ],
       ].join('\n\n'),

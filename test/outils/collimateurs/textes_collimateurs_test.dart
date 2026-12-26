@@ -2,10 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/commun/a_savoir.dart';
+import 'package:phanelie/langues/textes_calcul.dart';
 import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/textes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_mouvement.dart';
+
+import '../../commun/aide_widgets.dart';
 
 const ins = '\u00A0';
 const gluon = '\u2060';
@@ -42,7 +45,7 @@ void main() {
       expect(
         messageMiseAuPoint(sceneBranche, choix, collimateur),
         attendu,
-        reason: '${choix.name}, ${collimateurs[collimateur].nom}',
+        reason: '${choix.name}, ${nomCollimateur(textes, collimateur)}',
       );
     }
     // La zone ne touche pas le sujet : « couvre aussi » serait faux.
@@ -60,7 +63,7 @@ void main() {
       (unique, 5, 'Collimateur droite$ins: le fond'),
       (zone, 5, 'Zone autour du collimateur droite$ins: le chat et le muret'),
     ]) {
-      expect(valeurViseur(sceneBranche, choix, collimateur), attendu);
+      expect(valeurViseur(textes, sceneBranche, choix, collimateur), attendu);
     }
   });
 
@@ -205,7 +208,12 @@ void main() {
       ),
     ]) {
       expect(
-        retourDefi(photosDefi[photo].scene, collimateur, montre: montre),
+        retourDefi(
+          textes,
+          photosDefi[photo].scene,
+          collimateur,
+          montre: montre,
+        ),
         attendu,
       );
     }
@@ -231,13 +239,13 @@ void main() {
         legendeDefi(p.scene),
         for (var i = 0; i < collimateurs.length; i++)
           for (final montre in [false, true])
-            retourDefi(p.scene, i, montre: montre),
+            retourDefi(textes, p.scene, i, montre: montre),
       ],
       for (final p in [...aSavoirDecouverte, ...aSavoirMouvement]) ...[
         p.titre,
         p.texte,
       ],
-      for (final l in voirAussiCollimateurs) texteVoirAussi(l),
+      for (final l in voirAussiCollimateurs) texteVoirAussi(textes, l),
     ]) {
       expect(
         RegExp(r" [:;?!]|'|\d (?:m|mm|cm|s|km/h)\b").hasMatch(t),

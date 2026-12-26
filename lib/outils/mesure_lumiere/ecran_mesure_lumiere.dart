@@ -20,6 +20,8 @@ import '../../commun/plateforme.dart';
 import '../../commun/precharger_images.dart';
 import '../../commun/viseur_collimateurs.dart';
 import '../../commun/vue_histogramme.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 import 'photo_mesure.dart';
@@ -214,7 +216,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       backgroundColor: context.couleurs.fond,
       appBar: barreOutil(
         context,
-        titre: outils.firstWhere((o) => o.id == OutilId.mesureLumiere).nom,
+        titre: nomOutil(context.textes, OutilId.mesureLumiere),
         aideReinitialiser: 'Revenir aux réglages de départ',
         onReinitialiser: _reinitialiser,
       ),
@@ -310,7 +312,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
   Widget _curseurCorrection(int correction, ValueChanged<int> onCorrection) =>
       CurseurGradue(
         nom: nomCorrection,
-        valeur: ecartIL(correction),
+        valeur: ecartIL(context.textes, correction),
         index: correction + _correctionMax,
         indexMax: 2 * _correctionMax,
         aideMoins: 'Assombrir',
@@ -333,8 +335,8 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       allumes: {_collimateur},
       collimateur: _collimateur,
       libelle: photoStatue.description,
-      valeur: valeurViseur(_collimateur, points[_collimateur]),
-      valeurPour: (i) => valeurViseur(i, points[i]),
+      valeur: valeurViseur(context.textes, _collimateur, points[_collimateur]),
+      valeurPour: (i) => valeurViseur(context.textes, i, points[i]),
       onCollimateur: (i) => setState(() => _collimateur = i),
       child: Stack(
         fit: StackFit.expand,
@@ -405,6 +407,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         ),
       CarteResultat(
         messageMesure(
+          context.textes,
           mode: _mesure,
           cercle:
               cadre.cercles[_place == PlaceSpot.centre
@@ -434,13 +437,16 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
         (correction) => setState(() => _correction = correction),
       ),
       const SizedBox(height: espace8),
-      JaugeIL(ecartTiers: _correction, libelle: libelleCorrection(_correction)),
+      JaugeIL(
+        ecartTiers: _correction,
+        libelle: libelleCorrection(context.textes, _correction),
+      ),
       TexteOutil(effetEnAv(vitesseEnAv(ecart, photo.ecartDepart))),
       Padding(padding: margesBloc, child: VueHistogramme(rendu.histogramme)),
       TexteOutil(libelleParts(rendu.brulee, rendu.bouchee)),
       LegendeOutil(legendeParts),
       ...blocsASavoir(aSavoirDecouverte),
-      ...blocsVoirAussi(voirAussiMesure, web: widget.web),
+      ...blocsVoirAussi(context, voirAussiMesure, web: widget.web),
     ];
   }
 
@@ -555,7 +561,13 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
   Widget _retour(DefiMesure defi, int validee) {
     final verdict = defi.scene.verdict(validee);
     return CarteResultat(
-      retourDefi(validee, verdict, defi.effets[verdict]!, montre: _montre),
+      retourDefi(
+        context.textes,
+        validee,
+        verdict,
+        defi.effets[verdict]!,
+        montre: _montre,
+      ),
       reussi: verdict == VerdictCorrection.bonne,
     );
   }
