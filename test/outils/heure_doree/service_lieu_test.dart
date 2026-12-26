@@ -210,7 +210,7 @@ void main() {
   test('version de l\'appli égale à celle de pubspec.yaml, dans le '
       'User-Agent', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    // Tout ce qui précède le numéro de compilation : « 1.1.3 ».
+    // Tout ce qui précède le numéro de compilation : « 1.2.0 ».
     final version = RegExp(
       r'^version:\s*([^+\s]+)',
       multiLine: true,
