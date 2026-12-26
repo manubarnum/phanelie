@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -29,9 +28,7 @@ import '../../commun/donnees_reelles.dart';
 
 const ins = espaceInsecable;
 
-final List<EtapeParcours> etapes = etapesDepuisJson(
-  File('assets/donnees/parcours.json').readAsStringSync(),
-);
+final List<EtapeParcours> etapes = etapesReelles();
 
 EtapeParcours etape(EtapeParcoursId id) => etapes.firstWhere((e) => e.id == id);
 
@@ -202,11 +199,11 @@ void main() {
             : Future.value(donnees),
       ),
     );
-    expect(find.text(parcoursIllisible), findsOneWidget);
+    expect(find.text(textes.parcIllisible), findsOneWidget);
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.text(parcoursIllisible), findsNothing);
-    expect(find.text(introParcours), findsOneWidget);
+    expect(find.text(textes.parcIllisible), findsNothing);
+    expect(find.text(textes.parcIntro), findsOneWidget);
     expect(lectures, 2);
   });
 
@@ -218,7 +215,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
-    expect(find.text(questionProfil), findsOneWidget);
+    expect(find.text(textes.parcQuestionProfil), findsOneWidget);
   });
 
   group('Écran du parcours', () {
@@ -227,16 +224,16 @@ void main() {
         tester,
       ) async {
         await ouvrir(tester, EcranParcours(donnees: donnees), theme: theme);
-        expect(find.text(questionProfil), findsOneWidget);
+        expect(find.text(textes.parcQuestionProfil), findsOneWidget);
         await tester.tap(
-          find.text(choixProfil(ProfilAppareil.reflexOuHybride)),
+          find.text(choixProfil(textes, ProfilAppareil.reflexOuHybride)),
         );
         await tester.pumpAndSettle();
         expect(depot.progression.value.profil, ProfilAppareil.reflexOuHybride);
-        expect(find.text(avancement(0, 12)), findsOneWidget);
+        expect(find.text(avancement(textes, 0, 12)), findsOneWidget);
         expect(find.text('Commencer'), findsOneWidget);
         for (final n in NiveauParcours.values) {
-          expect(find.text(titreNiveau(n)), findsOneWidget);
+          expect(find.text(titreNiveau(textes, n)), findsOneWidget);
         }
         expect(find.text('Suggérée'), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -250,7 +247,7 @@ void main() {
       await ouvrir(tester, EcranParcours(donnees: donnees));
       await toucher(tester, find.text(etape(EtapeParcoursId.modeManuel).titre));
       expect(
-        find.text(repereEtape(EtapeParcoursId.modeManuel)),
+        find.text(repereEtape(textes, EtapeParcoursId.modeManuel)),
         findsOneWidget,
       );
     });
@@ -260,7 +257,7 @@ void main() {
     ) async {
       await depot.enregistrer(toutFait(ProfilAppareil.telephone));
       await ouvrir(tester, EcranParcours(donnees: donnees));
-      expect(find.text(avancement(12, 12)), findsOneWidget);
+      expect(find.text(avancement(textes, 12, 12)), findsOneWidget);
       await tester.tap(find.byTooltip('Recommencer le parcours'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Annuler'));
@@ -280,7 +277,7 @@ void main() {
     ) async {
       await depot.enregistrer(toutFait(ProfilAppareil.reflexOuHybride));
       await ouvrir(tester, EcranParcours(donnees: donnees));
-      expect(find.text(annotationFaite), findsNWidgets(12));
+      expect(find.text(textes.parcAnnotationFaite), findsNWidgets(12));
       await tester.tap(find.text('Voir le bilan'));
       await tester.pumpAndSettle();
       expect(find.text('Étapes faites$ins: 12 sur 12'), findsOneWidget);
@@ -293,9 +290,7 @@ void main() {
     testWidgets('étape 12, tout fait : « Voir le bilan » ; pas encore : '
         'aucun bouton', (tester) async {
       // Étapes lues une seconde fois : comparées par identifiant.
-      final copie = etapesDepuisJson(
-        File('assets/donnees/parcours.json').readAsStringSync(),
-      );
+      final copie = etapesReelles();
       final ecran = EcranEtapeParcours(
         donnees: donnees,
         etape: copie.last,
@@ -320,7 +315,10 @@ void main() {
       await depot.enregistrer(
         const ProgressionParcours(profil: ProfilAppareil.telephone),
       );
-      final note = find.textContaining(sousTitreTelephone, findRichText: true);
+      final note = find.textContaining(
+        textes.parcAvecTelephone,
+        findRichText: true,
+      );
       Future<void> afficher(EtapeParcoursId id, {required bool web}) => ouvrir(
         tester,
         EcranEtapeParcours(
@@ -370,15 +368,21 @@ void main() {
       expect(find.text(e.titre), findsOneWidget);
       expect(find.text(e.comprendre.first), findsOneWidget);
 
-      await toucher(tester, find.widgetWithText(OutlinedButton, jaiFait).first);
+      await toucher(
+        tester,
+        find.widgetWithText(OutlinedButton, textes.parcJaiFait).first,
+      );
       await repondreJuste(tester, e, ProfilAppareil.reflexOuHybride);
-      expect(find.text(quizReussiTexte), findsOneWidget);
+      expect(find.text(textes.parcQuizReussi), findsOneWidget);
       expect(depot.progression.value.estFaite(e), isTrue);
-      expect(find.text(etapeFaite), findsOneWidget);
+      expect(find.text(textes.parcEtapeFaite), findsOneWidget);
 
       // Mission facultative, déclarée à part.
-      await toucher(tester, find.widgetWithText(OutlinedButton, jaiFait));
-      expect(find.text(missionFaite), findsOneWidget);
+      await toucher(
+        tester,
+        find.widgetWithText(OutlinedButton, textes.parcJaiFait),
+      );
+      expect(find.text(textes.parcMissionFaite), findsOneWidget);
       expect(depot.progression.value.missionsDeclarees, {e.id});
 
       // Enregistrée sur le téléphone.
@@ -432,7 +436,7 @@ void main() {
       expect(e.quiz, hasLength(2));
       await repondreJuste(tester, e, ProfilAppareil.reflexOuHybride);
       expect(depot.progression.value.quizReussis, {e.id});
-      expect(find.text(reponseJuste), findsNWidgets(2));
+      expect(find.text(textes.parcReponseJuste), findsNWidgets(2));
       for (final q in e.quiz) {
         expect(
           find.text(q.explicationPour(ProfilAppareil.reflexOuHybride)),
@@ -452,14 +456,14 @@ void main() {
       await tester.pumpAndSettle();
       final q = etape(EtapeParcoursId.appareilEtModes).quiz.first;
       await toucher(tester, find.widgetWithText(OutlinedButton, q.choix[0]));
-      expect(find.text(reponseFausse), findsOneWidget);
+      expect(find.text(textes.parcReponseFausse), findsOneWidget);
       expect(find.text(q.explication), findsOneWidget);
       await toucher(
         tester,
         find.widgetWithText(OutlinedButton, q.choix[q.bonneReponse]),
       );
-      expect(find.text(reponseJuste), findsOneWidget);
-      expect(find.text(reponseFausse), findsNothing);
+      expect(find.text(textes.parcReponseJuste), findsOneWidget);
+      expect(find.text(textes.parcReponseFausse), findsNothing);
     });
 
     testWidgets('profil téléphone : question et mission adaptées', (
@@ -582,7 +586,7 @@ void main() {
     final e = etape(EtapeParcoursId.vitesseEtMouvement);
     await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
     final etat = find.text(
-      '$libelleAFaire. L’outil cochera cette consigne tout seul.',
+      '${textes.parcAFaire}. L’outil cochera cette consigne tout seul.',
     );
     expect(etat, findsNWidgets(2));
     expect(tester.getSemantics(etat.first), isSemantics(isLiveRegion: true));
@@ -599,7 +603,7 @@ void main() {
       await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
       await toucher(tester, find.text('Définir comme référence'));
       expect(depot.progression.value.decouvertesReussies[e.id], isNull);
-      expect(find.text(libelleReussi), findsNothing);
+      expect(find.text(textes.parcReussi), findsNothing);
 
       await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
       for (var i = 0; i < 2; i++) {
@@ -622,12 +626,12 @@ void main() {
         await toucher(tester, plusIso);
       }
       expect(depot.progression.value.decouvertesReussies[e.id], isNull);
-      expect(find.text(libelleReussi), findsNothing);
+      expect(find.text(textes.parcReussi), findsNothing);
       // Trois crans (ISO 800) : 1/250 s.
       await toucher(tester, plusIso);
       expect(find.text('ISO${ins}800'), findsWidgets);
       expect(depot.progression.value.decouvertesReussies[e.id], {0});
-      expect(find.text(libelleReussi), findsOneWidget);
+      expect(find.text(textes.parcReussi), findsOneWidget);
     });
 
     testWidgets('étape 4 : figer à 1/1 000 se coche seul et le reste', (
@@ -638,13 +642,13 @@ void main() {
       );
       final e = etape(EtapeParcoursId.vitesseEtMouvement);
       await ouvrir(tester, EcranDecouverte(etape: e, index: 0));
-      expect(find.text(libelleReussi), findsNothing);
+      expect(find.text(textes.parcReussi), findsNothing);
       final plusRapide = find.byTooltip('Moins de lumière$ins: Vitesse');
       for (var i = 0; i < 3; i++) {
         await toucher(tester, plusRapide);
       }
       expect(depot.progression.value.decouvertesReussies[e.id], {0});
-      expect(find.text(libelleReussi), findsOneWidget);
+      expect(find.text(textes.parcReussi), findsOneWidget);
       // Repartir vers 1/125 ne décoche pas.
       await toucher(tester, find.byTooltip('Plus de lumière$ins: Vitesse'));
       expect(depot.progression.value.decouvertesReussies[e.id], {0});

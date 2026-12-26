@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_parcours.dart';
 
@@ -100,7 +101,7 @@ class _VueQuizState extends State<VueQuiz> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(repereQuestion(i, n), style: s.legende),
+          Text(repereQuestion(context.textes, i, n), style: s.legende),
           const SizedBox(height: espace4),
           Text(
             q.enoncePour(p),
@@ -134,7 +135,9 @@ class _VueQuizState extends State<VueQuiz> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          juste ? reponseJuste : reponseFausse,
+                          juste
+                              ? context.textes.parcReponseJuste
+                              : context.textes.parcReponseFausse,
                           style: s.corps.copyWith(
                             fontWeight: FontWeight.w600,
                             color: juste ? c.accentTexte : null,
@@ -144,7 +147,7 @@ class _VueQuizState extends State<VueQuiz> {
                           Text(
                             explication.isNotEmpty
                                 ? explication
-                                : bonneReponse(choix[bonne]),
+                                : bonneReponse(context.textes, choix[bonne]),
                             style: s.corps,
                           ),
                       ],
@@ -180,11 +183,16 @@ class _Choix extends StatelessWidget {
     final marque = choisi
         ? (juste ? Icons.check : Icons.close)
         : Icons.radio_button_unchecked;
-    final etat = choisi ? (juste ? ', réponse juste' : ', réponse fausse') : '';
+    final t = context.textes;
+    final lu = !choisi
+        ? texte
+        : juste
+        ? t.parcChoixJuste(choix: texte)
+        : t.parcChoixFaux(choix: texte);
     return Semantics(
       button: true,
       selected: choisi,
-      label: '$texte$etat',
+      label: lu,
       excludeSemantics: true,
       onTap: fige ? null : onPressed,
       child: OutlinedButton(

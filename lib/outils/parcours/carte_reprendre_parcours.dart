@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
-import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'depot_progression.dart';
 import 'donnees_parcours.dart';
@@ -23,9 +23,7 @@ class CarteReprendreParcours extends StatefulWidget {
 }
 
 class _CarteReprendreParcoursState extends State<CarteReprendreParcours> {
-  late final Future<List<EtapeParcours>> _etapes = widget.donnees != null
-      ? Future.value(widget.donnees!.etapes)
-      : chargerEtapes();
+  late Future<List<EtapeParcours>> _etapes;
 
   DepotProgression get _depot => widget.depot ?? DepotProgression.instance;
 
@@ -33,6 +31,14 @@ class _CarteReprendreParcoursState extends State<CarteReprendreParcours> {
   void initState() {
     super.initState();
     _depot.charger();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _etapes = widget.donnees != null
+        ? Future.value(widget.donnees!.etapes)
+        : chargerEtapes(context.textes.langue);
   }
 
   void _ouvrir() => Navigator.of(context).push(
@@ -45,6 +51,7 @@ class _CarteReprendreParcoursState extends State<CarteReprendreParcours> {
   @override
   Widget build(BuildContext context) {
     final s = context.styles;
+    final t = context.textes;
     return FutureBuilder<List<EtapeParcours>>(
       future: _etapes,
       initialData: widget.donnees?.etapes,
@@ -56,20 +63,20 @@ class _CarteReprendreParcoursState extends State<CarteReprendreParcours> {
             final String titre, detail;
             double? valeur;
             if (etapes == null || p.profil == null) {
-              titre = titreParcours;
-              detail = 'Apprendre pas à pas, en douze étapes.';
+              titre = context.textes.parcTitre;
+              detail = t.parcCarteIntro;
             } else {
               final faites = p.nombreFaites(etapes);
               valeur = faites / etapes.length;
               final suivante = p.etapeSuivante(etapes);
-              titre = suivante == null
-                  ? '$titreParcours$espaceInsecable: $titreBilan'
-                  : 'Reprendre le parcours';
+              titre = suivante == null ? t.parcCarteTermine : t.parcReprendre;
               detail = suivante == null
-                  ? avancement(faites, etapes.length)
-                  : '${repereEtape(suivante)}$espaceInsecable: '
-                        '${etapes.firstWhere((e) => e.id == suivante).titre}'
-                        ' · ${titreNiveau(niveauDe(suivante))}';
+                  ? avancement(context.textes, faites, etapes.length)
+                  : t.parcCarteEtape(
+                      etape: repereEtape(context.textes, suivante),
+                      titre: etapes.firstWhere((e) => e.id == suivante).titre,
+                      niveau: titreNiveau(context.textes, niveauDe(suivante)),
+                    );
             }
             return Card(
               clipBehavior: Clip.antiAlias,
@@ -90,9 +97,10 @@ class _CarteReprendreParcoursState extends State<CarteReprendreParcours> {
                           const SizedBox(height: espace12),
                           LinearProgressIndicator(
                             value: valeur,
-                            semanticsLabel: 'Progression du parcours',
-                            semanticsValue:
-                                '${(valeur * 100).round()}$espaceInsecable%',
+                            semanticsLabel: t.parcProgression,
+                            semanticsValue: t.pourcentage(
+                              valeur: '${(valeur * 100).round()}',
+                            ),
                           ),
                         ],
                       ],

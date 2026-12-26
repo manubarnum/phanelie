@@ -12,10 +12,10 @@
 // `dureeMinutes`, `objectif`, `comprendre` et `mission` peuvent manquer (null, ''
 // ou []) : leurs textes ne sont pas tous rédigés.
 
-import 'dart:convert';
 import 'dart:math';
 
-import '../commun/typographie.dart';
+import '../commun/format_nombres.dart';
+import 'donnees.dart';
 import 'exposition.dart';
 import 'identifiants.dart';
 import 'prereglage.dart';
@@ -304,7 +304,7 @@ class EtapeParcours {
       comprendre: comprendre == null
           ? const []
           : comprendre is String
-          ? [typographier(comprendre)]
+          ? [comprendre]
           : _textes(comprendre, 'comprendre'),
       liens: liens == null
           ? const []
@@ -371,12 +371,15 @@ class EtatOutil {
   final double? profondeurChampM;
 }
 
-/// Lit `{ "version": 1, "etapes": [ … ] }`. [FormatException] si invalide.
-List<EtapeParcours> etapesDepuisJson(String json) {
-  final Object? racine = jsonDecode(json);
-  if (racine is! Map<String, dynamic>) {
-    throw const FormatException('Objet JSON attendu à la racine');
-  }
+/// Lit les étapes : [structure] `{ "version": 1, "etapes": [ … ] }` et ses
+/// [textes] dans la [langue], réunis par [reunirDonnees]. [FormatException]
+/// si invalide.
+List<EtapeParcours> etapesDepuisJson(
+  String structure,
+  String textes, {
+  Langue langue = Langue.fr,
+}) {
+  final racine = reunirDonnees(structure, textes, langue: langue);
   return List.unmodifiable([
     for (final e in _liste(racine['etapes'], 'etapes'))
       EtapeParcours.depuisJson(_objet(e, 'etapes')),
@@ -610,7 +613,7 @@ T _enumParNom<T extends Enum>(List<T> valeurs, Object? nom, String champ) {
 
 String _texte(Map<String, dynamic> j, String cle) {
   final v = j[cle];
-  if (v is String) return typographier(v);
+  if (v is String) return v;
   throw FormatException('Texte attendu pour « $cle »');
 }
 
@@ -624,7 +627,7 @@ List<Object?> _liste(Object? v, String cle) {
 
 List<String> _textes(Object? v, String cle) {
   if (v is List && v.every((e) => e is String)) {
-    return List<String>.unmodifiable(v.cast<String>().map(typographier));
+    return List<String>.unmodifiable(v.cast<String>());
   }
   throw FormatException('Liste de textes attendue pour « $cle »');
 }

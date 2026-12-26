@@ -4237,5 +4237,357 @@
   "ficheBientot": "Bientôt",
   "@ficheBientot": {
     "description": "Bouton grisé\u00a0: l’outil n’existe pas encore."
+  },
+  "parcCarteTermine": "Premiers pas\u00a0: Parcours terminé",
+  "@parcCarteTermine": {
+    "description": "Titre de la carte de l’accueil, tout le parcours fait."
+  },
+  "parcCarteEtape": "{etape}\u00a0: {titre} · {niveau}",
+  "@parcCarteEtape": {
+    "description": "Carte de l’accueil\u00a0: étape en cours.",
+    "placeholders": {
+      "etape": {
+        "type": "String",
+        "example": "Étape 3 sur 12"
+      },
+      "titre": {
+        "type": "String",
+        "example": "L’ouverture et le flou"
+      },
+      "niveau": {
+        "type": "String",
+        "example": "Niveau 1 · Comprendre la lumière"
+      }
+    }
+  },
+  "parcCarteIntro": "Apprendre pas à pas, en douze étapes.",
+  "@parcCarteIntro": {
+    "description": "Carte de l’accueil."
+  },
+  "parcReprendre": "Reprendre le parcours",
+  "@parcReprendre": {
+    "description": "Titre de la carte de l’accueil."
+  },
+  "parcProgression": "Progression du parcours",
+  "@parcProgression": {
+    "description": "Barre, lue par TalkBack."
+  },
+  "parcAFaireAuto": "À faire. L’outil cochera cette consigne tout seul.",
+  "@parcAFaireAuto": {
+    "description": "L’appli voit elle-même que la consigne est suivie."
+  },
+  "parcTitre": "Premiers pas",
+  "@parcTitre": {
+    "description": "Nom du parcours pour débuter. Titre de l’écran et de la carte de l’accueil."
+  },
+  "parcIllisible": "Le parcours n’a pas pu être lu.",
+  "@parcIllisible": {
+    "description": "Suivi du bouton «\u00a0Réessayer\u00a0»."
+  },
+  "parcIntro": "Douze étapes pour apprendre à se servir de son appareil, de la lumière au mode manuel et au développement. Chaque étape prend 10 à 15\u00a0minutes\u00a0: découvrir un outil, comprendre, vérifier par un petit quiz, puis pratiquer sur le terrain. L’ordre est conseillé, jamais imposé.",
+  "parcQuestionProfil": "Avec quel appareil allez-vous pratiquer\u00a0?",
+  "parcDetailProfil": "Les outils sont les mêmes\u00a0; seules les missions et quelques consignes changent. Ce choix se modifie à tout moment.",
+  "parcDecouvrir": "Découvrir",
+  "@parcDecouvrir": {
+    "description": "Titre de la 1re partie d’une étape\u00a0: essayer un outil."
+  },
+  "parcComprendre": "Comprendre",
+  "@parcComprendre": {
+    "description": "Titre de la 2e partie."
+  },
+  "parcVerifier": "Vérifier",
+  "@parcVerifier": {
+    "description": "Titre de la 3e partie\u00a0: le quiz."
+  },
+  "parcPratiquer": "Pratiquer",
+  "@parcPratiquer": {
+    "description": "Titre de la 4e partie\u00a0: une mission avec son appareil."
+  },
+  "parcReussi": "Réussi",
+  "@parcReussi": {
+    "description": "État d’une consigne."
+  },
+  "parcAFaire": "À faire",
+  "@parcAFaire": {
+    "description": "État d’une consigne."
+  },
+  "parcJaiFait": "J’ai fait",
+  "@parcJaiFait": {
+    "description": "Bouton\u00a0: déclarer une consigne ou une mission faite."
+  },
+  "parcMissionFaite": "Mission faite",
+  "parcMissionFacultative": "La mission est facultative, mais c’est sur le terrain qu’on apprend le plus.",
+  "parcQuizReussi": "Quiz réussi.",
+  "parcEtapeFaite": "Étape faite",
+  "parcAvecTelephone": "Avec un téléphone",
+  "@parcAvecTelephone": {
+    "description": "Au-dessus d’une consigne propre au téléphone."
+  },
+  "parcAnnotationFaite": "fait\u00a0!",
+  "@parcAnnotationFaite": {
+    "description": "Annotation manuscrite près d’une étape faite. Deux ou trois mots."
+  },
+  "parcRecommencerTitre": "Recommencer le parcours\u00a0?",
+  "@parcRecommencerTitre": {
+    "description": "Demande de confirmation."
+  },
+  "parcRecommencerTexte": "Toutes les étapes repartent de zéro. Votre choix d’appareil est gardé.",
+  "@parcRecommencerTexte": {
+    "description": "Demande de confirmation."
+  },
+  "parcBilanTitre": "Parcours terminé",
+  "parcBilanTexte": "Vous avez fait les douze étapes. La suite se passe sur le terrain, et dans les fiches Par sujet que vous n’avez pas encore ouvertes.",
+  "@parcBilanTexte": {
+    "description": "«\u00a0Par sujet\u00a0»\u00a0: nom d’une rubrique."
+  },
+  "parcReponseJuste": "Juste",
+  "@parcReponseJuste": {
+    "description": "Verdict du quiz."
+  },
+  "parcReponseFausse": "Pas tout à fait\u00a0: essayez encore",
+  "@parcReponseFausse": {
+    "description": "Verdict du quiz."
+  },
+  "parcNiveau1": "Comprendre la lumière",
+  "@parcNiveau1": {
+    "description": "Nom du niveau 1."
+  },
+  "parcNiveau2": "Prendre la main",
+  "@parcNiveau2": {
+    "description": "Nom du niveau 2\u00a0: régler soi-même son appareil."
+  },
+  "parcNiveau3": "Aller plus loin",
+  "@parcNiveau3": {
+    "description": "Nom du niveau 3."
+  },
+  "parcNiveau": "Niveau {numero}\u00a0· {nom}",
+  "@parcNiveau": {
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "2"
+      },
+      "nom": {
+        "type": "String",
+        "example": "Prendre la main"
+      }
+    }
+  },
+  "parcChoixReflex": "J’ai un reflex ou un hybride",
+  "@parcChoixReflex": {
+    "description": "Bouton."
+  },
+  "parcChoixTelephone": "J’ai seulement un téléphone",
+  "@parcChoixTelephone": {
+    "description": "Bouton."
+  },
+  "parcReflex": "Reflex ou hybride",
+  "@parcReflex": {
+    "description": "Suit «\u00a0Mon appareil\u00a0:\u00a0»."
+  },
+  "parcTelephone": "Téléphone",
+  "@parcTelephone": {
+    "description": "Suit «\u00a0Mon appareil\u00a0:\u00a0»."
+  },
+  "parcDuree": "≈\u00a0{minutes}\u00a0min",
+  "@parcDuree": {
+    "description": "Durée d’une étape.",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "15"
+      }
+    }
+  },
+  "parcAvancement": "{faites, plural, =0{Aucune étape faite sur {total}} =1{1 étape faite sur {total}} other{{faites} étapes faites sur {total}}}",
+  "@parcAvancement": {
+    "placeholders": {
+      "faites": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parcOuvrirFiche": "Ouvrir la fiche {titre}",
+  "@parcOuvrirFiche": {
+    "description": "Bouton.",
+    "placeholders": {
+      "titre": {
+        "type": "String",
+        "example": "Portrait"
+      }
+    }
+  },
+  "parcOuvrirOutil": "Ouvrir l’outil {outil}",
+  "@parcOuvrirOutil": {
+    "description": "Bouton.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Exposition"
+      }
+    }
+  },
+  "parcQuestion": "Question {numero} sur {total}",
+  "@parcQuestion": {
+    "description": "Quiz.",
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "2"
+      },
+      "total": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "parcBonneReponse": "Bonne réponse\u00a0: {choix}",
+  "@parcBonneReponse": {
+    "description": "Quiz.",
+    "placeholders": {
+      "choix": {
+        "type": "String",
+        "example": "Priorité ouverture"
+      }
+    }
+  },
+  "parcMonAppareil": "Mon appareil\u00a0: {appareil}",
+  "@parcMonAppareil": {
+    "placeholders": {
+      "appareil": {
+        "type": "String",
+        "example": "Téléphone"
+      }
+    }
+  },
+  "parcVoirBilan": "Voir le bilan",
+  "@parcVoirBilan": {
+    "description": "Bouton."
+  },
+  "parcEtapeSuivante": "Étape suivante",
+  "@parcEtapeSuivante": {
+    "description": "Bouton."
+  },
+  "parcRefaireQuiz": "Refaire le quiz",
+  "@parcRefaireQuiz": {
+    "description": "Bouton."
+  },
+  "parcRecommencer": "Recommencer le parcours",
+  "@parcRecommencer": {
+    "description": "Bouton."
+  },
+  "parcChangerAppareil": "Changer",
+  "@parcChangerAppareil": {
+    "description": "Bouton, après «\u00a0Mon appareil\u00a0: Téléphone\u00a0»."
+  },
+  "parcCommencer": "Commencer",
+  "@parcCommencer": {
+    "description": "Bouton."
+  },
+  "parcContinuer": "Continuer\u00a0: étape {numero}",
+  "@parcContinuer": {
+    "description": "Bouton.",
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "parcBilanEtapes": "Étapes faites\u00a0: {nombre} sur {total}",
+  "@parcBilanEtapes": {
+    "placeholders": {
+      "nombre": {
+        "type": "String",
+        "example": "9"
+      },
+      "total": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parcBilanQuiz": "Quiz réussis\u00a0: {nombre} sur {total}",
+  "@parcBilanQuiz": {
+    "placeholders": {
+      "nombre": {
+        "type": "String",
+        "example": "9"
+      },
+      "total": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parcBilanMissions": "Missions faites\u00a0: {nombre} sur {total}",
+  "@parcBilanMissions": {
+    "placeholders": {
+      "nombre": {
+        "type": "String",
+        "example": "9"
+      },
+      "total": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "parcAExplorer": "À explorer ensuite",
+  "@parcAExplorer": {
+    "description": "Titre d’une liste de fiches."
+  },
+  "parcFiche": "Fiche {titre}",
+  "@parcFiche": {
+    "description": "Bouton.",
+    "placeholders": {
+      "titre": {
+        "type": "String",
+        "example": "Paysage"
+      }
+    }
+  },
+  "parcSuggeree": "Suggérée",
+  "@parcSuggeree": {
+    "description": "Étape conseillée pour continuer."
+  },
+  "parcEtapeLue": "Étape {numero}, {titre}",
+  "@parcEtapeLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "3"
+      },
+      "titre": {
+        "type": "String",
+        "example": "L’ouverture et le flou"
+      }
+    }
+  },
+  "parcChoixJuste": "{choix}, réponse juste",
+  "@parcChoixJuste": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "choix": {
+        "type": "String",
+        "example": "Sport"
+      }
+    }
+  },
+  "parcChoixFaux": "{choix}, réponse fausse",
+  "@parcChoixFaux": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "choix": {
+        "type": "String",
+        "example": "Paysage"
+      }
+    }
   }
 }

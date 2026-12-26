@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
 import '../../commun/annotation_carnet.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_parcours.dart';
 
@@ -40,7 +41,7 @@ class FilParcours extends StatelessWidget {
             child: Semantics(
               header: true,
               child: Text(
-                titreNiveau(n),
+                titreNiveau(context.textes, n),
                 style: s.sousTitre.copyWith(
                   color: n == niveauEnCours ? c.accentTexte : null,
                 ),
@@ -82,17 +83,17 @@ class _LigneEtape extends StatelessWidget {
     final s = context.styles;
     final numero = etape.id.index + 1;
     final etat = faite
-        ? etapeFaite
+        ? context.textes.parcEtapeFaite
         : suggeree
-        ? 'Suggérée'
+        ? context.textes.parcSuggeree
         : null;
     final duree = etape.dureeMinutes;
     return Semantics(
       button: true,
       label: [
-        'Étape $numero, ${etape.titre}',
+        context.textes.parcEtapeLue(numero: '$numero', titre: etape.titre),
         ?etat,
-        if (duree != null) libelleDuree(duree),
+        if (duree != null) libelleDuree(context.textes, duree),
       ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
@@ -149,8 +150,14 @@ class _LigneEtape extends StatelessWidget {
                               ),
                             ),
                           if (duree != null)
-                            Text(libelleDuree(duree), style: s.legende),
-                          if (faite) const AnnotationCarnet(annotationFaite),
+                            Text(
+                              libelleDuree(context.textes, duree),
+                              style: s.legende,
+                            ),
+                          if (faite)
+                            AnnotationCarnet(
+                              context.textes.parcAnnotationFaite,
+                            ),
                         ],
                       ),
                     ],

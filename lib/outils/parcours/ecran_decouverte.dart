@@ -175,7 +175,7 @@ class BandeauConsigne extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '$titreParcours · ${repereEtape(etape.id)}',
+                      '${context.textes.parcTitre} · ${repereEtape(context.textes, etape.id)}',
                       style: context.styles.legende,
                     ),
                     for (final i in sousObjectifs(etape, index))
@@ -240,10 +240,10 @@ class LigneSousObjectif extends StatelessWidget {
                     liveRegion: true,
                     child: Text(
                       reussie
-                          ? libelleReussi
+                          ? context.textes.parcReussi
                           : auto
-                          ? '$libelleAFaire. $detectionAuto'
-                          : libelleAFaire,
+                          ? context.textes.parcAFaireAuto
+                          : context.textes.parcAFaire,
                       style: s.legende.copyWith(
                         color: reussie ? c.accentTexte : c.texteSecondaire,
                         fontWeight: reussie ? FontWeight.w600 : null,
@@ -262,7 +262,7 @@ class LigneSousObjectif extends StatelessWidget {
                         ),
                         onPressed: onFait,
                         icon: const Icon(Icons.done),
-                        label: const Text(jaiFait),
+                        label: Text(context.textes.parcJaiFait),
                       ),
                     ),
                 ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_parcours.dart';
 
@@ -19,10 +20,10 @@ class ChoixProfil extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(questionProfil, style: s.sousTitre),
+          child: Text(context.textes.parcQuestionProfil, style: s.sousTitre),
         ),
         const SizedBox(height: espace8),
-        Text(detailProfil, style: s.corps),
+        Text(context.textes.parcDetailProfil, style: s.corps),
         const SizedBox(height: espace16),
         for (final p in ProfilAppareil.values)
           Padding(
@@ -60,7 +61,7 @@ class _BoutonProfil extends StatelessWidget {
       children: [
         icone,
         const SizedBox(width: espace12),
-        Expanded(child: Text(choixProfil(profil))),
+        Expanded(child: Text(choixProfil(context.textes, profil))),
         if (choisi) const Icon(Icons.check),
       ],
     );

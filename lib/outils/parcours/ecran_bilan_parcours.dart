@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../commun/largeur_page.dart';
 import '../../fiches/ecran_liste_fiches.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'depot_progression.dart';
 import 'donnees_parcours.dart';
@@ -29,7 +29,7 @@ class EcranBilanParcours extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: const Text(titreBilan),
+        title: Text(context.textes.parcBilanTitre),
       ),
       body: ValueListenableBuilder<ProgressionParcours>(
         valueListenable: _depot.progression,
@@ -38,27 +38,36 @@ class EcranBilanParcours extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text(titreBilan, style: s.titreEcran),
+              child: Text(context.textes.parcBilanTitre, style: s.titreEcran),
             ),
             const SizedBox(height: espace8),
-            Text(texteBilan, style: s.corps),
+            Text(context.textes.parcBilanTexte, style: s.corps),
             const SizedBox(height: espace16),
             _Ligne(
               Icons.flag_outlined,
-              'Étapes faites$espaceInsecable: ${p.nombreFaites(etapes)} sur $n',
+              context.textes.parcBilanEtapes(
+                nombre: '${p.nombreFaites(etapes)}',
+                total: '$n',
+              ),
             ),
             _Ligne(
               Icons.quiz_outlined,
-              'Quiz réussis$espaceInsecable: ${p.quizReussis.length} sur $n',
+              context.textes.parcBilanQuiz(
+                nombre: '${p.quizReussis.length}',
+                total: '$n',
+              ),
             ),
             _Ligne(
               Icons.photo_camera_outlined,
-              'Missions faites$espaceInsecable: ${p.missionsDeclarees.length} sur $n',
+              context.textes.parcBilanMissions(
+                nombre: '${p.missionsDeclarees.length}',
+                total: '$n',
+              ),
             ),
             const SizedBox(height: espace24),
             Semantics(
               header: true,
-              child: Text('À explorer ensuite', style: s.sousTitre),
+              child: Text(context.textes.parcAExplorer, style: s.sousTitre),
             ),
             for (final id in fichesAExplorer)
               Align(
@@ -70,7 +79,9 @@ class EcranBilanParcours extends StatelessWidget {
                   onPressed: () =>
                       ouvrirFiche(context, donnees.fiche(id), donnees.fiches),
                   icon: const Icon(Icons.arrow_forward),
-                  label: Text('Fiche ${donnees.fiche(id).titre}'),
+                  label: Text(
+                    context.textes.parcFiche(titre: donnees.fiche(id).titre),
+                  ),
                 ),
               ),
             const SizedBox(height: espace24),
@@ -87,7 +98,7 @@ class EcranBilanParcours extends StatelessWidget {
                   }
                 },
                 icon: const Icon(Icons.restart_alt),
-                label: const Text('Recommencer le parcours'),
+                label: Text(context.textes.parcRecommencer),
               ),
             ),
           ],
