@@ -204,7 +204,7 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Revenir aux réglages de départ',
+        aideReinitialiser: context.textes.reglagesDeDepart,
         onReinitialiser: _reinitialiser,
       ),
       body: SafeArea(
@@ -219,7 +219,7 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
                 children: [
                   for (final id in pastilles)
                     ChoiceChip(
-                      label: Text(libelleCapteur(id)),
+                      label: Text(libelleCapteur(context.textes, id)),
                       selected: id == _capteur.id,
                       onSelected: (_) => _changerCapteur(id),
                     ),

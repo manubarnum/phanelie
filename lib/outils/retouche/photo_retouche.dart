@@ -2,6 +2,7 @@ import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
 import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
+import '../../langues/langues.dart';
 import 'image_substitution.dart';
 
 export '../../commun/photo_illustration.dart' show PixelsPhoto;
@@ -14,9 +15,7 @@ const photoRetouche = PhotoIllustration(
   hauteur: 960,
   auteur: 'Rashed Hossain',
   page: 'https://wordpress.org/photos/photo/3496b228c1/',
-  description:
-      'Plage à marée basse : un ciel pâle et uni au-dessus du sable ridé, '
-      'une forêt à droite.',
+  description: _plage,
 );
 
 /// Photo en linéaire, avec ses poussières du capteur.
@@ -33,3 +32,7 @@ final _photo = LectureMemorisee(
 /// Lit et décode la photo à la taille de l'aperçu, une seule fois (de
 /// nouveau après un échec).
 Future<PixelsPhoto> chargerPhotoRetouche() => _photo();
+
+// Descriptions des photos, dans la langue de l’appli.
+
+String _plage(Textes t) => t.photoPlage;

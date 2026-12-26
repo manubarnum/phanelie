@@ -191,7 +191,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       appBar: barreOutil(
         context,
         titre: nomOutil(context.textes, OutilId.collimateurs),
-        aideReinitialiser: 'Revenir aux réglages de départ',
+        aideReinitialiser: context.textes.reglagesDeDepart,
         onReinitialiser: _reinitialiser,
       ),
       body: SafeArea(

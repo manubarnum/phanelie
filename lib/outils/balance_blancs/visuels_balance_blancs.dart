@@ -56,7 +56,8 @@ class _PhotoBalanceState extends State<PhotoBalance> {
     final image = MergeSemantics(
       child: Semantics(
         image: true,
-        label: '${widget.semantique}\n${photoBalanceBlancs.description}',
+        label:
+            '${widget.semantique}\n${photoBalanceBlancs.description(context.textes)}',
         child: ClipRRect(
           borderRadius: BorderRadius.circular(rayonCarte),
           child: AspectRatio(

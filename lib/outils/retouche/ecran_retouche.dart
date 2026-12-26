@@ -363,7 +363,8 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     } else {
       contenu = ZoneRetouche(
         image: apres,
-        description: '${photoRetouche.description} ${consigneZone(_mode)}',
+        description:
+            '${photoRetouche.description(context.textes)} ${consigneZone(_mode)}',
         geste: switch (_mode) {
           ModeRetouche.degrade => GesteRetouche.glisser,
           ModeRetouche.pinceau => GesteRetouche.peindre,

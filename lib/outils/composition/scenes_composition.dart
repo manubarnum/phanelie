@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../calcul/composition.dart';
 import '../../commun/photo_illustration.dart';
+import '../../langues/langues.dart';
 
 // Photos de l'outil 7 et leurs coordonnées, en pixels des fichiers intégrés
 // (relevées sur les photos).
@@ -20,9 +21,7 @@ const _photoIlot = PhotoIllustration(
   hauteur: 1087,
   auteur: 'andresper07',
   page: 'https://wordpress.org/photos/photo/2446b145bd/',
-  description:
-      'Un îlot rocheux coiffé d’un petit arbre, dans une mer agitée, '
-      'sous un ciel bleu.',
+  description: _ilot,
 );
 
 /// Hauteur de l'horizon sur la photo de l'îlot, en px.
@@ -54,9 +53,7 @@ const PhotoIllustration photoSymetrie = PhotoIllustration(
   hauteur: 1080,
   auteur: 'Clickflame Rank Any Site',
   page: 'https://wordpress.org/photos/photo/5846af0fb9/',
-  description:
-      'Des montagnes et leur reflet dans un lac calme, la rive caillouteuse '
-      'au premier plan.',
+  description: _reflet,
 );
 
 /// Hauteur de la rive (l'axe du reflet) sur la photo du lac, en px.
@@ -76,9 +73,7 @@ const List<PhotoComposition> manchesJeu = [
       hauteur: 1440,
       auteur: 'chrismurillo06',
       page: 'https://wordpress.org/photos/photo/7386ada62e/',
-      description:
-          'Un ponton de bois qui s’avance sur un lac, sous un ciel bleu '
-          'chargé de nuages.',
+      description: _ponton,
     ),
     SceneComposition(
       id: 'ponton',
@@ -98,9 +93,7 @@ const List<PhotoComposition> manchesJeu = [
       hauteur: 1080,
       auteur: 'CHiSA',
       page: 'https://wordpress.org/photos/photo/3036b1e9b2/',
-      description:
-          'Une arche de roche sombre, ouverte sur la mer et le ciel, '
-          'au bord de l’eau.',
+      description: _arche,
     ),
     SceneComposition(
       id: 'arche',
@@ -120,9 +113,7 @@ const List<PhotoComposition> manchesJeu = [
       hauteur: 1440,
       auteur: 'Marden Moraga',
       page: 'https://wordpress.org/photos/photo/33669cdca1/',
-      description:
-          'Une fleur d’héliconia rouge, devant un feuillage vert '
-          'très flou.',
+      description: _heliconia,
     ),
     SceneComposition(
       id: 'heliconia',
@@ -143,3 +134,15 @@ List<PhotoIllustration> get photosComposition => [
   photoSymetrie,
   for (final m in manchesJeu) m.photo,
 ];
+
+// Descriptions des photos, dans la langue de l’appli.
+
+String _ilot(Textes t) => t.photoIlot;
+
+String _reflet(Textes t) => t.photoReflet;
+
+String _ponton(Textes t) => t.photoPonton;
+
+String _arche(Textes t) => t.photoArche;
+
+String _heliconia(Textes t) => t.photoHeliconia;

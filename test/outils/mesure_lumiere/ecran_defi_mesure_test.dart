@@ -231,7 +231,7 @@ void main() {
     final scene = defisMesure.first;
     expect(
       find.semantics.byLabel(
-        descriptionSansCorrection(scene.photo.description),
+        descriptionSansCorrection(scene.photo.description(textes)),
       ),
       findsOne,
     );

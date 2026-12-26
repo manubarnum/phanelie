@@ -740,5 +740,623 @@
   "histogrammeLuDeux": "Histogramme\u00a0: ombres bouchées, hautes lumières écrêtées",
   "@histogrammeLuDeux": {
     "description": "Lu par TalkBack."
+  },
+  "photoPortrait": "Portrait en buste, de face\u00a0: le visage et les lunettes sont nets, l’arbre et la campagne derrière sont flous.",
+  "@photoPortrait": {
+    "description": "Description d’une photo, lue par TalkBack."
+  },
+  "photoPaysage": "Plaine herbeuse semée d’arbres sous un ciel bleu nuageux, collines au loin, galets au premier plan.",
+  "photoSurfeur": "Surfeur en silhouette à contre-jour, bras écartés, dans une gerbe d’eau aux gouttes figées.",
+  "photoFaucon": "Faucon posé sur un rocher parmi des fleurs violettes, devant un fond flou.",
+  "photoFleur": "Gros plan sur une petite fleur rose en boule, entourée de feuilles vertes.",
+  "photoVoieLactee": "Voie lactée au-dessus d’une vallée, entre des montagnes en ombre chinoise.",
+  "photoCathedrale": "Dôme de la cathédrale Saint-Paul de Londres sous un ciel bleu, entre un immeuble de brique et une passerelle métallique.",
+  "photoRue": "Rue pavée d’Amsterdam à l’heure bleue\u00a0: passants, terrasses éclairées et façades de brique.",
+  "photoVoiture": "Voiture noire en filé\u00a0: l’avant est net, la rue et la camionnette derrière elle s’étirent en traînées.",
+  "photoCascade": "Cascade sur des rochers\u00a0: l’eau forme un voile blanc soyeux, les pierres restent nettes.",
+  "photoStatue": "Une statue de Bouddha en pierre sombre, assise de profil, devant une pente enneigée.",
+  "photoNeige": "Un champ sous la neige, des arbres nus et une lisière de forêt, sous un ciel couvert.",
+  "photoChatNoir": "Un chat noir de profil, en gros plan, devant de l’herbe floue.",
+  "photoContreJour": "Une personne de dos, en veste orange, assise à l’ombre devant une place et des arbres au soleil.",
+  "photoPlage": "Plage à marée basse\u00a0: un ciel pâle et uni au-dessus du sable ridé, une forêt à droite.",
+  "photoMosquee": "Une mosquée blanche aux façades ajourées et son minaret, sous un ciel bleu traversé de câbles.",
+  "photoSoleilVoile": "Un soleil voilé derrière des nuages, des rayons de lumière, et des arbres sombres en silhouette.",
+  "photoEglise": "Une église et des immeubles anciens photographiés en contre-plongée.",
+  "photoArbre": "Un arbre élancé au bord d’un lac, devant des collines boisées et des montagnes\u00a0; des barques sur l’eau.",
+  "photoIlot": "Un îlot rocheux coiffé d’un petit arbre, dans une mer agitée, sous un ciel bleu.",
+  "photoReflet": "Des montagnes et leur reflet dans un lac calme, la rive caillouteuse au premier plan.",
+  "photoPonton": "Un ponton de bois qui s’avance sur un lac, sous un ciel bleu chargé de nuages.",
+  "photoArche": "Une arche de roche sombre, ouverte sur la mer et le ciel, au bord de l’eau.",
+  "photoHeliconia": "Une fleur d’héliconia rouge, devant un feuillage vert très flou.",
+  "photoNuages": "Gros nuages blancs au-dessus de la mer, une côte rocheuse et boisée en bas à droite.",
+  "photoBriques": "Un mur de briques orangées aux joints gris.",
+  "photoNappe": "La trame fine d’une nappe beige à carreaux blancs, en gros plan.",
+  "reglagesDeDepart": "Revenir aux réglages de départ",
+  "@reglagesDeDepart": {
+    "description": "Bouton de la barre du haut d’un outil."
+  },
+  "jpegTitreEclaircir": "1. Éclaircissez la photo",
+  "@jpegTitreEclaircir": {
+    "description": "Outil «\u00a0La compression JPEG\u00a0»\u00a0: premier geste."
+  },
+  "jpegTitreComparer": "2. Comparez RAW et JPEG",
+  "@jpegTitreComparer": {
+    "description": "Deuxième geste."
+  },
+  "jpegTitreCompression": "3. Changez la compression du JPEG",
+  "@jpegTitreCompression": {
+    "description": "Troisième geste."
+  },
+  "jpegTitrePourquoi": "Pourquoi\u00a0?",
+  "@jpegTitrePourquoi": {
+    "description": "Au-dessus de l’explication."
+  },
+  "jpegConsigneComparer": "Glissez le trait sur la photo\u00a0: RAW à gauche, JPEG à droite.",
+  "@jpegConsigneComparer": {
+    "description": "«\u00a0Trait\u00a0»\u00a0: le séparateur entre les deux images."
+  },
+  "jpegPoids": "Poids de cet extrait\u00a0: 5,3\u00a0Ko (légère), 2,1\u00a0Ko (moyenne), 1,4\u00a0Ko (forte).",
+  "@jpegPoids": {
+    "description": "Poids de trois fichiers, en kilo-octets."
+  },
+  "jpegExplication": "Pour prendre moins de place, le JPEG jette les petites différences que l’œil remarque peu. Dans une photo très sombre, presque toutes les différences sont petites\u00a0: beaucoup de détails disparaissent, et dans le noir on le remarque peu. En éclaircissant la photo, vous rendez cette perte bien visible. Le RAW, lui, a gardé ces détails. Sur une photo bien exposée, la perte se voit beaucoup moins. Même en RAW, éclaircir fait monter le bruit, qui n’est pas montré ici\u00a0: mieux vaut bien exposer dès la prise de vue.",
+  "jpegDescription": "tête d’un faucon de profil, agrandie. À gauche le RAW, à droite le JPEG.",
+  "@jpegDescription": {
+    "description": "Lu par TalkBack, après «\u00a0RAW / JPEG\u00a0:\u00a0»."
+  },
+  "jpegCorrectionDetail": "Jusqu’au bout\u00a0: {ecart}",
+  "@jpegCorrectionDetail": {
+    "description": "Sous le curseur\u00a0: le réglage le plus à droite.",
+    "placeholders": {
+      "ecart": {
+        "type": "String",
+        "example": "+4 IL"
+      }
+    }
+  },
+  "jpegLegendeDepart": "Cette photo est beaucoup trop sombre. Éclaircissez-la avec le curseur.",
+  "@jpegLegendeDepart": {
+    "description": "Sous la photo."
+  },
+  "jpegLegendeSuite": "Continuez jusqu’au bout du curseur.",
+  "jpegLegendeFin": "Photo éclaircie. Comparez RAW et JPEG (2).",
+  "@jpegLegendeFin": {
+    "description": "«\u00a0(2)\u00a0» renvoie au deuxième geste."
+  },
+  "jpegLegere": "Légère",
+  "@jpegLegere": {
+    "description": "Force de la compression."
+  },
+  "jpegMoyenne": "Moyenne",
+  "jpegForte": "Forte",
+  "jpegResultatAvant": "Éclaircissez d’abord la photo (1).",
+  "@jpegResultatAvant": {
+    "description": "«\u00a0(1)\u00a0» renvoie au premier geste."
+  },
+  "jpegResultatLegere": "Presque comme le RAW. C’est le réglage à préférer si vous photographiez en JPEG.",
+  "jpegResultatMoyenne": "Des carrés et de fausses couleurs apparaissent.",
+  "jpegResultatForte": "L’œil a perdu ses couleurs et les plumes leurs détails. Ce réglage est volontairement excessif.",
+  "@jpegResultatForte": {
+    "description": "L’œil d’un faucon, sur la photo."
+  },
+  "jpegEclaircirPhoto": "Éclaircir la photo",
+  "@jpegEclaircirPhoto": {
+    "description": "Nom du curseur."
+  },
+  "assombrir": "Assombrir",
+  "@assombrir": {
+    "description": "Bouton − d’un curseur\u00a0: rendre la photo plus sombre."
+  },
+  "eclaircir": "Éclaircir",
+  "@eclaircir": {
+    "description": "Bouton + d’un curseur\u00a0: rendre la photo plus claire."
+  },
+  "capteurTitre": "Capteur",
+  "@capteurTitre": {
+    "description": "Capteur d’image d’un appareil photo."
+  },
+  "capteurFlouPleinFormat": "Le plein format sert de référence\u00a0: à cadrage et ouverture égaux, un plus petit capteur floute moins l’arrière-plan.",
+  "capteurPleinFormat": "Plein format",
+  "@capteurPleinFormat": {
+    "description": "Taille de capteur\u00a0: 24 × 36\u00a0mm. Le mot des photographes, court."
+  },
+  "capteurApsc": "APS-C",
+  "capteurApscCanon": "APS-C Canon",
+  "capteurMicro43": "Micro 4/3",
+  "capteurUnPouce": "1 pouce",
+  "@capteurUnPouce": {
+    "description": "Taille de capteur."
+  },
+  "capteurSmartphone": "Smartphone",
+  "@capteurSmartphone": {
+    "description": "Capteur d’un téléphone."
+  },
+  "surUnPouce": "sur un capteur 1 pouce",
+  "@surUnPouce": {
+    "description": "S’insère dans une phrase\u00a0: «\u00a0Un 50\u00a0mm sur un capteur 1 pouce cadre comme…\u00a0»"
+  },
+  "surTelephone": "sur un téléphone",
+  "@surTelephone": {
+    "description": "S’insère dans une phrase\u00a0: «\u00a0Un 5\u00a0mm sur un téléphone cadre comme…\u00a0»"
+  },
+  "surCapteur": "sur {capteur}",
+  "@surCapteur": {
+    "description": "S’insère dans une phrase\u00a0: «\u00a0Un 50\u00a0mm sur APS-C cadre comme…\u00a0»",
+    "placeholders": {
+      "capteur": {
+        "type": "String",
+        "example": "APS-C"
+      }
+    }
+  },
+  "surPleinFormat": "en plein format",
+  "@surPleinFormat": {
+    "description": "S’insère dans une phrase\u00a0: «\u00a0f/2.8 en plein format…\u00a0»"
+  },
+  "focaleMm": "{focale}\u00a0mm",
+  "@focaleMm": {
+    "description": "Focale d’un objectif.",
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "50"
+      }
+    }
+  },
+  "focaleEquivalente": "≈\u00a0{focale}\u00a0mm éq.",
+  "@focaleEquivalente": {
+    "description": "«\u00a0éq.\u00a0»\u00a0: équivalent en plein format. Peu de place.",
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "75"
+      }
+    }
+  },
+  "capteurSchema": "Capteur {largeur}\u00a0×\u00a0{hauteur}\u00a0mm · {focale} · {angle} en largeur",
+  "@capteurSchema": {
+    "description": "Sous le schéma de l’angle de champ.",
+    "placeholders": {
+      "largeur": {
+        "type": "String",
+        "example": "23,5"
+      },
+      "hauteur": {
+        "type": "String",
+        "example": "15,6"
+      },
+      "focale": {
+        "type": "String",
+        "example": "50 mm"
+      },
+      "angle": {
+        "type": "String",
+        "example": "26,4°"
+      }
+    }
+  },
+  "capteurSchemaTelephone": "Capteur {largeur}\u00a0×\u00a0{hauteur}\u00a0mm · {focale} · {angle} en largeur (capteur et focale dessinés {fois}\u00a0fois plus grands)",
+  "@capteurSchemaTelephone": {
+    "placeholders": {
+      "largeur": {
+        "type": "String",
+        "example": "23,5"
+      },
+      "hauteur": {
+        "type": "String",
+        "example": "15,6"
+      },
+      "focale": {
+        "type": "String",
+        "example": "50 mm"
+      },
+      "angle": {
+        "type": "String",
+        "example": "26,4°"
+      },
+      "fois": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "capteurEquivalencePleinFormat": "Le plein format (24\u00a0×\u00a036) sert de référence. Sur APS-C, ce {focale} cadrerait comme un {equivalente}.",
+  "@capteurEquivalencePleinFormat": {
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "50 mm"
+      },
+      "equivalente": {
+        "type": "String",
+        "example": "75 mm"
+      }
+    }
+  },
+  "capteurEquivalence": "Un {focale} {capteur} cadre comme un {equivalente} en plein format.",
+  "@capteurEquivalence": {
+    "description": "{capteur}\u00a0: «\u00a0sur APS-C\u00a0», «\u00a0sur un téléphone\u00a0»…",
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "50 mm"
+      },
+      "capteur": {
+        "type": "String",
+        "example": "sur APS-C"
+      },
+      "equivalente": {
+        "type": "String",
+        "example": "75 mm"
+      }
+    }
+  },
+  "capteurFlou": "{ouverture} {capteur} floute l’arrière-plan comme {equivalente} en plein format, à cadrage égal. L’exposition, elle, reste celle de {ouverture}.",
+  "@capteurFlou": {
+    "description": "À cadrage égal\u00a0: la même scène dans l’image.",
+    "placeholders": {
+      "ouverture": {
+        "type": "String",
+        "example": "f/2.8"
+      },
+      "capteur": {
+        "type": "String",
+        "example": "sur APS-C"
+      },
+      "equivalente": {
+        "type": "String",
+        "example": "f/4"
+      }
+    }
+  },
+  "capteurFlouAuDela": "{ouverture} {capteur} floute l’arrière-plan comme une ouverture plus fermée que {limite} en plein format, à cadrage égal. L’exposition, elle, reste celle de {ouverture}.",
+  "@capteurFlouAuDela": {
+    "placeholders": {
+      "ouverture": {
+        "type": "String",
+        "example": "f/16"
+      },
+      "capteur": {
+        "type": "String",
+        "example": "sur Micro 4/3"
+      },
+      "limite": {
+        "type": "String",
+        "example": "f/22"
+      }
+    }
+  },
+  "capteurLienProfondeur": "Voir la profondeur de champ",
+  "@capteurLienProfondeur": {
+    "description": "Bouton vers l’outil Profondeur de champ."
+  },
+  "capteurLienProfondeurDes": "Voir la profondeur de champ (à partir de {focale})",
+  "@capteurLienProfondeurDes": {
+    "description": "La plus courte focale de cet outil.",
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "14 mm"
+      }
+    }
+  },
+  "capteurLienProfondeurA": "Voir la profondeur de champ (à {focale})",
+  "@capteurLienProfondeurA": {
+    "description": "La focale la plus proche dans cet outil.",
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "300 mm"
+      }
+    }
+  },
+  "capteurCadragePhoto": "La photo entière représente le champ d’un 24\u00a0mm en plein format.",
+  "@capteurCadragePhoto": {
+    "description": "Sous une photo où un cadre montre ce que voit chaque capteur."
+  },
+  "capteurCadrageTraits": "Traits fins\u00a0: les autres capteurs, derrière le même objectif. Plus le capteur est petit, plus il recadre.",
+  "capteurCadrageDepasse": "À cette focale, le champ choisi dépasse la photo.",
+  "objectifAvant": "Caméra avant",
+  "@objectifAvant": {
+    "description": "Objectif d’un téléphone, côté écran."
+  },
+  "objectifPrincipal": "Principal",
+  "@objectifPrincipal": {
+    "description": "Objectif d’un téléphone."
+  },
+  "objectifUltraGrandAngle": "Ultra grand-angle",
+  "objectifGrandAngle": "Grand-angle",
+  "objectifStandard": "Standard",
+  "objectifTele": "Téléobjectif",
+  "objectifDetail": "{focale}\u00a0mm réels · capteur {largeur}\u00a0×\u00a0{hauteur}\u00a0mm · ×{coefficient}",
+  "@objectifDetail": {
+    "description": "«\u00a0Réels\u00a0»\u00a0: la focale réelle, et non l’équivalente.",
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "6,9"
+      },
+      "largeur": {
+        "type": "String",
+        "example": "9,8"
+      },
+      "hauteur": {
+        "type": "String",
+        "example": "7,4"
+      },
+      "coefficient": {
+        "type": "String",
+        "example": "3,5"
+      }
+    }
+  },
+  "capteurAngle": "Angle de champ\u00a0: {angle} en diagonale",
+  "@capteurAngle": {
+    "description": "Angle de champ\u00a0: ce que voit l’objectif.",
+    "placeholders": {
+      "angle": {
+        "type": "String",
+        "example": "31,5°"
+      }
+    }
+  },
+  "capteurAngles": "horizontal {horizontal} · vertical {vertical}",
+  "@capteurAngles": {
+    "placeholders": {
+      "horizontal": {
+        "type": "String",
+        "example": "26,4°"
+      },
+      "vertical": {
+        "type": "String",
+        "example": "17,8°"
+      }
+    }
+  },
+  "focale": "Focale",
+  "@focale": {
+    "description": "Nom d’un curseur."
+  },
+  "focalePlusCourte": "Focale plus courte",
+  "@focalePlusCourte": {
+    "description": "Bouton − du curseur."
+  },
+  "focalePlusLongue": "Focale plus longue",
+  "@focalePlusLongue": {
+    "description": "Bouton + du curseur."
+  },
+  "fermerDiaphragme": "Fermer le diaphragme",
+  "@fermerDiaphragme": {
+    "description": "Bouton du curseur de l’ouverture."
+  },
+  "ouvrirDiaphragme": "Ouvrir le diaphragme",
+  "@ouvrirDiaphragme": {
+    "description": "Bouton du curseur de l’ouverture."
+  },
+  "capteurVotreTelephone": "Votre téléphone",
+  "@capteurVotreTelephone": {
+    "description": "Titre\u00a0: les objectifs du téléphone utilisé."
+  },
+  "capteurChaqueObjectif": "Chaque objectif a son propre capteur\u00a0: sa focale réelle ne dit rien sans lui.",
+  "@capteurChaqueObjectif": {
+    "description": "«\u00a0Sans lui\u00a0»\u00a0: sans le capteur."
+  },
+  "capteurSchemaLu": "Schéma de l’angle de champ, {capteur}\u00a0: {legende}",
+  "@capteurSchemaLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "capteur": {
+        "type": "String",
+        "example": "APS-C"
+      },
+      "legende": {
+        "type": "String",
+        "example": "Capteur 23,5 × 15,6 mm…"
+      }
+    }
+  },
+  "capteurCadrageLu": "Cadrage d’un {focale} {capteur} sur la photo\u00a0: {description}",
+  "@capteurCadrageLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "focale": {
+        "type": "String",
+        "example": "50 mm"
+      },
+      "capteur": {
+        "type": "String",
+        "example": "sur APS-C"
+      },
+      "description": {
+        "type": "String",
+        "example": "Un arbre élancé au bord d’un lac…"
+      }
+    }
+  },
+  "expoConsigne": "Verrouillez un réglage, puis modifiez-en un autre\u00a0: le troisième compense, l’exposition reste la même.",
+  "@expoConsigne": {
+    "description": "«\u00a0Verrouiller\u00a0»\u00a0: avec un cadenas."
+  },
+  "expoPasTiers": "Pas de 1/3\u00a0d’IL",
+  "@expoPasTiers": {
+    "description": "Option\u00a0: régler par tiers d’IL plutôt que par IL entier."
+  },
+  "reglageOuverture": "Ouverture",
+  "@reglageOuverture": {
+    "description": "Ouverture du diaphragme."
+  },
+  "reglageVitesse": "Vitesse",
+  "@reglageVitesse": {
+    "description": "Vitesse d’obturation."
+  },
+  "reglageIso": "ISO",
+  "@reglageIso": {
+    "description": "Sensibilité."
+  },
+  "grainFaible": "faible",
+  "@grainFaible": {
+    "description": "Grain de l’image (bruit)."
+  },
+  "grainVisible": "visible",
+  "@grainVisible": {
+    "description": "Grain de l’image (bruit)."
+  },
+  "grainFort": "fort",
+  "@grainFort": {
+    "description": "Grain de l’image (bruit)."
+  },
+  "profondeurFaible": "faible",
+  "@profondeurFaible": {
+    "description": "Profondeur de champ."
+  },
+  "profondeurMoyenne": "moyenne",
+  "@profondeurMoyenne": {
+    "description": "Profondeur de champ."
+  },
+  "profondeurGrande": "grande",
+  "@profondeurGrande": {
+    "description": "Profondeur de champ."
+  },
+  "mouvementFige": "figé",
+  "@mouvementFige": {
+    "description": "Mouvement du sujet\u00a0: net."
+  },
+  "mouvementLegerFlou": "léger flou",
+  "@mouvementLegerFlou": {
+    "description": "Mouvement du sujet."
+  },
+  "mouvementFile": "filé",
+  "@mouvementFile": {
+    "description": "Mouvement du sujet\u00a0: une traînée."
+  },
+  "reflexPrioriteOuverture": "≈\u00a0mode A / Av (priorité ouverture)",
+  "@reflexPrioriteOuverture": {
+    "description": "Mode du reflex\u00a0: A chez Nikon et Sony, Av chez Canon."
+  },
+  "reflexPrioriteVitesse": "≈\u00a0mode S / Tv (priorité vitesse)",
+  "@reflexPrioriteVitesse": {
+    "description": "Mode du reflex\u00a0: S chez Nikon et Sony, Tv chez Canon."
+  },
+  "reflexManuelIsoAuto": "≈\u00a0mode M + ISO auto",
+  "@reflexManuelIsoAuto": {
+    "description": "Mode du reflex."
+  },
+  "reflexManuel": "≈\u00a0mode M (manuel)",
+  "@reflexManuel": {
+    "description": "Mode du reflex."
+  },
+  "reflexIndetermine": "≈\u00a0mode A, S ou M selon le réglage modifié",
+  "@reflexIndetermine": {
+    "description": "Aucun réglage n’a encore été touché."
+  },
+  "reflexAideLibre": "La jauge reproduit l’indicateur d’exposition du viseur.",
+  "reflexAideEquivalence": "L’exposition de départ joue le rôle de la mesure de lumière du reflex.",
+  "expoPasTiersDetail": "Réglages au tiers, comme sur la plupart des boîtiers",
+  "@expoPasTiersDetail": {
+    "description": "Boîtiers\u00a0: appareils photo."
+  },
+  "expoPasEntierDetail": "Réglages par IL entier (un «\u00a0diaph\u00a0»)",
+  "@expoPasEntierDetail": {
+    "description": "«\u00a0Diaph\u00a0»\u00a0: mot courant des photographes pour 1\u00a0IL."
+  },
+  "filtreAucun": "Aucun",
+  "@filtreAucun": {
+    "description": "Pas de filtre ND."
+  },
+  "filtreLibre": "Libre",
+  "@filtreLibre": {
+    "description": "Densité du filtre ND réglée au curseur."
+  },
+  "expoReference": "Référence\u00a0: {reglages}",
+  "@expoReference": {
+    "description": "Exposition à laquelle on compare les réglages.",
+    "placeholders": {
+      "reglages": {
+        "type": "String",
+        "example": "f/8 · 1/125 s · ISO 100"
+      }
+    }
+  },
+  "modeEquivalence": "Équivalence",
+  "@modeEquivalence": {
+    "description": "Mode de l’outil\u00a0: l’exposition reste la même."
+  },
+  "modeLibre": "Libre",
+  "@modeLibre": {
+    "description": "Mode de l’outil\u00a0: les réglages ne se compensent pas."
+  },
+  "moinsDeLumiere": "moins de lumière",
+  "@moinsDeLumiere": {
+    "description": "Rappel du sens du bouton −."
+  },
+  "plusDeLumiere": "plus de lumière",
+  "@plusDeLumiere": {
+    "description": "Rappel du sens du bouton +."
+  },
+  "moinsDeLumiereReglage": "Moins de lumière\u00a0: {reglage}",
+  "@moinsDeLumiereReglage": {
+    "description": "Bouton − d’un réglage.",
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "Ouverture"
+      }
+    }
+  },
+  "plusDeLumiereReglage": "Plus de lumière\u00a0: {reglage}",
+  "@plusDeLumiereReglage": {
+    "description": "Bouton + d’un réglage.",
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "Ouverture"
+      }
+    }
+  },
+  "filtreNd": "Filtre ND",
+  "@filtreNd": {
+    "description": "Filtre gris neutre."
+  },
+  "filtreMoinsDense": "Filtre moins dense",
+  "@filtreMoinsDense": {
+    "description": "Bouton −."
+  },
+  "filtrePlusDense": "Filtre plus dense",
+  "@filtrePlusDense": {
+    "description": "Bouton +."
+  },
+  "expoDefinirReference": "Définir comme référence",
+  "@expoDefinirReference": {
+    "description": "Bouton\u00a0: comparer désormais à ces réglages."
+  },
+  "vignetteLue": "Illustration\u00a0: profondeur de champ {profondeur}, mouvement {mouvement}, grain {grain}",
+  "@vignetteLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "profondeur": {
+        "type": "String",
+        "example": "moyenne"
+      },
+      "mouvement": {
+        "type": "String",
+        "example": "figé"
+      },
+      "grain": {
+        "type": "String",
+        "example": "faible"
+      }
+    }
+  },
+  "vignetteProfondeur": "Profondeur de champ",
+  "@vignetteProfondeur": {
+    "description": "Légende d’une vignette, au-dessus de «\u00a0faible\u00a0», «\u00a0moyenne\u00a0» ou «\u00a0grande\u00a0»."
+  },
+  "vignetteMouvement": "Mouvement",
+  "@vignetteMouvement": {
+    "description": "Au-dessus de «\u00a0figé\u00a0», «\u00a0léger flou\u00a0» ou «\u00a0filé\u00a0»."
+  },
+  "vignetteGrain": "Grain",
+  "@vignetteGrain": {
+    "description": "Au-dessus de «\u00a0faible\u00a0», «\u00a0visible\u00a0» ou «\u00a0fort\u00a0»."
   }
 }

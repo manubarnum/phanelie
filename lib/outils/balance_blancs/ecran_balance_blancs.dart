@@ -255,7 +255,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
         context,
         titre: nom,
         aideReinitialiser: switch (_mode) {
-          ModeBalanceBlancs.decouverte => 'Revenir aux réglages de départ',
+          ModeBalanceBlancs.decouverte => context.textes.reglagesDeDepart,
           ModeBalanceBlancs.defi => 'Nouvelle partie',
           ModeBalanceBlancs.pipette => 'Annuler la correction',
         },

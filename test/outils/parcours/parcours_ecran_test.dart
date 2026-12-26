@@ -518,7 +518,7 @@ void main() {
       final photo = find.byWidgetPredicate(
         (w) =>
             w is AvantApres &&
-            w.description.startsWith(photoDeveloppement.description),
+            w.description.startsWith(photoDeveloppement.description(textes)),
       );
       for (var i = 0; i < 300 && photo.evaluate().isEmpty; i++) {
         await tester.runAsync(

@@ -14,26 +14,35 @@ void main() {
   test('la légende guide pas à pas', () {
     expect(correctionMax, 12);
     expect(detailCorrection(textes), 'Jusqu’au bout$ins: +4${ins}IL');
-    expect(legendeCompression(0), contains('beaucoup trop sombre'));
-    expect(legendeCompression(1), 'Continuez jusqu’au bout du curseur.');
-    expect(legendeCompression(11), legendeCompression(1));
-    expect(legendeCompression(12), contains('Comparez RAW et JPEG (2)'));
+    expect(legendeCompression(textes, 0), contains('beaucoup trop sombre'));
+    expect(
+      legendeCompression(textes, 1),
+      'Continuez jusqu’au bout du curseur.',
+    );
+    expect(legendeCompression(textes, 11), legendeCompression(textes, 1));
+    expect(
+      legendeCompression(textes, 12),
+      contains('Comparez RAW et JPEG (2)'),
+    );
   });
 
   test('résultat : éclaircir d’abord, puis un texte par compression', () {
     for (final n in NiveauCompression.values) {
-      expect(resultatCompression(n, 11), 'Éclaircissez d’abord la photo (1).');
+      expect(
+        resultatCompression(textes, n, 11),
+        'Éclaircissez d’abord la photo (1).',
+      );
     }
     expect(
-      resultatCompression(NiveauCompression.legere, 12),
+      resultatCompression(textes, NiveauCompression.legere, 12),
       startsWith('Presque comme le RAW.'),
     );
     expect(
-      resultatCompression(NiveauCompression.moyenne, 12),
+      resultatCompression(textes, NiveauCompression.moyenne, 12),
       contains('fausses couleurs'),
     );
     expect(
-      resultatCompression(NiveauCompression.forte, 12),
+      resultatCompression(textes, NiveauCompression.forte, 12),
       contains('L’œil a perdu ses couleurs'),
     );
   });
@@ -42,10 +51,10 @@ void main() {
     for (final n in NiveauCompression.values) {
       final ko = File(cheminJpeg(n)).lengthSync() / 1000;
       expect(
-        poidsExtrait,
+        textes.jpegPoids,
         contains(
           '${formaterDecimal(ko, decimales: 1)}${ins}Ko '
-          '(${nomNiveau(n).toLowerCase()})',
+          '(${nomNiveau(textes, n).toLowerCase()})',
         ),
       );
     }
@@ -53,15 +62,16 @@ void main() {
 
   test('typographie : espaces insécables et apostrophes', () {
     for (final t in [
-      titrePourquoi,
+      textes.jpegTitrePourquoi,
       detailCorrection(textes),
-      consigneComparer,
-      poidsExtrait,
-      explicationCompression,
-      descriptionExtrait,
+      textes.jpegConsigneComparer,
+      textes.jpegPoids,
+      textes.jpegExplication,
+      textes.jpegDescription,
       for (final c in [0, 1, 12]) ...[
-        legendeCompression(c),
-        for (final n in NiveauCompression.values) resultatCompression(n, c),
+        legendeCompression(textes, c),
+        for (final n in NiveauCompression.values)
+          resultatCompression(textes, n, c),
       ],
     ]) {
       expect(t, isNot(matches(RegExp(" [:;?!]|'"))), reason: t);

@@ -293,7 +293,7 @@ void main() {
       await ouvrir(tester);
       await voir(tester, image(JeuRegard));
       final noeud = tester.getSemantics(image(JeuRegard));
-      expect(noeud.label, contains(manchesJeu.first.photo.description));
+      expect(noeud.label, contains(manchesJeu.first.photo.description(textes)));
       // L'action se loge dans un nœud enfant (celui de l'image) : on
       // parcourt tout le sous-arbre.
       final actions = <SemanticsAction>{};

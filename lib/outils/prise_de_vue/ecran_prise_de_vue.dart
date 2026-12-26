@@ -172,7 +172,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
         appBar: barreOutil(
           context,
           titre: nom,
-          aideReinitialiser: 'Revenir aux réglages de départ',
+          aideReinitialiser: context.textes.reglagesDeDepart,
           onReinitialiser: () => setState(() => _remise++),
         ),
         body: SafeArea(

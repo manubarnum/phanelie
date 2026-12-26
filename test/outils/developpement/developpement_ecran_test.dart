@@ -112,7 +112,7 @@ Future<void> toucher(WidgetTester tester, Finder f) async {
 final photoPrincipale = find.byWidgetPredicate(
   (w) =>
       w is AvantApres &&
-      w.description.startsWith(photoDeveloppement.description),
+      w.description.startsWith(photoDeveloppement.description(textes)),
 );
 
 void main() {
@@ -936,7 +936,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.bySemanticsLabel(photoDeveloppement.description),
+        find.bySemanticsLabel(photoDeveloppement.description(textes)),
         findsOneWidget,
       );
       semantique.dispose();

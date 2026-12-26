@@ -138,7 +138,7 @@ class _RecadreurState extends State<Recadreur>
               container: true,
               image: true,
               label:
-                  '${widget.scene.photo.description} '
+                  '${widget.scene.photo.description(context.textes)} '
                   'Cadre au format ${libelleFormat(_format)}.',
               child: AspectRatio(
                 aspectRatio: _scene.largeur / _scene.hauteur,

@@ -365,10 +365,10 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     int versIndex(int position) =>
         r.sensLumiere > 0 ? position : dernier - position;
     final position = versIndex(index);
-    final nom = nomReglage(r);
+    final nom = nomReglage(context.textes, r);
     return CurseurGradue(
       nom: nom,
-      valeur: libelleReglage(r, index),
+      valeur: libelleReglage(context.textes, r, index),
       index: position,
       indexMax: dernier,
       aideMoins: 'Moins de lumière$espaceInsecable: $nom',

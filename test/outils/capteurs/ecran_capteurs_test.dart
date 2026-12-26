@@ -76,7 +76,9 @@ void main() {
       expect(find.text(photoCapteurs.credit(textes)), findsOneWidget);
       expect(
         find.bySemanticsLabel(
-          RegExp('^Cadrage d’un 50${ins}mm sur APS-C sur la photo : Un arbre'),
+          RegExp(
+            '^Cadrage d’un 50${ins}mm sur APS-C sur la photo$ins: Un arbre',
+          ),
         ),
         findsOneWidget,
       );

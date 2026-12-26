@@ -6,6 +6,7 @@ import '../../calcul/balance_blancs.dart';
 import '../../calcul/raw.dart' show lineaireVersSrgb, srgbVersLineaire;
 import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
+import '../../langues/langues.dart';
 
 export '../../commun/photo_illustration.dart' show PixelsPhoto;
 
@@ -18,9 +19,7 @@ const photoBalanceBlancs = PhotoIllustration(
   hauteur: 960,
   auteur: 'Rashed Hossain',
   page: 'https://wordpress.org/photos/photo/7276b2105d/',
-  description:
-      'Une mosquée blanche aux façades ajourées et son minaret, sous un ciel '
-      'bleu traversé de câbles.',
+  description: _mosquee,
 );
 
 /// Photos de la pipette : la photo prise sous une lumière que l'appareil,
@@ -77,3 +76,7 @@ final _photo = LectureMemorisee(
 /// Lit et décode la photo à la taille de la pipette, une seule fois (de
 /// nouveau après un échec).
 Future<PixelsPhoto> chargerPhotoBalanceBlancs() => _photo();
+
+// Descriptions des photos, dans la langue de l’appli.
+
+String _mosquee(Textes t) => t.photoMosquee;
