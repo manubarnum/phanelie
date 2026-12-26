@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../commun/barre_outil.dart';
 import '../commun/largeur_page.dart';
+import '../commun/format_nombres.dart';
 import '../commun/logo_phanelie.dart';
 import '../commun/mots_entiers.dart';
 import '../commun/plateforme.dart';
 import '../langues/langues.dart';
+import '../langues/langues_proposees.dart';
 import '../theme/theme.dart';
 import 'ecran_confidentialite.dart';
+import 'langue_appli.dart';
 import 'preferences_appli.dart';
 import 'textes_accueil.dart';
 
@@ -25,7 +28,7 @@ List<String> paragraphesAPropos(Textes t, {bool web = surLeWeb}) => [
   t.aProposCodeLibre,
 ];
 
-/// À propos : présentation, thème, contact, code source, politique de
+/// À propos : présentation, thème, langue, contact, code source, politique de
 /// confidentialité et licences.
 class EcranAPropos extends StatelessWidget {
   const EcranAPropos({super.key, this.web = surLeWeb});
@@ -92,6 +95,10 @@ class EcranAPropos extends StatelessWidget {
                 ),
               ),
             ),
+            if (LangueAppli.instance.reglable) ...[
+              _Titre(t.aProposLangue),
+              _ChoixLangue(web: web),
+            ],
             const SizedBox(height: espace16),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -129,6 +136,49 @@ class EcranAPropos extends StatelessWidget {
                 label: Text(t.licencesTitre),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// « Comme le téléphone », puis chaque langue, écrite dans sa langue.
+class _ChoixLangue extends StatelessWidget {
+  const _ChoixLangue({required this.web});
+
+  final bool web;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.textes;
+    final langue = LangueAppli.instance;
+    return ListenableBuilder(
+      listenable: langue,
+      builder: (context, _) => RadioGroup<Langue?>(
+        groupValue: langue.choix,
+        onChanged: langue.choisir,
+        child: Column(
+          children: [
+            for (final l in <Langue?>[null, ...langue.disponibles])
+              RadioListTile<Langue?>(
+                contentPadding: EdgeInsets.zero,
+                value: l,
+                title: MotsEntiers(
+                  child: Text.rich(
+                    l == null
+                        ? TextSpan(
+                            text: web ? t.langueNavigateur : t.langueTelephone,
+                          )
+                        : TextSpan(
+                            text: langue.textesDe(l).langueNom,
+                            // Lu par TalkBack avec l'accent de la langue.
+                            locale: localeDe(l),
+                          ),
+                    style: context.styles.corps,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

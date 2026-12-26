@@ -9,6 +9,7 @@ import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/mots_entiers.dart';
 import '../../commun/plateforme.dart';
+import '../../langues/donnees_traduites.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
@@ -59,8 +60,15 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
 
   Future<void> _ouvrir(int index) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) =>
-          EcranDecouverte(etape: _etape, index: index, depot: _depot),
+      builder: (_) => DonneesTraduites(
+        initiales: widget.donnees,
+        lire: chargerDonneesParcours,
+        builder: (_, d) => EcranDecouverte(
+          etape: d.etape(_etape.id),
+          index: index,
+          depot: _depot,
+        ),
+      ),
     ),
   );
 
@@ -69,12 +77,16 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
     final i = etapes.indexWhere((e) => e.id == _etape.id);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => EcranEtapeParcours(
-          donnees: widget.donnees,
-          etape: etapes[i + 1],
-          depot: widget.depot,
-          alea: widget.alea,
-          web: widget.web,
+        builder: (_) => DonneesTraduites(
+          initiales: widget.donnees,
+          lire: chargerDonneesParcours,
+          builder: (_, d) => EcranEtapeParcours(
+            donnees: d,
+            etape: d.etape(etapes[i + 1].id),
+            depot: widget.depot,
+            alea: widget.alea,
+            web: widget.web,
+          ),
         ),
       ),
     );
@@ -82,8 +94,11 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
 
   void _bilan() => Navigator.of(context).pushReplacement(
     MaterialPageRoute<void>(
-      builder: (_) =>
-          EcranBilanParcours(donnees: widget.donnees, depot: widget.depot),
+      builder: (_) => DonneesTraduites(
+        initiales: widget.donnees,
+        lire: chargerDonneesParcours,
+        builder: (_, d) => EcranBilanParcours(donnees: d, depot: widget.depot),
+      ),
     ),
   );
 

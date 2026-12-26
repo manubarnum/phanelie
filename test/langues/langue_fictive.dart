@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/langues/genere/textes.dart';
 
+import '../commun/aide_widgets.dart';
 import 'chaines_dart.dart';
 
 /// Part de lettres ajoutée à chaque mot.
@@ -85,7 +86,8 @@ final Set<String> insertionsSansRepere = {};
 
 /// Les textes de l'appli dans la langue fictive, lus dans `app_fr.arb`.
 class TextesFictifs extends Textes {
-  TextesFictifs() : super('fr');
+  /// [code] : langue dont les textes fictifs prennent la place.
+  TextesFictifs([super.code = 'fr']);
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
@@ -152,17 +154,29 @@ int _fermante(String s, int debut) {
 }
 
 class _DelegueFictif extends LocalizationsDelegate<Textes> {
-  const _DelegueFictif();
+  const _DelegueFictif([this.code = 'fr']);
+
+  /// Langue remplacée par la langue fictive.
+  final String code;
 
   @override
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<Textes> load(Locale locale) => SynchronousFuture(TextesFictifs());
+  Future<Textes> load(Locale locale) => SynchronousFuture(
+    locale.languageCode == code ? TextesFictifs(code) : lookupTextes(locale),
+  );
 
   @override
   bool shouldReload(_DelegueFictif ancien) => false;
 }
+
+/// Textes français, et allemand fictif : deux langues, pour essayer le passage
+/// de l'une à l'autre.
+const List<LocalizationsDelegate<dynamic>> traductionsFrancaisEtFictif = [
+  _DelegueFictif('de'),
+  ...traductionsAppli,
+];
 
 /// [MaterialApp] dans la langue fictive.
 class AppliFictive extends MaterialApp {
@@ -174,8 +188,8 @@ class AppliFictive extends MaterialApp {
     super.theme,
     super.home,
   }) : super(
-         locale: langueAppli,
-         supportedLocales: const [langueAppli],
+         locale: localeFrancaise,
+         supportedLocales: const [localeFrancaise],
          localizationsDelegates: const [
            _DelegueFictif(),
            // Le premier délégué de [Textes] l'emporte.
@@ -196,19 +210,21 @@ String jsonFictif(String json) {
 }
 
 /// Sert les assets depuis le projet, les textes des fiches et du parcours
-/// dans la langue fictive.
-void servirDonneesFictives() {
+/// dans la langue fictive, à la place de ceux de la langue [code].
+void servirDonneesFictives({String code = 'fr'}) {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMessageHandler('flutter/assets', (message) async {
         final cle = Uri.decodeFull(
           utf8.decode(Uint8List.sublistView(message!)),
         );
+        final fictive = cle.endsWith('_$code.json');
+        final source = cle.replaceFirst('_$code.json', '_fr.json');
         final fichier = [
-          File(cle),
-          File('build/unit_test_assets/$cle'),
+          File(source),
+          File('build/unit_test_assets/$source'),
         ].where((f) => f.existsSync()).firstOrNull;
         if (fichier == null) return null;
-        final octets = cle.endsWith('_fr.json')
+        final octets = fictive
             ? utf8.encode(jsonFictif(fichier.readAsStringSync()))
             : fichier.readAsBytesSync();
         return ByteData.sublistView(octets);

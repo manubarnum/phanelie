@@ -48,10 +48,20 @@ class _VueQuizState extends State<VueQuiz> {
   void didUpdateWidget(VueQuiz ancien) {
     super.didUpdateWidget(ancien);
     if (ancien.profil != widget.profil ||
-        ancien.questions != widget.questions) {
+        !_memeQuiz(ancien.questions, widget.questions)) {
       _preparer();
     }
   }
+
+  /// Vrai pour le même quiz dans une autre langue : les réponses restent.
+  bool _memeQuiz(List<Question> a, List<Question> b) =>
+      a.length == b.length &&
+      [
+        for (final p in ProfilAppareil.values)
+          for (final (i, q) in a.indexed)
+            q.bonneReponsePour(p) == b[i].bonneReponsePour(p) &&
+                q.choixPour(p).length == b[i].choixPour(p).length,
+      ].every((pareil) => pareil);
 
   void _preparer() {
     final alea = widget.alea ?? Random();

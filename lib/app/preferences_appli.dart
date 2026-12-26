@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../commun/cles_preferences.dart';
+import 'langue_appli.dart';
 
 /// Thème choisi dans « À propos ».
 enum ChoixTheme { systeme, jour, nuit }
@@ -34,6 +35,9 @@ class PreferencesAppli {
   Future<void> charger() async {
     if (_charge) return;
     _charge = true;
+    // Avant de quitter l'écran d'attente : pas d'accueil dans une langue,
+    // puis dans une autre.
+    await LangueAppli.instance.charger();
     try {
       final prefs = await lirePreferences();
       final nom = prefs.getString(ClesPreferences.themeChoix);

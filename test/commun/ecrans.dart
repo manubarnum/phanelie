@@ -13,6 +13,7 @@ import 'package:phanelie/app/ecran_a_propos.dart';
 import 'package:phanelie/app/ecran_accueil.dart';
 import 'package:phanelie/app/ecran_confidentialite.dart';
 import 'package:phanelie/app/ecran_demarrage.dart';
+import 'package:phanelie/app/langue_appli.dart';
 import 'package:phanelie/app/licences.dart';
 import 'package:phanelie/app/navigation.dart';
 import 'package:phanelie/app/preferences_appli.dart';
@@ -203,6 +204,7 @@ void reinitialiser() {
   rootBundle.clear();
   SharedPreferences.setMockInitialValues({});
   PreferencesAppli.instance.reinitialiser();
+  LangueAppli.instance.reinitialiser();
   PreferencesBalanceBlancs.instance.reinitialiser();
   PreferencesExposition.instance.reinitialiser();
   PreferencesProfondeurChamp.instance.reinitialiser();

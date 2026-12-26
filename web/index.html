@@ -6,14 +6,25 @@
   <meta charset="UTF-8">
   <!-- Pour l'écran d'attente ; Flutter met ensuite le sien. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phanélie – révéler l'image</title>
-  <meta name="description" content="Apprendre à se servir de son reflex : exposition, netteté, lumière, puis développement. Appli gratuite, à utiliser dans le navigateur.">
+  <title>Phanélie – révéler l’image</title>
+  <meta name="description" content="Apprendre à se servir de son reflex : exposition, netteté, lumière, puis développement. Appli gratuite, à utiliser dans le navigateur.">
   <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0D0E09" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-title" content="Phanélie">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="manifest" href="manifest.json">
+  <!-- Textes de cette page, une entrée par langue de l'appli : les mêmes que
+       dans lib/langues/app_*.arb (vérifié par test/app/page_web_test.dart). -->
+  <script type="application/json" id="textes">
+{
+  "fr": {
+    "titre": "Phanélie – révéler l’image",
+    "description": "Apprendre à se servir de son reflex : exposition, netteté, lumière, puis développement. Appli gratuite, à utiliser dans le navigateur.",
+    "attente": "Phanélie se charge…"
+  }
+}
+  </script>
   <style>
     html, body { margin: 0; height: 100%; background: #F7F3EC; color: #1C1E0F; }
     #chargement { height: 100%; display: flex; flex-direction: column; align-items: center;
@@ -25,10 +36,29 @@
 <body>
   <div id="chargement" role="status">
     <img src="icons/Icon-192.png" width="96" height="96" alt="">
-    <span>Phanélie se charge…</span>
+    <span id="attente">Phanélie se charge…</span>
     <noscript>JavaScript est désactivé : l'appli ne peut pas démarrer.</noscript>
   </div>
   <script>
+    // Avant le démarrage de l'appli, sa langue, avec la même règle qu'elle
+    // (langueAAfficher) : adresse (?langue=de), choix enregistré, navigateur,
+    // anglais, français.
+    (() => {
+      const textes = JSON.parse(document.getElementById('textes').textContent);
+      let choix = null;
+      try {
+        choix = JSON.parse(localStorage.getItem('flutter.langue.choix'));
+      } catch (e) { /* stockage refusé : pas de choix */ }
+      const codes = [new URLSearchParams(location.search).get('langue'), choix,
+        ...(navigator.languages || [navigator.language]), 'en', 'fr'];
+      const langue = codes.map((c) => String(c).toLowerCase().split('-')[0])
+        .find((c) => Object.prototype.hasOwnProperty.call(textes, c));
+      const t = textes[langue];
+      document.documentElement.lang = langue;
+      document.title = t.titre;
+      document.querySelector('meta[name=description]').content = t.description;
+      document.getElementById('attente').textContent = t.attente;
+    })();
     // Retiré à la première image dessinée par l'appli.
     addEventListener('flutter-first-frame', () => document.getElementById('chargement')?.remove());
   </script>

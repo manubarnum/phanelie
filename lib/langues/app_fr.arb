@@ -1,5 +1,9 @@
 {
   "@@locale": "fr",
+  "langueNom": "Français",
+  "@langueNom": {
+    "description": "Nom de cette langue, écrit dans cette langue\u00a0: Deutsch, English, Español… Pour la choisir dans « À propos »."
+  },
   "accroche": "Révéler l’image",
   "@accroche": {
     "description": "Devise de l’appli, sous son nom. « Révéler » au sens du bain révélateur, en laboratoire photo."
@@ -42,6 +46,30 @@
   "aProposTheme": "Thème",
   "@aProposTheme": {
     "description": "Intertitre, au-dessus du choix entre affichage clair et sombre."
+  },
+  "aProposLangue": "Langue",
+  "@aProposLangue": {
+    "description": "Intertitre, au-dessus du choix de la langue de l’appli."
+  },
+  "langueTelephone": "Comme le téléphone",
+  "@langueTelephone": {
+    "description": "Choix de la langue\u00a0: suivre celle du téléphone."
+  },
+  "langueNavigateur": "Comme le navigateur",
+  "@langueNavigateur": {
+    "description": "Choix de la langue, dans un navigateur\u00a0: suivre la sienne."
+  },
+  "pageWebTitre": "Phanélie – révéler l’image",
+  "@pageWebTitre": {
+    "description": "Titre de l’onglet du navigateur pendant le chargement. Reprend la devise. Recopié dans web/index.html."
+  },
+  "pageWebDescription": "Apprendre à se servir de son reflex\u00a0: exposition, netteté, lumière, puis développement. Appli gratuite, à utiliser dans le navigateur.",
+  "@pageWebDescription": {
+    "description": "Description de la page, pour les moteurs de recherche. Recopiée dans web/index.html."
+  },
+  "pageWebAttente": "Phanélie se charge…",
+  "@pageWebAttente": {
+    "description": "Pendant le chargement dans le navigateur. Recopié dans web/index.html."
   },
   "themeTelephone": "Comme le téléphone",
   "@themeTelephone": {

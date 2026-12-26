@@ -7,6 +7,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/largeur_page.dart';
 import '../../commun/message_reessayer.dart';
 import '../../commun/mots_entiers.dart';
+import '../../langues/donnees_traduites.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
@@ -69,18 +70,26 @@ class _EcranParcoursState extends State<EcranParcours> {
   void _ouvrir(DonneesParcours d, EtapeParcours e) =>
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => EcranEtapeParcours(
-            donnees: d,
-            etape: e,
-            depot: widget.depot,
-            alea: widget.alea,
+          builder: (_) => DonneesTraduites(
+            initiales: d,
+            lire: chargerDonneesParcours,
+            builder: (_, d) => EcranEtapeParcours(
+              donnees: d,
+              etape: d.etape(e.id),
+              depot: widget.depot,
+              alea: widget.alea,
+            ),
           ),
         ),
       );
 
   void _bilan(DonneesParcours d) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => EcranBilanParcours(donnees: d, depot: widget.depot),
+      builder: (_) => DonneesTraduites(
+        initiales: d,
+        lire: chargerDonneesParcours,
+        builder: (_, d) => EcranBilanParcours(donnees: d, depot: widget.depot),
+      ),
     ),
   );
 

@@ -98,3 +98,25 @@ Future<List<String>> debordements(Future<void> Function() action) async {
   }
   return r;
 }
+
+/// Textes sans repère, et pourquoi c'est normal.
+final _admis = [
+  // Accueil : outil de développement, absent de l'appli publiée.
+  RegExp(r'^Composants \(debug\)$'),
+  // Page « Licences » : textes de Flutter, qui a ses propres traductions, et
+  // crédits, écrits dans la langue de l'appli sans `BuildContext`.
+  RegExp(
+    r'^(Licences|Phanélie|Powered by Flutter|\d+ licences?|Photos d’illustration)$',
+  ),
+  // Repère de la comparaison : une part et un sigle, puis le texte traduit.
+  RegExp(r'^\d+ % (RAW|JPEG)$'),
+  RegExp(r'^RAW / JPEG : \['),
+  // Commune du lieu par défaut.
+  RegExp(r'^(Gournay-en-Bray|76220 · Seine-Maritime)$'),
+];
+
+/// Vrai pour un texte de [_admis].
+bool sansRepereAdmis(String texte) => texte
+    .replaceAll(RegExp('[\u00a0\u202f]'), ' ')
+    .split('\n')
+    .every((ligne) => _admis.any((a) => a.hasMatch(ligne)));
