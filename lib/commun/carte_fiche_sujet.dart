@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../calcul/fiches.dart';
+import '../langues/langues.dart';
 import '../theme/theme.dart';
-import 'format_nombres.dart';
 
 /// Carte d'une fiche « Par sujet » : titre, réglages clés en Mono
 /// (« f/2.8 · 85 mm · 1/250 ») et bouton « Voir la fiche ». Toute la carte
@@ -22,6 +22,7 @@ class CarteFicheSujet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.styles;
+    final t = context.textes;
     final cles = reglagesCles(fiche);
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -44,9 +45,9 @@ class CarteFicheSujet extends StatelessWidget {
                 Semantics(
                   // Lu « f/2.8, 85 mm, 1/250 » plutôt que « point médian ».
                   container: true,
-                  label:
-                      'Réglages clés$espaceInsecable: '
-                      '${cles.replaceAll(' · ', ', ')}',
+                  label: t.ficheReglagesCles(
+                    reglages: cles.replaceAll(' · ', ', '),
+                  ),
                   child: ExcludeSemantics(
                     child: Text(
                       cles,
@@ -63,13 +64,13 @@ class CarteFicheSujet extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: Semantics(
                   container: true,
-                  label: 'Voir la fiche ${fiche.titre}',
+                  label: t.ficheVoirNom(titre: fiche.titre),
                   excludeSemantics: true,
                   button: true,
                   onTap: onEssayer,
                   child: FilledButton(
                     onPressed: onEssayer,
-                    child: const Text('Voir la fiche'),
+                    child: Text(t.ficheVoir),
                   ),
                 ),
               ),

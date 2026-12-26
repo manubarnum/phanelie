@@ -48,7 +48,7 @@ List<Widget> blocsVoirAussi(
   List<VoirAussi> liens, {
   bool web = surLeWeb,
 }) => [
-  const TitreOutil(titreVoirAussi),
+  TitreOutil(context.textes.voirAussiTitre),
   for (final lien in liens)
     Padding(
       // Le bouton a sa propre marge : l'icône s'aligne sur le texte.

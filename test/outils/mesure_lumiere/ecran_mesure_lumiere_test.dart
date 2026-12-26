@@ -7,7 +7,6 @@ import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/a_savoir.dart';
 import 'package:phanelie/commun/jauge_il.dart';
-import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/commun/photo_illustration.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
@@ -117,7 +116,7 @@ void main() {
       tester.getRect(find.text(introMiCourse)).bottom,
       lessThan(tester.getRect(find.text(introDecouverte)).top),
     );
-    expect(find.text(photoStatue.credit), findsOneWidget);
+    expect(find.text(photoStatue.credit(textes)), findsOneWidget);
     expect(find.text(libelleParts(0, 0)), findsOneWidget);
     // Les choix du spot n'apparaissent qu'avec lui.
     expect(find.text(nomPlace(PlaceSpot.centre)), findsNothing);
@@ -387,12 +386,12 @@ void main() {
     expect(find.byType(ChoiceChip), findsNothing);
     lectures.first.completeError(Exception('fichier abîmé'));
     await tester.pump();
-    expect(find.text(messagePhotoIllisible), findsOneWidget);
+    expect(find.text(textes.photoIllisible), findsOneWidget);
     await tester.tap(find.text('Réessayer'));
     await tester.pump();
     await tester.pump();
     expect(photo(tester).ecart, -3);
-    expect(find.text(messagePhotoIllisible), findsNothing);
+    expect(find.text(textes.photoIllisible), findsNothing);
   });
 
   testWidgets('écran quitté pendant la lecture : aucune erreur', (
@@ -431,8 +430,8 @@ void main() {
       isSemantics(label: tester.widget<Text>(message).data, isLiveRegion: true),
     );
     expect(
-      tester.getSemantics(find.text(titreASavoir)),
-      isSemantics(label: titreASavoir, isHeader: true),
+      tester.getSemantics(find.text(textes.aSavoirTitre)),
+      isSemantics(label: textes.aSavoirTitre, isHeader: true),
     );
 
     // Pendant la visée, la statue est au centre : la valeur suit.
@@ -449,7 +448,7 @@ void main() {
       'web ; le RAW s’ouvre à la page qui en parle', (tester) async {
     for (final web in [false, true]) {
       await ouvrir(tester, web: web);
-      await montrer(tester, find.text(titreVoirAussi));
+      await montrer(tester, find.text(textes.voirAussiTitre));
       for (final lien in voirAussiMesure) {
         expect(
           find.text(texteVoirAussi(textes, lien)),

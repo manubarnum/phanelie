@@ -8,7 +8,6 @@ import 'package:image/image.dart' as img;
 import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/a_savoir.dart';
-import 'package:phanelie/commun/bouton_essayer_photo.dart';
 import 'package:phanelie/commun/curseur_gradue.dart';
 import 'package:phanelie/commun/grille_composition.dart';
 import 'package:phanelie/natif/canal_galerie.dart';
@@ -696,7 +695,7 @@ void main() {
       AppliTest(theme: themes['jour'], home: const EcranExposition()),
     );
     await tester.pumpAndSettle();
-    expect(find.text(BoutonEssayerPhoto.libelle), findsOneWidget);
+    expect(find.text(textes.essayerPhoto), findsOneWidget);
   });
 
   testWidgets('outil Exposition avec ND8 : filtre transmis à la Prise de vue', (
@@ -714,8 +713,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ND8'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(BoutonEssayerPhoto.libelle));
-    await tester.tap(find.text(BoutonEssayerPhoto.libelle));
+    await tester.ensureVisible(find.text(textes.essayerPhoto));
+    await tester.tap(find.text(textes.essayerPhoto));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     final ecran = tester.widget<EcranPriseDeVue>(find.byType(EcranPriseDeVue));

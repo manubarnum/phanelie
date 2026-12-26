@@ -7,7 +7,6 @@ import '../outils/parcours/ecran_parcours.dart';
 import '../theme/theme.dart';
 import 'ecran_accueil.dart';
 import 'preferences_appli.dart';
-import 'textes_accueil.dart';
 
 /// Au premier lancement, les deux portes (« Je débute », « J'explore ») ;
 /// ensuite, directement l'accueil.
@@ -61,6 +60,7 @@ class EcranPortes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.styles;
+    final t = context.textes;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -69,24 +69,24 @@ class EcranPortes extends StatelessWidget {
             const SizedBox(height: espace24),
             Semantics(header: true, child: const LogoPhanelie()),
             const SizedBox(height: espace8),
-            Text(context.textes.accroche, style: s.annotation),
+            Text(t.accroche, style: s.annotation),
             const SizedBox(height: espace16),
-            Text(presentationAppli, style: s.corps),
+            Text(t.presentationCourte, style: s.corps),
             const SizedBox(height: espace32),
-            Text(questionPortes, style: s.sousTitre),
+            Text(t.portesQuestion, style: s.sousTitre),
             const SizedBox(height: espace16),
             _Porte(
               icone: Icons.flag_outlined,
-              titre: jeDebute,
-              detail: detailJeDebute,
+              titre: t.portesDebuter,
+              detail: t.portesDebuterDetail,
               principale: true,
               onPressed: onDebuter,
             ),
             const SizedBox(height: espace12),
             _Porte(
               icone: Icons.explore_outlined,
-              titre: jExplore,
-              detail: detailJExplore,
+              titre: t.portesExplorer,
+              detail: t.portesExplorerDetail,
               principale: false,
               onPressed: onExplorer,
             ),

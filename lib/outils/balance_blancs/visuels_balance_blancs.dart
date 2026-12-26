@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../calcul/balance_blancs.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'photo_balance_blancs.dart';
 
@@ -140,7 +141,10 @@ class _PhotoBalanceState extends State<PhotoBalance> {
       children: [
         Flexible(child: Center(heightFactor: 1, child: image)),
         const SizedBox(height: espace4),
-        Text(photoBalanceBlancs.credit, style: context.styles.legende),
+        Text(
+          photoBalanceBlancs.credit(context.textes),
+          style: context.styles.legende,
+        ),
       ],
     );
   }

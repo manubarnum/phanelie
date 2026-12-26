@@ -10,7 +10,6 @@ import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/curseur_gradue.dart';
-import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/compression_jpeg/ecran_compression_jpeg.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
@@ -347,10 +346,10 @@ void main() {
     tester,
   ) async {
     await ouvrir(tester);
-    expect(find.text(ExtraitRaw.paysage.photo.credit), findsOneWidget);
+    expect(find.text(ExtraitRaw.paysage.photo.credit(textes)), findsOneWidget);
     await toucher(tester, find.widgetWithText(ChoiceChip, 'Tissu'));
-    expect(find.text(ExtraitRaw.tissu.photo.credit), findsOneWidget);
-    expect(find.text(ExtraitRaw.paysage.photo.credit), findsNothing);
+    expect(find.text(ExtraitRaw.tissu.photo.credit(textes)), findsOneWidget);
+    expect(find.text(ExtraitRaw.paysage.photo.credit(textes)), findsNothing);
     expect(demandes.last.extrait, ExtraitRaw.tissu);
   });
 
@@ -379,7 +378,7 @@ void main() {
       of: find.byType(VueExtrait),
       matching: find.byType(CircularProgressIndicator),
     );
-    expect(find.text(messagePhotoIllisible), findsOneWidget);
+    expect(find.text(textes.photoIllisible), findsOneWidget);
     expect(sablier, findsNothing);
     await tester.tap(find.text('Réessayer'));
     final vue = find.byType(InteractiveViewer);
@@ -390,7 +389,7 @@ void main() {
       await tester.pump();
     }
     expect(vue, findsOneWidget);
-    expect(find.text(messagePhotoIllisible), findsNothing);
+    expect(find.text(textes.photoIllisible), findsNothing);
     expect(lectures, 2);
   });
 

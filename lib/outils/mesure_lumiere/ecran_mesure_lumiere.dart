@@ -295,7 +295,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
                     aspectRatio: _rapport,
                     child: illisible
                         ? MessageReessayer(
-                            message: messagePhotoIllisible,
+                            message: context.textes.photoIllisible,
                             onReessayer: onReessayer,
                           )
                         : const Center(child: CircularProgressIndicator()),
@@ -303,7 +303,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
             ),
           ),
           const SizedBox(height: espace4),
-          Text(photo.credit, style: context.styles.legende),
+          Text(photo.credit(context.textes), style: context.styles.legende),
         ],
       ),
     ),
@@ -445,7 +445,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       Padding(padding: margesBloc, child: VueHistogramme(rendu.histogramme)),
       TexteOutil(libelleParts(rendu.brulee, rendu.bouchee)),
       LegendeOutil(legendeParts),
-      ...blocsASavoir(aSavoirDecouverte),
+      ...blocsASavoir(context, aSavoirDecouverte),
       ...blocsVoirAussi(context, voirAussiMesure, web: widget.web),
     ];
   }

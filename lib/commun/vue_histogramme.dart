@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../calcul/developpement.dart';
+import '../langues/langues.dart';
 import '../theme/theme.dart';
-import 'format_nombres.dart';
 
 /// Part des pixels dans la classe extrême au-delà de laquelle on signale
 /// l'écrêtage : 0,5 %.
@@ -36,15 +36,15 @@ class VueHistogramme extends StatelessWidget {
       histogramme.vert,
       histogramme.bleu,
     ].any((canal) => depasse(canal.last));
-    final etat = [
-      if (ombres) 'ombres bouchées',
-      if (lumieres) 'hautes lumières écrêtées',
-    ];
+    final t = context.textes;
     return Semantics(
       container: true,
-      label:
-          'Histogramme$espaceInsecable: '
-          '${etat.isEmpty ? 'aucune zone écrêtée' : etat.join(', ')}',
+      label: switch ((ombres, lumieres)) {
+        (false, false) => t.histogrammeLuNormal,
+        (true, false) => t.histogrammeLuOmbres,
+        (false, true) => t.histogrammeLuLumieres,
+        (true, true) => t.histogrammeLuDeux,
+      },
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,13 +70,13 @@ class VueHistogramme extends StatelessWidget {
                     size: 18,
                     color: c.etatSousExposee,
                   ),
-                  Flexible(child: Text('Ombres bouchées', style: s.legende)),
+                  Flexible(child: Text(t.histogrammeOmbres, style: s.legende)),
                 ],
                 const Spacer(),
                 if (lumieres) ...[
                   Flexible(
                     child: Text(
-                      'Hautes lumières écrêtées',
+                      t.histogrammeLumieres,
                       style: s.legende,
                       textAlign: TextAlign.end,
                     ),

@@ -172,6 +172,7 @@ class _DemoComposantsState extends State<DemoComposants> {
                 ? () => setState(() => _ouverture++)
                 : null,
             verrouille: _ouvertureVerrouillee,
+            etatVerrouille: 'verrouillée',
             onVerrou: () =>
                 setState(() => _ouvertureVerrouillee = !_ouvertureVerrouillee),
           ),

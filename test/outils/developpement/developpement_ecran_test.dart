@@ -10,7 +10,6 @@ import 'package:phanelie/calcul/developpement.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/calcul_lourd.dart';
 import 'package:phanelie/commun/format_nombres.dart';
-import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/commun/vue_histogramme.dart';
 import 'package:phanelie/outils/developpement/ecran_developpement.dart';
 import 'package:phanelie/outils/developpement/editeur_courbe.dart';
@@ -641,7 +640,7 @@ void main() {
             return calculer(d);
           },
         );
-        expect(find.text(messagePhotoIllisible), findsOneWidget);
+        expect(find.text(textes.photoIllisible), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsNothing);
         await tester.tap(find.text('Réessayer'));
         await attendreQue(
@@ -649,7 +648,7 @@ void main() {
           () => photoPrincipale.evaluate().isNotEmpty,
           'photo affichée après « Réessayer »',
         );
-        expect(find.text(messagePhotoIllisible), findsNothing);
+        expect(find.text(textes.photoIllisible), findsNothing);
       },
     );
 
@@ -818,7 +817,7 @@ void main() {
         await toucher(tester, find.text('Suivant'));
       }
       expect(find.text(titreLibre), findsWidgets);
-      final credit = '${photoDeveloppement.credit}$creditDepartJpeg';
+      final credit = '${photoDeveloppement.credit(textes)}$creditDepartJpeg';
       expect(find.text(credit), findsNothing);
       await toucher(tester, find.text(libelleJpeg));
       await attendreQue(tester, () => demandes.last.jpeg, 'JPEG demandé');
@@ -950,13 +949,14 @@ void main() {
       // Le crédit paraît avec la photo, dont le calcul peut être lent.
       await attendreQue(
         tester,
-        () => find.text(photoDeveloppement.credit).evaluate().isNotEmpty,
+        () =>
+            find.text(photoDeveloppement.credit(textes)).evaluate().isNotEmpty,
         'photo affichée',
       );
-      expect(find.text(photoDeveloppement.credit), findsOneWidget);
+      expect(find.text(photoDeveloppement.credit(textes)), findsOneWidget);
       await voir(tester, find.text(titreVerticales));
       expect(find.text(titreVerticales), findsOneWidget);
-      expect(find.text(photoVerticales.credit), findsOneWidget);
+      expect(find.text(photoVerticales.credit(textes)), findsOneWidget);
       // L'image redressée : un Transform avec perspective.
       final perspective = find.byWidgetPredicate(
         (w) => w is Transform && w.transform.entry(3, 1) != 0,

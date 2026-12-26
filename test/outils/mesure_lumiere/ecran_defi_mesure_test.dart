@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/commun/avant_apres.dart';
-import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/mesure_lumiere/photo_mesure.dart';
 import 'package:phanelie/outils/mesure_lumiere/scenes_mesure.dart';
 import 'package:phanelie/outils/mesure_lumiere/textes_mesure_lumiere.dart';
@@ -36,7 +35,7 @@ void verifier(
   final defi = defisMesure[n];
   final sans = defi.scene.ecart(0);
   expect(find.text('Photo ${n + 1} sur 3'), findsOneWidget);
-  expect(find.text(defi.photo.credit), findsOneWidget);
+  expect(find.text(defi.photo.credit(textes)), findsOneWidget);
   expect(tester.widget<Slider>(find.byType(Slider)).value, essai + 9);
   for (final p in tester.widgetList<PhotoExposee>(find.byType(PhotoExposee))) {
     expect(p.photo, defi.photo);
@@ -218,7 +217,7 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
     );
     await tester.pump();
-    expect(find.text(messagePhotoIllisible), findsOneWidget);
+    expect(find.text(textes.photoIllisible), findsOneWidget);
     await tester.tap(find.text('Réessayer'));
     await tester.pump();
     await lireDefis(tester);

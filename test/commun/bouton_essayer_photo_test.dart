@@ -15,10 +15,10 @@ void main() {
         enveloppe(BoutonEssayerPhoto(onEssayer: () {}), theme: theme),
       );
       expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
-      expect(find.text(BoutonEssayerPhoto.libelle), findsOneWidget);
+      expect(find.text(textes.essayerPhoto), findsOneWidget);
       final texte = tester.widget<RichText>(
         find.descendant(
-          of: find.text(BoutonEssayerPhoto.libelle),
+          of: find.text(textes.essayerPhoto),
           matching: find.byType(RichText),
         ),
       );
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(
       enveloppe(BoutonEssayerPhoto(onEssayer: () => ouvert++)),
     );
-    await tester.tap(find.text(BoutonEssayerPhoto.libelle));
+    await tester.tap(find.text(textes.essayerPhoto));
     expect(ouvert, 1);
   });
 
@@ -41,7 +41,7 @@ void main() {
     expect(
       tester.getSemantics(find.byType(OutlinedButton)),
       matchesSemantics(
-        label: BoutonEssayerPhoto.libelle,
+        label: textes.essayerPhoto,
         isButton: true,
         hasEnabledState: true,
         isEnabled: true,

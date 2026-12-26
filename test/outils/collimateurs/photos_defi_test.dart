@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/licences.dart';
-import 'package:phanelie/app/textes_accueil.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/langues/textes_calcul.dart';
@@ -146,7 +145,7 @@ void main() {
         contains('| `${p.scene.id}-*.webp` | ${p.auteur} | ${p.page} |'),
       );
       expect(p.page, startsWith('https://wordpress.org/photos/photo/'));
-      expect(p.credit, 'Photo\u00A0: ${p.auteur} (CC0)');
+      expect(p.credit(textes), 'Photo\u00A0: ${p.auteur} (CC0)');
     }
     // Le chat : une photo prêtée, jamais présentée comme libre.
     expect(
@@ -155,7 +154,7 @@ void main() {
     );
     expect(photoBranche.page, isNull);
     expect(
-      photoBranche.credit,
+      photoBranche.credit(textes),
       'Photo\u00A0: Emmanuel Enkirche (tous droits réservés)',
     );
   });
@@ -173,7 +172,7 @@ void main() {
     }
     // Le portrait et le chat suivent l'introduction des photos prêtées.
     final credits = lignes.toList();
-    final intro = credits.indexOf(introPhotosReservees);
+    final intro = credits.indexOf(textes.creditsReserves);
     expect(intro, isNonNegative);
     expect(credits.sublist(intro + 1, intro + 3), [
       'Emmanuel Enkirche — fiche «\u00A0Portrait\u00A0»',

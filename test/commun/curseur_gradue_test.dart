@@ -36,6 +36,7 @@ class _SondeState extends State<_Sonde> {
     onPlus: index < 24 ? () => setState(() => index++) : null,
     verrouille: verrouille,
     onVerrou: () => setState(() => verrouille = !verrouille!),
+    etatVerrouille: 'verrouillée',
   );
 }
 
@@ -148,6 +149,7 @@ void main() {
           onPlus: () {},
           verrouille: true,
           onVerrou: () {},
+          etatVerrouille: 'verrouillée',
         ),
       ),
     );
@@ -167,6 +169,7 @@ void main() {
           onPlus: () {},
           verrouille: false,
           onVerrou: () {},
+          etatVerrouille: 'verrouillée',
         ),
       ),
     );

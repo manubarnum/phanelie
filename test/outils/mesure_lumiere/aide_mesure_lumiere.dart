@@ -21,7 +21,7 @@ const defi = Prereglage(modeMesureLumiere: ModeMesureLumiere.defi);
 final viseur = find.byType(ViseurCollimateurs);
 
 /// Le réglage du viseur, dans l'arbre lu par TalkBack.
-final reglageViseur = find.semantics.byLabel(ViseurCollimateurs.nom);
+final reglageViseur = find.semantics.byLabel(textes.viseurNom);
 
 /// Pixels de la vraie photo de la Découverte, lus une fois par [lireStatue].
 late PixelsPhoto statue;

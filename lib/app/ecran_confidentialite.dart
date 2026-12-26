@@ -16,10 +16,11 @@ class EcranConfidentialite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.styles;
+    final t = context.textes;
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: const Text('Confidentialité'),
+        title: Text(t.confidentialiteTitreCourt),
       ),
       body: SafeArea(
         top: false,
@@ -31,13 +32,11 @@ class EcranConfidentialite extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text(
-                context.textes.confidentialiteTitre,
-                style: s.titreEcran,
-              ),
+              child: Text(t.confidentialiteTitre, style: s.titreEcran),
             ),
-            Text(dateConfidentialite(web: web), style: s.legende),
+            Text(dateConfidentialite(t, web: web), style: s.legende),
             for (final (titre, paragraphes) in sectionsConfidentialite(
+              t,
               web: web,
             )) ...[
               Padding(

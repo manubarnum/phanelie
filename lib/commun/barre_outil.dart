@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
 
 /// Hauteur d'une barre d'application dont le titre est en
@@ -31,7 +32,7 @@ PreferredSizeWidget barreOutil(
     foregroundColor: c.textePrincipal,
     leading: IconButton(
       icon: const Icon(Icons.arrow_back),
-      tooltip: 'Retour',
+      tooltip: context.textes.retour,
       onPressed: () => Navigator.of(context).maybePop(),
     ),
     // « Du capteur à l'image (RAW) » demande 316 dp ; il en reste 224 sur un

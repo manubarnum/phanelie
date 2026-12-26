@@ -26,7 +26,7 @@ Future<void> poser(WidgetTester tester) => tester.pumpWidget(
 
 /// Le réglage du séparateur, dans l'arbre lu par TalkBack.
 SemanticsNode reglage() =>
-    find.semantics.byLabel(AvantApres.nom).evaluate().single;
+    find.semantics.byLabel(textes.avantApresSeparateur).evaluate().single;
 
 void main() {
   final zone = find.byType(AvantApres);
@@ -75,7 +75,7 @@ void main() {
       ),
     );
 
-    final separateur = find.semantics.byLabel(AvantApres.nom);
+    final separateur = find.semantics.byLabel(textes.avantApresSeparateur);
     tester.semantics.increase(separateur);
     await tester.pump();
     expect(reglage().value, '60 % avant');

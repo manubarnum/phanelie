@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
+import '../../langues/langues.dart';
 import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
 import 'scenes_composition.dart';
@@ -136,7 +137,7 @@ class _JeuRegardState extends State<JeuRegard>
           ),
         ),
         const SizedBox(height: espace4),
-        Text(_courante.photo.credit, style: s.legende),
+        Text(_courante.photo.credit(context.textes), style: s.legende),
         const SizedBox(height: espace8),
         if (!_joue)
           Align(

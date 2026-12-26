@@ -75,7 +75,7 @@ void main() {
     ) async {
       await lancer(tester);
       expect(find.byType(EcranPortes), findsOneWidget);
-      await tester.tap(find.text(jExplore));
+      await tester.tap(find.text(textes.portesExplorer));
       await attendre(tester);
       expect(find.byType(EcranAccueil), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
@@ -86,7 +86,7 @@ void main() {
       tester,
     ) async {
       await lancer(tester);
-      await tester.tap(find.text(jeDebute));
+      await tester.tap(find.text(textes.portesDebuter));
       await attendre(tester);
       expect(find.byType(EcranParcours), findsOneWidget);
       // Bouton retour de Flutter, en français (pageBack cherche « Back »).
@@ -97,7 +97,7 @@ void main() {
 
     testWidgets('titres des portes en graisse 600 (axe wght)', (tester) async {
       await lancer(tester);
-      for (final titre in [jeDebute, jExplore]) {
+      for (final titre in [textes.portesDebuter, textes.portesExplorer]) {
         final style = tester.widget<Text>(find.text(titre)).style!;
         expect(
           style.fontVariations!.map((v) => (v.axis, v.value)),
@@ -146,7 +146,7 @@ void main() {
             .toList();
         expect(cartes, [
           for (final r in RubriqueId.values) ...[
-            if (r == RubriqueId.parSujet) titreParSujet,
+            if (r == RubriqueId.parSujet) textes.fichesTitre,
             for (final o in outils.where((o) => o.rubrique == r))
               nomOutil(textes, o.id),
           ],
@@ -163,7 +163,7 @@ void main() {
 
     testWidgets('une carte ouvre son outil', (tester) async {
       await lancer(tester, prefs: dejaVu);
-      await tester.tap(find.text(descriptionOutil(OutilId.exposition)));
+      await tester.tap(find.text(descriptionOutil(textes, OutilId.exposition)));
       await tester.pumpAndSettle();
       expect(find.byType(EcranExposition), findsOneWidget);
     });
@@ -196,7 +196,7 @@ void main() {
 
     test('une description par outil, espaces insécables', () {
       for (final o in OutilId.values) {
-        final t = descriptionOutil(o);
+        final t = descriptionOutil(textes, o);
         expect(t, isNotEmpty);
         expect(RegExp(r' [:;?!]').hasMatch(t), isFalse, reason: t);
       }
@@ -242,7 +242,10 @@ void main() {
 
     test('confidentialité : IGN, ML Kit, contact ; espaces insécables', () {
       final tout = [
-        for (final (titre, ps) in sectionsConfidentialite()) ...[titre, ...ps],
+        for (final (titre, ps) in sectionsConfidentialite(textes)) ...[
+          titre,
+          ...ps,
+        ],
       ];
       final texte = tout.join(' ');
       expect(texte, contains('Géoplateforme de l’IGN'));
@@ -255,7 +258,10 @@ void main() {
 
     test('confidentialité : adresse IP, Internet non refusable', () {
       final texte = [
-        for (final (titre, ps) in sectionsConfidentialite()) ...[titre, ...ps],
+        for (final (titre, ps) in sectionsConfidentialite(textes)) ...[
+          titre,
+          ...ps,
+        ],
       ].join(' ');
       expect(texte, contains('adresse IP'));
       expect(texte, isNot(contains('Chacune peut être refusée')));
@@ -281,12 +287,12 @@ void main() {
       expect(web[1], contains('l’appli Android y ajoute la Prise de vue'));
 
       final tout = [
-        dateConfidentialite(web: true),
+        dateConfidentialite(textes, web: true),
         ...web,
-        for (final (titre, ps) in sectionsConfidentialite(web: true)) ...[
-          titre,
-          ...ps,
-        ],
+        for (final (titre, ps) in sectionsConfidentialite(
+          textes,
+          web: true,
+        )) ...[titre, ...ps],
       ];
       final texte = tout.join(' ');
       for (final attendu in [

@@ -107,7 +107,7 @@ void main() {
           'licence Unsplash',
         _ => 'CC0',
       };
-      expect(p.credit, 'Photo\u00A0: ${p.auteur} ($licence)');
+      expect(p.credit(textes), 'Photo\u00A0: ${p.auteur} ($licence)');
     }
   });
 
@@ -155,10 +155,10 @@ void main() {
     );
     for (final p in photosFiches[f.id]!) {
       expect(
-        find.bySemanticsLabel('${p.description}\n${p.credit}'),
+        find.bySemanticsLabel('${p.description}\n${p.credit(textes)}'),
         findsOneWidget,
       );
-      expect(find.text(p.credit), findsOneWidget);
+      expect(find.text(p.credit(textes)), findsOneWidget);
     }
   });
 

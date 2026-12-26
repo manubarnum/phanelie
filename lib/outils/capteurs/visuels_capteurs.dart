@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/capteurs.dart';
 import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
 import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
 import 'photo_capteurs.dart';
@@ -252,7 +253,10 @@ class CadragePhoto extends StatelessWidget {
           ),
         ),
         const SizedBox(height: espace4),
-        Text(photoCapteurs.credit, style: context.styles.legende),
+        Text(
+          photoCapteurs.credit(context.textes),
+          style: context.styles.legende,
+        ),
       ],
     );
   }

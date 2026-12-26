@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
-import 'format_nombres.dart';
 
 /// Opacité des éléments d'un réglage verrouillé : estompés mais lisibles.
 const double opaciteVerrouille = 0.55;
@@ -29,9 +29,13 @@ class CurseurGradue extends StatelessWidget {
     this.onDebut,
     this.verrouille,
     this.onVerrou,
-    this.etatVerrouille = 'verrouillée',
+    this.etatVerrouille,
     this.crans = 3,
-  }) : assert(indexMax > 0, 'au moins 2 valeurs (Slider sans division)');
+  }) : assert(indexMax > 0, 'au moins 2 valeurs (Slider sans division)'),
+       assert(
+         verrouille == null || etatVerrouille != null,
+         'le cadenas doit être annoncé',
+       );
 
   /// Nom du réglage (« Ouverture »).
   final String nom;
@@ -60,7 +64,7 @@ class CurseurGradue extends StatelessWidget {
 
   /// Mot ajouté à la lecture TalkBack quand le réglage est verrouillé
   /// (« Ouverture f/8, verrouillée » ; « ISO 100, verrouillé »).
-  final String etatVerrouille;
+  final String? etatVerrouille;
 
   /// Un grand trait tous les [crans] index (3 = 1 IL en tiers d'IL).
   final int crans;
@@ -123,9 +127,9 @@ class CurseurGradue extends StatelessWidget {
                   IconButton(
                     icon: Icon(_verrouille ? Icons.lock : Icons.lock_open),
                     color: _verrouille ? c.accent : c.texteSecondaire,
-                    tooltip:
-                        '$nom$espaceInsecable: '
-                        '${_verrouille ? 'déverrouiller' : 'verrouiller'}',
+                    tooltip: _verrouille
+                        ? context.textes.curseurDeverrouiller(reglage: nom)
+                        : context.textes.curseurVerrouiller(reglage: nom),
                     isSelected: _verrouille,
                     onPressed: onVerrou,
                   ),

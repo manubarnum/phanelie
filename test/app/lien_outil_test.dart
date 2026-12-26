@@ -4,7 +4,6 @@ import 'package:phanelie/app/lien_outil.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
-import 'package:phanelie/commun/a_savoir.dart';
 import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
 
 import '../commun/aide_widgets.dart';
@@ -75,8 +74,8 @@ void main() {
       ),
     );
     expect(
-      tester.getSemantics(find.text(titreVoirAussi)),
-      isSemantics(label: titreVoirAussi, isHeader: true),
+      tester.getSemantics(find.text(textes.voirAussiTitre)),
+      isSemantics(label: textes.voirAussiTitre, isHeader: true),
     );
     expect(find.text('Exposition\u00A0: ce qu’on y trouve'), findsOneWidget);
     expect(find.byType(TextButton), findsNWidgets(OutilId.values.length));

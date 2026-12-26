@@ -342,5 +342,403 @@
   "partageSignature": "Phanélie – révéler l’image",
   "@partageSignature": {
     "description": "Dernière ligne de la légende d’une photo partagée. Même devise que « Révéler l’image »."
+  },
+  "presentationCourte": "Apprendre à se servir de son reflex\u00a0: exposition, netteté, lumière, puis développement.",
+  "@presentationCourte": {
+    "description": "Une phrase de présentation de l’appli, sur l’accueil et au premier lancement."
+  },
+  "fichesTitre": "Fiches par sujet",
+  "@fichesTitre": {
+    "description": "Carte de l’accueil, vers les fiches de conseils classées par sujet à photographier."
+  },
+  "fichesDescription": "Portrait, paysage, sport, nuit… les réglages de départ, le pourquoi et les pièges à éviter.",
+  "@fichesDescription": {
+    "description": "Description de la carte «\u00a0Fiches par sujet\u00a0»."
+  },
+  "descriptionExposition": "Ouverture, vitesse, ISO\u00a0: ce que l’on perd sur un réglage se regagne sur un autre.",
+  "@descriptionExposition": {
+    "description": "Description de l’outil, sur sa carte de l’accueil."
+  },
+  "descriptionProfondeurChamp": "La zone de netteté selon l’ouverture, la focale et la distance, et l’hyperfocale.",
+  "descriptionCapteurs": "Pourquoi un 50\u00a0mm ne cadre pas pareil sur tous les boîtiers\u00a0: focale équivalente et angle de champ.",
+  "descriptionBalanceBlancs": "Pourquoi une photo bleuit ou vire à l’orange\u00a0: le réglage compense la couleur de la lumière.",
+  "descriptionRaw": "Ce que fait l’appareil entre les photosites et la photo\u00a0: matrice de Bayer, dématriçage, RAW et JPEG.",
+  "descriptionHeureDoree": "Les plus belles lumières du jour\u00a0: quand et dans quelle direction, selon le lieu et la date.",
+  "descriptionComposition": "Placer le sujet et guider le regard\u00a0: règle des tiers, lignes, recadrage.",
+  "descriptionCollimateurs": "Choisir où l’appareil fait la netteté, et la garder sur un sujet qui bouge.",
+  "descriptionMesureLumiere": "Pourquoi la neige sort grise et le contre-jour trop sombre\u00a0: où l’appareil mesure, et comment corriger.",
+  "descriptionPriseDeVue": "Prenez une photo et voyez l’effet de vos réglages sur l’image\u00a0: flou, filé, grain, exposition.",
+  "descriptionCompressionJpeg": "Ce que le JPEG jette pour prendre moins de place, et pourquoi cela se voit quand on éclaircit une photo.",
+  "descriptionDeveloppement": "Du fichier RAW à l’image finale, étape par étape\u00a0: exposition, couleurs, contraste.",
+  "descriptionRetouche": "Effacer une poussière, assombrir un ciel, éclaircir une ombre, et savoir où s’arrêter.",
+  "portesQuestion": "Par où commencer\u00a0?",
+  "@portesQuestion": {
+    "description": "Premier lancement, au-dessus de deux boutons\u00a0: «\u00a0Je débute\u00a0» et «\u00a0J’explore\u00a0»."
+  },
+  "portesDebuter": "Je débute",
+  "@portesDebuter": {
+    "description": "Bouton du premier lancement\u00a0: la personne débute en photo."
+  },
+  "portesDebuterDetail": "Un parcours en douze étapes, de la lumière au développement.",
+  "@portesDebuterDetail": {
+    "description": "Sous «\u00a0Je débute\u00a0»."
+  },
+  "portesExplorer": "J’explore",
+  "@portesExplorer": {
+    "description": "Bouton du premier lancement\u00a0: la personne va librement d’un outil à l’autre."
+  },
+  "portesExplorerDetail": "Tous les outils et les fiches, en accès libre.",
+  "@portesExplorerDetail": {
+    "description": "Sous «\u00a0J’explore\u00a0»."
+  },
+  "confidentialiteTitreCourt": "Confidentialité",
+  "@confidentialiteTitreCourt": {
+    "description": "Dans la barre du haut, où le titre complet ne tient pas."
+  },
+  "confidentialiteDateAndroid": "Brouillon du 20 décembre 2026",
+  "@confidentialiteDateAndroid": {
+    "description": "Date de la politique de confidentialité, version Android."
+  },
+  "confidentialiteDateWeb": "Version du 23 décembre 2026",
+  "@confidentialiteDateWeb": {
+    "description": "Date de la politique de confidentialité, version pour navigateur."
+  },
+  "confidentialiteTitreBref": "En bref",
+  "@confidentialiteTitreBref": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteBrefAndroid": "Phanélie ne collecte aucune donnée personnelle, sauf les données de diagnostic envoyées par ML Kit (voir «\u00a0Appareil photo\u00a0»). Il n’y a ni compte, ni publicité, ni mesure d’audience. Vos réglages et votre progression restent sur votre téléphone.",
+  "confidentialiteTitreStockageAndroid": "Ce qui reste sur le téléphone",
+  "@confidentialiteTitreStockageAndroid": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteStockageAndroid": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs. Elles sont effacées quand vous désinstallez l’appli ou effacez ses données.",
+  "confidentialiteTitrePosition": "Position (outil Heure dorée)",
+  "@confidentialiteTitrePosition": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialitePositionAndroid": "Si vous l’autorisez, l’appli lit une position approximative pour calculer les heures du soleil. Ce calcul se fait sur le téléphone\u00a0: la position n’est envoyée nulle part.",
+  "confidentialiteTitreCommune": "Recherche de commune (outil Heure dorée)",
+  "@confidentialiteTitreCommune": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteCommuneAndroid": "Quand vous cherchez une commune, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes correspondantes. Comme pour toute connexion, le service reçoit aussi l’adresse IP du téléphone.",
+  "confidentialiteTitreAppareilPhoto": "Appareil photo (outil Prise de vue)",
+  "@confidentialiteTitreAppareilPhoto": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteAppareilPhoto": "Les photos sont traitées sur le téléphone. Elles ne sont enregistrées dans la galerie ou partagées que si vous le demandez, avec l’appli que vous choisissez.",
+  "confidentialiteAppareilPhotoDetourage": "Le détourage du sujet utilise ML Kit, de Google. Son modèle est téléchargé une fois par les services Google Play et l’analyse se fait sur le téléphone\u00a0; ML Kit peut toutefois envoyer à Google des données de diagnostic et de performances, sans les photos.",
+  "confidentialiteTitreAutorisations": "Autorisations",
+  "@confidentialiteTitreAutorisations": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteAutorisations": "Position approximative (Heure dorée), appareil photo (Prise de vue) et accès à Internet (recherche de commune, modèle ML Kit). La position et l’appareil photo peuvent être refusés\u00a0: seul l’outil concerné est limité. L’accès à Internet, accordé à l’installation, ne sert qu’à la recherche de commune et au modèle ML Kit.",
+  "confidentialiteBrefWeb": "La version web de Phanélie ne collecte aucune donnée personnelle. Il n’y a ni compte, ni publicité, ni mesure d’audience, et l’appli ne dépose aucun cookie. Vos réglages et votre progression restent dans votre navigateur.",
+  "confidentialiteTitreStockageWeb": "Ce qui reste dans votre navigateur",
+  "@confidentialiteTitreStockageWeb": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteStockageWeb": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs. Effacer les données du site dans le navigateur les supprime.",
+  "confidentialiteTitreHebergement": "Hébergement",
+  "@confidentialiteTitreHebergement": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteHebergement": "Les fichiers de l’appli sont servis par phanelie.spiphoto.fr, hébergé chez o2switch. Comme pour toute visite d’un site, le serveur reçoit l’adresse IP de votre appareil et le nom de votre navigateur.",
+  "confidentialitePositionWeb": "Si vous l’autorisez, le navigateur donne votre position à l’appli, qui calcule les heures du soleil sur place et ne l’envoie nulle part. Pour la trouver, le navigateur peut interroger le service de localisation de son éditeur.",
+  "confidentialiteCommuneWeb": "Quand vous cherchez une commune, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes correspondantes. Comme pour toute connexion, le service reçoit aussi l’adresse IP de votre appareil.",
+  "confidentialiteContact": "Association Spiphoto\u00a0: {adresse}.",
+  "@confidentialiteContact": {
+    "description": "Fin de la politique de confidentialité.",
+    "placeholders": {
+      "adresse": {
+        "type": "String",
+        "example": "contact@spiphoto.fr"
+      }
+    }
+  },
+  "creditPhoto": "Photo\u00a0: {auteur} ({licence})",
+  "@creditPhoto": {
+    "description": "Sous chaque photo.",
+    "placeholders": {
+      "auteur": {
+        "type": "String",
+        "example": "Emmanuel Enkirche"
+      },
+      "licence": {
+        "type": "String",
+        "example": "CC0"
+      }
+    }
+  },
+  "licenceUnsplash": "licence Unsplash",
+  "@licenceUnsplash": {
+    "description": "Dans le crédit d’une photo, entre parenthèses."
+  },
+  "licenceReservee": "tous droits réservés",
+  "@licenceReservee": {
+    "description": "Dans le crédit d’une photo, entre parenthèses."
+  },
+  "creditsTitre": "Photos d’illustration",
+  "@creditsTitre": {
+    "description": "Titre des crédits, dans la page «\u00a0Licences\u00a0»."
+  },
+  "creditsCc0": "Photos du répertoire Photos de WordPress.org, publiées par leurs auteurs sous licence CC0 1.0 (domaine public). Le crédit est donné par courtoisie. Elles ne sont pas couvertes par la licence MIT de l’appli.",
+  "@creditsCc0": {
+    "description": "Page «\u00a0Licences\u00a0», au-dessus des photos sous licence CC0."
+  },
+  "creditsUnsplash": "Photos publiées sur Unsplash, sous licence Unsplash ({adresse})\u00a0: usage et modification gratuits. Le crédit est donné par courtoisie. Elles ne sont pas couvertes par la licence MIT de l’appli.",
+  "@creditsUnsplash": {
+    "description": "Page «\u00a0Licences\u00a0», au-dessus des photos publiées sur Unsplash.",
+    "placeholders": {
+      "adresse": {
+        "type": "String",
+        "example": "https://unsplash.com/license"
+      }
+    }
+  },
+  "creditsReserves": "Photos prêtées par leur auteur, tous droits réservés\u00a0: leur usage est limité à Phanélie. Elles ne sont pas couvertes par la licence MIT de l’appli.",
+  "@creditsReserves": {
+    "description": "Page «\u00a0Licences\u00a0», au-dessus des photos prêtées par leur auteur."
+  },
+  "creditFichePortrait": "{auteur} — fiche «\u00a0Portrait\u00a0»",
+  "@creditFichePortrait": {
+    "description": "Page «\u00a0Licences\u00a0»\u00a0: où se trouve la photo. «\u00a0Portrait\u00a0» est le titre d’une fiche.",
+    "placeholders": {
+      "auteur": {
+        "type": "String",
+        "example": "Emmanuel Enkirche"
+      }
+    }
+  },
+  "creditOutil": "{auteur} — outil «\u00a0{outil}\u00a0»",
+  "@creditOutil": {
+    "description": "Page «\u00a0Licences\u00a0»\u00a0: où se trouve la photo.",
+    "placeholders": {
+      "auteur": {
+        "type": "String",
+        "example": "Emmanuel Enkirche"
+      },
+      "outil": {
+        "type": "String",
+        "example": "Collimateurs et mise au point"
+      }
+    }
+  },
+  "creditExtrait": "Extrait de l’outil «\u00a0{outil}\u00a0»\u00a0: {auteur} — {page}",
+  "@creditExtrait": {
+    "description": "Page «\u00a0Licences\u00a0»\u00a0: morceau d’une photo.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "La compression JPEG"
+      },
+      "auteur": {
+        "type": "String",
+        "example": "Rafael Funchal"
+      },
+      "page": {
+        "type": "String",
+        "example": "https://wordpress.org/photos/photo/…"
+      }
+    }
+  },
+  "retour": "Retour",
+  "@retour": {
+    "description": "Bouton qui revient à l’écran précédent."
+  },
+  "reessayer": "Réessayer",
+  "@reessayer": {
+    "description": "Bouton, sous un message d’échec."
+  },
+  "photoIllisible": "Photo illisible.",
+  "@photoIllisible": {
+    "description": "La photo d’un outil n’a pas pu être ouverte."
+  },
+  "aSavoirTitre": "À savoir",
+  "@aSavoirTitre": {
+    "description": "Titre d’une liste de remarques, en bas d’un outil."
+  },
+  "voirAussiTitre": "Voir aussi",
+  "@voirAussiTitre": {
+    "description": "Titre des liens vers d’autres outils."
+  },
+  "voirAussiLien": "{outil}\u00a0: {apport}",
+  "@voirAussiLien": {
+    "description": "Lien vers un autre outil.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Exposition"
+      },
+      "apport": {
+        "type": "String",
+        "example": "régler l’ouverture"
+      }
+    }
+  },
+  "essayerPhoto": "Essayer avec l’appareil photo",
+  "@essayerPhoto": {
+    "description": "Bouton, en bas d’un outil\u00a0: ouvre l’outil Prise de vue."
+  },
+  "ficheVoir": "Voir la fiche",
+  "@ficheVoir": {
+    "description": "Bouton d’une fiche de conseils."
+  },
+  "ficheVoirNom": "Voir la fiche {titre}",
+  "@ficheVoirNom": {
+    "description": "Lu par TalkBack à la place de «\u00a0Voir la fiche\u00a0».",
+    "placeholders": {
+      "titre": {
+        "type": "String",
+        "example": "Portrait"
+      }
+    }
+  },
+  "ficheReglagesCles": "Réglages clés\u00a0: {reglages}",
+  "@ficheReglagesCles": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "reglages": {
+        "type": "String",
+        "example": "f/2.8, 85 mm, 1/250"
+      }
+    }
+  },
+  "carteAndroid": "Dans l’appli Android",
+  "@carteAndroid": {
+    "description": "Annotation, dans un navigateur, sur la carte d’un outil propre à Android. Trois ou quatre mots au plus."
+  },
+  "carteAndroidLue": "{outil}, dans l’appli Android",
+  "@carteAndroidLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Prise de vue"
+      }
+    }
+  },
+  "carteBientot": "Bientôt",
+  "@carteBientot": {
+    "description": "Annotation sur la carte d’un outil à venir."
+  },
+  "carteBientotLue": "{outil}, bientôt disponible",
+  "@carteBientotLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Prise de vue"
+      }
+    }
+  },
+  "avantApresAvant": "Avant",
+  "@avantApresAvant": {
+    "description": "Étiquette, sur l’image d’origine d’une comparaison."
+  },
+  "avantApresApres": "Après",
+  "@avantApresApres": {
+    "description": "Étiquette, sur l’image modifiée d’une comparaison."
+  },
+  "avantApresLue": "{avant} / {apres}\u00a0: {description}",
+  "@avantApresLue": {
+    "description": "Comparaison de deux images, lue par TalkBack.",
+    "placeholders": {
+      "avant": {
+        "type": "String",
+        "example": "Avant"
+      },
+      "apres": {
+        "type": "String",
+        "example": "après"
+      },
+      "description": {
+        "type": "String",
+        "example": "à gauche la photo d’origine"
+      }
+    }
+  },
+  "avantApresSeparateur": "Séparateur",
+  "@avantApresSeparateur": {
+    "description": "Trait que l’on déplace entre deux images à comparer. Lu par TalkBack."
+  },
+  "avantApresPosition": "{pourcent} % {nom}",
+  "@avantApresPosition": {
+    "description": "Place du séparateur, lue par TalkBack.",
+    "placeholders": {
+      "pourcent": {
+        "type": "String",
+        "example": "50"
+      },
+      "nom": {
+        "type": "String",
+        "example": "avant"
+      }
+    }
+  },
+  "curseurVerrouiller": "{reglage}\u00a0: verrouiller",
+  "@curseurVerrouiller": {
+    "description": "Cadenas d’un réglage\u00a0: le figer.",
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "Ouverture"
+      }
+    }
+  },
+  "curseurDeverrouiller": "{reglage}\u00a0: déverrouiller",
+  "@curseurDeverrouiller": {
+    "description": "Cadenas d’un réglage\u00a0: le libérer.",
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "Ouverture"
+      }
+    }
+  },
+  "ouvertureVerrouillee": "verrouillée",
+  "@ouvertureVerrouillee": {
+    "description": "Lu par TalkBack après l’ouverture\u00a0: «\u00a0Ouverture f/8, verrouillée\u00a0»."
+  },
+  "isoVerrouille": "verrouillé",
+  "@isoVerrouille": {
+    "description": "Lu par TalkBack après la sensibilité\u00a0: «\u00a0ISO 100, verrouillé\u00a0»."
+  },
+  "limiteAtteinte": "Limite atteinte\u00a0: déverrouillez un autre réglage",
+  "@limiteAtteinte": {
+    "description": "Bandeau\u00a0: le réglage ne peut plus compenser les autres."
+  },
+  "jaugeNom": "Jauge d’exposition",
+  "@jaugeNom": {
+    "description": "Lu par TalkBack."
+  },
+  "viseurNom": "Viseur",
+  "@viseurNom": {
+    "description": "Viseur d’un reflex, avec ses collimateurs. Lu par TalkBack."
+  },
+  "histogrammeOmbres": "Ombres bouchées",
+  "@histogrammeOmbres": {
+    "description": "Sous l’histogramme\u00a0: des zones sont entièrement noires."
+  },
+  "histogrammeLumieres": "Hautes lumières écrêtées",
+  "@histogrammeLumieres": {
+    "description": "Sous l’histogramme\u00a0: des zones sont entièrement blanches."
+  },
+  "histogrammeLuNormal": "Histogramme\u00a0: aucune zone écrêtée",
+  "@histogrammeLuNormal": {
+    "description": "Lu par TalkBack."
+  },
+  "histogrammeLuOmbres": "Histogramme\u00a0: ombres bouchées",
+  "@histogrammeLuOmbres": {
+    "description": "Lu par TalkBack."
+  },
+  "histogrammeLuLumieres": "Histogramme\u00a0: hautes lumières écrêtées",
+  "@histogrammeLuLumieres": {
+    "description": "Lu par TalkBack."
+  },
+  "histogrammeLuDeux": "Histogramme\u00a0: ombres bouchées, hautes lumières écrêtées",
+  "@histogrammeLuDeux": {
+    "description": "Lu par TalkBack."
   }
 }

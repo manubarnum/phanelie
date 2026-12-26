@@ -62,7 +62,7 @@ class JaugeIL extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Jauge d’exposition',
+      label: context.textes.jaugeNom,
       value: texte,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: espace16),

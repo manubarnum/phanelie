@@ -81,7 +81,7 @@ class EcranAccueil extends StatelessWidget {
               children: [
                 Text(context.textes.accroche, style: s.sousTitre),
                 const SizedBox(height: espace4),
-                Text(presentationAppli, style: s.corps),
+                Text(context.textes.presentationCourte, style: s.corps),
                 const SizedBox(height: espace16),
                 const CarteReprendreParcours(),
                 for (final r in RubriqueId.values) ...[
@@ -92,8 +92,8 @@ class EcranAccueil extends StatelessWidget {
                       if (r == RubriqueId.parSujet)
                         CarteOutil(
                           icone: Icons.menu_book_outlined,
-                          titre: titreParSujet,
-                          description: descriptionParSujet,
+                          titre: context.textes.fichesTitre,
+                          description: context.textes.fichesDescription,
                           onOuvrir: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const EcranListeFiches(),
@@ -104,7 +104,7 @@ class EcranAccueil extends StatelessWidget {
                         CarteOutil(
                           icone: iconeOutil(o.id),
                           titre: nomOutil(context.textes, o.id),
-                          description: descriptionOutil(o.id),
+                          description: descriptionOutil(context.textes, o.id),
                           bientot: !outilDisponible(o.id, web: web),
                           reserveAndroid: outilReserveAndroid(o.id, web: web),
                           onOuvrir: () => ouvrirOutil(context, o.id),

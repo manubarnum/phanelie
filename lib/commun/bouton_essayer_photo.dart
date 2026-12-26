@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
 
 /// Bouton secondaire, en bas d'un outil : passer de la simulation à
@@ -10,8 +11,6 @@ class BoutonEssayerPhoto extends StatelessWidget {
   /// Ouvre la Prise de vue ; `null` désactive le bouton.
   final VoidCallback? onEssayer;
 
-  static const libelle = 'Essayer avec l’appareil photo';
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -19,7 +18,7 @@ class BoutonEssayerPhoto extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onEssayer,
         icon: const Icon(Icons.photo_camera_outlined),
-        label: const Text(libelle),
+        label: Text(context.textes.essayerPhoto),
       ),
     );
   }
