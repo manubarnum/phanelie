@@ -90,7 +90,7 @@ flutter build apk --release --split-per-abi  # un APK par architecture, plus lé
 
 - Sans `android/key.properties` (autre poste, collaborateur), la compilation de la version de publication s'arrête avec un message : elle n'est jamais signée avec la clé de débogage. Pour essayer l'appli, `flutter run` et `flutter build apk --debug` n'ont pas besoin de la clé.
 - Ne commitez jamais `key.properties` ni la clé.
-- Avant chaque nouvelle version, changez `version` dans `pubspec.yaml` (`1.1.3+6` → `1.1.4+7`) et `versionAppli` dans `lib/app/textes_accueil.dart` (`1.1.4`) : un test vérifie qu'elles s'accordent. Le numéro placé après le `+` doit toujours augmenter : Android refuse une mise à jour dont ce numéro est plus petit, et le Play Store un numéro déjà utilisé.
+- Avant chaque nouvelle version, changez `version` dans `pubspec.yaml` (`1.2.0+7` → `1.2.1+8`) et `versionAppli` dans `lib/app/textes_accueil.dart` (`1.2.1`) : un test vérifie qu'elles s'accordent. Le numéro placé après le `+` doit toujours augmenter : Android refuse une mise à jour dont ce numéro est plus petit, et le Play Store un numéro déjà utilisé.
 
 Avant chaque commit :
 
