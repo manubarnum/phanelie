@@ -5,8 +5,8 @@
 import 'dart:math' as math;
 
 import '../../calcul/capteurs.dart';
-import '../../calcul/profondeur_champ.dart';
 import '../../calcul/exposition.dart' show libelleOuverture, ouvertures;
+import '../../calcul/profondeur_champ.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
 

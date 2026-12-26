@@ -521,7 +521,7 @@ void main() {
         photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
       );
       await prendre(tester);
-      expect(find.text(texteFiltreNd(9)), findsOneWidget);
+      expect(find.text(texteFiltreNd(textes, 9)), findsOneWidget);
       expect(find.text('Même exposition que la photo'), findsOneWidget);
     });
 
@@ -608,7 +608,7 @@ void main() {
       expect(find.text(rawOuJpeg), findsNothing);
       await prendre(tester);
       expect(find.text(rawOuJpeg), findsOneWidget);
-      final lien = find.text(texteVoirAussi(lienRawOuJpeg));
+      final lien = find.text(texteVoirAussi(textes, lienRawOuJpeg));
       await tester.ensureVisible(lien);
       await tester.tap(lien);
       await tester.pump();
@@ -635,7 +635,7 @@ void main() {
         photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
       );
       await prendre(tester);
-      final lien = find.text(texteVoirAussi(lienRawOuJpeg));
+      final lien = find.text(texteVoirAussi(textes, lienRawOuJpeg));
       await tester.scrollUntilVisible(
         lien,
         200,

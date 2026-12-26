@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/commun/barre_outil.dart';
+import 'package:phanelie/langues/textes_calcul.dart';
 import 'package:phanelie/theme/couleurs.dart';
 import 'package:phanelie/theme/styles.dart';
 import 'package:phanelie/theme/theme.dart';
@@ -69,31 +70,32 @@ void main() {
       addTearDown(tester.view.reset);
       expect(outils, hasLength(13));
       for (final outil in outils) {
+        final nom = nomOutil(textes, outil.id);
         // Appli neuve à chaque outil : la page ouverte au tour précédent
         // resterait au-dessus.
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpWidget(
-          appli(titre: outil.nom, echelle: echelle, onReinitialiser: () {}),
+          appli(titre: nom, echelle: echelle, onReinitialiser: () {}),
         );
         await tester.tap(find.text('Ouvrir'));
         await tester.pumpAndSettle();
-        final titre = find.text(outil.nom);
+        final titre = find.text(nom);
         // Tout le texte, sur une ligne, sans points de suspension…
         final ligne = tester.renderObject<RenderParagraph>(titre);
-        expect(ligne.didExceedMaxLines, isFalse, reason: outil.nom);
+        expect(ligne.didExceedMaxLines, isFalse, reason: nom);
         expect(
           ligne.size.width,
           greaterThanOrEqualTo(
             ligne.getMaxIntrinsicWidth(double.infinity) - 0.01,
           ),
-          reason: outil.nom,
+          reason: nom,
         );
         // … affiché entre le bouton retour et « Réinitialiser ».
         final place = tester.getRect(titre);
         expect(
           place.left,
           greaterThanOrEqualTo(tester.getRect(find.byTooltip('Retour')).right),
-          reason: outil.nom,
+          reason: nom,
         );
         expect(
           place.right,
@@ -102,9 +104,9 @@ void main() {
                 .getRect(find.byTooltip('Revenir aux réglages de départ'))
                 .left,
           ),
-          reason: outil.nom,
+          reason: nom,
         );
-        expect(tester.takeException(), isNull, reason: outil.nom);
+        expect(tester.takeException(), isNull, reason: nom);
       }
     });
   }

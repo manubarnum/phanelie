@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/boussole.dart';
 import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
 import '../../natif/boussole.dart';
 import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
@@ -309,8 +310,8 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
               Padding(
                 padding: const EdgeInsets.only(top: espace4),
                 child: Text(
-                  '${libelleCapTelephone(cap)} · '
-                  '${surCoucher ? 'coucher' : 'lever'} à ${libelleCap(cible)}',
+                  '${libelleCapTelephone(context.textes, cap)} · '
+                  '${surCoucher ? 'coucher' : 'lever'} à ${libelleCap(context.textes, cible)}',
                   textAlign: TextAlign.center,
                   style: s.legende.copyWith(color: c.texteSecondaire),
                 ),
@@ -448,5 +449,5 @@ class _PeintreCadran extends CustomPainter {
 }
 
 /// Pour TalkBack : « Direction du soleil : 127° SE ».
-String semantiqueDirection(double azimutDeg) =>
-    'Direction du soleil$espaceInsecable: ${libelleCap(azimutDeg)}';
+String semantiqueDirection(Textes t, double azimutDeg) =>
+    'Direction du soleil$espaceInsecable: ${libelleCap(t, azimutDeg)}';

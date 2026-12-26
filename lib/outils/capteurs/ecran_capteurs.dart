@@ -11,6 +11,8 @@ import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../natif/canal_objectifs.dart';
 import '../../theme/theme.dart';
 import '../profondeur_champ/ecran_profondeur_champ.dart';
@@ -127,7 +129,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.capteurs).nom;
+    final nom = nomOutil(context.textes, OutilId.capteurs);
     final s = context.styles;
     return Scaffold(
       backgroundColor: context.couleurs.fond,

@@ -35,21 +35,18 @@ const double exposantTeinte = 0.5;
 /// Attention : [soleil] et [flash] ont la même température ; ne jamais
 /// identifier un préréglage par ses kelvins.
 enum PrereglageLumiere {
-  bougie(1900, 'bougie'),
-  ampoule(3200, 'ampoule'),
-  neon(4000, 'néon'),
-  soleil(5500, 'soleil'),
-  flash(5500, 'flash'),
-  nuageux(6500, 'nuageux'),
-  ombre(7500, 'ombre');
+  bougie(1900),
+  ampoule(3200),
+  neon(4000),
+  soleil(5500),
+  flash(5500),
+  nuageux(6500),
+  ombre(7500);
 
-  const PrereglageLumiere(this.kelvin, this.nom);
+  const PrereglageLumiere(this.kelvin);
 
   /// Température de couleur, en kelvins.
   final double kelvin;
-
-  /// Libellé en minuscules, (majuscule à l'affichage).
-  final String nom;
 }
 
 /// Modes de l'écran de l'outil.

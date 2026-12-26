@@ -14,7 +14,6 @@
 import 'dart:math' as math;
 
 import '../commun/format_nombres.dart';
-import '../commun/typographie.dart';
 
 /// Ouvertures nominales (nombre f), par tiers d'IL. Position = index.
 /// Index 0 = f/1.4, 15 = f/8, 24 = f/22. Affichage seulement.
@@ -385,26 +384,6 @@ EtatExposition etatExposition(int tiers) => tiers == 0
     ? EtatExposition.correcte
     : (tiers < 0 ? EtatExposition.sousExposee : EtatExposition.surexposee);
 
-/// Quantité d'IL, sans signe, pour un nombre de tiers : « 0 IL »,
-/// « 2/3 IL », « 1 IL », « 1 IL 1/3 » (espaces insécables). Le signe de
-/// [tiers] est ignoré.
-String quantiteIL(int tiers) {
-  final entiers = tiers.abs() ~/ 3;
-  final reste = tiers.abs() % 3;
-  if (reste == 0) return '$entiers${espaceInsecable}IL';
-  if (entiers == 0) return '$reste/3${espaceInsecable}IL';
-  return '$entiers${espaceInsecable}IL$espaceInsecable$reste/3';
-}
-
-/// Libellé de la jauge pour un écart en tiers d'IL : « Exposition correcte »,
-/// « Sous-exposée de 2/3 IL », « Surexposée de 1 IL 1/3 ».
-/// Les espaces autour de « IL » sont insécables (U+00A0).
-String libelleEcart(int tiers) {
-  if (tiers == 0) return 'Exposition correcte';
-  final debut = tiers < 0 ? 'Sous-exposée' : 'Surexposée';
-  return '$debut de ${quantiteIL(tiers.abs())}';
-}
-
 /// Libellé d'une ouverture : « f/8 », « f/5.6 » (point décimal, notation des
 /// objectifs). [i] = index dans [ouvertures].
 String libelleOuverture(int i) => formaterOuverture(ouvertures[i]);
@@ -412,72 +391,16 @@ String libelleOuverture(int i) => formaterOuverture(ouvertures[i]);
 /// Libellé d'une vitesse : « 1/125 s », « 0,3 s » ; avec [court], sans unité
 /// (« 1/125 »). [i] = index dans [vitesses]. Pas de séparateur de milliers
 /// (« 1/4000 »).
-String libelleVitesse(int i, {bool court = false}) =>
-    court ? vitesses[i] : '${vitesses[i]}${espaceInsecable}s';
+String libelleVitesse(int i, {bool court = false, Langue langue = Langue.fr}) {
+  final v = vitesses[i].replaceFirst(',', langue.decimale);
+  return court ? v : '$v${espaceInsecable}s';
+}
 
 /// Libellé d'une sensibilité : « ISO 100 », « ISO 1 600 » (espace insécable
 /// après « ISO », espace fine insécable pour les milliers).
 /// [i] = index dans [isos].
-String libelleIso(int i) => 'ISO$espaceInsecable${formaterReglage(isos[i])}';
-
-/// Nom d'un filtre ND d'après sa densité en tiers d'IL : « Sans filtre »,
-/// « ND8 », « ND64 », « ND1000 », sinon « ND 5 IL ».
-String libelleFiltreNd(int tiers) {
-  if (tiers == 0) return 'Sans filtre';
-  for (final f in FiltreNd.values) {
-    if (f.tiers == tiers) return f.name.toUpperCase();
-  }
-  return 'ND$espaceInsecable${quantiteIL(tiers)}';
-}
-
-/// Libellé court du réglage [r] de [e] : vitesse sans unité pour les
-/// fractions (« 1/125 »), avec l'unité dès 0,3 s (« 8 s »).
-String _libelleCourt(Reglage r, Exposition e) => switch (r) {
-  Reglage.ouverture => libelleOuverture(e.ouverture),
-  Reglage.vitesse => libelleVitesse(
-    e.vitesse,
-    court: vitesses[e.vitesse].contains('/'),
-  ),
-  Reglage.iso => libelleIso(e.iso),
-};
-
-/// Message du mode Équivalence, ex. :
-/// « f/8 → f/11 : −1 IL · donc 1/250 → 1/125 : +1 IL ».
-///
-/// Le réglage [modifie] est cité en premier ; sans lui, c'est le premier
-/// réglage qui diffère dans l'ordre ouverture, vitesse, ISO. Renvoie une
-/// chaîne vide si aucun des trois réglages ne change.
-///
-/// Deux états ne disent pas lequel des deux réglages a été modifié : le
-/// préciser avec [modifie] dès qu'il est connu. Un changement de filtre ND
-/// n'est pas cité : à l'écran de l'ajouter.
-///
-/// Typographié : « f/11 » ne se coupe pas en fin de ligne.
-String messageCompensation(
-  Exposition avant,
-  Exposition apres, {
-  Reglage? modifie,
-}) {
-  final changes = [
-    for (final r in Reglage.values)
-      if (avant.indexDe(r) != apres.indexDe(r)) r,
-  ];
-  if (changes.isEmpty) return '';
-  final premier = (modifie != null && changes.contains(modifie))
-      ? modifie
-      : changes.first;
-  final ordre = [premier, ...changes.where((r) => r != premier)];
-  return typographier(
-    ordre
-        .map((r) {
-          final effet = r.sensLumiere * (apres.indexDe(r) - avant.indexDe(r));
-          final signe = effet < 0 ? signeMoins : '+';
-          return '${_libelleCourt(r, avant)} → ${_libelleCourt(r, apres)}'
-              '$espaceInsecable: $signe${quantiteIL(effet.abs())}';
-        })
-        .join(' · donc '),
-  );
-}
+String libelleIso(int i, {Langue langue = Langue.fr}) =>
+    'ISO$espaceInsecable${formaterReglage(isos[i], langue: langue)}';
 
 /// Nombre d'ouverture exact (√2 par IL) : N = 2^((index + 3) / 6).
 /// Index 12 (f/5.6) → 5,657 ; index 15 → 8. Sert à l'outil 2.

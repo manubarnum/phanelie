@@ -7,10 +7,13 @@ import 'package:phanelie/app/licences.dart';
 import 'package:phanelie/app/textes_accueil.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
+import 'package:phanelie/langues/textes_calcul.dart';
 import 'package:phanelie/outils/collimateurs/photo_plans.dart';
 import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_trois_plans.dart';
+
+import '../../commun/aide_widgets.dart';
 
 /// Un calque décodé : ses dimensions et ses pixels RVBA.
 typedef Calque = ({int largeur, int hauteur, ByteData pixels});
@@ -90,7 +93,11 @@ void main() {
                 ) >
                 127,
           );
-          expect(vu, s.planVise[i], reason: '${c.nom} ($dx, $dy)');
+          expect(
+            vu,
+            s.planVise[i],
+            reason: '${nomCollimateur(textes, i)} ($dx, $dy)',
+          );
         }
       }
     });
@@ -107,8 +114,8 @@ void main() {
     Set<String> noms(int photo, int plan) {
       final s = photosDefi[photo].scene;
       return {
-        for (final (i, c) in collimateurs.indexed)
-          if (s.planVise[i] == plan) c.nom,
+        for (var i = 0; i < collimateurs.length; i++)
+          if (s.planVise[i] == plan) nomCollimateur(textes, i),
       };
     }
 
@@ -165,10 +172,10 @@ void main() {
       expect(lignes, contains('${p.auteur} — ${p.page}'));
     }
     // Le portrait et le chat suivent l'introduction des photos prêtées.
-    final textes = lignes.toList();
-    final intro = textes.indexOf(introPhotosReservees);
+    final credits = lignes.toList();
+    final intro = credits.indexOf(introPhotosReservees);
     expect(intro, isNonNegative);
-    expect(textes.sublist(intro + 1, intro + 3), [
+    expect(credits.sublist(intro + 1, intro + 3), [
       'Emmanuel Enkirche — fiche «\u00A0Portrait\u00A0»',
       'Emmanuel Enkirche — outil «\u00A0Collimateurs et mise au '
           'point\u00A0»',

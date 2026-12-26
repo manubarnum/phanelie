@@ -3,6 +3,8 @@
 
 import '../calcul/identifiants.dart';
 import '../calcul/prereglage.dart';
+import '../langues/langues.dart';
+import '../langues/textes_calcul.dart';
 import 'typographie.dart';
 
 const String titreASavoir = 'À savoir';
@@ -23,7 +25,7 @@ const String titreVoirAussi = 'Voir aussi';
 typedef VoirAussi = ({OutilId outil, String apport, Prereglage? prereglage});
 
 /// « Exposition : régler l'ouverture ».
-String texteVoirAussi(VoirAussi lien) {
-  final nom = outils.firstWhere((o) => o.id == lien.outil).nom;
+String texteVoirAussi(Textes t, VoirAussi lien) {
+  final nom = nomOutil(t, lien.outil);
   return typographier('$nom : ${lien.apport}');
 }

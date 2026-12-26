@@ -4,6 +4,7 @@
 import '../../calcul/compression_jpeg.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
+import '../../langues/langues.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 
 const String titreEclaircir = '1. Éclaircissez la photo';
@@ -15,9 +16,8 @@ final String titrePourquoi = typographier('Pourquoi ?');
 const int correctionMax = -tiersPriseSombre;
 
 /// « Jusqu'au bout : +4 IL ».
-final String detailCorrection = typographier(
-  "Jusqu'au bout : ${ecartIL(correctionMax)}",
-);
+String detailCorrection(Textes t) =>
+    typographier("Jusqu'au bout : ${ecartIL(t, correctionMax)}");
 
 /// Sous la photo : ce que l'on voit et le geste suivant.
 String legendeCompression(int correction) => typographier(switch (correction) {

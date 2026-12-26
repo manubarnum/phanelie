@@ -6,6 +6,8 @@ import '../commun/barre_outil.dart';
 import '../commun/carte_fiche_sujet.dart';
 import '../commun/largeur_page.dart';
 import '../commun/message_reessayer.dart';
+import '../langues/langues.dart';
+import '../langues/textes_calcul.dart';
 import '../theme/theme.dart';
 import 'donnees_fiches.dart';
 import 'ecran_fiche_sujet.dart';
@@ -40,7 +42,7 @@ class _EcranListeFichesState extends State<EcranListeFiches> {
         backgroundColor: c.fond,
         foregroundColor: c.textePrincipal,
         title: Text(
-          nomRubrique(RubriqueId.parSujet),
+          nomRubrique(context.textes, RubriqueId.parSujet),
           style: context.styles.titreEcran,
         ),
       ),

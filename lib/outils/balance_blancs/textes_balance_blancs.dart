@@ -4,6 +4,8 @@
 
 import '../../calcul/balance_blancs.dart';
 import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 
 const _ins = espaceInsecable;
 
@@ -19,17 +21,23 @@ String nomModeOutil(ModeBalanceBlancs m) => switch (m) {
 };
 
 /// Nom d'un préréglage, avec majuscule : « Ampoule », « Néon ».
-String nomPrereglage(PrereglageLumiere p) =>
-    p.nom[0].toUpperCase() + p.nom.substring(1);
+String nomPrereglage(Textes t, PrereglageLumiere p) {
+  final nom = nomLumiere(t, p);
+  return nom[0].toUpperCase() + nom.substring(1);
+}
 
 /// « 5 500 K », « 10 000 K ».
 String libelleKelvin(double kelvin) =>
     '${formaterEntier(kelvin.round())}${_ins}K';
 
 /// Pour TalkBack : « Réglage de l'appareil : 3 200 K, ampoule ».
-String semantiqueReglage(double kelvin, PrereglageLumiere? prereglage) =>
+String semantiqueReglage(
+  Textes t,
+  double kelvin,
+  PrereglageLumiere? prereglage,
+) =>
     'Réglage de l’appareil$_ins: ${libelleKelvin(kelvin)}'
-    '${prereglage == null ? '' : ', ${prereglage.nom}'}';
+    '${prereglage == null ? '' : ', ${nomLumiere(t, prereglage)}'}';
 
 /// Où l'on est : « en plein soleil (5 500 K) », « au flash (5 500 K) »,
 /// « sous une lumière à 4 300 K ».
@@ -48,9 +56,11 @@ String _sousLumiere(double kelvin, PrereglageLumiere? scene) {
 }
 
 /// « Réglage ampoule (3 200 K) », « Réglage à 4 300 K ».
-String _reglage(double kelvin, PrereglageLumiere? prereglage) {
+String _reglage(Textes t, double kelvin, PrereglageLumiere? prereglage) {
   final k = libelleKelvin(kelvin);
-  return prereglage == null ? 'Réglage à $k' : 'Réglage ${prereglage.nom} ($k)';
+  return prereglage == null
+      ? 'Réglage à $k'
+      : 'Réglage ${nomLumiere(t, prereglage)} ($k)';
 }
 
 /// Message principal : « Réglage ampoule (3 200 K) en plein soleil
@@ -60,7 +70,8 @@ String _reglage(double kelvin, PrereglageLumiere? prereglage) {
 /// viennent d'un préréglage (`null` pour une valeur libre) : deux
 /// préréglages peuvent avoir les mêmes kelvins (soleil et flash). Les
 /// teintes vont de −1 (vert) à +1 (magenta).
-String messageBalance({
+String messageBalance(
+  Textes t, {
   required double sceneK,
   PrereglageLumiere? scene,
   double teinteScene = 0,
@@ -69,7 +80,7 @@ String messageBalance({
   double teinteReglage = 0,
 }) {
   final debut =
-      '${_reglage(reglageK, prereglage)} '
+      '${_reglage(t, reglageK, prereglage)} '
       '${_sousLumiere(sceneK, scene)}';
   return switch (dominante(sceneK, reglageK)) {
     Dominante.neutre =>

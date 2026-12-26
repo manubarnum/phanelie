@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
-import '../../fiches/ecran_liste_fiches.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/largeur_page.dart';
+import '../../fiches/ecran_liste_fiches.dart';
 import '../../theme/theme.dart';
 import 'depot_progression.dart';
 import 'donnees_parcours.dart';

@@ -5,6 +5,7 @@ import '../calcul/prereglage.dart';
 import '../commun/a_savoir.dart';
 import '../commun/blocs_outil.dart';
 import '../commun/plateforme.dart';
+import '../langues/langues.dart';
 import '../theme/theme.dart';
 import 'navigation.dart';
 
@@ -42,7 +43,11 @@ class LienOutil extends StatelessWidget {
 }
 
 /// « Voir aussi » : son titre, puis les [liens] vers les autres outils.
-List<Widget> blocsVoirAussi(List<VoirAussi> liens, {bool web = surLeWeb}) => [
+List<Widget> blocsVoirAussi(
+  BuildContext context,
+  List<VoirAussi> liens, {
+  bool web = surLeWeb,
+}) => [
   const TitreOutil(titreVoirAussi),
   for (final lien in liens)
     Padding(
@@ -50,7 +55,7 @@ List<Widget> blocsVoirAussi(List<VoirAussi> liens, {bool web = surLeWeb}) => [
       padding: const EdgeInsets.symmetric(horizontal: espace4),
       child: LienOutil(
         lien.outil,
-        texte: texteVoirAussi(lien),
+        texte: texteVoirAussi(context.textes, lien),
         prereglage: lien.prereglage,
         web: web,
       ),

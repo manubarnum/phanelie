@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/outils/capteurs/ecran_capteurs.dart';
 import 'package:phanelie/outils/composition/ecran_composition.dart';

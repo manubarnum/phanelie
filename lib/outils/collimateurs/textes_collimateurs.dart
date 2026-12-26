@@ -9,6 +9,8 @@ import '../../calcul/profondeur_champ.dart' show ZoneNettete;
 import '../../commun/a_savoir.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../profondeur_champ/textes_profondeur_champ.dart'
     show libelleDistance, libelleFocale;
 
@@ -74,11 +76,12 @@ String messageMiseAuPoint(
 
 /// État du viseur pour TalkBack : « Collimateur droite : le chat ».
 String valeurViseur(
+  Textes t,
   SceneMiseAuPoint s,
   ChoixCollimateur choix,
   int collimateur,
 ) {
-  final nom = collimateurs[collimateur].nom;
+  final nom = nomCollimateur(t, collimateur);
   final ou = switch (choix) {
     ChoixCollimateur.auto => 'Auto',
     ChoixCollimateur.pointUnique => 'Collimateur $nom',
@@ -264,13 +267,18 @@ String legendeDefi(SceneMiseAuPoint s) => typographier(
 
 /// Retour après le choix du [collimateur], ou après « Voir la réponse »
 /// ([montre]).
-String retourDefi(SceneMiseAuPoint s, int collimateur, {required bool montre}) {
+String retourDefi(
+  Textes t,
+  SceneMiseAuPoint s,
+  int collimateur, {
+  required bool montre,
+}) {
   final plan = s.planVise[collimateur];
   final point = 'e point est sur ${_situer(s.plans[plan])}.';
   if (montre) {
     final exemple = _reponseUnique(s) ? '' : ', par exemple';
     return typographier(
-      'Réponse : collimateur ${collimateurs[collimateur].nom}$exemple. '
+      'Réponse : collimateur ${nomCollimateur(t, collimateur)}$exemple. '
       'L$point',
     );
   }

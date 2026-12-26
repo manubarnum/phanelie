@@ -20,6 +20,8 @@ import '../../commun/plateforme.dart';
 import '../../commun/vue_histogramme.dart';
 import '../../fiches/donnees_fiches.dart';
 import '../../fiches/ecran_liste_fiches.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import '../composition/textes_composition.dart' show libelleFormat;
 import '../exposition/textes_exposition.dart' show ecartIL;
@@ -342,7 +344,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.developpement).nom;
+    final nom = nomOutil(context.textes, OutilId.developpement);
     final libre = _page == EtapeDeveloppement.values.length;
     final etape = libre ? null : EtapeDeveloppement.values[_page];
     // Texte très grand ou écran bas : l'histogramme défile avec les
@@ -566,7 +568,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       EtapeDeveloppement.exposition => [
         CurseurGradue(
           nom: 'Exposition',
-          valeur: ecartIL(r.expositionTiers),
+          valeur: ecartIL(context.textes, r.expositionTiers),
           index: r.expositionTiers + 6,
           indexMax: 12,
           aideMoins: 'Moins de lumière',
@@ -974,7 +976,7 @@ class _LienOutil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Lien(
-    'Voir l’outil ${outils.firstWhere((o) => o.id == outil).nom}',
+    'Voir l’outil ${nomOutil(context.textes, outil)}',
     () => ouvrirOutil(context, outil),
   );
 }

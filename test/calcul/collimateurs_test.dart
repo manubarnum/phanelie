@@ -3,18 +3,18 @@ import 'package:phanelie/calcul/collimateurs.dart';
 
 void main() {
   group('collimateurs', () {
-    test('neuf, dans le cadre, aux noms distincts', () {
+    test('neuf, dans le cadre, tous distincts', () {
       expect(collimateurs, hasLength(9));
-      expect({for (final c in collimateurs) c.nom}, hasLength(9));
+      expect({for (final c in collimateurs) (c.x, c.y)}, hasLength(9));
       for (final c in collimateurs) {
-        expect(c.x, inInclusiveRange(0.27, 0.73), reason: c.nom);
-        expect(c.y, inInclusiveRange(0.27, 0.73), reason: c.nom);
+        expect(c.x, inInclusiveRange(0.27, 0.73), reason: '(${c.x}, ${c.y})');
+        expect(c.y, inInclusiveRange(0.27, 0.73), reason: '(${c.x}, ${c.y})');
       }
     });
 
     test('le collimateur central est au centre', () {
       final c = collimateurs[collimateurCentral];
-      expect((c.x, c.y, c.nom), (0.5, 0.5, 'centre'));
+      expect((c.x, c.y), (0.5, 0.5));
     });
   });
 
@@ -31,7 +31,11 @@ void main() {
     test('chacun est le plus proche de lui-même', () {
       for (final rapport in [3 / 2, 2 / 3]) {
         for (final (i, c) in collimateurs.indexed) {
-          expect(collimateurProche(c.x, c.y, rapport), i, reason: c.nom);
+          expect(
+            collimateurProche(c.x, c.y, rapport),
+            i,
+            reason: '(${c.x}, ${c.y})',
+          );
         }
       }
     });
@@ -51,7 +55,7 @@ void main() {
         {8, 6, 7},
       ];
       for (final (i, zone) in attendus.indexed) {
-        expect(zoneAutour(i), zone, reason: collimateurs[i].nom);
+        expect(zoneAutour(i), zone, reason: '$i');
       }
     });
 

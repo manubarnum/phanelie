@@ -31,16 +31,22 @@ void main() {
   });
 
   test('capteurs et modules du téléphone', () {
-    expect([
-      for (final c in capteurs)
-        {
-          'id': c.id.name,
-          'nom': c.nom,
-          'largeurMm': c.largeurMm,
-          'hauteurMm': c.hauteurMm,
-          'coefficient': c.coefficient,
-        },
-    ], tables['capteurs']);
+    expect(
+      [
+        for (final c in capteurs)
+          {
+            'id': c.id.name,
+            'largeurMm': c.largeurMm,
+            'hauteurMm': c.hauteurMm,
+            'coefficient': c.coefficient,
+          },
+      ],
+      [
+        // Sans le nom, qui n'est pas dans le calcul.
+        for (final c in tables['capteurs'] as List)
+          {...c as Map<String, dynamic>}..remove('nom'),
+      ],
+    );
     expect([
       for (final m in modulesTelephone)
         {'focaleMm': m.focaleMm, 'equivalentMm': m.focaleEqMm},

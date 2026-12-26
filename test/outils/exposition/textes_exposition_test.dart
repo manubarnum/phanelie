@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
+import 'package:phanelie/langues/textes_calcul.dart';
 import 'package:phanelie/outils/exposition/textes_exposition.dart';
+
+import '../../commun/aide_widgets.dart';
 
 const ins = '\u00A0';
 const fine = '\u202F';
@@ -18,15 +21,15 @@ void main() {
   });
 
   test('quantiteIL ignore le signe', () {
-    expect(quantiteIL(-4), '1${ins}IL${ins}1/3');
-    expect(quantiteIL(0), '0${ins}IL');
+    expect(quantiteIL(textes, -4), '1${ins}IL${ins}1/3');
+    expect(quantiteIL(textes, 0), '0${ins}IL');
   });
 
   test('ecartIL : signe typographique', () {
-    expect(ecartIL(3), '+1${ins}IL');
-    expect(ecartIL(-2), '${moins}2/3${ins}IL');
-    expect(ecartIL(-4), '${moins}1${ins}IL${ins}1/3');
-    expect(ecartIL(0), '0${ins}IL');
+    expect(ecartIL(textes, 3), '+1${ins}IL');
+    expect(ecartIL(textes, -2), '${moins}2/3${ins}IL');
+    expect(ecartIL(textes, -4), '${moins}1${ins}IL${ins}1/3');
+    expect(ecartIL(textes, 0), '0${ins}IL');
   });
 
   test('profondeur : faible jusqu\'à f/2.8, moyenne jusqu\'à f/8', () {
@@ -66,12 +69,12 @@ void main() {
   });
 
   test('filtre ND : noms et pastilles', () {
-    expect(libelleFiltreNd(0), 'Sans filtre');
-    expect(libelleFiltreNd(9), 'ND8');
-    expect(libelleFiltreNd(30), 'ND1000');
+    expect(libelleFiltreNd(textes, 0), 'Sans filtre');
+    expect(libelleFiltreNd(textes, 9), 'ND8');
+    expect(libelleFiltreNd(textes, 30), 'ND1000');
     // Espace insécable après « ND » : jamais seul en fin de ligne.
-    expect(libelleFiltreNd(15), 'ND${ins}5${ins}IL');
-    expect(libelleFiltreNd(10), 'ND${ins}3${ins}IL${ins}1/3');
+    expect(libelleFiltreNd(textes, 15), 'ND${ins}5${ins}IL');
+    expect(libelleFiltreNd(textes, 10), 'ND${ins}3${ins}IL${ins}1/3');
     expect(FiltreNd.values.map(nomChoixFiltreNd), [
       'Aucun', 'ND8', 'ND64', 'ND1000', 'Libre', //
     ]);
@@ -81,22 +84,25 @@ void main() {
     const avant = Exposition(18, 15, 0);
     final apres = compenserFiltreNd(avant, 30, Reglage.vitesse)!;
     expect(
-      messageFiltreNd(avant, apres),
+      messageFiltreNd(textes, avant, apres),
       'Sans filtre → ND1000$ins: ${moins}10${ins}IL · donc 1/125 → 8${ins}s'
       '$ins: +10${ins}IL',
     );
     expect(
-      messageFiltreNd(avant, avant.copieAvec(filtreNd: 9)),
+      messageFiltreNd(textes, avant, avant.copieAvec(filtreNd: 9)),
       'Sans filtre → ND8$ins: ${moins}3${ins}IL',
     );
   });
 
   test('référence et pas', () {
     expect(
-      libelleReference(expositionDeDepart),
+      libelleReference(textes, expositionDeDepart),
       'Référence$ins: f/${gluon}8 · 1/125${ins}s · ISO${ins}100',
     );
-    expect(libelleReference(const Exposition(15, 15, 0, 9)), endsWith('· ND8'));
+    expect(
+      libelleReference(textes, const Exposition(15, 15, 0, 9)),
+      endsWith('· ND8'),
+    );
     expect(libellePasTiers, 'Pas de 1/3${ins}d’IL');
     expect(detailPas(Pas.unIL), contains('IL entier'));
   });

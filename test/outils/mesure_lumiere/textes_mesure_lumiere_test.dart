@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/commun/a_savoir.dart';
+import 'package:phanelie/langues/textes_calcul.dart';
 import 'package:phanelie/outils/mesure_lumiere/textes_mesure_lumiere.dart';
+
+import '../../commun/aide_widgets.dart';
 
 const ins = '\u00A0';
 const gluon = '\u2060';
@@ -18,6 +20,7 @@ String message({
   EtatSujet neige = EtatSujet.correct,
   double brulee = 0,
 }) => messageMesure(
+  textes,
   mode: mode,
   cercle: cercle,
   memorisee: memorisee,
@@ -148,18 +151,27 @@ void main() {
   });
 
   test('viseur, pour TalkBack', () {
-    expect(valeurViseur(3, Cible.sujet), 'Collimateur gauche$ins: la statue');
     expect(
-      valeurViseur(6, Cible.bord),
-      'Collimateur ${collimateurs[6].nom}$ins: le bord de la statue',
+      valeurViseur(textes, 3, Cible.sujet),
+      'Collimateur gauche$ins: la statue',
     );
-    expect(valeurViseur(4, Cible.fond), 'Collimateur centre$ins: la neige');
+    expect(
+      valeurViseur(textes, 6, Cible.bord),
+      'Collimateur ${nomCollimateur(textes, 6)}$ins: le bord de la statue',
+    );
+    expect(
+      valeurViseur(textes, 4, Cible.fond),
+      'Collimateur centre$ins: la neige',
+    );
   });
 
   test('jauge, réglage en A / Av, parts brûlée et bouchée', () {
-    expect(libelleCorrection(0), 'Dans le viseur$ins: aucune correction');
     expect(
-      libelleCorrection(-4),
+      libelleCorrection(textes, 0),
+      'Dans le viseur$ins: aucune correction',
+    );
+    expect(
+      libelleCorrection(textes, -4),
       'Dans le viseur$ins: correction de −1${ins}IL${ins}1/3',
     );
     const debut =
@@ -177,16 +189,16 @@ void main() {
   });
 
   test('« la mesure de l’appareil », jamais « posemètre »', () {
-    final textes = [
+    final tous = [
       introMiCourse,
       introDecouverte,
       consigneMemoriser,
       legendeParts,
       for (final m in ModeMesure.values) legendeMesure(m),
       for (final p in aSavoirDecouverte) '${p.titre}${p.texte}',
-      for (final l in voirAussiMesure) '${texteVoirAussi(l)}.',
+      for (final l in voirAussiMesure) '${texteVoirAussi(textes, l)}.',
     ];
-    for (final t in textes) {
+    for (final t in tous) {
       expect(t.toLowerCase(), isNot(contains('posem')), reason: t);
       expect(t, isNot(contains("'")), reason: t);
       expect(t, isNot(contains('  ')), reason: t);

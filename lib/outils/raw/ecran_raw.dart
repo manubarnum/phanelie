@@ -15,6 +15,8 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/message_reessayer.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import '../balance_blancs/ecran_balance_blancs.dart';
 import '../balance_blancs/textes_balance_blancs.dart' show libelleKelvin;
@@ -278,7 +280,7 @@ class _EcranRawState extends State<EcranRaw> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.raw).nom;
+    final nom = nomOutil(context.textes, OutilId.raw);
     final c = context.couleurs;
     final s = context.styles;
     final i = _etape.index;
@@ -471,7 +473,7 @@ class _EcranRawState extends State<EcranRaw> {
     return [
       CurseurGradue(
         nom: 'Exposition',
-        valeur: ecartIL(_tiers),
+        valeur: ecartIL(context.textes, _tiers),
         index: _tiers + 9,
         indexMax: 18,
         aideMoins: 'Moins de lumière',
@@ -659,8 +661,8 @@ class _EcranRawState extends State<EcranRaw> {
       _intertitre(titreCorriger),
       CurseurGradue(
         nom: 'Assombrir la photo',
-        valeur: ecartIL(_correction),
-        detail: detailCorrection,
+        valeur: ecartIL(context.textes, _correction),
+        detail: detailCorrection(context.textes),
         index: _correction + tiersPrise,
         indexMax: tiersPrise,
         aideMoins: 'Assombrir',

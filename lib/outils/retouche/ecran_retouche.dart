@@ -13,6 +13,8 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/message_reessayer.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 import 'image_substitution.dart';
@@ -313,7 +315,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.retouche).nom;
+    final nom = nomOutil(context.textes, OutilId.retouche);
     return Scaffold(
       appBar: barreOutil(
         context,
@@ -531,7 +533,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       padding: const EdgeInsets.only(top: espace12),
       child: CurseurGradue(
         nom: 'Effet au début du geste',
-        valeur: ecartIL(_tiersDegrade),
+        valeur: ecartIL(context.textes, _tiersDegrade),
         index: _tiersDegrade + 6,
         indexMax: 6,
         aideMoins: 'Assombrir davantage',
@@ -628,12 +630,10 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       OutilId.composition,
       texte:
           'Guider le regard$espaceInsecable: voir l’outil '
-          '${_nomOutil(OutilId.composition)}',
+          '${nomOutil(context.textes, OutilId.composition)}',
     ),
   ];
 }
-
-String _nomOutil(OutilId id) => outils.firstWhere((o) => o.id == id).nom;
 
 class _BoutonAction extends StatelessWidget {
   const _BoutonAction({
@@ -691,7 +691,11 @@ class _LienOutil extends StatelessWidget {
           children: [
             const Icon(Icons.arrow_forward),
             const SizedBox(width: espace8),
-            Flexible(child: Text(texte ?? 'Voir l’outil ${_nomOutil(outil)}')),
+            Flexible(
+              child: Text(
+                texte ?? 'Voir l’outil ${nomOutil(context.textes, outil)}',
+              ),
+            ),
           ],
         ),
       ),

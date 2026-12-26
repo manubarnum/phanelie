@@ -302,18 +302,18 @@ void main() {
   });
 
   test('pointCardinal', () {
-    expect(pointCardinal(0), 'N');
-    expect(pointCardinal(22.4), 'N');
-    expect(pointCardinal(22.5), 'NE');
-    expect(pointCardinal(89.4), 'E');
-    expect(pointCardinal(135), 'SE');
-    expect(pointCardinal(180), 'S');
-    expect(pointCardinal(233.4), 'SO');
-    expect(pointCardinal(270.9), 'O');
-    expect(pointCardinal(315), 'NO');
-    expect(pointCardinal(337.5), 'N');
-    expect(pointCardinal(360), 'N');
-    expect(pointCardinal(-10), 'N');
+    expect(pointCardinal(0), PointCardinal.nord);
+    expect(pointCardinal(22.4), PointCardinal.nord);
+    expect(pointCardinal(22.5), PointCardinal.nordEst);
+    expect(pointCardinal(89.4), PointCardinal.est);
+    expect(pointCardinal(135), PointCardinal.sudEst);
+    expect(pointCardinal(180), PointCardinal.sud);
+    expect(pointCardinal(233.4), PointCardinal.sudOuest);
+    expect(pointCardinal(270.9), PointCardinal.ouest);
+    expect(pointCardinal(315), PointCardinal.nordOuest);
+    expect(pointCardinal(337.5), PointCardinal.nord);
+    expect(pointCardinal(360), PointCardinal.nord);
+    expect(pointCardinal(-10), PointCardinal.nord);
   });
 
   test('autreFuseauProbable', () {

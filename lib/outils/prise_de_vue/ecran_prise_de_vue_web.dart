@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/prise_de_vue.dart' show OrigineReglages;
 import '../../commun/barre_outil.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 
 /// Remplace l'outil Prise de vue dans un navigateur. L'appli web n'y mène par
@@ -30,7 +32,7 @@ class EcranPriseDeVue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nom = outils.firstWhere((o) => o.id == OutilId.priseDeVue).nom;
+    final nom = nomOutil(context.textes, OutilId.priseDeVue);
     return Scaffold(
       appBar: AppBar(toolbarHeight: hauteurBarre(context), title: Text(nom)),
       body: SafeArea(

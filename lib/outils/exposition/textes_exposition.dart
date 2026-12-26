@@ -5,6 +5,8 @@
 import '../../calcul/exposition.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/typographie.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 
 /// Nom d'un réglage : « Ouverture », « Vitesse », « ISO ».
 String nomReglage(Reglage r) => switch (r) {
@@ -22,10 +24,10 @@ String libelleReglage(Reglage r, int index) => switch (r) {
 };
 
 /// Écart signé : « +1 IL », « −2/3 IL », « 0 IL ».
-String ecartIL(int tiers) => switch (tiers.sign) {
-  1 => '+${quantiteIL(tiers)}',
-  -1 => '$signeMoins${quantiteIL(tiers)}',
-  _ => quantiteIL(0),
+String ecartIL(Textes t, int tiers) => switch (tiers.sign) {
+  1 => '+${quantiteIL(t, tiers)}',
+  -1 => '$signeMoins${quantiteIL(t, tiers)}',
+  _ => quantiteIL(t, 0),
 };
 
 // ── Légendes de la vignette ────────────────────────────────────────────────
@@ -110,22 +112,22 @@ String nomChoixFiltreNd(FiltreNd f) => switch (f) {
 /// Message d'un changement de filtre : « Sans filtre → ND8 : −3 IL · donc
 /// 1/125 → 1/15 : +3 IL ». Sans compensation (mode Libre), seulement la
 /// première partie.
-String messageFiltreNd(Exposition avant, Exposition apres) {
+String messageFiltreNd(Textes t, Exposition avant, Exposition apres) {
   final effet = avant.filtreNd - apres.filtreNd; // filtre ↑ = − de lumière
   final debut =
-      '${libelleFiltreNd(avant.filtreNd)} → ${libelleFiltreNd(apres.filtreNd)}'
-      '$espaceInsecable: ${ecartIL(effet)}';
-  final suite = messageCompensation(avant, apres);
+      '${libelleFiltreNd(t, avant.filtreNd)} → ${libelleFiltreNd(t, apres.filtreNd)}'
+      '$espaceInsecable: ${ecartIL(t, effet)}';
+  final suite = messageCompensation(t, avant, apres);
   return suite.isEmpty ? debut : '$debut · donc $suite';
 }
 
 /// « Référence : f/8 · 1/125 s · ISO 100 », filtre ND compris s'il y en a.
 /// Typographiée : « f/8 » ne se coupe pas en fin de ligne.
-String libelleReference(Exposition r) {
+String libelleReference(Textes t, Exposition r) {
   final valeurs = [
     for (final reglage in Reglage.values)
       libelleReglage(reglage, r.indexDe(reglage)),
-    if (r.filtreNd > 0) libelleFiltreNd(r.filtreNd),
+    if (r.filtreNd > 0) libelleFiltreNd(t, r.filtreNd),
   ];
   return typographier('Référence$espaceInsecable: ${valeurs.join(' · ')}');
 }

@@ -12,6 +12,8 @@ import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/message_reessayer.dart';
+import '../../langues/langues.dart';
+import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
 import '../exposition/textes_exposition.dart' show ecartIL;
 import 'images_compression_jpeg.dart';
@@ -129,7 +131,7 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
       backgroundColor: context.couleurs.fond,
       appBar: barreOutil(
         context,
-        titre: outils.firstWhere((o) => o.id == OutilId.compressionJpeg).nom,
+        titre: nomOutil(context.textes, OutilId.compressionJpeg),
         aideReinitialiser: 'Revenir aux réglages de départ',
         onReinitialiser: _reinitialiser,
       ),
@@ -142,8 +144,8 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
           _intertitre(titreEclaircir),
           CurseurGradue(
             nom: 'Éclaircir la photo',
-            valeur: ecartIL(_correction),
-            detail: detailCorrection,
+            valeur: ecartIL(context.textes, _correction),
+            detail: detailCorrection(context.textes),
             index: _correction,
             indexMax: correctionMax,
             aideMoins: 'Assombrir',

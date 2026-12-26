@@ -49,9 +49,6 @@ const double rayonFlouMax = 0.025;
 /// Écart type du grain à l'intensité 1 (niveaux de 0 à 1).
 const double grainMax = 0.12;
 
-/// Signature ajoutée sous la légende de partage.
-const String signatureLegende = 'Phanélie – révéler l’image';
-
 void _verifierValeur(double valeur, String nom) {
   if (!valeur.isFinite || !(valeur > 0)) {
     throw ArgumentError.value(valeur, nom, 'doit être finie et > 0');
@@ -400,37 +397,6 @@ ParametresSimulation parametresSimulation(
         ? 0
         : grainMax * intensiteGrain(choisie.iso, reel.iso),
   );
-}
-
-/// Légende de partage : « f/8 · 1/125 · ISO 100 », puis le filtre ND s'il y
-/// en a (« · ND8 »), « (simulation) » si [simulation], et [signatureLegende]
-/// à la ligne. Les fractions de seconde s'écrivent sans unité ; une durée
-/// d'au moins 0,3 s garde son « s » (« 8 s »).
-String legendePartage(Exposition exposition, {bool simulation = false}) {
-  final vitesse = exposition.vitesse;
-  final reglages = [
-    libelleOuverture(exposition.ouverture),
-    libelleVitesse(vitesse, court: vitesses[vitesse].contains('/')),
-    libelleIso(exposition.iso),
-    if (exposition.filtreNd > 0) libelleFiltreNd(exposition.filtreNd),
-  ].join(' · ');
-  final suffixe = simulation ? ' (simulation)' : '';
-  return '$reglages$suffixe\n$signatureLegende';
-}
-
-/// Légende d'une photo partagée : les réglages réels (index les plus
-/// proches) si aucun effet n'est simulé, sinon les réglages choisis suivis
-/// de « (simulation) ». [effets] : ceux réellement appliqués, s'ils sont
-/// connus ([ParametresSimulation.effetsAppliques]).
-String legendePhoto(
-  ReglagesPhoto reel,
-  Exposition choisie, {
-  ParametresSimulation? effets,
-}) {
-  if ((effets ?? parametresSimulation(reel, choisie)).neutre) {
-    return legendePartage(reel.versExposition());
-  }
-  return legendePartage(choisie, simulation: true);
 }
 
 /// Outil (ou fiche) d'où viennent les réglages de départ de la simulation.

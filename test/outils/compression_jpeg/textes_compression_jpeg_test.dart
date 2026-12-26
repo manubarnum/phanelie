@@ -6,12 +6,14 @@ import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/outils/compression_jpeg/images_compression_jpeg.dart';
 import 'package:phanelie/outils/compression_jpeg/textes_compression_jpeg.dart';
 
+import '../../commun/aide_widgets.dart';
+
 const ins = '\u00A0';
 
 void main() {
   test('la légende guide pas à pas', () {
     expect(correctionMax, 12);
-    expect(detailCorrection, 'Jusqu’au bout$ins: +4${ins}IL');
+    expect(detailCorrection(textes), 'Jusqu’au bout$ins: +4${ins}IL');
     expect(legendeCompression(0), contains('beaucoup trop sombre'));
     expect(legendeCompression(1), 'Continuez jusqu’au bout du curseur.');
     expect(legendeCompression(11), legendeCompression(1));
@@ -52,7 +54,7 @@ void main() {
   test('typographie : espaces insécables et apostrophes', () {
     for (final t in [
       titrePourquoi,
-      detailCorrection,
+      detailCorrection(textes),
       consigneComparer,
       poidsExtrait,
       explicationCompression,

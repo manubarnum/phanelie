@@ -41,7 +41,10 @@ void verifier(
 
   expect(find.byType(Card), essai == null ? findsNothing : findsOneWidget);
   if (essai != null) {
-    expect(find.text(retourDefi(s, essai, montre: montre)), findsOneWidget);
+    expect(
+      find.text(retourDefi(textes, s, essai, montre: montre)),
+      findsOneWidget,
+    );
     final reussi = plan == s.planSujet;
     expect(
       find.byIcon(reussi ? Icons.check_circle : Icons.info_outline),
@@ -188,7 +191,7 @@ void main() {
     tester.semantics.increase(reglageViseur);
     await tester.pump();
     verifier(tester, 0, essai: 5, trouve: true);
-    final retour = retourDefi(photo.scene, 5, montre: false);
+    final retour = retourDefi(textes, photo.scene, 5, montre: false);
     expect(
       tester.getSemantics(find.text(retour)),
       isSemantics(label: retour, isLiveRegion: true),
