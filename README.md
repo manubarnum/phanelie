@@ -110,7 +110,7 @@ lib/
   outils/     un dossier par outil : écrans et widgets propres
   fiches/     fiches par sujet (données + écran générique)
   commun/     composants partagés (jauge d'IL, curseurs, photos…)
-  langues/    textes de l'interface (`app_fr.arb`), en cours de déplacement
+  langues/    textes de l'interface (`app_fr.arb`)
   natif/      canaux vers le code Kotlin (objectifs du téléphone, boussole, galerie)
 assets/
   donnees/    tables, fiches et parcours en JSON ; textes à part (`_fr.json`)
