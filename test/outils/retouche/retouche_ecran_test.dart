@@ -74,7 +74,7 @@ Offset ecran(WidgetTester tester, Point<double> p) {
 }
 
 Future<void> choisir(WidgetTester tester, ModeRetouche m) async {
-  await tester.tap(find.widgetWithText(ChoiceChip, nomMode(m)));
+  await tester.tap(find.widgetWithText(ChoiceChip, nomMode(textes, m)));
   await attendre(tester);
 }
 
@@ -139,7 +139,7 @@ void main() {
 
   group('Textes', () {
     test('« Limites » : règles des concours par section, IA (décision 11)', () {
-      final texte = paragraphesLimites.join(' ');
+      final texte = paragraphesLimites(textes).join(' ');
       expect(texte, contains('Fédération photographique de France'));
       expect(texte, contains('la nature et le reportage'));
       expect(texte, contains('un montage est accepté'));
@@ -156,25 +156,25 @@ void main() {
       '« Comparer » activé : comment retoucher de nouveau, selon le mode',
       () {
         expect(
-          consigneComparer(ModeRetouche.pinceau),
+          consigneComparer(textes, ModeRetouche.pinceau),
           'Pour peindre, coupez la comparaison.',
         );
         expect(
-          consigneComparer(ModeRetouche.taches),
+          consigneComparer(textes, ModeRetouche.taches),
           'Pour effacer une poussière, coupez la comparaison.',
         );
         expect(
-          consigneComparer(ModeRetouche.degrade),
+          consigneComparer(textes, ModeRetouche.degrade),
           'Pour poser un dégradé, coupez la comparaison.',
         );
-        expect(consigneComparer(ModeRetouche.limites), isNull);
+        expect(consigneComparer(textes, ModeRetouche.limites), isNull);
       },
     );
   });
 
   group('Textes, filtre dégradé', () {
     test('ses limites : ciel brûlé, ce qui dépasse l’horizon (§ 3)', () {
-      final texte = explicationMode(ModeRetouche.degrade);
+      final texte = explicationMode(textes, ModeRetouche.degrade);
       expect(texte, contains('Il ne ramène pas un ciel brûlé'));
       expect(texte, contains('seul le vrai filtre l’aurait sauvé'));
       expect(texte, contains('Ce qui dépasse l’horizon s’assombrit aussi'));
@@ -265,7 +265,7 @@ void main() {
           await choisir(tester, m);
           expect(tester.takeException(), isNull);
         }
-        expect(find.text(titreLimites), findsWidgets);
+        expect(find.text(textes.retTitreLimites), findsWidgets);
         expect(find.byType(AvantApres), findsOneWidget);
         expect(find.byType(ZoneRetouche), findsNothing);
       });
@@ -275,16 +275,16 @@ void main() {
       tester,
     ) async {
       await ouvrir(tester);
-      expect(find.text(etatPoussieres(3, 3)), findsOneWidget);
+      expect(find.text(etatPoussieres(textes, 3, 3)), findsOneWidget);
       await tester.tapAt(ecran(tester, poussieres()[1]));
       await attendre(tester);
       expect(dernieres.single, isA<RetoucheTache>());
-      expect(find.text(etatPoussieres(2, 3)), findsOneWidget);
+      expect(find.text(etatPoussieres(textes, 2, 3)), findsOneWidget);
 
       await tester.tap(find.text('Annuler'));
       await attendre(tester);
       expect(dernieres, isEmpty);
-      expect(find.text(etatPoussieres(3, 3)), findsOneWidget);
+      expect(find.text(etatPoussieres(textes, 3, 3)), findsOneWidget);
 
       await tester.tap(find.text('Refaire'));
       await attendre(tester);
@@ -307,7 +307,7 @@ void main() {
       await attendre(tester);
       final t = dernieres.last as RetoucheTache;
       expect(t.centre.distanceTo(sable), lessThan(2));
-      final compteur = find.text(etatPoussieres(2, 3));
+      final compteur = find.text(etatPoussieres(textes, 2, 3));
       await tester.scrollUntilVisible(
         compteur,
         100,
@@ -351,7 +351,7 @@ void main() {
       );
       await tester.tap(find.text('Corriger une poussière'));
       await attendre(tester);
-      expect(find.text(retoucheNonAppliquee), findsOneWidget);
+      expect(find.text(textes.retNonAppliquee), findsOneWidget);
       await tester.tap(find.text('Corriger une poussière'));
       await attendre(tester);
       expect(appels, 3);
@@ -366,7 +366,7 @@ void main() {
         await tester.tap(find.text('Corriger une poussière'));
         await attendre(tester);
       }
-      expect(find.text(etatPoussieres(0, 3)), findsOneWidget);
+      expect(find.text(etatPoussieres(textes, 0, 3)), findsOneWidget);
       expect(find.text('Corriger une poussière'), findsNothing);
     });
 
@@ -496,11 +496,11 @@ void main() {
       await toucher(tester, find.text('Assombrir le ciel'));
       expect(dernieres.single, isA<RetoucheDegrade>());
       final bouton = find.ancestor(
-        of: find.text(cielAssombri),
+        of: find.text(textes.retCielAssombri),
         matching: find.byType(OutlinedButton),
       );
       expect(tester.widget<OutlinedButton>(bouton).onPressed, isNull);
-      await tester.tap(find.text(cielAssombri));
+      await tester.tap(find.text(textes.retCielAssombri));
       await attendre(tester);
       expect(dernieres.single, isA<RetoucheDegrade>());
       // L'effet se règle au curseur, sur ce même dégradé.
@@ -510,7 +510,7 @@ void main() {
         (dernieres.single as RetoucheDegrade).gainIL,
         closeTo(-4 / 3, 1e-9),
       );
-      expect(find.text(cielAssombri), findsOneWidget);
+      expect(find.text(textes.retCielAssombri), findsOneWidget);
       // Annulé : le bouton revient.
       await tester.tap(find.text('Annuler'));
       await attendre(tester);
@@ -547,7 +547,7 @@ void main() {
       await choisir(tester, ModeRetouche.pinceau);
       await toucher(
         tester,
-        find.widgetWithText(ChoiceChip, nomTaillePinceau(0)),
+        find.widgetWithText(ChoiceChip, nomTaillePinceau(textes, 0)),
       );
       // 250 dp en pas de 16 dp : un geste rapide.
       final g = await tester.startGesture(
@@ -584,8 +584,8 @@ void main() {
         'geste (décision 12)', (tester) async {
       await ouvrir(tester);
       await choisir(tester, ModeRetouche.pinceau);
-      expect(find.text(assombrirPremierPlan), findsNothing);
-      await toucher(tester, find.text(eclaircirPremierPlan));
+      expect(find.text(textes.retAssombrirPremierPlan), findsNothing);
+      await toucher(tester, find.text(textes.retEclaircirPremierPlan));
       final p = dernieres.single as RetouchePinceau;
       expect(p.gainIL, closeTo(2 / 3, 1e-9));
       expect(p.rayon, closeTo(0.04 * hauteurApercu, 1e-9));
@@ -610,9 +610,9 @@ void main() {
         await choisir(tester, ModeRetouche.pinceau);
         await tester.tap(find.text('Assombrir'));
         await tester.pump();
-        expect(find.text(eclaircirPremierPlan), findsNothing);
+        expect(find.text(textes.retEclaircirPremierPlan), findsNothing);
         final bouton = find.ancestor(
-          of: find.text(assombrirPremierPlan),
+          of: find.text(textes.retAssombrirPremierPlan),
           matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
         );
         expect(
@@ -622,7 +622,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        await toucher(tester, find.text(assombrirPremierPlan));
+        await toucher(tester, find.text(textes.retAssombrirPremierPlan));
         final p = dernieres.single as RetouchePinceau;
         expect(p.gainIL, closeTo(-2 / 3, 1e-9));
         final avant = calculerRetouche(const DemandeRetouche([]));
@@ -723,7 +723,7 @@ void main() {
     testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
       await ouvrir(tester, taille: const Size(320, 640), echelle: 2);
       for (final m in ModeRetouche.values) {
-        final puce = find.widgetWithText(ChoiceChip, nomMode(m));
+        final puce = find.widgetWithText(ChoiceChip, nomMode(textes, m));
         await toucher(tester, puce);
         // Parcourt toute la page en glissant dans la marge.
         for (var i = 0; i < 25; i++) {

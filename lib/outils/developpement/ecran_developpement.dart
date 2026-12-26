@@ -232,7 +232,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       } while (_aRefaire);
     } catch (_) {
       // L'outil reste utilisable : le réglage suivant relance un calcul.
-      if (mounted) _signaler(reglageNonApplique);
+      if (mounted) _signaler(context.textes.devReglageNonApplique);
     } finally {
       _enCours = false;
     }
@@ -312,7 +312,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         builder: (context) => Scaffold(
           appBar: AppBar(
             toolbarHeight: hauteurBarre(context),
-            title: const Text('En grand'),
+            title: Text(context.textes.devEnGrand),
           ),
           body: InteractiveViewer(
             maxScale: 6,
@@ -356,7 +356,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Réinitialiser tous les réglages',
+        aideReinitialiser: context.textes.devReinitialiser,
         onReinitialiser: _reinitialiser,
       ),
       body: LayoutBuilder(
@@ -382,7 +382,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                 ..._controles(etape)
               else
                 for (final e in EtapeDeveloppement.values) ...[
-                  _SousTitre(titreEtape(e)),
+                  _SousTitre(titreEtape(context.textes, e)),
                   ..._controles(e),
                 ],
               if (libre) _boutonGrand(),
@@ -420,9 +420,9 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                   child: Center(
                     heightFactor: 1,
                     child: AvantApres(
-                      description:
-                          '${photoDeveloppement.description(context.textes)} À gauche la '
-                          'photo d’origine, à droite la photo développée.',
+                      description: context.textes.devAvantApresLu(
+                        photo: photoDeveloppement.description(context.textes),
+                      ),
                       avant: RawImage(image: avant, fit: BoxFit.contain),
                       apres: RawImage(image: apres, fit: BoxFit.contain),
                     ),
@@ -431,7 +431,9 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                 const SizedBox(height: espace4),
                 Text(
                   _jpeg && _page == EtapeDeveloppement.values.length
-                      ? '${photoDeveloppement.credit(context.textes)}$creditDepartJpeg'
+                      ? context.textes.devCreditJpeg(
+                          credit: photoDeveloppement.credit(context.textes),
+                        )
                       : photoDeveloppement.credit(context.textes),
                   style: context.styles.legende,
                 ),
@@ -456,17 +458,22 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (etape != null) Text(reperePage(_page), style: s.legende),
+          if (etape != null)
+            Text(reperePage(context.textes, _page), style: s.legende),
           Semantics(
             header: true,
             child: Text(
-              etape == null ? titreLibre : titreEtape(etape),
+              etape == null
+                  ? context.textes.devTitreLibre
+                  : titreEtape(context.textes, etape),
               style: s.sousTitre,
             ),
           ),
           const SizedBox(height: espace8),
           Text(
-            etape == null ? explicationLibre : explicationEtape(etape),
+            etape == null
+                ? context.textes.devLibre
+                : explicationEtape(context.textes, etape),
             style: s.corps,
           ),
         ],
@@ -484,14 +491,14 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             spacing: espace8,
             children: [
               ChoiceChip(
-                label: const Text('Image entière'),
+                label: Text(context.textes.devImageEntiere),
                 selected: _format == null,
                 onSelected: (_) => _cadrer(entiere: true),
               ),
               for (final f in FormatCadre.values)
                 ChoiceChip(
                   label: Text(libelleFormat(f)),
-                  tooltip: 'Format ${libelleFormat(f)}',
+                  tooltip: context.textes.compoFormat(format: libelleFormat(f)),
                   selected: _format == f,
                   onSelected: (_) => _cadrer(format: f),
                 ),
@@ -500,8 +507,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         ),
         if (_format != null)
           _Curseur(
-            nom: 'Taille du cadre',
-            valeur: libellePourcent(_taille),
+            nom: context.textes.devTailleCadre,
+            valeur: libellePourcent(context.textes, _taille),
             value: _taille,
             min: 0.4,
             max: 1,
@@ -509,8 +516,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             onChanged: (v) => _cadrer(taille: v),
           ),
         _Curseur(
-          nom: 'Redresser',
-          valeur: libelleAngle(r.angleDeg),
+          nom: context.textes.devRedresser,
+          valeur: libelleAngle(context.textes, r.angleDeg),
           value: r.angleDeg,
           min: -10,
           max: 10,
@@ -518,15 +525,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           onChanged: (v) => _regler(r.copieAvec(angleDeg: v)),
         ),
         if (_page < EtapeDeveloppement.values.length) const _Verticales(),
-        _Lien(
-          'La perspective$espaceInsecable: fiche Architecture',
-          _ouvrirFicheArchitecture,
-        ),
+        _Lien(context.textes.devLienArchitecture, _ouvrirFicheArchitecture),
       ],
       EtapeDeveloppement.correctionsObjectif => [
         _Curseur(
-          nom: 'Vignetage',
-          valeur: valeurSignee(r.vignetage),
+          nom: context.textes.devVignetage,
+          valeur: valeurSignee(context.textes, r.vignetage),
           value: r.vignetage,
           min: -1,
           max: 1,
@@ -534,8 +538,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           onChanged: (v) => _regler(r.copieAvec(vignetage: v)),
         ),
         _Curseur(
-          nom: 'Distorsion',
-          valeur: valeurSignee(r.distorsion),
+          nom: context.textes.devDistorsion,
+          valeur: valeurSignee(context.textes, r.distorsion),
           value: r.distorsion,
           min: -0.3,
           max: 0.3,
@@ -545,8 +549,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       ],
       EtapeDeveloppement.balanceBlancs => [
         _Curseur(
-          nom: 'Température',
-          valeur: libelleKelvins(r.temperatureK),
+          nom: context.textes.bbTemperature,
+          valeur: libelleKelvins(context.textes, r.temperatureK),
           // Le curseur avance en mireds : 1 000 000 / K.
           value: _versCurseurK(r.temperatureK),
           min: _versCurseurK(1900),
@@ -555,8 +559,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
               _regler(r.copieAvec(temperatureK: _depuisCurseurK(v))),
         ),
         _Curseur(
-          nom: 'Teinte (vert ↔ magenta)',
-          valeur: valeurSignee(r.teinte),
+          nom: context.textes.devTeinteVertMagenta,
+          valeur: valeurSignee(context.textes, r.teinte),
           value: r.teinte,
           min: -1,
           max: 1,
@@ -567,12 +571,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       ],
       EtapeDeveloppement.exposition => [
         CurseurGradue(
-          nom: 'Exposition',
+          nom: context.textes.reglageExposition,
           valeur: ecartIL(context.textes, r.expositionTiers),
           index: r.expositionTiers + 6,
           indexMax: 12,
-          aideMoins: 'Moins de lumière',
-          aidePlus: 'Plus de lumière',
+          aideMoins: context.textes.moinsDeLumiereAide,
+          aidePlus: context.textes.plusDeLumiereAide,
           onMoins: r.expositionTiers > -6
               ? () =>
                     _regler(r.copieAvec(expositionTiers: r.expositionTiers - 1))
@@ -588,9 +592,15 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           },
         ),
         SwitchListTile(
-          title: Text(libelleJpeg, style: context.styles.corps),
+          title: Text(
+            context.textes.devPartirJpeg,
+            style: context.styles.corps,
+          ),
           subtitle: _jpeg
-              ? Text(detailJpeg, style: context.styles.legende)
+              ? Text(
+                  context.textes.devPartirJpegDetail,
+                  style: context.styles.legende,
+                )
               : null,
           value: _jpeg,
           onChanged: (v) {
@@ -602,8 +612,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       ],
       EtapeDeveloppement.hautesLumieresOmbres => [
         _Curseur(
-          nom: 'Hautes lumières',
-          valeur: valeurSignee(r.hautesLumieres),
+          nom: context.textes.devHautesLumieres,
+          valeur: valeurSignee(context.textes, r.hautesLumieres),
           value: r.hautesLumieres,
           min: -1,
           max: 1,
@@ -611,8 +621,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           onChanged: (v) => _regler(r.copieAvec(hautesLumieres: v)),
         ),
         _Curseur(
-          nom: 'Ombres',
-          valeur: valeurSignee(r.ombres),
+          nom: context.textes.devOmbres,
+          valeur: valeurSignee(context.textes, r.ombres),
           value: r.ombres,
           min: -1,
           max: 1,
@@ -622,8 +632,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       ],
       EtapeDeveloppement.tonalites => [
         _Curseur(
-          nom: 'Point noir',
-          valeur: formaterDecimal(r.noir, decimales: 2),
+          nom: context.textes.devPointNoir,
+          valeur: formaterDecimal(
+            r.noir,
+            decimales: 2,
+            langue: context.textes.langue,
+          ),
           value: r.noir,
           min: 0,
           max: 0.4,
@@ -631,8 +645,12 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           onChanged: (v) => _regler(r.copieAvec(noir: v)),
         ),
         _Curseur(
-          nom: 'Point blanc',
-          valeur: formaterDecimal(r.blanc, decimales: 2),
+          nom: context.textes.devPointBlanc,
+          valeur: formaterDecimal(
+            r.blanc,
+            decimales: 2,
+            langue: context.textes.langue,
+          ),
           value: r.blanc,
           min: 0.6,
           max: 1,
@@ -640,8 +658,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           onChanged: (v) => _regler(r.copieAvec(blanc: v)),
         ),
         _Curseur(
-          nom: 'Contraste',
-          valeur: valeurSignee(r.contraste),
+          nom: context.textes.devContraste,
+          valeur: valeurSignee(context.textes, r.contraste),
           value: r.contraste,
           min: -1,
           max: 1,
@@ -658,8 +676,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       ],
       EtapeDeveloppement.couleurs => [
         _Curseur(
-          nom: 'Saturation',
-          valeur: libellePourcent(r.saturation),
+          nom: context.textes.devSaturation,
+          valeur: libellePourcent(context.textes, r.saturation),
           value: r.saturation,
           min: 0,
           max: 2,
@@ -667,8 +685,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           onChanged: (v) => _regler(r.copieAvec(saturation: v)),
         ),
         _Curseur(
-          nom: 'Vibrance',
-          valeur: valeurSignee(r.vibrance),
+          nom: context.textes.devVibrance,
+          valeur: valeurSignee(context.textes, r.vibrance),
           value: r.vibrance,
           min: -1,
           max: 1,
@@ -682,7 +700,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             children: [
               for (final b in BandeTeinte.values)
                 ChoiceChip(
-                  label: Text(nomBande(b)),
+                  label: Text(nomBande(context.textes, b)),
                   selected: b == _bande,
                   onSelected: (_) => setState(() => _bande = b),
                 ),
@@ -693,8 +711,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
       ],
       EtapeDeveloppement.netteteEtBruit => [
         _Curseur(
-          nom: 'Réduction du bruit',
-          valeur: libellePourcent(r.bruit),
+          nom: context.textes.devReductionBruit,
+          valeur: libellePourcent(context.textes, r.bruit),
           value: r.bruit,
           min: 0,
           max: 1,
@@ -702,8 +720,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           onChanged: (v) => _regler(r.copieAvec(bruit: v)),
         ),
         _Curseur(
-          nom: 'Netteté',
-          valeur: libellePourcent(r.nettete),
+          nom: context.textes.devNettete,
+          valeur: libellePourcent(context.textes, r.nettete),
           value: r.nettete,
           min: 0,
           max: 1,
@@ -719,11 +737,11 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     final t = r.tsl[_bande] ?? const ReglageTsl();
     void changer(ReglageTsl n) =>
         _regler(r.copieAvec(tsl: {...r.tsl, _bande: n}));
-    final bande = nomBande(_bande);
+    final bande = nomBande(context.textes, _bande);
     return [
       _Curseur(
-        nom: '$bande$espaceInsecable: teinte',
-        valeur: valeurSignee(t.teinte),
+        nom: context.textes.devBandeTeinte(couleur: bande),
+        valeur: valeurSignee(context.textes, t.teinte),
         value: t.teinte,
         min: -1,
         max: 1,
@@ -737,8 +755,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         ),
       ),
       _Curseur(
-        nom: '$bande$espaceInsecable: saturation',
-        valeur: valeurSignee(t.saturation),
+        nom: context.textes.devBandeSaturation(couleur: bande),
+        valeur: valeurSignee(context.textes, t.saturation),
         value: t.saturation,
         min: -1,
         max: 1,
@@ -748,8 +766,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         ),
       ),
       _Curseur(
-        nom: '$bande$espaceInsecable: luminance',
-        valeur: valeurSignee(t.luminance),
+        nom: context.textes.devBandeLuminance(couleur: bande),
+        valeur: valeurSignee(context.textes, t.luminance),
         value: t.luminance,
         min: -1,
         max: 1,
@@ -774,7 +792,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.zoom_out_map),
-      label: const Text('Voir en grand'),
+      label: Text(context.textes.devVoirEnGrand),
     ),
   );
 
@@ -793,7 +811,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             ),
             onPressed: () => _allerA(_page - 1),
             icon: const Icon(Icons.arrow_back),
-            label: const Text('Précédent'),
+            label: Text(context.textes.precedent),
           ),
         if (_page < nombrePages - 1)
           FilledButton.icon(
@@ -802,7 +820,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             ),
             onPressed: () => _allerA(_page + 1),
             icon: const Icon(Icons.arrow_forward),
-            label: const Text('Suivant'),
+            label: Text(context.textes.suivant),
           ),
       ],
     ),
@@ -831,17 +849,16 @@ class _Verticales extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            titreVerticales,
+            context.textes.devTitreVerticales,
             style: s.corps.copyWith(fontWeight: FontWeight.w600),
           ),
-          Text(texteVerticales, style: s.corps),
+          Text(context.textes.devVerticales, style: s.corps),
           const SizedBox(height: espace8),
           AvantApres(
             rapport: photoVerticales.largeur / photoVerticales.hauteur,
-            description:
-                '${photoVerticales.description(context.textes)} À gauche les verticales '
-                'penchent les unes vers les autres, à droite elles sont '
-                'redressées.',
+            description: context.textes.devVerticalesLu(
+              photo: photoVerticales.description(context.textes),
+            ),
             avant: image,
             apres: LayoutBuilder(
               builder: (context, contraintes) {
@@ -976,7 +993,7 @@ class _LienOutil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Lien(
-    'Voir l’outil ${nomOutil(context.textes, outil)}',
+    context.textes.voirOutil(outil: nomOutil(context.textes, outil)),
     () => ouvrirOutil(context, outil),
   );
 }

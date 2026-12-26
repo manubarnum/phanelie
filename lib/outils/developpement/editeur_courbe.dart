@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../calcul/developpement.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 
 /// Nombre de points intérieurs au plus.
@@ -21,19 +22,9 @@ const List<Point<double>> courbeEnS = [
   Point(1, 1),
 ];
 
-/// Aide affichée sous la courbe.
-const String aideCourbe =
-    'Toucher ajoute un point, glisser le déplace, un appui long le retire.';
-
 /// Description de la courbe pour TalkBack.
-String descriptionCourbe(int pointsAjoutes) {
-  final nombre = switch (pointsAjoutes) {
-    0 => 'aucun point ajouté',
-    1 => '1 point ajouté',
-    _ => '$pointsAjoutes points ajoutés',
-  };
-  return 'Courbe des tonalités, $nombre. Utilisez les boutons ci-dessous.';
-}
+String descriptionCourbe(Textes t, int pointsAjoutes) =>
+    t.devCourbeLue(points: pointsAjoutes);
 
 /// Éditeur de la courbe des tonalités : les extrémités (0, 0) et (1, 1)
 /// restent fixes ; toucher ajoute un point, glisser le déplace (abscisses
@@ -169,7 +160,7 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
       children: [
         Semantics(
           container: true,
-          label: descriptionCourbe(widget.points.length - 2),
+          label: descriptionCourbe(context.textes, widget.points.length - 2),
           child: ExcludeSemantics(
             child: Center(
               child: ConstrainedBox(
@@ -224,7 +215,7 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: espace8),
           child: Text(
-            aideCourbe,
+            context.textes.devAideCourbe,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -238,14 +229,14 @@ class _EditeurCourbeState extends State<EditeurCourbe> {
                 minimumSize: const Size(zoneTactileMin, zoneTactileMin),
               ),
               onPressed: () => _remplacer(courbeEnS),
-              child: const Text('Courbe en S'),
+              child: Text(context.textes.devCourbeEnS),
             ),
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(zoneTactileMin, zoneTactileMin),
               ),
               onPressed: () => _remplacer(courbeIdentite),
-              child: const Text('Droite'),
+              child: Text(context.textes.devCourbeDroite),
             ),
           ],
         ),

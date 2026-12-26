@@ -14,7 +14,6 @@ import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/compression_jpeg/ecran_compression_jpeg.dart';
 import 'package:phanelie/outils/raw/ecran_raw.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
-import 'package:phanelie/outils/raw/textes_raw.dart';
 import 'package:phanelie/outils/raw/traitement_raw.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -184,7 +183,7 @@ void main() {
   testWidgets('page 5 : dosage de la courbe', (tester) async {
     await ouvrir(tester, etape: EtapeRaw.courbeGamma);
     expect(find.text('Aucune (linéaire)'), findsOneWidget);
-    expect(find.text(lectureCourbe), findsOneWidget);
+    expect(find.text(textes.rawLectureCourbe), findsOneWidget);
     await toucher(tester, find.byTooltip('Plus de courbe'));
     expect(demandes.last.dosage, closeTo(0.05, 1e-9));
   });
@@ -213,7 +212,11 @@ void main() {
   ) async {
     await ouvrir(tester, etape: EtapeRaw.rawContreJpeg);
     final hauteurs = [
-      for (final t in [titreCorriger, titreComparer, titrePourquoi])
+      for (final t in [
+        textes.rawTitreCorriger,
+        textes.rawTitreComparer,
+        textes.rawTitrePourquoi,
+      ])
         tester.getTopLeft(find.text(t)).dy,
     ];
     expect(hauteurs, [...hauteurs]..sort());
@@ -225,7 +228,7 @@ void main() {
     final bouton = find.text('Et sur une photo trop sombre$ins?');
     expect(
       tester.getTopLeft(bouton).dy,
-      greaterThan(tester.getTopLeft(find.text(titrePourquoi)).dy),
+      greaterThan(tester.getTopLeft(find.text(textes.rawTitrePourquoi)).dy),
     );
     await toucher(tester, bouton);
     await tester.pump(const Duration(seconds: 1));
@@ -314,7 +317,8 @@ void main() {
 
     final plus = find.byTooltip('Plus de lumière');
     final moins = find.byTooltip('Moins de lumière');
-    Finder extrait(ExtraitRaw e) => find.widgetWithText(ChoiceChip, e.nom);
+    Finder extrait(ExtraitRaw e) =>
+        find.widgetWithText(ChoiceChip, nomExtrait(textes, e));
     // 19 expositions (−3 IL à +3 IL) sur chacun des 3 extraits : 57 vues.
     for (var i = 0; i < 9; i++) {
       await regler(moins);
@@ -485,12 +489,15 @@ void main() {
       await finirDefilement(tester);
       final schema = tester.getRect(find.byType(SchemaBayer));
       expect(schema.left, greaterThanOrEqualTo(16));
-      final texte = find.text(repartitionBayer);
+      final texte = find.text(textes.rawRepartitionBayer);
       expect(tester.getRect(texte).right, lessThanOrEqualTo(360 - 16));
       final lignes = tester
           .renderObject<RenderParagraph>(texte)
           .getBoxesForSelection(
-            TextSelection(baseOffset: 0, extentOffset: repartitionBayer.length),
+            TextSelection(
+              baseOffset: 0,
+              extentOffset: textes.rawRepartitionBayer.length,
+            ),
           )
           .map((b) => b.top)
           .toSet();

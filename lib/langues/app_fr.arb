@@ -2675,5 +2675,658 @@
   "pdvReprendre": "Reprendre",
   "@pdvReprendre": {
     "description": "Bouton\u00a0: photographier à nouveau."
+  },
+  "pourcentage": "{valeur}\u00a0%",
+  "@pourcentage": {
+    "description": "Espace ou non avant «\u00a0%\u00a0», selon la langue.",
+    "placeholders": {
+      "valeur": {
+        "type": "String",
+        "example": "50"
+      }
+    }
+  },
+  "rawLegendeNiveaux": "Les ombres (le 1/64 le plus sombre de la plage) éclaircies pour l’écran\u00a0: avec peu de niveaux, le dégradé se casse en marches. Le JPEG n’a que 8\u00a0bits, mais sa courbe (page 5) en réserve plus aux ombres.",
+  "@rawLegendeNiveaux": {
+    "description": "JPEG, bits\u00a0: codage des fichiers. Page 5\u00a0: la courbe tonale."
+  },
+  "rawRepartitionBayer": "50\u00a0% vert\n25\u00a0% rouge\n25\u00a0% bleu",
+  "@rawRepartitionBayer": {
+    "description": "Une couleur par ligne."
+  },
+  "rawAideZoom": "Pincez la photo pour voir les pixels.",
+  "rawAideAvantApres": "Appui long sur la photo\u00a0: la scène d’origine.",
+  "rawLectureCourbe": "En bas\u00a0: la lumière reçue. À gauche\u00a0: la valeur affichée. Le point\u00a0: le gris moyen.",
+  "@rawLectureCourbe": {
+    "description": "Comment lire le graphique."
+  },
+  "rawLienBalance": "Ouvrir l’outil Balance des blancs",
+  "@rawLienBalance": {
+    "description": "Bouton."
+  },
+  "rawLienCompression": "Et sur une photo trop sombre\u00a0?",
+  "@rawLienCompression": {
+    "description": "Bouton\u00a0: ouvre l’outil «\u00a0La compression JPEG\u00a0»."
+  },
+  "rawTitreCorriger": "1. Assombrissez la photo",
+  "rawTitreComparer": "2. Comparez RAW et JPEG",
+  "rawTitrePourquoi": "Pourquoi\u00a0?",
+  "@rawTitrePourquoi": {
+    "description": "Titre de l’explication."
+  },
+  "rawPhotositesTitre": "Les photosites",
+  "@rawPhotositesTitre": {
+    "description": "Page 1."
+  },
+  "rawBayerTitre": "La matrice de Bayer",
+  "@rawBayerTitre": {
+    "description": "Page 2."
+  },
+  "rawDematricageTitre": "Le dématriçage",
+  "@rawDematricageTitre": {
+    "description": "Page 3."
+  },
+  "rawBalanceTitre": "La balance des blancs",
+  "@rawBalanceTitre": {
+    "description": "Page 4."
+  },
+  "rawCourbeTitre": "La courbe tonale",
+  "@rawCourbeTitre": {
+    "description": "Page 5."
+  },
+  "rawContreJpegTitre": "RAW contre JPEG",
+  "@rawContreJpegTitre": {
+    "description": "Page 6."
+  },
+  "rawPhotosites": "Le capteur est une grille de photosites. Chacun compte la lumière qu’il reçoit pendant la pose, sans en voir la couleur. Quand il est plein, il sature\u00a0: toute lumière en plus est perdue, c’est une haute lumière brûlée. Le blanc de l’écran arrive environ 1\u00a0IL avant\u00a0: c’est la marge du RAW (page 6).",
+  "rawBayer": "Pour voir les couleurs, chaque photosite est coiffé d’un filtre rouge, vert ou bleu, en damier\u00a0: sur presque tous les appareils, c’est la matrice de Bayer. Chaque photosite ne mesure donc qu’une seule couleur. Le vert compte double, comme pour l’œil, plus sensible au vert.",
+  "rawDematricage": "Pour obtenir une couleur complète à chaque pixel, l’appareil devine les deux couleurs qui manquent à partir des photosites voisins\u00a0: c’est le dématriçage. Sur les détails fins, la devinette se trompe\u00a0: des fausses couleurs et du moiré apparaissent. Les appareils emploient des méthodes plus fines, et souvent un filtre qui adoucit l’image avant le capteur.",
+  "rawBalance": "Les données brutes sont verdâtres\u00a0: les photosites verts captent plus de lumière que les rouges et les bleus. L’appareil multiplie le rouge et le bleu pour que les blancs redeviennent blancs, selon la lumière de la scène\u00a0: c’est la balance des blancs. Dans un RAW, elle n’est qu’une indication\u00a0: on la change après coup sans rien perdre.",
+  "rawCourbe": "Les photosites comptent la lumière de façon linéaire\u00a0: deux fois plus de lumière, deux fois plus de signal. L’œil, lui, distingue bien mieux les nuances dans les ombres. Affichées telles quelles, les valeurs donnent une image sombre et terne\u00a0; l’appareil applique une courbe (gamma) qui éclaircit les ombres et les tons moyens.",
+  "rawContreJpeg": "Imaginez deux verres que l’on remplit de lumière. Le JPEG est le petit verre\u00a0: ce qui déborde est perdu dès l’enregistrement. Assombrir la photo ne le fait pas revenir. Le RAW est un verre plus grand, avec environ 1\u00a0IL de marge\u00a0: les détails sont encore dans le fichier. Au-delà de cette marge, le RAW déborde aussi. Sur une photo trop sombre, il garde aussi plus de détails.",
+  "rawCodageSansCourbe": "8\u00a0bits sans courbe",
+  "@rawCodageSansCourbe": {
+    "description": "Suivi de «\u00a0: 4 niveaux\u00a0»."
+  },
+  "rawCodageJpeg": "JPEG, 8\u00a0bits avec courbe",
+  "@rawCodageJpeg": {
+    "description": "Suivi de «\u00a0: 34 niveaux\u00a0»."
+  },
+  "rawCodageRaw": "RAW {bits}\u00a0bits",
+  "@rawCodageRaw": {
+    "description": "Suivi de «\u00a0: 256 niveaux\u00a0».",
+    "placeholders": {
+      "bits": {
+        "type": "String",
+        "example": "14"
+      }
+    }
+  },
+  "rawNiveaux": "{codage}\u00a0: {niveaux} niveaux",
+  "@rawNiveaux": {
+    "description": "Nombre de nuances dans les ombres, au moins 4.",
+    "placeholders": {
+      "codage": {
+        "type": "String",
+        "example": "RAW 14 bits"
+      },
+      "niveaux": {
+        "type": "String",
+        "example": "256"
+      }
+    }
+  },
+  "rawMoinsUnPourCent": "Moins de 1\u00a0%",
+  "@rawMoinsUnPourCent": {
+    "description": "Début de phrase."
+  },
+  "rawAucunSature": "Aucun photosite saturé",
+  "rawSatures": "{part} des photosites saturés",
+  "@rawSatures": {
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "12 %"
+      }
+    }
+  },
+  "rawLegendeSatures": "{saturation} (hachurés).",
+  "@rawLegendeSatures": {
+    "description": "Les photosites saturés sont hachurés sur l’image.",
+    "placeholders": {
+      "saturation": {
+        "type": "String",
+        "example": "12 % des photosites saturés"
+      }
+    }
+  },
+  "rawLegendeAucunSature": "{saturation}.",
+  "@rawLegendeAucunSature": {
+    "placeholders": {
+      "saturation": {
+        "type": "String",
+        "example": "Aucun photosite saturé"
+      }
+    }
+  },
+  "rawResultatJpeg": "JPEG\u00a0: les zones claires restent ternes ou de la mauvaise couleur. Ces détails n’ont pas été enregistrés en entier.",
+  "rawResultatJpegPart": "JPEG\u00a0: les zones claires restent ternes ou de la mauvaise couleur. {part} de la photo a débordé\u00a0: ces détails n’ont pas été enregistrés en entier.",
+  "@rawResultatJpegPart": {
+    "description": "«\u00a0Débordé\u00a0»\u00a0: comme un verre trop plein.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "40 %"
+      }
+    }
+  },
+  "rawExtraitLu": "{page}\u00a0: extrait «\u00a0{extrait}\u00a0» agrandi.",
+  "@rawExtraitLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "page": {
+        "type": "String",
+        "example": "Le dématriçage"
+      },
+      "extrait": {
+        "type": "String",
+        "example": "Briques"
+      }
+    }
+  },
+  "rawMosaique": "Mosaïque",
+  "@rawMosaique": {
+    "description": "Image brute du capteur, avant dématriçage."
+  },
+  "rawPlusProcheVoisin": "Plus proche voisin",
+  "@rawPlusProcheVoisin": {
+    "description": "Méthode de dématriçage."
+  },
+  "rawBilineaire": "Bilinéaire",
+  "@rawBilineaire": {
+    "description": "Méthode de dématriçage."
+  },
+  "rawLegendeMosaique": "Les valeurs du capteur\u00a0: une seule couleur par pixel.",
+  "rawLegendePlusProche": "Dans chaque bloc de 4 photosites, le rouge et le bleu sont les mêmes partout\u00a0: l’image perd une bonne part de sa définition.",
+  "rawLegendeBilineaire": "Chaque couleur manquante est la moyenne des voisins\u00a0: l’image est plus douce, mais des couleurs qui n’existent pas bordent les détails fins.",
+  "rawCourbeAucune": "Aucune (linéaire)",
+  "@rawCourbeAucune": {
+    "description": "Courbe tonale."
+  },
+  "rawCourbeComplete": "Complète (sRGB)",
+  "@rawCourbeComplete": {
+    "description": "Courbe tonale. sRGB\u00a0: norme de couleur des écrans."
+  },
+  "rawGrisMoyen": "Gris moyen (18\u00a0%) affiché à {valeur} sur 255",
+  "@rawGrisMoyen": {
+    "placeholders": {
+      "valeur": {
+        "type": "String",
+        "example": "118"
+      }
+    }
+  },
+  "rawJusquAuBout": "Jusqu’au bout\u00a0: {ecart}",
+  "@rawJusquAuBout": {
+    "description": "Curseur «\u00a0Assombrir la photo\u00a0».",
+    "placeholders": {
+      "ecart": {
+        "type": "String",
+        "example": "−1 IL 1/3"
+      }
+    }
+  },
+  "rawPhotoRatee": "Cette photo est ratée\u00a0: elle a reçu trop de lumière. Ses zones claires ont perdu des détails ou changé de couleur. Assombrissez-la avec le curseur.",
+  "rawContinuez": "Continuez jusqu’au bout du curseur.",
+  "rawPhotoCorrigee": "Photo corrigée. Comparez RAW et JPEG (2).",
+  "@rawPhotoCorrigee": {
+    "description": "(2)\u00a0: le titre «\u00a02. Comparez RAW et JPEG\u00a0»."
+  },
+  "rawDAbord": "Assombrissez d’abord la photo (1).",
+  "@rawDAbord": {
+    "description": "(1)\u00a0: le titre «\u00a01. Assombrissez la photo\u00a0»."
+  },
+  "rawResultatRaw": "RAW\u00a0: les détails des zones claires sont revenus. Touchez maintenant JPEG.",
+  "rawExtraitPaysage": "Paysage",
+  "@rawExtraitPaysage": {
+    "description": "Extrait de photo."
+  },
+  "rawExtraitBriques": "Briques",
+  "@rawExtraitBriques": {
+    "description": "Extrait de photo."
+  },
+  "rawExtraitTissu": "Tissu",
+  "@rawExtraitTissu": {
+    "description": "Extrait de photo."
+  },
+  "precedent": "Précédent",
+  "@precedent": {
+    "description": "Bouton\u00a0: page précédente."
+  },
+  "suivant": "Suivant",
+  "@suivant": {
+    "description": "Bouton\u00a0: page suivante."
+  },
+  "pageNumero": "Page {numero} sur {total}",
+  "@pageNumero": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "2"
+      },
+      "total": {
+        "type": "String",
+        "example": "6"
+      }
+    }
+  },
+  "reglageExposition": "Exposition",
+  "@reglageExposition": {
+    "description": "Nom d’un réglage de l’image."
+  },
+  "moinsDeLumiereAide": "Moins de lumière",
+  "@moinsDeLumiereAide": {
+    "description": "Bouton −."
+  },
+  "plusDeLumiereAide": "Plus de lumière",
+  "@plusDeLumiereAide": {
+    "description": "Bouton +."
+  },
+  "rawTitreNiveaux": "NIVEAUX DES OMBRES",
+  "@rawTitreNiveaux": {
+    "description": "Titre en majuscules."
+  },
+  "rawAffichageMosaique": "Affichage de la mosaïque",
+  "rawFiltresColores": "Filtres colorés",
+  "rawValeursBrutes": "Valeurs brutes",
+  "rawMethode": "Méthode de dématriçage",
+  "reglageBalanceBlancs": "Balance des blancs",
+  "@reglageBalanceBlancs": {
+    "description": "Réglage, et non nom de l’outil."
+  },
+  "rawBalanceAppliquee": "Balance appliquée",
+  "rawBalanceBrut": "Brut",
+  "@rawBalanceBrut": {
+    "description": "Sans balance des blancs."
+  },
+  "rawReglageAppareil": "Réglage de l’appareil",
+  "@rawReglageAppareil": {
+    "description": "Curseur de température."
+  },
+  "rawLumiereScene": "Lumière de la scène\u00a0: {kelvin}",
+  "@rawLumiereScene": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "rawCourbeCurseur": "Courbe",
+  "@rawCourbeCurseur": {
+    "description": "Curseur\u00a0: dosage de la courbe tonale."
+  },
+  "rawMoinsDeCourbe": "Moins de courbe",
+  "@rawMoinsDeCourbe": {
+    "description": "Bouton −."
+  },
+  "rawPlusDeCourbe": "Plus de courbe",
+  "@rawPlusDeCourbe": {
+    "description": "Bouton +."
+  },
+  "rawAssombrirPhoto": "Assombrir la photo",
+  "@rawAssombrirPhoto": {
+    "description": "Nom du curseur."
+  },
+  "rawFormatFichier": "Format du fichier",
+  "@rawFormatFichier": {
+    "description": "RAW ou JPEG."
+  },
+  "devCreditJpeg": "{credit} · départ\u00a0: JPEG 8 bits",
+  "@devCreditJpeg": {
+    "description": "Sous la photo, si l’on part du JPEG.",
+    "placeholders": {
+      "credit": {
+        "type": "String",
+        "example": "Photo : mrahat9 (CC0)"
+      }
+    }
+  },
+  "devTitreLibre": "Développement libre",
+  "@devTitreLibre": {
+    "description": "Titre de la dernière page."
+  },
+  "devLibre": "Tous les réglages sur la même photo, dans l’ordre de la chaîne. «\u00a0Réinitialiser\u00a0» rend l’image d’origine.",
+  "@devLibre": {
+    "description": "«\u00a0Réinitialiser\u00a0»\u00a0: l’icône en haut de l’écran."
+  },
+  "devPartirJpeg": "Partir d’un JPEG 8 bits",
+  "@devPartirJpeg": {
+    "description": "Interrupteur."
+  },
+  "devPartirJpegDetail": "Le JPEG a écrêté tout ce qui dépassait le blanc\u00a0: baisser l’exposition ne rend que du gris.",
+  "devReglageNonApplique": "Réglage non appliqué. Réessayez.",
+  "devTitreVerticales": "Les verticales fuyantes",
+  "@devTitreVerticales": {
+    "description": "Lignes verticales qui se rapprochent vers le haut de la photo."
+  },
+  "devVerticales": "Photographiés vers le haut, les murs semblent tomber les uns vers les autres. Le logiciel les redresse, au prix d’un recadrage.",
+  "devRecadrageTitre": "Recadrer et redresser",
+  "devObjectifTitre": "Corrections de l’objectif",
+  "devLumieresTitre": "Hautes lumières et ombres",
+  "devTonalitesTitre": "Blancs, noirs et contraste",
+  "devCouleursTitre": "Couleurs",
+  "devNetteteTitre": "Netteté et bruit",
+  "devRecadrageTexte": "Choisissez le format et la taille du cadre, puis remettez l’horizon droit. Ce qui sort du cadre disparaît de l’image finale, avec ses pixels\u00a0: recadrez avec mesure. Le fichier RAW, lui, reste entier\u00a0: on peut toujours revenir en arrière.",
+  "devObjectifTexte": "Un objectif assombrit souvent les coins (vignetage) et courbe les lignes droites (distorsion). Ces défauts se corrigent ici. Le logiciel sait souvent le faire tout seul\u00a0: il reconnaît l’objectif et applique son profil. Il efface aussi les franges colorées au bord des branches.",
+  "devBalanceTexte": "Le RAW garde les couleurs telles que le capteur les a reçues\u00a0: la balance des blancs se choisit encore, sans aucune perte.",
+  "devExpositionTexte": "Le RAW garde une marge au-dessus du blanc. En baissant l’exposition, le ciel brûlé retrouve ses nuages, tant que le capteur n’était pas saturé lui aussi\u00a0; un JPEG les a perdus.",
+  "devLumieresTexte": "Baissez les hautes lumières pour retrouver le ciel, relevez les ombres pour déboucher les zones sombres, en touchant peu au reste.",
+  "devTonalitesTexte": "Les points noir et blanc fixent le plus sombre et le plus clair de l’image. Le contraste écarte les tons clairs des tons sombres. La courbe le dose plus finement.",
+  "devCouleursTexte": "La saturation agit sur toutes les couleurs, la vibrance surtout sur les plus ternes. Par teinte, on ajuste une seule famille de couleurs. Essayez\u00a0: baissez la luminance des bleus, le ciel se renforce.",
+  "devNetteteTexte": "Réduisez d’abord le bruit, puis accentuez la netteté\u00a0: sinon on accentue aussi le bruit. Trop de l’un ou de l’autre se voit vite.",
+  "etapeNumero": "Étape {numero} sur {total}",
+  "@etapeNumero": {
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "8"
+      }
+    }
+  },
+  "devBandeRouges": "Rouges",
+  "@devBandeRouges": {
+    "description": "Famille de couleurs."
+  },
+  "devBandeJaunes": "Jaunes",
+  "devBandeVerts": "Verts",
+  "devBandeCyans": "Cyans",
+  "devBandeBleus": "Bleus",
+  "devBandeMagentas": "Magentas",
+  "devAvantApresLu": "{photo} À gauche la photo d’origine, à droite la photo développée.",
+  "@devAvantApresLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "photo": {
+        "type": "String",
+        "example": "Le soleil derrière les nuages."
+      }
+    }
+  },
+  "devVerticalesLu": "{photo} À gauche les verticales penchent les unes vers les autres, à droite elles sont redressées.",
+  "@devVerticalesLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "photo": {
+        "type": "String",
+        "example": "Une église."
+      }
+    }
+  },
+  "devEnGrand": "En grand",
+  "@devEnGrand": {
+    "description": "Titre\u00a0: la photo en plein écran."
+  },
+  "devReinitialiser": "Réinitialiser tous les réglages",
+  "@devReinitialiser": {
+    "description": "Bouton."
+  },
+  "devImageEntiere": "Image entière",
+  "@devImageEntiere": {
+    "description": "Sans recadrage."
+  },
+  "devTailleCadre": "Taille du cadre",
+  "devRedresser": "Redresser",
+  "@devRedresser": {
+    "description": "Curseur\u00a0: angle."
+  },
+  "devLienArchitecture": "La perspective\u00a0: fiche Architecture",
+  "@devLienArchitecture": {
+    "description": "Lien\u00a0: ouvre la fiche «\u00a0Architecture\u00a0»."
+  },
+  "devVignetage": "Vignetage",
+  "@devVignetage": {
+    "description": "Coins assombris."
+  },
+  "devDistorsion": "Distorsion",
+  "devTeinteVertMagenta": "Teinte (vert ↔ magenta)",
+  "devHautesLumieres": "Hautes lumières",
+  "@devHautesLumieres": {
+    "description": "Curseur."
+  },
+  "devOmbres": "Ombres",
+  "@devOmbres": {
+    "description": "Curseur."
+  },
+  "devPointNoir": "Point noir",
+  "devPointBlanc": "Point blanc",
+  "devContraste": "Contraste",
+  "devSaturation": "Saturation",
+  "devVibrance": "Vibrance",
+  "devReductionBruit": "Réduction du bruit",
+  "devNettete": "Netteté",
+  "@devNettete": {
+    "description": "Curseur."
+  },
+  "devBandeTeinte": "{couleur}\u00a0: teinte",
+  "@devBandeTeinte": {
+    "description": "Curseur\u00a0: une famille de couleurs.",
+    "placeholders": {
+      "couleur": {
+        "type": "String",
+        "example": "Bleus"
+      }
+    }
+  },
+  "devBandeSaturation": "{couleur}\u00a0: saturation",
+  "@devBandeSaturation": {
+    "placeholders": {
+      "couleur": {
+        "type": "String",
+        "example": "Bleus"
+      }
+    }
+  },
+  "devBandeLuminance": "{couleur}\u00a0: luminance",
+  "@devBandeLuminance": {
+    "placeholders": {
+      "couleur": {
+        "type": "String",
+        "example": "Bleus"
+      }
+    }
+  },
+  "devVoirEnGrand": "Voir en grand",
+  "@devVoirEnGrand": {
+    "description": "Bouton."
+  },
+  "voirOutil": "Voir l’outil {outil}",
+  "@voirOutil": {
+    "description": "Lien.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Balance des blancs"
+      }
+    }
+  },
+  "devAideCourbe": "Toucher ajoute un point, glisser le déplace, un appui long le retire.",
+  "devCourbeLue": "Courbe des tonalités, {points, plural, =0{aucun point ajouté} =1{1 point ajouté} other{{points} points ajoutés}}. Utilisez les boutons ci-dessous.",
+  "@devCourbeLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "points": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "devCourbeEnS": "Courbe en S",
+  "@devCourbeEnS": {
+    "description": "Bouton\u00a0: contraste doux."
+  },
+  "devCourbeDroite": "Droite",
+  "@devCourbeDroite": {
+    "description": "Bouton\u00a0: ligne droite, sans effet."
+  },
+  "retEclaircirPremierPlan": "Éclaircir le premier plan",
+  "@retEclaircirPremierPlan": {
+    "description": "Bouton."
+  },
+  "retAssombrirPremierPlan": "Assombrir le premier plan",
+  "@retAssombrirPremierPlan": {
+    "description": "Bouton."
+  },
+  "retCielAssombri": "Ciel assombri\u00a0: réglez l’effet",
+  "@retCielAssombri": {
+    "description": "Bouton «\u00a0Assombrir le ciel\u00a0», une fois touché."
+  },
+  "retTitreLimites": "Retouche ou trucage\u00a0?",
+  "retNonAppliquee": "Retouche non appliquée. Réessayez.",
+  "retTaches": "Taches",
+  "@retTaches": {
+    "description": "Page\u00a0: poussières du capteur sur la photo."
+  },
+  "retDegrade": "Filtre dégradé",
+  "@retDegrade": {
+    "description": "Page."
+  },
+  "retPinceau": "Pinceau",
+  "@retPinceau": {
+    "description": "Page."
+  },
+  "retLimites": "Limites",
+  "@retLimites": {
+    "description": "Page\u00a0: ce qu’une retouche ne doit pas faire."
+  },
+  "retTachesTexte": "Trois poussières du capteur font des points sombres dans le ciel. Touchez-en une\u00a0: elle est remplacée par la zone voisine, avec un bord fondu.",
+  "retDegradeTexte": "Glissez du haut du ciel vers l’horizon\u00a0: le ciel s’assombrit au début du geste, puis l’effet s’efface jusqu’à la fin. C’est le filtre gris dégradé, posé après coup. Il ne ramène pas un ciel brûlé\u00a0: là, seul le vrai filtre l’aurait sauvé. Ce qui dépasse l’horizon s’assombrit aussi\u00a0: regardez les arbres.",
+  "@retDegradeTexte": {
+    "description": "Filtre gris dégradé\u00a0: filtre posé devant l’objectif."
+  },
+  "retPinceauTexte": "Peignez pour éclaircir une zone dans l’ombre ou assombrir un détail qui attire trop l’œil. Chaque trait vaut 2/3\u00a0d’IL\u00a0; repassez pour accentuer.",
+  "@retPinceauTexte": {
+    "description": "IL\u00a0: unité d’exposition."
+  },
+  "retConsigneTaches": "Touchez une poussière pour l’effacer.",
+  "@retConsigneTaches": {
+    "description": "Lu par TalkBack."
+  },
+  "retConsigneDegrade": "Glissez du haut vers le bas du ciel.",
+  "@retConsigneDegrade": {
+    "description": "Lu par TalkBack."
+  },
+  "retConsignePinceau": "Peignez du doigt sur la photo.",
+  "@retConsignePinceau": {
+    "description": "Lu par TalkBack."
+  },
+  "retPoussieres": "{restantes, plural, =0{Plus de poussière\u00a0: le ciel est propre.} =1{1 poussière sur {total} reste à effacer.} other{{restantes} poussières sur {total} restent à effacer.}}",
+  "@retPoussieres": {
+    "placeholders": {
+      "restantes": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "retPetit": "Petit",
+  "@retPetit": {
+    "description": "Taille du pinceau."
+  },
+  "retMoyen": "Moyen",
+  "retGrand": "Grand",
+  "retPinceauPetit": "Pinceau petit",
+  "retPinceauMoyen": "Pinceau moyen",
+  "retPinceauGrand": "Pinceau grand",
+  "retComparerAide": "Glissez le séparateur\u00a0; appui long\u00a0: photo d’origine.",
+  "@retComparerAide": {
+    "description": "Comparaison avant / après."
+  },
+  "retComparerTaches": "Pour effacer une poussière, coupez la comparaison.",
+  "retComparerDegrade": "Pour poser un dégradé, coupez la comparaison.",
+  "retComparerPinceau": "Pour peindre, coupez la comparaison.",
+  "retLimites1": "Effacer une poussière du capteur, assombrir un ciel trop clair, déboucher une ombre\u00a0: ces retouches corrigent un défaut de la photo, sans changer ce qui se trouvait devant l’objectif.",
+  "retLimites2": "Ajouter une lune dans le ciel, effacer un passant ou assembler deux scènes, c’est modifier la scène\u00a0: l’image ne montre plus ce qui s’est passé.",
+  "retLimites3": "En concours, tout dépend de la section. À la Fédération photographique de France, la nature et le reportage n’admettent que l’effacement des poussières et du bruit, avec des réglages légers. En couleur et en noir et blanc, un montage est accepté si toutes ses images sont de l’auteur. Les images créées par une IA sont interdites partout. Lisez toujours le règlement avant d’envoyer une photo.",
+  "@retLimites3": {
+    "description": "Règles de la Fédération photographique de France. Pour un autre pays, garder cet exemple et le dire français."
+  },
+  "retToutEffacer": "Effacer toutes les retouches",
+  "@retToutEffacer": {
+    "description": "Bouton."
+  },
+  "retAvantApresLu": "à gauche la photo d’origine, à droite la photo retouchée.",
+  "@retAvantApresLu": {
+    "description": "Lu par TalkBack, après «\u00a0Avant / après\u00a0:\u00a0»."
+  },
+  "annuler": "Annuler",
+  "@annuler": {
+    "description": "Bouton\u00a0: annuler la dernière retouche."
+  },
+  "rienAAnnuler": "Rien à annuler",
+  "refaire": "Refaire",
+  "@refaire": {
+    "description": "Bouton\u00a0: rétablir la retouche annulée."
+  },
+  "rienARefaire": "Rien à refaire",
+  "retComparer": "Comparer avant / après",
+  "@retComparer": {
+    "description": "Interrupteur."
+  },
+  "retCorrigerPoussiere": "Corriger une poussière",
+  "@retCorrigerPoussiere": {
+    "description": "Bouton."
+  },
+  "retEffetDebut": "Effet au début du geste",
+  "@retEffetDebut": {
+    "description": "Curseur. Geste\u00a0: du haut du ciel vers l’horizon."
+  },
+  "retAssombrirDavantage": "Assombrir davantage",
+  "@retAssombrirDavantage": {
+    "description": "Bouton −."
+  },
+  "retAssombrirMoins": "Assombrir moins",
+  "@retAssombrirMoins": {
+    "description": "Bouton +."
+  },
+  "retTransition": "Transition",
+  "@retTransition": {
+    "description": "Curseur."
+  },
+  "retTransitionDetail": "Part du geste occupée par le fondu",
+  "retTransitionCourte": "Transition plus courte",
+  "@retTransitionCourte": {
+    "description": "Bouton −."
+  },
+  "retTransitionLongue": "Transition plus longue",
+  "@retTransitionLongue": {
+    "description": "Bouton +."
+  },
+  "retAssombrirCiel": "Assombrir le ciel",
+  "@retAssombrirCiel": {
+    "description": "Bouton."
+  },
+  "retTaillePinceau": "Taille du pinceau",
+  "@retTaillePinceau": {
+    "description": "Lu par TalkBack."
+  },
+  "retLienComposition": "Guider le regard\u00a0: voir l’outil {outil}",
+  "@retLienComposition": {
+    "description": "Lien.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Cadrage et composition"
+      }
+    }
   }
 }

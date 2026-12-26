@@ -11,7 +11,6 @@ import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../commun/message_reessayer.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -164,8 +163,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     } catch (_) {
       // L'outil reste utilisable : la retouche suivante relance un calcul.
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text(retoucheNonAppliquee)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.textes.retNonAppliquee)));
       }
     } finally {
       _enCours = false;
@@ -320,7 +320,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Effacer toutes les retouches',
+        aideReinitialiser: context.textes.retToutEffacer,
         onReinitialiser: _reinitialiser,
       ),
       body: DispositionOutil(
@@ -355,8 +355,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     } else if (_comparer || _mode == ModeRetouche.limites) {
       contenu = AvantApres(
         rapport: _l / _h,
-        description:
-            'à gauche la photo d’origine, à droite la photo retouchée.',
+        description: context.textes.retAvantApresLu,
         avant: RawImage(image: avant, fit: BoxFit.contain),
         apres: RawImage(image: apres, fit: BoxFit.contain),
       );
@@ -364,7 +363,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       contenu = ZoneRetouche(
         image: apres,
         description:
-            '${photoRetouche.description(context.textes)} ${consigneZone(_mode)}',
+            '${photoRetouche.description(context.textes)} ${consigneZone(context.textes, _mode)}',
         geste: switch (_mode) {
           ModeRetouche.degrade => GesteRetouche.glisser,
           ModeRetouche.pinceau => GesteRetouche.peindre,
@@ -410,7 +409,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
             ),
             onPressed: annuler ? _annulerOperation : null,
             icon: const Icon(Icons.undo),
-            label: Text(annuler ? 'Annuler' : 'Rien à annuler'),
+            label: Text(
+              annuler ? context.textes.annuler : context.textes.rienAAnnuler,
+            ),
           ),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
@@ -418,7 +419,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
             ),
             onPressed: refaire ? _refaireOperation : null,
             icon: const Icon(Icons.redo),
-            label: Text(refaire ? 'Refaire' : 'Rien à refaire'),
+            label: Text(
+              refaire ? context.textes.refaire : context.textes.rienARefaire,
+            ),
           ),
         ],
       ),
@@ -427,13 +430,12 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   Widget _interrupteurComparer() => SwitchListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: espace16),
-    title: Text('Comparer avant / après', style: context.styles.corps),
+    title: Text(context.textes.retComparer, style: context.styles.corps),
     // Les gestes sur la photo déplacent alors le séparateur : le dire, pour
     // qu'on ne croie pas la retouche en panne.
     subtitle: _comparer
         ? Text(
-            'Glissez le séparateur$espaceInsecable; appui long$espaceInsecable: '
-                    'photo d’origine. ${consigneComparer(_mode) ?? ''}'
+            '${context.textes.retComparerAide} ${consigneComparer(context.textes, _mode) ?? ''}'
                 .trimRight(),
             style: context.styles.legende,
           )
@@ -450,7 +452,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       children: [
         for (final m in ModeRetouche.values)
           ChoiceChip(
-            label: Text(nomMode(m)),
+            label: Text(nomMode(context.textes, m)),
             selected: m == _mode,
             onSelected: (_) => setState(() => _mode = m),
           ),
@@ -468,19 +470,21 @@ class _EcranRetoucheState extends State<EcranRetouche> {
           Semantics(
             header: true,
             child: Text(
-              _mode == ModeRetouche.limites ? titreLimites : nomMode(_mode),
+              _mode == ModeRetouche.limites
+                  ? context.textes.retTitreLimites
+                  : nomMode(context.textes, _mode),
               style: s.sousTitre,
             ),
           ),
           const SizedBox(height: espace8),
           if (_mode == ModeRetouche.limites)
-            for (final p in paragraphesLimites)
+            for (final p in paragraphesLimites(context.textes))
               Padding(
                 padding: const EdgeInsets.only(bottom: espace8),
                 child: Text(p, style: s.corps),
               )
           else
-            Text(explicationMode(_mode), style: s.corps),
+            Text(explicationMode(context.textes, _mode), style: s.corps),
         ],
       ),
     );
@@ -515,7 +519,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
               const SizedBox(width: espace8),
               Expanded(
                 child: Text(
-                  etatPoussieres(restantes.length, total),
+                  etatPoussieres(context.textes, restantes.length, total),
                   style: context.styles.corps,
                 ),
               ),
@@ -526,7 +530,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       if (restantes.isNotEmpty)
         _BoutonAction(
           icone: Icons.auto_fix_high,
-          texte: 'Corriger une poussière',
+          texte: context.textes.retCorrigerPoussiere,
           onPressed: () => _corrigerTache(restantes.first),
         ),
     ];
@@ -536,12 +540,12 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     Padding(
       padding: const EdgeInsets.only(top: espace12),
       child: CurseurGradue(
-        nom: 'Effet au début du geste',
+        nom: context.textes.retEffetDebut,
         valeur: ecartIL(context.textes, _tiersDegrade),
         index: _tiersDegrade + 6,
         indexMax: 6,
-        aideMoins: 'Assombrir davantage',
-        aidePlus: 'Assombrir moins',
+        aideMoins: context.textes.retAssombrirDavantage,
+        aidePlus: context.textes.retAssombrirMoins,
         onMoins: _tiersDegrade > -6
             ? () => _reglerDegrade(tiers: _tiersDegrade - 1)
             : null,
@@ -556,14 +560,14 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     Padding(
       padding: const EdgeInsets.only(top: espace12),
       child: CurseurGradue(
-        nom: 'Transition',
-        valeur: libelleTransition(transitions[_transition]),
-        detail: 'Part du geste occupée par le fondu',
+        nom: context.textes.retTransition,
+        valeur: libelleTransition(context.textes, transitions[_transition]),
+        detail: context.textes.retTransitionDetail,
         index: _transition,
         indexMax: transitions.length - 1,
         crans: 1,
-        aideMoins: 'Transition plus courte',
-        aidePlus: 'Transition plus longue',
+        aideMoins: context.textes.retTransitionCourte,
+        aidePlus: context.textes.retTransitionLongue,
         onMoins: _transition > 0
             ? () => _reglerDegrade(transition: _transition - 1)
             : null,
@@ -578,7 +582,9 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     _BoutonAction(
       icone: Icons.gradient,
       // Bouton désactivé : libellé changé en plus de l'estompage.
-      texte: _cielAssombri ? cielAssombri : 'Assombrir le ciel',
+      texte: _cielAssombri
+          ? context.textes.retCielAssombri
+          : context.textes.retAssombrirCiel,
       onPressed: _cielAssombri ? null : _assombrirCiel,
     ),
   ];
@@ -592,13 +598,13 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         children: [
           ChoiceChip(
             avatar: const Icon(Icons.wb_sunny_outlined),
-            label: const Text('Éclaircir'),
+            label: Text(context.textes.eclaircir),
             selected: _eclaircir,
             onSelected: (_) => setState(() => _eclaircir = true),
           ),
           ChoiceChip(
             avatar: const Icon(Icons.nights_stay_outlined),
-            label: const Text('Assombrir'),
+            label: Text(context.textes.assombrir),
             selected: !_eclaircir,
             onSelected: (_) => setState(() => _eclaircir = false),
           ),
@@ -608,7 +614,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     Padding(
       padding: const EdgeInsets.fromLTRB(espace16, espace12, espace16, 0),
       child: Semantics(
-        label: 'Taille du pinceau',
+        label: context.textes.retTaillePinceau,
         container: true,
         child: Wrap(
           spacing: espace8,
@@ -616,8 +622,8 @@ class _EcranRetoucheState extends State<EcranRetouche> {
           children: [
             for (var i = 0; i < taillesPinceau.length; i++)
               ChoiceChip(
-                label: Text(nomTaillePinceau(i)),
-                tooltip: 'Pinceau ${nomTaillePinceau(i).toLowerCase()}',
+                label: Text(nomTaillePinceau(context.textes, i)),
+                tooltip: aideTaillePinceau(context.textes, i),
                 selected: i == _taille,
                 onSelected: (_) => setState(() => _taille = i),
               ),
@@ -627,14 +633,14 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     ),
     _BoutonAction(
       icone: _eclaircir ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined,
-      texte: traitPremierPlan(eclaircir: _eclaircir),
+      texte: traitPremierPlan(context.textes, eclaircir: _eclaircir),
       onPressed: _traitPremierPlan,
     ),
     _LienOutil(
       OutilId.composition,
-      texte:
-          'Guider le regard$espaceInsecable: voir l’outil '
-          '${nomOutil(context.textes, OutilId.composition)}',
+      texte: context.textes.retLienComposition(
+        outil: nomOutil(context.textes, OutilId.composition),
+      ),
     ),
   ];
 }
@@ -697,7 +703,10 @@ class _LienOutil extends StatelessWidget {
             const SizedBox(width: espace8),
             Flexible(
               child: Text(
-                texte ?? 'Voir l’outil ${nomOutil(context.textes, outil)}',
+                texte ??
+                    context.textes.voirOutil(
+                      outil: nomOutil(context.textes, outil),
+                    ),
               ),
             ),
           ],
