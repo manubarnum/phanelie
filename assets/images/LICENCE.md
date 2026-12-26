@@ -1,6 +1,6 @@
 # Photos intégrées à Phanélie
 
-Chaque photo porte sa licence. Sauf les trois photos Unsplash et la photo du chat, décrites en bas de page, elles viennent du répertoire Photos de WordPress.org, où leurs auteurs les ont publiées sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
+Chaque photo porte sa licence. Sauf les trois photos Unsplash et les deux photos d'Emmanuel Enkirche (le portrait et le chat), décrites plus bas, elles viennent du répertoire Photos de WordPress.org, où leurs auteurs les ont publiées sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
 Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10, le contre-jour de l'outil 9, la neige et l'animal noir de l'outil 12 sont recadrés en 3:2 ; celles de l'outil 5 sont des extraits carrés de 256 px.
 
@@ -58,6 +58,14 @@ Photo prêtée par son auteur, **tous droits réservés** : son usage est limit�
 | Usage | Fichiers (`plans/`) | Auteur | Page d'origine |
 |---|---|---|---|
 | chat derrière une branche | `branche-*.webp` | Emmanuel Enkirche | non publiée |
+
+## Photo de la fiche Portrait (`photos/`)
+
+Photo prêtée par son auteur, **tous droits réservés**, dans les mêmes conditions que celle du chat : son usage est limité à Phanélie, et elle n'est pas couverte par la licence MIT du dépôt. La personne photographiée a donné son accord. Balance des blancs corrigée, photo recadrée, réduite à 1 440 × 960 px et dépourvue de métadonnées.
+
+| Usage | Fichier (`photos/`) | Auteur | Page d'origine |
+|---|---|---|---|
+| fiche-portrait | fiche-portrait-emmanuel-enkirche.jpg | Emmanuel Enkirche | non publiée |
 
 ## Photos Unsplash (`photos/`)
 

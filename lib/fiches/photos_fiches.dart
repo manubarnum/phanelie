@@ -1,9 +1,20 @@
 import '../calcul/identifiants.dart';
 import '../commun/photo_illustration.dart';
 
-/// Photos d'illustration des fiches « Par sujet ». Une fiche sans photo n'en
-/// affiche pas (portrait : photo à venir).
+/// Photos d'illustration des fiches « Par sujet ».
 const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
+  FicheSujetId.portrait: [
+    PhotoIllustration(
+      fichier: 'fiche-portrait-emmanuel-enkirche.jpg',
+      largeur: 1440,
+      hauteur: 960,
+      auteur: 'Emmanuel Enkirche',
+      description:
+          'Portrait en buste, de face : le visage et les lunettes sont nets, '
+          'l’arbre et la campagne derrière sont flous.',
+      licence: LicencePhoto.reservee,
+    ),
+  ],
   FicheSujetId.paysage: [
     PhotoIllustration(
       fichier: 'fiche-paysage-wp-7736a68302.jpg',
