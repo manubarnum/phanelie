@@ -32,7 +32,7 @@ void main() {
       expect(l.latitude, 49.482734);
       expect(l.longitude, 1.714086);
       expect(l.codePostal, '76220');
-      expect(l.departement, 'Seine-Maritime');
+      expect(l.precision, 'Seine-Maritime');
       expect(l.estPosition, isFalse);
     });
 
@@ -48,13 +48,13 @@ void main() {
       expect(
         lieuxDepuisGeoplateforme(reponse([commune('A', context: null)]))
             .single
-            .departement,
+            .precision,
         isNull,
       );
       expect(
         lieuxDepuisGeoplateforme(reponse([commune('A', context: '76')]))
             .single
-            .departement,
+            .precision,
         isNull,
       );
     });

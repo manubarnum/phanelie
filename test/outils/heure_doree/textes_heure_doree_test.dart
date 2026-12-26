@@ -165,12 +165,12 @@ void main() {
       'Utiliser la position du téléphone',
     );
     expect(
-      avertissementFuseau(textes, web: false),
+      avertissementFuseau(textes, ecart: null, probable: true, web: false),
       'Heures données à l’heure du téléphone, qui n’est sans doute pas celle '
       'de ce lieu.',
     );
     expect(
-      avertissementFuseau(textes, web: true),
+      avertissementFuseau(textes, ecart: null, probable: true, web: true),
       'Heures données à l’heure de votre navigateur, qui n’est sans doute pas '
       'celle de ce lieu.',
     );
@@ -185,6 +185,25 @@ void main() {
     );
   });
 
+  test('écart d’heure : ajouter, retirer, ou rien à dire', () {
+    String? message(Duration? ecart, {bool probable = false}) =>
+        avertissementFuseau(
+          textes,
+          ecart: ecart,
+          probable: probable,
+          web: false,
+        );
+    expect(
+      message(const Duration(hours: 1)),
+      'Heures données à l’heure du téléphone. Pour l’heure de ce lieu, '
+      'ajoutez 1${ins}h.',
+    );
+    expect(message(const Duration(hours: -2)), endsWith('retirez 2${ins}h.'));
+    // L'écart connu l'emporte sur la longitude.
+    expect(message(Duration.zero, probable: true), isNull);
+    expect(message(null), isNull);
+  });
+
   test('messages de recherche', () {
     expect(
       messageRecherche(textes, (
@@ -195,7 +214,7 @@ void main() {
     );
     expect(
       messageRecherche(textes, (etat: EtatRecherche.trouve, lieux: const [])),
-      'Aucune commune trouvée.',
+      startsWith('Aucun lieu trouvé.'),
     );
     expect(
       messageRecherche(textes, (

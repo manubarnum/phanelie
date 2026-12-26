@@ -215,4 +215,5 @@ void reinitialiser() {
   LicenseRegistry.reset();
   declarerLicenceAppli();
   declarerLicencesPhotos();
+  declarerLicenceVilles();
 }

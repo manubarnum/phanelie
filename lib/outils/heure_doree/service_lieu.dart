@@ -2,12 +2,18 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
+import '../../calcul/villes.dart';
+import '../../commun/calcul_lourd.dart';
 import '../../commun/cles_preferences.dart';
+import '../../commun/format_nombres.dart';
+import '../../commun/lecture_donnees.dart';
+import '../../commun/lecture_memorisee.dart';
 import '../../commun/plateforme.dart';
 import 'geoplateforme.dart';
 import 'recherche_communes_io.dart'
@@ -17,22 +23,35 @@ import 'recherche_communes_io.dart'
 const int longueurRechercheMin = 3;
 
 typedef ChercheurCommunes = Future<ResultatRecherche> Function(String texte);
+typedef LecteurVilles = Future<List<Ville>> Function();
 typedef LocalisateurTelephone = Future<ResultatPosition> Function();
 
+/// Villes d'Europe livrées avec l'appli, lues à la première recherche et
+/// gardées en mémoire.
+Future<List<Ville>> lireVilles() => _lectureVilles();
+
+final _lectureVilles = LectureMemorisee(
+  () async => calculerSansFiger(
+    villesDepuisJson,
+    await rootBundle.loadString(cheminDonnees('villes'), cache: false),
+  ),
+);
+
 /// Lieux de l'outil Heure dorée : lieu courant (le dernier utilisé), lieux
-/// enregistrés, recherche de commune et position du téléphone.
+/// enregistrés, recherche d'une commune ou d'une ville et position du téléphone.
 ///
 /// Seul le texte cherché quitte le téléphone ; la position, approximative,
 /// n'est envoyée nulle part.
 class ServiceLieu {
-  /// [chercher] et [localiser] remplacent le réseau et le GPS dans les
-  /// tests.
-  ServiceLieu({this._chercher, this._localiser});
+  /// [chercher], [localiser] et [villes] remplacent le réseau, le GPS et la
+  /// liste des villes dans les tests.
+  ServiceLieu({this._chercher, this._localiser, this._villes = lireVilles});
 
   static final ServiceLieu instance = ServiceLieu();
 
   final ChercheurCommunes? _chercher;
   final LocalisateurTelephone? _localiser;
+  final LecteurVilles _villes;
 
   final ValueNotifier<Lieu> _courant = ValueNotifier<Lieu>(lieuParDefaut);
   final ValueNotifier<List<Lieu>> _enregistres = ValueNotifier<List<Lieu>>(
@@ -121,6 +140,28 @@ class ServiceLieu {
     return recherche.resultat.whenComplete(() {
       if (identical(_recherche, recherche)) _recherche = null;
     });
+  }
+
+  /// Villes d'Europe dont le nom, dans une langue de l'appli, ressemble à
+  /// [texte]. Sans réseau. Avec [france] : les villes françaises aussi, quand
+  /// la recherche de communes n'a pas répondu.
+  Future<List<Lieu>> rechercherVilles(
+    String texte,
+    Langue langue, {
+    bool france = false,
+  }) async {
+    try {
+      return chercherVilles(
+        await _villes(),
+        texte,
+        langue: langue,
+        france: france,
+      );
+    } catch (e) {
+      // Liste illisible : il reste les communes.
+      debugPrint('Villes : $e');
+      return const [];
+    }
   }
 
   /// Coupe la requête en cours (écran quitté, nouvelle saisie).

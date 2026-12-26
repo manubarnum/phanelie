@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/boussole.dart';
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
+import 'package:phanelie/calcul/villes.dart';
 import 'package:phanelie/natif/boussole.dart';
 import 'package:phanelie/outils/heure_doree/direction_soleil.dart';
 import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
@@ -29,7 +31,7 @@ const forges = Lieu(
   49.613,
   1.544,
   codePostal: '76440',
-  departement: 'Seine-Maritime',
+  precision: 'Seine-Maritime',
 );
 
 const tromso = Lieu('Tromsø', 69.65, 18.96);
@@ -39,8 +41,7 @@ Stream<LectureBoussole> sansBoussole() =>
 
 /// Écriture du lieu choisi ralentie, comme sur un téléphone lent.
 class _ServiceLent extends ServiceLieu {
-  _ServiceLent({required ChercheurCommunes chercher})
-    : super(chercher: chercher);
+  _ServiceLent({super.chercher, super.villes});
 
   @override
   Future<void> choisir(Lieu lieu) async {
@@ -98,6 +99,14 @@ Future<void> lire(WidgetTester tester) async {
   await tester.pump();
   await tester.pump();
 }
+
+/// Vraie liste des villes, lue hors du temps simulé.
+final List<Ville> villes = villesDepuisJson(
+  File('assets/donnees/villes.json').readAsStringSync(),
+);
+
+/// Recherche de communes seulement.
+Future<List<Ville>> sansVilles() async => const [];
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -478,9 +487,131 @@ void main() {
   });
 
   group('choix du lieu', () {
+    /// Ouvre le choix du lieu, tape [texte] et attend la fin de la pause.
+    Future<void> taper(WidgetTester tester, String texte) async {
+      await tester.tap(find.text('Gournay-en-Bray'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), texte);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+    }
+
+    List<String> resultats(WidgetTester tester) => [
+      for (final l in tester.widgetList<ListTile>(find.byType(ListTile)))
+        (l.title! as Text).data!,
+    ];
+
+    testWidgets('ville d’Europe : trouvée, choisie, écart d’heure dit', (
+      tester,
+    ) async {
+      final service = ServiceLieu(
+        villes: () async => villes,
+        chercher: (_) async => (etat: EtatRecherche.trouve, lieux: [forges]),
+      );
+      await ouvrir(tester, service: service);
+      expect(find.textContaining('Pour l’heure de ce lieu'), findsNothing);
+      await taper(tester, 'Lisboa');
+      await tester.pumpAndSettle();
+      expect(resultats(tester), ['Lisbonne', 'Forges-les-Eaux']);
+      expect(find.text('Lisboa · Portugal'), findsOneWidget);
+      await tester.tap(find.text('Lisbonne'));
+      await tester.pumpAndSettle();
+      expect(service.courant.value.fuseau, 'Europe/Lisbon');
+      final midi = DateTime(matin().year, matin().month, matin().day, 12);
+      final message = avertissementFuseau(
+        textes,
+        ecart: ecartHeure(service.courant.value, midi),
+        probable: false,
+        web: false,
+      );
+      // Rien à dire si les tests tournent à l'heure de Lisbonne.
+      expect(
+        find.textContaining('Pour l’heure de ce lieu'),
+        message == null ? findsNothing : findsOneWidget,
+      );
+      if (message != null) expect(find.text(message), findsOneWidget);
+    });
+
+    testWidgets('réseau lent : les villes d’abord, puis les communes '
+        'dessous', (tester) async {
+      final reponse = Completer<ResultatRecherche>();
+      final service = ServiceLieu(
+        villes: () async => villes,
+        chercher: (_) => reponse.future,
+      );
+      await ouvrir(tester, service: service);
+      await taper(tester, 'Londres');
+      expect(resultats(tester), isEmpty);
+      await tester.pump(const Duration(seconds: 2));
+      expect(resultats(tester).first, 'Londres');
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      const commune = Lieu('Londres', 44.5, 0.3, codePostal: '47120');
+      reponse.complete((etat: EtatRecherche.trouve, lieux: [commune]));
+      await tester.pumpAndSettle();
+      expect(find.text('47120'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('47120')).dy,
+        greaterThan(tester.getTopLeft(find.text('Royaume-Uni').first).dy),
+      );
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('hors ligne : villes, françaises comprises, et message', (
+      tester,
+    ) async {
+      final service = ServiceLieu(
+        villes: () async => villes,
+        chercher: (_) async => (etat: EtatRecherche.horsLigne, lieux: <Lieu>[]),
+      );
+      await ouvrir(tester, service: service);
+      await taper(tester, 'Rouen');
+      await tester.pumpAndSettle();
+      expect(resultats(tester).first, 'Rouen');
+      expect(find.text(textes.rechercheHorsLigne), findsOneWidget);
+    });
+
+    testWidgets('liste des villes illisible : les communes restent', (
+      tester,
+    ) async {
+      final service = ServiceLieu(
+        villes: () async => throw const FormatException('villes'),
+        chercher: (_) async => (etat: EtatRecherche.trouve, lieux: [forges]),
+      );
+      await ouvrir(tester, service: service);
+      await taper(tester, 'Forges');
+      await tester.pumpAndSettle();
+      expect(resultats(tester), ['Forges-les-Eaux']);
+    });
+
+    testWidgets('nom de deux lettres : la ville de ce nom, et le message', (
+      tester,
+    ) async {
+      final service = ServiceLieu(
+        villes: () async => villes,
+        chercher: (_) => throw StateError('aucune requête attendue'),
+      );
+      await ouvrir(tester, service: service);
+      await taper(tester, 'Ås');
+      await tester.pumpAndSettle();
+      expect(resultats(tester), contains('Ås'));
+      expect(find.text(textes.lieuNomCourt), findsOneWidget);
+    });
+
+    testWidgets('rien trouvé : essayer la ville voisine', (tester) async {
+      final service = ServiceLieu(
+        villes: () async => villes,
+        chercher: (_) async => (etat: EtatRecherche.trouve, lieux: <Lieu>[]),
+      );
+      await ouvrir(tester, service: service);
+      await taper(tester, 'Zzzzz');
+      await tester.pumpAndSettle();
+      expect(find.text(textes.rechercheAucunLieu), findsOneWidget);
+    });
+
     testWidgets('recherche d’une commune puis choix', (tester) async {
       final cherches = <String>[];
       final service = ServiceLieu(
+        villes: sansVilles,
         chercher: (texte) async {
           cherches.add(texte);
           return (etat: EtatRecherche.trouve, lieux: [forges]);
@@ -511,6 +642,7 @@ void main() {
     testWidgets('« Eu » saisi : message, aucune requête (E6)', (tester) async {
       final cherches = <String>[];
       final service = ServiceLieu(
+        villes: sansVilles,
         chercher: (texte) async {
           cherches.add(texte);
           return (etat: EtatRecherche.trouve, lieux: <Lieu>[]);
@@ -537,6 +669,7 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final service = _ServiceLent(
+        villes: sansVilles,
         chercher: (_) async => (etat: EtatRecherche.trouve, lieux: [forges]),
       );
       // L'outil ouvert par-dessus une autre page, comme dans l'appli.
@@ -577,6 +710,7 @@ void main() {
 
     testWidgets('hors ligne : message', (tester) async {
       final service = ServiceLieu(
+        villes: sansVilles,
         chercher: (_) async => (etat: EtatRecherche.horsLigne, lieux: <Lieu>[]),
       );
       await ouvrir(tester, service: service);

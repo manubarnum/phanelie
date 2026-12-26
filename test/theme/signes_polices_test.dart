@@ -37,6 +37,8 @@ Map<int, String> signesEmployes() {
     ...Directory('lib').listSync(recursive: true),
     ...Directory('assets/donnees').listSync(),
   ].whereType<File>()) {
+    // Lettres tapées dans une recherche, jamais affichées par l'appli.
+    if (f.path == 'lib/calcul/plier.dart') continue;
     final texte = f
         .readAsStringSync()
         .replaceAll(f.path.endsWith('.dart') ? commentaire : '\u0000', '')

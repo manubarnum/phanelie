@@ -103,10 +103,10 @@ Future<List<String>> debordements(Future<void> Function() action) async {
 final _admis = [
   // Accueil : outil de développement, absent de l'appli publiée.
   RegExp(r'^Composants \(debug\)$'),
-  // Page « Licences » : textes de Flutter, qui a ses propres traductions, et
-  // crédits, écrits dans la langue de l'appli sans `BuildContext`.
+  // Page « Licences » : textes de Flutter, qui a ses propres traductions,
+  // source des villes, et crédits, écrits dans la langue de l'appli sans `BuildContext`.
   RegExp(
-    r'^(Licences|Phanélie|Powered by Flutter|\d+ licences?|Photos d’illustration)$',
+    r'^(Licences|Phanélie|GeoNames|Powered by Flutter|\d+ licences?|Photos d’illustration)$',
   ),
   // Repère de la comparaison : une part et un sigle, puis le texte traduit.
   RegExp(r'^\d+ % (RAW|JPEG)$'),

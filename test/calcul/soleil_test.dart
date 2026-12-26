@@ -385,7 +385,7 @@ void main() {
       expect(lieuParDefaut.latitude, closeTo(49.482734, 1e-9));
       expect(lieuParDefaut.longitude, closeTo(1.714086, 1e-9));
       expect(lieuParDefaut.codePostal, '76220');
-      expect(lieuParDefaut.departement, 'Seine-Maritime');
+      expect(lieuParDefaut.precision, 'Seine-Maritime');
       expect(lieuParDefaut.estPosition, isFalse);
     });
 
@@ -395,7 +395,7 @@ void main() {
         49.482734,
         1.714086,
         codePostal: '76220',
-        departement: 'Seine-Maritime',
+        precision: 'Seine-Maritime',
       );
       final json = lieu.versJson();
       expect(json['codePostal'], '76220');
@@ -404,7 +404,7 @@ void main() {
         jsonDecode(jsonEncode(json)) as Map<String, dynamic>,
       );
       expect(relu, lieu);
-      expect(relu.departement, 'Seine-Maritime');
+      expect(relu.precision, 'Seine-Maritime');
     });
 
     test('sans champs facultatifs : JSON minimal', () {
@@ -421,7 +421,7 @@ void main() {
         'departement': null,
       });
       expect(lieu.codePostal, isNull);
-      expect(lieu.departement, isNull);
+      expect(lieu.precision, isNull);
     });
 
     test('position du téléphone : arrondie au centième, sans nom', () {

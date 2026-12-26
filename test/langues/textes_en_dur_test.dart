@@ -28,6 +28,8 @@ const _pourLeDeveloppeur = {
 const _exclus = {
   // Page de démonstration, en mode debug seulement.
   'lib/app/demo_composants.dart',
+  // Lettres accentuées, pour chercher une ville sans ses accents.
+  'lib/calcul/plier.dart',
   // Règles de typographie : apostrophe, guillemets.
   'lib/commun/typographie.dart',
   // Noms des polices.

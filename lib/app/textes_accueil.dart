@@ -36,8 +36,9 @@ String descriptionOutil(Textes t, OutilId id) => switch (id) {
   OutilId.retouche => t.descriptionRetouche,
 };
 
-// Politique de confidentialité : version web relue le 23/12/2026. Version
-// Android : BROUILLON, à relire par Emmanuel avant publication.
+// Politique de confidentialité : version web relue le 23/12/2026, sauf la
+// recherche d'un lieu, complétée le 26/12/2026. Version Android : BROUILLON.
+// À relire par Emmanuel avant publication.
 
 String dateConfidentialite(Textes t, {bool web = surLeWeb}) =>
     web ? t.confidentialiteDateWeb : t.confidentialiteDateAndroid;
