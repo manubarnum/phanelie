@@ -35,6 +35,7 @@ int opacite(Calque c, num x, num y) =>
     c.pixels.getUint8((y.round() * c.largeur + x.round()) * 4 + 3);
 
 void main() {
+  setUp(telephoneEnFrancais);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('trois photos ; au 200 mm et à f/4', () {

@@ -46,6 +46,7 @@ const origines = {
 };
 
 void main() {
+  setUp(telephoneEnFrancais);
   // Fiches et outils : toutes les photos intégrées.
   final toutes = photosIntegrees;
 

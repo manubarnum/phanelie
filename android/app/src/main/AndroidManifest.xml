@@ -30,6 +30,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
+        android:localeConfig="@xml/langues"
         android:fullBackupContent="false">
         <!-- Modèle de détourage du sujet (ML Kit, outil Prise de vue),
              téléchargé une fois par les services Google Play dès

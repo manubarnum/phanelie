@@ -20,7 +20,7 @@ Phanélie est développée bénévolement pour l'association photo [Spiphoto](ht
 
 **Premiers pas** : un parcours guidé pour débutant, en étapes et en petits quiz, avec une version pour reflex et une pour téléphone.
 
-L'interface est en français, avec un thème jour et un thème nuit. Elle est pensée pour l'accessibilité : TalkBack, taille de texte du système, zones tactiles d'au moins 48 dp, et aucun état signalé par la seule couleur.
+L'interface est en français et en anglais (traduction à relire), avec un thème jour et un thème nuit. Elle est pensée pour l'accessibilité : TalkBack, taille de texte du système, zones tactiles d'au moins 48 dp, et aucun état signalé par la seule couleur.
 
 ## Version web
 
@@ -110,7 +110,7 @@ lib/
   outils/     un dossier par outil : écrans et widgets propres
   fiches/     fiches par sujet (données + écran générique)
   commun/     composants partagés (jauge d'IL, curseurs, photos…)
-  langues/    textes de l'interface (`app_fr.arb`)
+  langues/    textes de l'interface, un fichier par langue (`app_fr.arb`, `app_en.arb`)
   natif/      canaux vers le code Kotlin (objectifs du téléphone, boussole, galerie)
 assets/
   donnees/    tables, fiches et parcours en JSON ; textes à part (`_fr.json`)
@@ -129,6 +129,7 @@ Quelques principes :
 - Ce qui change sur le web passe par un paramètre `web` ou un import conditionnel : la version Android reste la version par défaut.
 - Chaque outil et chaque fiche a un identifiant fixe (`lib/calcul/identifiants.dart`). L'ordre d'affichage est donné par une seule liste.
 - Un nouveau texte de l'interface va dans `lib/langues/app_fr.arb`, avec une note s'il est ambigu hors contexte. Flutter en tire la classe `Textes` (`flutter gen-l10n`), non versionnée. Pour les tests d'écran, `AppliTest` remplace `MaterialApp`.
+- Tout texte ajouté ou modifié en français se traduit dans la même PR : `app_en.arb` pour l'interface, `assets/donnees/fiches_sujets_en.json` et `parcours_en.json` pour les fiches et le parcours. `test/langues/traductions_test.dart` signale un texte manquant, un nombre ou une variable qui diffère.
 - Aucun texte ne doit être coupé, même traduit ou en grande taille : `test/langues/langue_fictive_test.dart` affiche tous les écrans dans une langue fictive, aux mots plus longs de 40 %, en 360 dp de large, à 100 % et à 200 %. Un texte qui n'y tient pas passe par `MotsEntiers`, un libellé de pastille par `LibellePastille`.
 - Les nombres sont mis en forme au même endroit (`lib/commun/format_nombres.dart`), selon la langue. En français : espaces insécables, « f/5.6 », « 1/125 s », « ISO 1 600 ».
 

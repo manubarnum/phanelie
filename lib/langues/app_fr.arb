@@ -440,11 +440,15 @@
     "description": "Intertitre de la politique de confidentialité."
   },
   "confidentialiteBrefAndroid": "Phanélie ne collecte aucune donnée personnelle, sauf les données de diagnostic envoyées par ML Kit (voir «\u00a0Appareil photo\u00a0»). Il n’y a ni compte, ni publicité, ni mesure d’audience. Vos réglages et votre progression restent sur votre téléphone.",
+  "confidentialiteTraduction": "Cette politique est traduite du français. En cas de différence, la version française fait foi.",
+  "@confidentialiteTraduction": {
+    "description": "Politique de confidentialité, premier paragraphe. Affiché seulement dans une traduction."
+  },
   "confidentialiteTitreStockageAndroid": "Ce qui reste sur le téléphone",
   "@confidentialiteTitreStockageAndroid": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteStockageAndroid": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs. Elles sont effacées quand vous désinstallez l’appli ou effacez ses données.",
+  "confidentialiteStockageAndroid": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème, langue), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs. Elles sont effacées quand vous désinstallez l’appli ou effacez ses données.",
   "confidentialiteTitrePosition": "Position (outil Heure dorée)",
   "@confidentialiteTitrePosition": {
     "description": "Intertitre de la politique de confidentialité."
@@ -471,7 +475,7 @@
   "@confidentialiteTitreStockageWeb": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteStockageWeb": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs. Effacer les données du site dans le navigateur les supprime.",
+  "confidentialiteStockageWeb": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème, langue), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs. Effacer les données du site dans le navigateur les supprime.",
   "confidentialiteTitreHebergement": "Hébergement",
   "@confidentialiteTitreHebergement": {
     "description": "Intertitre de la politique de confidentialité."
@@ -3424,7 +3428,7 @@
   "confidentialiteSignalement": "Quand vous signalez une erreur de traduction, l’appli prépare un e-mail avec la langue, le nom de l’écran et la version de l’appli. Elle ne l’envoie pas\u00a0: vous le relisez, vous le complétez et vous l’envoyez vous-même. L’association reçoit alors votre adresse e-mail et votre message\u00a0; elle ne s’en sert que pour corriger la traduction, puis les efface.",
   "annuler": "Annuler",
   "@annuler": {
-    "description": "Bouton\u00a0: annuler la dernière retouche."
+    "description": "Bouton\u00a0: défaire la dernière retouche."
   },
   "rienAAnnuler": "Rien à annuler",
   "refaire": "Refaire",
@@ -4488,6 +4492,10 @@
   "parcRecommencerTexte": "Toutes les étapes repartent de zéro. Votre choix d’appareil est gardé.",
   "@parcRecommencerTexte": {
     "description": "Demande de confirmation."
+  },
+  "parcRecommencerNon": "Annuler",
+  "@parcRecommencerNon": {
+    "description": "Bouton de cette demande de confirmation\u00a0: ne rien recommencer. « Annuler » au sens de renoncer, et non de défaire."
   },
   "parcBilanTitre": "Parcours terminé",
   "parcBilanTexte": "Vous avez fait les douze étapes. La suite se passe sur le terrain, et dans les fiches Par sujet que vous n’avez pas encore ouvertes.",

@@ -16,6 +16,7 @@ void fenetre(WidgetTester tester, double largeur, [double hauteur = 1080]) {
 }
 
 void main() {
+  setUp(telephoneEnFrancais);
   testWidgets('marges de lecture : inchangées sur un téléphone, texte de '
       '720 dp au plus et centré au-delà', (tester) async {
     late EdgeInsets simples, interieures;

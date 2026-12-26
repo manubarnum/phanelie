@@ -55,6 +55,7 @@ import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 import 'package:phanelie/outils/profondeur_champ/preferences_profondeur_champ.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'aide_widgets.dart';
 import '../outils/prise_de_vue/ecran_prise_de_vue_test.dart'
     show FauxAtelier, FauxService, jpeg, reel;
 
@@ -185,11 +186,11 @@ Future<void> stabiliser(WidgetTester tester) async {
 /// Lues ici une fois pour toutes : commencées dans le temps simulé d'une
 /// capture, ces lectures gardées en mémoire n'aboutiraient plus dans les
 /// suivantes.
-Future<void> chargerDonnees() async {
+Future<void> chargerDonnees({Langue langue = Langue.fr}) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await Future.wait<void>([
-    chargerFiches(Langue.fr),
-    chargerEtapes(Langue.fr),
+    chargerFiches(langue),
+    chargerEtapes(langue),
     chargerScenes(),
     chargerPhotoMesure(),
     chargerPhotoBalanceBlancs(),
@@ -207,6 +208,7 @@ void reinitialiser() {
   SharedPreferences.setMockInitialValues({});
   PreferencesAppli.instance.reinitialiser();
   LangueAppli.instance.reinitialiser();
+  telephoneEnFrancais();
   PreferencesBalanceBlancs.instance.reinitialiser();
   PreferencesExposition.instance.reinitialiser();
   PreferencesProfondeurChamp.instance.reinitialiser();

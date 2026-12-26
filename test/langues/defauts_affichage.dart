@@ -1,5 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/langues/genere/textes.dart';
+import 'package:phanelie/langues/langues_proposees.dart';
 
 import 'chaines_dart.dart';
 import 'langue_fictive.dart';
@@ -101,6 +103,9 @@ Future<List<String>> debordements(Future<void> Function() action) async {
 
 /// Textes sans repère, et pourquoi c'est normal.
 final _admis = [
+  // Choix de la langue : chacune est écrite dans sa langue.
+  for (final l in languesTraduites)
+    RegExp('^${lookupTextes(localeDe(l)).langueNom}\$'),
   // Accueil : outil de développement, absent de l'appli publiée.
   RegExp(r'^Composants \(debug\)$'),
   // Page « Licences » : textes de Flutter, qui a ses propres traductions,

@@ -6,7 +6,10 @@ import 'package:phanelie/app/licences.dart';
 import 'package:phanelie/calcul/compression_jpeg.dart';
 import 'package:phanelie/outils/compression_jpeg/images_compression_jpeg.dart';
 
+import '../../commun/aide_widgets.dart';
+
 void main() {
+  setUp(telephoneEnFrancais);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final chemins = [
