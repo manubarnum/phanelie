@@ -43,14 +43,14 @@ void main() {
       (zone, 2, 'La zone couvre aussi la branche. $surLaBranche'),
     ]) {
       expect(
-        messageMiseAuPoint(sceneBranche, choix, collimateur),
+        messageMiseAuPoint(textes, sceneBranche, choix, collimateur),
         attendu,
         reason: '${choix.name}, ${nomCollimateur(textes, collimateur)}',
       );
     }
     // La zone ne touche pas le sujet : « couvre aussi » serait faux.
     expect(
-      messageMiseAuPoint(photosDefi[1].scene, zone, 0),
+      messageMiseAuPoint(textes, photosDefi[1].scene, zone, 0),
       'Le point est sur l’arrière-plan, à 5${ins}km$ins: la rizière, à '
       '30${ins}m, est floue.',
     );
@@ -69,7 +69,7 @@ void main() {
 
   test('légende : focale simulée et appui long', () {
     expect(
-      legendeVue(sceneBranche),
+      legendeVue(textes, sceneBranche),
       'Flou simulé, comme au 400${ins}mm. Appui long sur l’image$ins: tout '
       'est net.',
     );
@@ -109,11 +109,11 @@ void main() {
             '4,4${ins}m$ins: il est sorti de la zone nette.',
       ),
     ]) {
-      expect(messageMouvement(sceneCycliste, mode, temps), attendu);
+      expect(messageMouvement(textes, sceneCycliste, mode, temps), attendu);
     }
     for (var i = 0; i <= 8; i++) {
       expect(
-        messageMouvement(sceneCycliste, ModeAf.continu, i / 20),
+        messageMouvement(textes, sceneCycliste, ModeAf.continu, i / 20),
         'AF continu$ins: le point suit le cycliste, il reste net.',
       );
     }
@@ -121,19 +121,19 @@ void main() {
 
   test('scène du cycliste : les valeurs citées sont celles du calcul', () {
     expect(
-      introMouvement(sceneCycliste),
+      introMouvement(textes, sceneCycliste),
       'Un cycliste approche à 40${ins}km/${gluon}h. Vous faites le point sur '
       'lui, à 20${ins}m, puis la photo part un peu plus tard.',
     );
     expect(
-      legendeMouvement(sceneCycliste),
+      legendeMouvement(textes, sceneCycliste),
       'Flou simulé, comme au 200${ins}mm, à f/${gluon}4. La loupe grossit le '
       'visage six fois.',
     );
     expect(VueMouvement.grossissement, 6);
     final photo = sceneCycliste.photo(ModeAf.ponctuel, 0.2);
     expect(
-      descriptionBande(photo.zone, photo.pointMm, photo.sujetMm),
+      descriptionBande(textes, photo.zone, photo.pointMm, photo.sujetMm),
       'Vue de profil$ins: zone nette de 18,88${ins}m à 21,26${ins}m, point à '
       '20${ins}m, cycliste à 17,78${ins}m.',
     );
@@ -155,7 +155,7 @@ void main() {
       ],
     );
     expect(
-      legendeDefi(photosDefi.first.scene),
+      legendeDefi(textes, photosDefi.first.scene),
       'Flou simulé, comme au 200${ins}mm, à f/${gluon}4. Appui long sur '
       'l’image$ins: tout est net.',
     );
@@ -223,20 +223,20 @@ void main() {
     for (final t in [
       introDecouverte,
       descriptionBranche,
-      introMouvement(sceneCycliste),
-      legendeMouvement(sceneCycliste),
+      introMouvement(textes, sceneCycliste),
+      legendeMouvement(textes, sceneCycliste),
       aideSuivi,
       descriptionMouvement(net: true),
       for (final mode in ModeAf.values)
         for (var i = 0; i <= 8; i++) ...[
           libelleDelai(i / 20),
-          messageMouvement(sceneCycliste, mode, i / 20),
+          messageMouvement(textes, sceneCycliste, mode, i / 20),
         ],
       for (final p in photosDefi) ...[
         p.description,
         p.explication,
         consigneDefi(p.scene),
-        legendeDefi(p.scene),
+        legendeDefi(textes, p.scene),
         for (var i = 0; i < collimateurs.length; i++)
           for (final montre in [false, true])
             retourDefi(textes, p.scene, i, montre: montre),

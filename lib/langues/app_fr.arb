@@ -1358,5 +1358,830 @@
   "vignetteGrain": "Grain",
   "@vignetteGrain": {
     "description": "Au-dessus de «\u00a0faible\u00a0», «\u00a0visible\u00a0» ou «\u00a0fort\u00a0»."
+  },
+  "hyperfocaleAide": "Avec la mise au point à l’hyperfocale, tout paraît net de la moitié de cette distance à l’infini\u00a0: un bon réglage de départ en paysage.",
+  "@hyperfocaleAide": {
+    "description": "Bulle d’aide."
+  },
+  "hyperfocaleBouton": "Y faire le point",
+  "@hyperfocaleBouton": {
+    "description": "Bouton à côté de «\u00a0Hyperfocale\u00a0: 10,47\u00a0m\u00a0»\u00a0: régler la mise au point à cette distance."
+  },
+  "netJusquALInfini": "Net jusqu’à l’infini",
+  "@netJusquALInfini": {
+    "description": "Affiché à la place du bouton «\u00a0Y faire le point\u00a0»."
+  },
+  "macroAide": "En macro, la profondeur de champ ne dépend presque plus de la focale\u00a0: seulement de l’ouverture et du grossissement. À grossissement égal, le cadre est plus serré sur un petit capteur, et la profondeur de champ plus faible. Le tirage de l’objectif assombrit aussi l’image. La mesure de l’appareil en tient compte\u00a0: à compenser soi-même seulement avec un flash ou une cellule à main.",
+  "macroOuvertureEffective": "Ouverture effective\u00a0: {ouverture}",
+  "@macroOuvertureEffective": {
+    "description": "En macro, l’objectif transmet moins de lumière que l’ouverture réglée.",
+    "placeholders": {
+      "ouverture": {
+        "type": "String",
+        "example": "f/16"
+      }
+    }
+  },
+  "netALInfini": "Net de {proche} à l’infini",
+  "@netALInfini": {
+    "description": "Zone de netteté.",
+    "placeholders": {
+      "proche": {
+        "type": "String",
+        "example": "5,23 m"
+      }
+    }
+  },
+  "netAutour": "Net sur {longueur} autour de {distance}",
+  "@netAutour": {
+    "description": "Zone de netteté, très courte.",
+    "placeholders": {
+      "longueur": {
+        "type": "String",
+        "example": "4,75 mm"
+      },
+      "distance": {
+        "type": "String",
+        "example": "40 cm"
+      }
+    }
+  },
+  "netEntre": "Net de {proche} à {lointaine}",
+  "@netEntre": {
+    "description": "Zone de netteté.",
+    "placeholders": {
+      "proche": {
+        "type": "String",
+        "example": "2,34 m"
+      },
+      "lointaine": {
+        "type": "String",
+        "example": "4,19 m"
+      }
+    }
+  },
+  "profondeurInfinie": "infinie",
+  "@profondeurInfinie": {
+    "description": "Profondeur de champ."
+  },
+  "profondeurRepartition": "{devant} devant · {derriere} derrière",
+  "@profondeurRepartition": {
+    "description": "Part de la zone nette devant et derrière le sujet.",
+    "placeholders": {
+      "devant": {
+        "type": "String",
+        "example": "66 cm"
+      },
+      "derriere": {
+        "type": "String",
+        "example": "1,19 m"
+      }
+    }
+  },
+  "profondeurDevant": "{devant} devant",
+  "@profondeurDevant": {
+    "description": "Part de la zone nette devant le sujet.",
+    "placeholders": {
+      "devant": {
+        "type": "String",
+        "example": "5,23 m"
+      }
+    }
+  },
+  "hyperfocaleDistance": "Hyperfocale\u00a0: {distance}",
+  "@hyperfocaleDistance": {
+    "description": "Distance de mise au point qui donne la plus grande zone nette.",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "10,47 m"
+      }
+    }
+  },
+  "profondeurComplete": "Profondeur de champ\u00a0: {profondeur} · {repartition}",
+  "@profondeurComplete": {
+    "placeholders": {
+      "profondeur": {
+        "type": "String",
+        "example": "1,85 m"
+      },
+      "repartition": {
+        "type": "String",
+        "example": "66 cm devant · 1,19 m derrière"
+      }
+    }
+  },
+  "macroPerteLumiere": "Perte de lumière\u00a0: ≈\u00a0{quantite}\u00a0IL",
+  "@macroPerteLumiere": {
+    "description": "En macro. IL\u00a0: unité d’exposition.",
+    "placeholders": {
+      "quantite": {
+        "type": "String",
+        "example": "1,2"
+      }
+    }
+  },
+  "macroProfondeur": "Profondeur de champ\u00a0: {profondeur}",
+  "@macroProfondeur": {
+    "placeholders": {
+      "profondeur": {
+        "type": "String",
+        "example": "4,75 mm"
+      }
+    }
+  },
+  "macroMode": "Mode macro",
+  "@macroMode": {
+    "description": "Option."
+  },
+  "macroModeDetail": "Grossissement de 1:10 à 1:1 à la place de la distance",
+  "@macroModeDetail": {
+    "description": "Sous l’option «\u00a0Mode macro\u00a0»."
+  },
+  "miseAuPoint": "Mise au point",
+  "@miseAuPoint": {
+    "description": "Nom du curseur de la distance."
+  },
+  "plusPres": "Plus près",
+  "@plusPres": {
+    "description": "Bouton − de la mise au point."
+  },
+  "plusLoin": "Plus loin",
+  "@plusLoin": {
+    "description": "Bouton + de la mise au point."
+  },
+  "grossissement": "Grossissement",
+  "@grossissement": {
+    "description": "Macro\u00a0: rapport entre l’image et le sujet."
+  },
+  "grossissementPlusFaible": "Grossissement plus faible",
+  "@grossissementPlusFaible": {
+    "description": "Bouton −."
+  },
+  "grossissementPlusFort": "Grossissement plus fort",
+  "@grossissementPlusFort": {
+    "description": "Bouton +."
+  },
+  "profondeurSchemaLu": "Schéma\u00a0: {zone}, mise au point à {distance}",
+  "@profondeurSchemaLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "zone": {
+        "type": "String",
+        "example": "Net de 2,34 m à 4,19 m"
+      },
+      "distance": {
+        "type": "String",
+        "example": "3 m"
+      }
+    }
+  },
+  "compoTitreInteret": "Le point d’intérêt",
+  "@compoTitreInteret": {
+    "description": "Titre\u00a0: ce que montre la photo."
+  },
+  "compoTitrePlacer": "Le placer",
+  "@compoTitrePlacer": {
+    "description": "«\u00a0Le\u00a0»\u00a0: le point d’intérêt."
+  },
+  "compoTitreValeur": "Le mettre en valeur",
+  "@compoTitreValeur": {
+    "description": "«\u00a0Le\u00a0»\u00a0: le point d’intérêt."
+  },
+  "compoTitrePieges": "Pièges courants",
+  "compoConsigneRecadreur": "Déplacez le cadre (un doigt) ou changez sa taille (deux doigts, ou les boutons) pour poser l’îlot sur un point fort.",
+  "@compoConsigneRecadreur": {
+    "description": "L’îlot\u00a0: sur la photo au-dessus. «\u00a0Point fort\u00a0»\u00a0: croisement des lignes des tiers."
+  },
+  "compoConsigneJeu": "Où regarde-t-on\u00a0? Touchez l’endroit de la photo où votre œil va en premier.",
+  "compoSujetTitre": "Un seul sujet",
+  "@compoSujetTitre": {
+    "description": "Début du paragraphe, en gras, suivi d’un point."
+  },
+  "compoSujet": "Avant de déclencher, demandez-vous ce que la photo montre. Une image qui montre tout ne montre rien.",
+  "compoSimplifierTitre": "Simplifier",
+  "compoSimplifier": "Approchez-vous, changez d’angle ou retirez du cadre ce qui n’aide pas le sujet.",
+  "compoTiersTitre": "La règle des tiers",
+  "compoTiers": "Deux lignes verticales et deux horizontales partagent l’image en neuf. Leurs quatre croisements sont les points forts\u00a0: un sujet posé dessus donne souvent une image plus vivante qu’au centre. L’horizon se place le plus souvent sur une ligne des tiers plutôt qu’au milieu.",
+  "compoCentrerTitre": "Centrer, parfois",
+  "compoCentrer": "Quand la symétrie est le sujet (un reflet, une façade), le centre redevient la bonne place.",
+  "compoEspaceTitre": "De l’espace devant",
+  "compoEspace": "Laissez de la place dans le sens du regard ou du mouvement du sujet.",
+  "compoNetteteTitre": "La netteté",
+  "compoNettete": "L’œil va vers ce qui est net sur un fond flou.",
+  "compoLumiereTitre": "La lumière",
+  "compoLumiere": "Il va vers le plus clair et le plus contrasté.",
+  "compoCouleurTitre": "La couleur",
+  "compoCouleur": "Une tache de couleur vive l’attire, sur un fond neutre.",
+  "compoLignesTitre": "Les lignes",
+  "compoLignes": "Il suit les lignes jusqu’à ce vers quoi elles mènent, et se pose sur ce qu’encadre un cadre naturel (porte, branches).",
+  "compoPointDeVueTitre": "Le point de vue",
+  "compoPointDeVue": "Baissez-vous ou prenez de la hauteur\u00a0: le fond change. Au grand-angle, de près, le premier plan prend de l’importance\u00a0; au téléobjectif, de loin, les plans semblent se rapprocher.",
+  "compoPiegeSujetPetit": "Un sujet trop petit, perdu dans le cadre.",
+  "compoPiegeFondCharge": "Un fond chargé qui attire plus que le sujet.",
+  "compoPiegePoteau": "Un poteau ou une branche qui «\u00a0sort de la tête\u00a0».",
+  "@compoPiegePoteau": {
+    "description": "Une branche derrière la tête de quelqu’un."
+  },
+  "compoPiegeMains": "Des mains ou des pieds coupés au bord du cadre.",
+  "compoPiegeHorizon": "Un horizon penché.",
+  "compoAucunPointFort": "Le sujet n’est sur aucun point fort.",
+  "compoPointFort": "Sur un point fort\u00a0: {place}.",
+  "@compoPointFort": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "en haut à gauche"
+      }
+    }
+  },
+  "compoHautGauche": "en haut à gauche",
+  "@compoHautGauche": {
+    "description": "Après «\u00a0Sur un point fort\u00a0:\u00a0»."
+  },
+  "compoHautDroite": "en haut à droite",
+  "compoBasGauche": "en bas à gauche",
+  "compoBasDroite": "en bas à droite",
+  "compoCadreNaturel": "Le cadre naturel",
+  "@compoCadreNaturel": {
+    "description": "Porte, arche ou branches qui entourent le sujet."
+  },
+  "compoBienVu": "Bien vu\u00a0! C’est là que l’œil va en premier.",
+  "compoPasToutAFait": "Pas tout à fait\u00a0: le point d’intérêt est entouré.",
+  "compoReinitialiser": "Réinitialiser le recadreur et le jeu",
+  "@compoReinitialiser": {
+    "description": "Bouton de la barre du haut."
+  },
+  "compoDescriptionIlot": "l’îlot au centre de la photo, puis sur un point fort, l’horizon près de la ligne du haut.",
+  "@compoDescriptionIlot": {
+    "description": "Après «\u00a0Avant / après\u00a0:\u00a0»."
+  },
+  "compoDescriptionLac": "la rive du lac sur la ligne du haut, avec beaucoup de cailloux devant, puis au milieu\u00a0: les montagnes et leur reflet se répondent.",
+  "@compoDescriptionLac": {
+    "description": "Après «\u00a0Avant / après\u00a0:\u00a0»."
+  },
+  "avantApresLegende": "Avant / après\u00a0: {description}",
+  "@avantApresLegende": {
+    "description": "Sous une comparaison de deux images.",
+    "placeholders": {
+      "description": {
+        "type": "String",
+        "example": "l’îlot au centre de la photo…"
+      }
+    }
+  },
+  "photoNumero": "Photo {numero} sur {total}",
+  "@photoNumero": {
+    "description": "Avancement d’un jeu.",
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "2"
+      },
+      "total": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "voirReponse": "Voir la réponse",
+  "@voirReponse": {
+    "description": "Bouton d’un jeu."
+  },
+  "recommencer": "Recommencer",
+  "@recommencer": {
+    "description": "Bouton d’un jeu\u00a0: rejouer la même photo."
+  },
+  "jeuPremierePhoto": "Revenir à la première photo",
+  "@jeuPremierePhoto": {
+    "description": "Bouton, après la dernière photo d’un jeu."
+  },
+  "photoSuivante": "Photo suivante",
+  "@photoSuivante": {
+    "description": "Bouton d’un jeu."
+  },
+  "compoFormat": "Format {format}",
+  "@compoFormat": {
+    "description": "Bulle d’aide\u00a0: proportions du cadre.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "3:2"
+      }
+    }
+  },
+  "compoRecadreurLu": "{description} Cadre au format {format}.",
+  "@compoRecadreurLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "description": {
+        "type": "String",
+        "example": "Un îlot rocheux…"
+      },
+      "format": {
+        "type": "String",
+        "example": "3:2"
+      }
+    }
+  },
+  "compoCadreGauche": "Cadre vers la gauche",
+  "@compoCadreGauche": {
+    "description": "Boutons qui déplacent un cadre sur la photo."
+  },
+  "compoCadreHaut": "Cadre vers le haut",
+  "compoCadreBas": "Cadre vers le bas",
+  "compoCadreDroite": "Cadre vers la droite",
+  "compoCadrePetit": "Cadre plus petit",
+  "compoCadreGrand": "Cadre plus grand",
+  "compoExplicationPonton": "Les rambardes et les planches du ponton filent toutes vers son extrémité, au bord du lac\u00a0: l’œil suit les lignes jusqu’au bout.",
+  "@compoExplicationPonton": {
+    "description": "Réponse du jeu\u00a0: pourquoi l’œil va là."
+  },
+  "compoExplicationArche": "L’arche sombre encadre la mer et le ciel\u00a0: l’œil file vers la seule ouverture claire de la photo.",
+  "compoExplicationHeliconia": "La fleur rouge est nette sur un fond vert flou\u00a0: la netteté et la couleur vive la détachent du reste.",
+  "bbAideReglage": "Valeurs moyennes\u00a0: chaque marque a les siennes. Pas de réglage en kelvins sur votre appareil\u00a0? Photographiez en RAW\u00a0: la température se choisit au développement.",
+  "@bbAideReglage": {
+    "description": "RAW\u00a0: fichier brut de l’appareil."
+  },
+  "bbAideAuto": "En automatique, l’appareil devine la lumière d’après la photo. Il se trompe surtout quand une couleur domine\u00a0: coucher de soleil, mur orange, forêt.",
+  "bbAideMireds": "Le mired (un million divisé par les kelvins) mesure l’écart comme l’œil le voit\u00a0: 300\u00a0K d’écart se voient bien plus vers 3\u202f000\u00a0K que vers 7\u202f000\u00a0K.",
+  "bbAidePipette": "Touchez une zone qui devrait être blanche ou grise\u00a0: un mur, une marche, une pierre.",
+  "@bbAidePipette": {
+    "description": "Consigne, sous la photo d’une mosquée."
+  },
+  "bbPipetteNeutralisee": "La zone touchée est devenue neutre, et toute la photo avec elle.",
+  "bbPipetteTropColoree": "Cette zone est trop colorée pour être un gris\u00a0: la correction fausse les couleurs. Essayez un blanc ou un gris.",
+  "bbPipetteBrulee": "Zone brûlée (blanc pur)\u00a0: sa couleur n’est plus fiable. Essayez un gris ou un blanc moins lumineux.",
+  "bbPipetteTropSombre": "Zone trop sombre pour mesurer sa couleur\u00a0: essayez plus clair.",
+  "bbPipetteExplication": "C’est le principe de la balance des blancs personnalisée\u00a0: on photographie une charte grise sous la lumière de la scène, et l’appareil calcule la correction qui la rend neutre. Attention aux blancs crème ou aux pelages\u00a0: ils ne sont pas tout à fait neutres, et la correction refroidit alors toute la photo.",
+  "@bbPipetteExplication": {
+    "description": "«\u00a0Balance des blancs personnalisée\u00a0»\u00a0: réglage des appareils photo."
+  },
+  "modeDecouverte": "Découverte",
+  "@modeDecouverte": {
+    "description": "Onglet\u00a0: apprendre en réglant librement."
+  },
+  "modeDefi": "Défi",
+  "@modeDefi": {
+    "description": "Onglet\u00a0: un jeu."
+  },
+  "bbModePipette": "Pipette",
+  "@bbModePipette": {
+    "description": "Onglet\u00a0: toucher une zone grise pour corriger la photo."
+  },
+  "prereglageBougie": "Bougie",
+  "@prereglageBougie": {
+    "description": "Bouton\u00a0: préréglage de la balance des blancs, comme sur les appareils photo."
+  },
+  "prereglageAmpoule": "Ampoule",
+  "prereglageNeon": "Néon",
+  "prereglageSoleil": "Soleil",
+  "prereglageFlash": "Flash",
+  "prereglageNuageux": "Nuageux",
+  "prereglageOmbre": "Ombre",
+  "bbReglageLu": "Réglage de l’appareil\u00a0: {kelvin}",
+  "@bbReglageLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "4 300 K"
+      }
+    }
+  },
+  "bbReglageNommeLu": "Réglage de l’appareil\u00a0: {kelvin}, {prereglage}",
+  "@bbReglageNommeLu": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "3 200 K"
+      },
+      "prereglage": {
+        "type": "String",
+        "example": "ampoule"
+      }
+    }
+  },
+  "bbSousBougie": "à la bougie ({kelvin})",
+  "@bbSousBougie": {
+    "description": "Suit le réglage\u00a0: «\u00a0Réglage ampoule (3\u202f200\u00a0K) à la bougie (1\u202f900\u00a0K)\u00a0: la photo bleuit.\u00a0»",
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbSousAmpoule": "sous une ampoule ({kelvin})",
+  "@bbSousAmpoule": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbSousNeon": "sous un néon ({kelvin})",
+  "@bbSousNeon": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbSousSoleil": "en plein soleil ({kelvin})",
+  "@bbSousSoleil": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbSousFlash": "au flash ({kelvin})",
+  "@bbSousFlash": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbSousNuageux": "par temps nuageux ({kelvin})",
+  "@bbSousNuageux": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbSousOmbre": "à l’ombre ({kelvin})",
+  "@bbSousOmbre": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbSousLibre": "sous une lumière à {kelvin}",
+  "@bbSousLibre": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbReglage": "Réglage à {kelvin}",
+  "@bbReglage": {
+    "description": "Début de phrase\u00a0: «\u00a0Réglage à 4\u202f300\u00a0K en plein soleil (5\u202f500\u00a0K)\u00a0: la photo bleuit.\u00a0»",
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "4 300 K"
+      }
+    }
+  },
+  "bbReglageNomme": "Réglage {prereglage} ({kelvin})",
+  "@bbReglageNomme": {
+    "description": "Début de phrase\u00a0: «\u00a0Réglage ampoule (3\u202f200\u00a0K) en plein soleil…\u00a0»",
+    "placeholders": {
+      "prereglage": {
+        "type": "String",
+        "example": "ampoule"
+      },
+      "kelvin": {
+        "type": "String",
+        "example": "3 200 K"
+      }
+    }
+  },
+  "bbPhotoBleuit": "{reglage} {lumiere}\u00a0: la photo bleuit.",
+  "@bbPhotoBleuit": {
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "Réglage ampoule (3 200 K)"
+      },
+      "lumiere": {
+        "type": "String",
+        "example": "en plein soleil (5 500 K)"
+      }
+    }
+  },
+  "bbPhotoOrange": "{reglage} {lumiere}\u00a0: la photo vire à l’orange.",
+  "@bbPhotoOrange": {
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "Réglage ampoule (3 200 K)"
+      },
+      "lumiere": {
+        "type": "String",
+        "example": "en plein soleil (5 500 K)"
+      }
+    }
+  },
+  "bbAccorde": "Réglage accordé à la lumière\u00a0: les blancs restent blancs.",
+  "bbTemperatureAccordee": "Température accordée à la lumière\u00a0: reste la teinte à corriger.",
+  "@bbTemperatureAccordee": {
+    "description": "«\u00a0Teinte\u00a0»\u00a0: du vert au magenta."
+  },
+  "bbPourquoiBleu": "L’appareil croit la lumière plus chaude qu’elle n’est et ajoute du bleu pour la compenser.",
+  "bbPourquoiOrange": "L’appareil croit la lumière plus froide qu’elle n’est et ajoute de l’orange pour la compenser.",
+  "bbDominanteVerte": "Dominante verte\u00a0: poussez la teinte vers le magenta.",
+  "bbDominanteMagenta": "Dominante magenta\u00a0: poussez la teinte vers le vert.",
+  "bbTeinteNeutre": "Neutre",
+  "@bbTeinteNeutre": {
+    "description": "Valeur du curseur «\u00a0Teinte\u00a0»."
+  },
+  "bbTeinteMagenta": "Magenta {valeur}",
+  "@bbTeinteMagenta": {
+    "placeholders": {
+      "valeur": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "bbTeinteVert": "Vert {valeur}",
+  "@bbTeinteVert": {
+    "placeholders": {
+      "valeur": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "bbManche": "Manche {numero} sur {total}",
+  "@bbManche": {
+    "description": "Avancement du jeu.",
+    "placeholders": {
+      "numero": {
+        "type": "String",
+        "example": "2"
+      },
+      "total": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "mireds": "{nombre, plural, one{{valeur}\u00a0mired} other{{valeur}\u00a0mireds}}",
+  "@mireds": {
+    "description": "Unité de température de couleur.",
+    "placeholders": {
+      "nombre": {
+        "type": "int",
+        "example": "12"
+      },
+      "valeur": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "bbResultat": "Votre réglage\u00a0: {reglage}, lumière\u00a0: {lumiere}, {ecart} d’écart ({mireds}).",
+  "@bbResultat": {
+    "description": "Résultat d’une manche du jeu.",
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "4 600 K"
+      },
+      "lumiere": {
+        "type": "String",
+        "example": "4 200 K"
+      },
+      "ecart": {
+        "type": "String",
+        "example": "400 K"
+      },
+      "mireds": {
+        "type": "String",
+        "example": "21 mireds"
+      }
+    }
+  },
+  "bbResultatExact": "Votre réglage\u00a0: {reglage}, lumière\u00a0: {lumiere}, dans le mille\u00a0!",
+  "@bbResultatExact": {
+    "placeholders": {
+      "reglage": {
+        "type": "String",
+        "example": "4 600 K"
+      },
+      "lumiere": {
+        "type": "String",
+        "example": "4 200 K"
+      }
+    }
+  },
+  "bbNiveauExcellent": "Œil de lynx\u00a0!",
+  "@bbNiveauExcellent": {
+    "description": "Appréciation, à la fin du jeu."
+  },
+  "niveauTresBien": "Très bien",
+  "@niveauTresBien": {
+    "description": "Appréciation."
+  },
+  "niveauBien": "Bien",
+  "@niveauBien": {
+    "description": "Appréciation."
+  },
+  "niveauATravailler": "À travailler",
+  "@niveauATravailler": {
+    "description": "Appréciation."
+  },
+  "bbScore": "Écart moyen\u00a0: {mireds}",
+  "@bbScore": {
+    "placeholders": {
+      "mireds": {
+        "type": "String",
+        "example": "14 mireds"
+      }
+    }
+  },
+  "bbPipetteEstimation": "Lumière estimée\u00a0: environ {kelvin}, si l’appareil était réglé sur soleil ({soleil}).",
+  "@bbPipetteEstimation": {
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "6 600 K"
+      },
+      "soleil": {
+        "type": "String",
+        "example": "5 500 K"
+      }
+    }
+  },
+  "bbPipetteFauxNeutre": "Cette zone paraît grise, mais elle est colorée (un ciel bleu sous une lumière chaude, par exemple). La lumière est à {lumiere}, pas à {estimee}\u00a0: la correction fausse toute la photo. Essayez un mur ou une marche.",
+  "@bbPipetteFauxNeutre": {
+    "placeholders": {
+      "lumiere": {
+        "type": "String",
+        "example": "3 600 K"
+      },
+      "estimee": {
+        "type": "String",
+        "example": "5 000 K"
+      }
+    }
+  },
+  "bbPhotoChaude": "Lumière chaude",
+  "@bbPhotoChaude": {
+    "description": "Bouton\u00a0: choix d’une photo."
+  },
+  "bbPhotoFroide": "Lumière froide",
+  "@bbPhotoFroide": {
+    "description": "Bouton\u00a0: choix d’une photo."
+  },
+  "nouvellePartie": "Nouvelle partie",
+  "@nouvellePartie": {
+    "description": "Bouton de la barre du haut, pendant un jeu."
+  },
+  "bbAnnuler": "Annuler la correction",
+  "@bbAnnuler": {
+    "description": "Bouton de la barre du haut."
+  },
+  "bbSansDominante": "Sans dominante",
+  "@bbSansDominante": {
+    "description": "Étiquette sur la photo d’origine, pendant un appui long."
+  },
+  "bbPhotoLue": "Photo de la scène. {message}",
+  "@bbPhotoLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Réglage accordé à la lumière : les blancs restent blancs."
+      }
+    }
+  },
+  "bbAppuiLong": "Appui long sur la photo\u00a0: la photo sans dominante.",
+  "bbLumiereScene": "Lumière de la scène",
+  "@bbLumiereScene": {
+    "description": "Titre."
+  },
+  "bbLumiereLue": "Lumière de la scène\u00a0: {kelvin}, {lumiere}",
+  "@bbLumiereLue": {
+    "description": "Lu par TalkBack.",
+    "placeholders": {
+      "kelvin": {
+        "type": "String",
+        "example": "5 500 K"
+      },
+      "lumiere": {
+        "type": "String",
+        "example": "soleil"
+      }
+    }
+  },
+  "bbReglageAppareil": "Réglage de l’appareil",
+  "@bbReglageAppareil": {
+    "description": "Titre."
+  },
+  "bbReglageLibre": "Réglage libre",
+  "@bbReglageLibre": {
+    "description": "Sous le curseur\u00a0: aucun préréglage choisi."
+  },
+  "bbPrereglage": "Préréglage {prereglage}",
+  "@bbPrereglage": {
+    "description": "Sous le curseur.",
+    "placeholders": {
+      "prereglage": {
+        "type": "String",
+        "example": "ampoule"
+      }
+    }
+  },
+  "bbTeinteNeons": "Teinte (néons)",
+  "@bbTeinteNeons": {
+    "description": "Bouton qui ouvre le réglage de la teinte."
+  },
+  "bbTeinte": "Teinte",
+  "@bbTeinte": {
+    "description": "Nom du curseur, du vert au magenta."
+  },
+  "bbTeinteDetail": "Vert ↔ magenta (néons)",
+  "bbVersVert": "Vers le vert",
+  "@bbVersVert": {
+    "description": "Bouton −."
+  },
+  "bbVersMagenta": "Vers le magenta",
+  "@bbVersMagenta": {
+    "description": "Bouton +."
+  },
+  "bbPhotoInconnueLue": "Photo sous une lumière inconnue",
+  "@bbPhotoInconnueLue": {
+    "description": "Lu par TalkBack."
+  },
+  "bbConsigneDefi": "Une lumière inconnue éclaire la scène. Réglez la température pour que les blancs redeviennent blancs, puis validez.",
+  "bbScoreNiveau": "{score} · {niveau}",
+  "@bbScoreNiveau": {
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "Écart moyen : 14 mireds"
+      },
+      "niveau": {
+        "type": "String",
+        "example": "Très bien"
+      }
+    }
+  },
+  "nouveauRecord": "Nouveau record\u00a0!",
+  "@nouveauRecord": {
+    "description": "Fin d’un jeu."
+  },
+  "record": "Record\u00a0: {score}",
+  "@record": {
+    "description": "Meilleur score.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "9 mireds"
+      }
+    }
+  },
+  "valider": "Valider",
+  "@valider": {
+    "description": "Bouton d’un jeu."
+  },
+  "rejouer": "Rejouer",
+  "@rejouer": {
+    "description": "Bouton\u00a0: nouvelle partie."
+  },
+  "mancheSuivante": "Manche suivante",
+  "@mancheSuivante": {
+    "description": "Bouton d’un jeu."
+  },
+  "sansCorrection": "Sans correction",
+  "@sansCorrection": {
+    "description": "Étiquette sur la photo d’origine."
+  },
+  "bbPhotoPipetteLue": "Photo à corriger\u00a0: touchez une zone blanche ou grise",
+  "@bbPhotoPipetteLue": {
+    "description": "Lu par TalkBack."
+  },
+  "bbAppuiLongPipette": "Appui long sur la photo\u00a0: la photo sans correction.",
+  "bbTitrePipette": "Balance personnalisée",
+  "@bbTitrePipette": {
+    "description": "Titre."
+  },
+  "bbTemperature": "Température",
+  "@bbTemperature": {
+    "description": "Nom du curseur, en kelvins."
+  },
+  "bbTemperatureBasse": "Température plus basse",
+  "@bbTemperatureBasse": {
+    "description": "Bouton −."
+  },
+  "bbTemperatureHaute": "Température plus haute",
+  "@bbTemperatureHaute": {
+    "description": "Bouton +."
   }
 }

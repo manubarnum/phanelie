@@ -6,6 +6,8 @@ import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/profondeur_champ.dart';
 import 'package:phanelie/outils/profondeur_champ/schema_profil.dart';
 
+import '../../commun/aide_widgets.dart';
+
 /// Rectangle de la zone nette (les seuls RRect de 34 dp de haut), dessiné
 /// pour [zone] dans un schéma de 360 dp de large.
 Future<Rect> rectangleZone(
@@ -27,6 +29,7 @@ Future<Rect> rectangleZone(
           sujet: Colors.black,
           repere: Colors.purple,
           styleTexte: const TextStyle(fontSize: 12),
+          textes: textes,
           echelleTexte: TextScaler.noScaling,
         ),
       ),

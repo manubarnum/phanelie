@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/profondeur_champ.dart';
-import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_profondeur_champ.dart';
 
@@ -31,9 +31,10 @@ class SchemaProfil extends StatelessWidget {
     final hauteurTexte = echelle.scale(styleTexte.fontSize ?? 12);
     return Semantics(
       image: true,
-      label:
-          'Schéma$espaceInsecable: ${libelleZone(zone)}, mise au point à '
-          '${libelleDistance(distanceMm)}',
+      label: context.textes.profondeurSchemaLu(
+        zone: libelleZone(context.textes, zone),
+        distance: libelleDistance(context.textes, distanceMm),
+      ),
       child: Container(
         height: 96 + 2 * hauteurTexte,
         decoration: BoxDecoration(
@@ -51,6 +52,7 @@ class SchemaProfil extends StatelessWidget {
             sujet: c.textePrincipal,
             repere: c.accentTexte,
             styleTexte: styleTexte,
+            textes: context.textes,
             echelleTexte: echelle,
           ),
         ),
@@ -71,6 +73,7 @@ class PeintreSchemaProfil extends CustomPainter {
     required this.sujet,
     required this.repere,
     required this.styleTexte,
+    required this.textes,
     required this.echelleTexte,
   });
 
@@ -85,6 +88,9 @@ class PeintreSchemaProfil extends CustomPainter {
   final double procheM, lointaineM, distanceM, hyperfocaleM;
   final Color trait, zone, sujet, repere;
   final TextStyle styleTexte;
+
+  /// Pour écrire les distances.
+  final Textes textes;
   final TextScaler echelleTexte;
 
   @override
@@ -129,7 +135,7 @@ class PeintreSchemaProfil extends CustomPainter {
     canvas.drawLine(Offset(gauche, axe), Offset(droite, axe), p);
     for (final d in _graduations) {
       canvas.drawLine(Offset(x(d), axe), Offset(x(d), axe + 4), p);
-      _texte(canvas, libelleDistance(d * 1000), Offset(x(d), axe + 6));
+      _texte(canvas, libelleDistance(textes, d * 1000), Offset(x(d), axe + 6));
     }
     _texte(canvas, '∞', Offset(droite, axe + 4));
 
@@ -212,5 +218,6 @@ class PeintreSchemaProfil extends CustomPainter {
       old.sujet != sujet ||
       old.repere != repere ||
       old.styleTexte != styleTexte ||
+      old.textes != textes ||
       old.echelleTexte != echelleTexte;
 }

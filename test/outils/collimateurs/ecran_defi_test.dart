@@ -150,7 +150,7 @@ void main() {
 
     await changerMode(tester, ModeCollimateurs.decouverte);
     const unique = ChoixCollimateur.pointUnique;
-    final message = messageMiseAuPoint(sceneBranche, unique, 5);
+    final message = messageMiseAuPoint(textes, sceneBranche, unique, 5);
     expect(find.text(message), findsOneWidget);
     await changerMode(tester, ModeCollimateurs.defi);
     verifier(tester, 1, essai: 4);

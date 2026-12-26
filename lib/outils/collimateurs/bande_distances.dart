@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../calcul/profondeur_champ.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import '../profondeur_champ/textes_profondeur_champ.dart' show libelleDistance;
 import 'textes_collimateurs.dart';
@@ -33,7 +34,7 @@ class BandeDistances extends StatelessWidget {
     mesure.dispose();
     return Semantics(
       image: true,
-      label: descriptionBande(zone, pointMm, sujetMm),
+      label: descriptionBande(context.textes, zone, pointMm, sujetMm),
       child: Container(
         height: PeintreBande.hauteur(ligne),
         decoration: BoxDecoration(
@@ -51,6 +52,7 @@ class BandeDistances extends StatelessWidget {
             sujet: c.textePrincipal,
             repere: c.accentTexte,
             style: style,
+            textes: context.textes,
             echelleTexte: echelle,
             ligne: ligne,
           ),
@@ -72,6 +74,7 @@ class PeintreBande extends CustomPainter {
     required this.sujet,
     required this.repere,
     required this.style,
+    required this.textes,
     required this.echelleTexte,
     required this.ligne,
   });
@@ -90,6 +93,9 @@ class PeintreBande extends CustomPainter {
   final double procheM, lointaineM, pointM, sujetM;
   final Color zone, trait, sujet, repere;
   final TextStyle style;
+
+  /// Pour écrire les distances.
+  final Textes textes;
   final TextScaler echelleTexte;
   final double ligne;
 
@@ -131,7 +137,7 @@ class PeintreBande extends CustomPainter {
       canvas.drawLine(Offset(i, axe), Offset(i + 3, axe), p);
     }
     // Un libellé tous les 2 m, ou plus espacés si le texte est agrandi.
-    final libelle = _peintreTexte(libelleDistance(maxM * 1000));
+    final libelle = _peintreTexte(libelleDistance(textes, maxM * 1000));
     final place = libelle.width + 8;
     libelle.dispose();
     final metre = x(minM + 1) - x(minM);
@@ -150,7 +156,7 @@ class PeintreBande extends CustomPainter {
         _texte(
           canvas,
           size,
-          libelleDistance(m * 1000),
+          libelleDistance(textes, m * 1000),
           Offset(x(m.toDouble()), axe + 5),
         );
       }
@@ -252,6 +258,7 @@ class PeintreBande extends CustomPainter {
       ancien.sujet != sujet ||
       ancien.repere != repere ||
       ancien.style != style ||
+      ancien.textes != textes ||
       ancien.echelleTexte != echelleTexte ||
       ancien.ligne != ligne;
 }

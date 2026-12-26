@@ -229,14 +229,14 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
             ),
             ...switch (_mode) {
               ModeCollimateurs.decouverte => [
-                LegendeOutil(legendeVue(_scene)),
+                LegendeOutil(legendeVue(context.textes, _scene)),
                 // Dans la page : sous l'image fixe, il la rétrécirait trop
                 // sur un petit écran.
                 LegendeOutil(photoBranche.credit(context.textes)),
               ],
               ModeCollimateurs.mouvement => [
-                TexteOutil(introMouvement(_cycliste)),
-                LegendeOutil(legendeMouvement(_cycliste)),
+                TexteOutil(introMouvement(context.textes, _cycliste)),
+                LegendeOutil(legendeMouvement(context.textes, _cycliste)),
               ],
               ModeCollimateurs.defi => const [],
             },
@@ -261,7 +261,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
 
   List<Widget> _reglagesDecouverte() => [
     CarteResultat(
-      messageMiseAuPoint(_scene, _choix, _collimateur),
+      messageMiseAuPoint(context.textes, _scene, _choix, _collimateur),
       reussi:
           faireLePoint(_scene, _choix, _collimateur).plan == _scene.planSujet,
     ),
@@ -347,7 +347,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         onIndex: _changerDelai,
       ),
       CarteResultat(
-        messageMouvement(_cycliste, _modeAf, _delaiS),
+        messageMouvement(context.textes, _cycliste, _modeAf, _delaiS),
         reussi: photo.net,
         aide: _modeAf == ModeAf.continu ? aideSuivi : null,
       ),
@@ -426,7 +426,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
                 ),
         ),
       ),
-      LegendeOutil(legendeDefi(s)),
+      LegendeOutil(legendeDefi(context.textes, s)),
     ];
   }
 

@@ -121,7 +121,7 @@ class _RecadreurState extends State<Recadreur>
               ChoiceChip(
                 label: Text(libelleFormat(f)),
                 selected: f == _format,
-                tooltip: 'Format ${libelleFormat(f)}',
+                tooltip: context.textes.compoFormat(format: libelleFormat(f)),
                 onSelected: (_) => _appliquer(_cadre, format: f),
               ),
           ],
@@ -137,9 +137,10 @@ class _RecadreurState extends State<Recadreur>
             child: Semantics(
               container: true,
               image: true,
-              label:
-                  '${widget.scene.photo.description(context.textes)} '
-                  'Cadre au format ${libelleFormat(_format)}.',
+              label: context.textes.compoRecadreurLu(
+                description: widget.scene.photo.description(context.textes),
+                format: libelleFormat(_format),
+              ),
               child: AspectRatio(
                 aspectRatio: _scene.largeur / _scene.hauteur,
                 child: LayoutBuilder(
@@ -206,7 +207,7 @@ class _RecadreurState extends State<Recadreur>
               const SizedBox(width: espace8),
               Expanded(
                 child: Text(
-                  etatRecadreur(_allume),
+                  etatRecadreur(context.textes, _allume),
                   style: _allume == null
                       ? s.corps
                       : s.corps.copyWith(
@@ -224,32 +225,32 @@ class _RecadreurState extends State<Recadreur>
           children: [
             _Bouton(
               Icons.arrow_back,
-              'Cadre vers la gauche',
+              context.textes.compoCadreGauche,
               () => _deplacer(-pas, 0),
             ),
             _Bouton(
               Icons.arrow_upward,
-              'Cadre vers le haut',
+              context.textes.compoCadreHaut,
               () => _deplacer(0, -pas),
             ),
             _Bouton(
               Icons.arrow_downward,
-              'Cadre vers le bas',
+              context.textes.compoCadreBas,
               () => _deplacer(0, pas),
             ),
             _Bouton(
               Icons.arrow_forward,
-              'Cadre vers la droite',
+              context.textes.compoCadreDroite,
               () => _deplacer(pas, 0),
             ),
             _Bouton(
               Icons.remove,
-              'Cadre plus petit',
+              context.textes.compoCadrePetit,
               () => _redimensionner(0.9),
             ),
             _Bouton(
               Icons.add,
-              'Cadre plus grand',
+              context.textes.compoCadreGrand,
               () => _redimensionner(1 / 0.9),
             ),
           ],

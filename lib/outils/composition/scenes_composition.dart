@@ -9,10 +9,13 @@ import '../../langues/langues.dart';
 
 /// Une photo et sa scène : point d'intérêt, attraits, explication.
 class PhotoComposition {
-  const PhotoComposition(this.photo, this.scene);
+  const PhotoComposition(this.photo, this.scene, {this.explication});
 
   final PhotoIllustration photo;
   final SceneComposition scene;
+
+  /// Pourquoi l'œil va au point d'intérêt (jeu « Où regarde-t-on ? »).
+  final String Function(Textes t)? explication;
 }
 
 const _photoIlot = PhotoIllustration(
@@ -36,7 +39,6 @@ const PhotoComposition sceneRecadreur = PhotoComposition(
     hauteur: 1087,
     pointInteret: Point(903, 470),
     attraits: {},
-    explication: 'L’îlot et son arbre, seuls au milieu de la mer.',
   ),
 );
 
@@ -81,10 +83,8 @@ const List<PhotoComposition> manchesJeu = [
       hauteur: 1440,
       pointInteret: Point(616, 907),
       attraits: {AttraitRegard.lignes},
-      explication:
-          'Les rambardes et les planches du ponton filent toutes vers son '
-          'extrémité, au bord du lac : l’œil suit les lignes jusqu’au bout.',
     ),
+    explication: _explicationPonton,
   ),
   PhotoComposition(
     PhotoIllustration(
@@ -101,10 +101,8 @@ const List<PhotoComposition> manchesJeu = [
       hauteur: 1080,
       pointInteret: Point(890, 440),
       attraits: {AttraitRegard.cadre, AttraitRegard.lumiere},
-      explication:
-          'L’arche sombre encadre la mer et le ciel : l’œil file vers la '
-          'seule ouverture claire de la photo.',
     ),
+    explication: _explicationArche,
   ),
   PhotoComposition(
     PhotoIllustration(
@@ -121,10 +119,8 @@ const List<PhotoComposition> manchesJeu = [
       hauteur: 1440,
       pointInteret: Point(540, 605),
       attraits: {AttraitRegard.nettete, AttraitRegard.couleur},
-      explication:
-          'La fleur rouge est nette sur un fond vert flou : la netteté et '
-          'la couleur vive la détachent du reste.',
     ),
+    explication: _explicationHeliconia,
   ),
 ];
 
@@ -146,3 +142,11 @@ String _ponton(Textes t) => t.photoPonton;
 String _arche(Textes t) => t.photoArche;
 
 String _heliconia(Textes t) => t.photoHeliconia;
+
+// Réponses du jeu, dans la langue de l’appli.
+
+String _explicationPonton(Textes t) => t.compoExplicationPonton;
+
+String _explicationArche(Textes t) => t.compoExplicationArche;
+
+String _explicationHeliconia(Textes t) => t.compoExplicationHeliconia;
