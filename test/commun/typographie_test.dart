@@ -53,4 +53,16 @@ void main() {
     const t = 'Vitesse rapide, sujet figé.';
     expect(typographier(t), t);
   });
+
+  test('hors du français : ni espace avant « : », ni dans les guillemets', () {
+    for (final l in Langue.values.where((l) => l != Langue.fr)) {
+      expect(
+        typographier("f/8: ISO 1600, 2 EV, 1 LW, it's «here»?", langue: l),
+        'f/${gluon}8: ISO${ins}1600, 2${ins}EV, 1${ins}LW, it’s «here»?',
+        reason: l.name,
+      );
+      // Une espace de trop n'est pas cachée : un contrôle la signalera.
+      expect(typographier('oui !', langue: l), 'oui !', reason: l.name);
+    }
+  });
 }

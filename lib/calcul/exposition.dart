@@ -418,7 +418,7 @@ String libelleVitesse(int i, {bool court = false}) =>
 /// Libellé d'une sensibilité : « ISO 100 », « ISO 1 600 » (espace insécable
 /// après « ISO », espace fine insécable pour les milliers).
 /// [i] = index dans [isos].
-String libelleIso(int i) => 'ISO$espaceInsecable${formaterEntier(isos[i])}';
+String libelleIso(int i) => 'ISO$espaceInsecable${formaterReglage(isos[i])}';
 
 /// Nom d'un filtre ND d'après sa densité en tiers d'IL : « Sans filtre »,
 /// « ND8 », « ND64 », « ND1000 », sinon « ND 5 IL ».

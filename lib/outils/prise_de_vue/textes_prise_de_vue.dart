@@ -19,11 +19,11 @@ String ouvertureReelle(double n) => formaterOuverture(n);
 
 /// Durée de pose réelle : « 1/125 s » sous 0,3 s, sinon « 0,5 s », « 2 s ».
 String dureeReelle(double t) => t < 0.3
-    ? '1/${formaterEntier((1 / t).round())}${_ins}s'
+    ? '1/${formaterReglage((1 / t).round())}${_ins}s'
     : '${formaterDecimal(t)}${_ins}s';
 
 /// Sensibilité réelle : « ISO 1 250 ».
-String isoReel(num iso) => 'ISO$_ins${formaterEntier(iso.round())}';
+String isoReel(num iso) => 'ISO$_ins${formaterReglage(iso.round())}';
 
 /// Réglages réels d'une photo sur une ligne : « f/1.8 · 1/50 s · ISO 1 250 »,
 /// typographiés : « f/1.8 » ne se coupe pas en fin de ligne.
