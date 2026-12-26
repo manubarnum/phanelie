@@ -729,7 +729,7 @@
         {
           "titre": "Premier plan net",
           "texte": ": avec le point sur une étoile, tout est net au-delà de quelques mètres. Le point à l'hyperfocale gagne encore un peu, mais les étoiles sont moins fines.",
-          "chiffre": "20 mm à f/2.8, plein format : point sur une étoile, net dès ≈ 4,5 m ; point à l'hyperfocale (≈ 4,7 m), net dès ≈ 2,4 m."
+          "chiffre": "20 mm à f/2.8, plein format : point sur une étoile, net dès ≈ 4,7 m ; point à l'hyperfocale (≈ 4,7 m), net dès ≈ 2,4 m."
         },
         {
           "titre": "≈ 4 000 K",
@@ -1203,7 +1203,7 @@
         },
         {
           "titre": "Zoom pendant la pose",
-          "texte": ": effet d'explosion vers le centre."
+          "texte": ": effet d'explosion depuis le centre."
         },
         {
           "titre": "Smartphone",
