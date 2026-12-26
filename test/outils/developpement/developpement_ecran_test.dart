@@ -54,7 +54,7 @@ Future<void> ouvrir(
   addTearDown(tester.view.reset);
   await tester.runAsync(() async {
     await tester.pumpWidget(
-      MaterialApp(
+      AppliTest(
         theme: theme ?? themes['jour'],
         // Taille du texte appliquée à toutes les routes, comme le réglage
         // système (« En grand » est poussé).

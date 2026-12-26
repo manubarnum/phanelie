@@ -5,7 +5,30 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/appli.dart';
+import 'package:phanelie/langues/genere/textes.dart';
 import 'package:phanelie/theme/theme.dart';
+
+/// Les textes français, pour les chercher à l'écran.
+final Textes textes = lookupTextes(langueAppli);
+
+/// [MaterialApp] réglée comme l'appli : les tests se font en français, quelle
+/// que soit la langue de l'ordinateur.
+class AppliTest extends MaterialApp {
+  const AppliTest({
+    super.key,
+    super.navigatorKey,
+    super.navigatorObservers,
+    super.debugShowCheckedModeBanner,
+    super.theme,
+    super.builder,
+    super.home,
+  }) : super(
+         locale: langueAppli,
+         supportedLocales: const [langueAppli],
+         localizationsDelegates: traductionsAppli,
+       );
+}
 
 /// Les deux thèmes, pour rendre chaque composant de jour et de nuit.
 final themes = {'jour': themeJour, 'nuit': themeNuit};
@@ -36,7 +59,7 @@ Widget enveloppe(
   double echelle = 1,
   bool reduireAnimations = false,
 }) {
-  return MaterialApp(
+  return AppliTest(
     theme: theme ?? themeJour,
     home: Builder(
       builder: (context) => MediaQuery(

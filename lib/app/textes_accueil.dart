@@ -1,5 +1,5 @@
-// Textes de l'accueil, de « À propos » et de la politique de
-// confidentialité (Dart pur, sans import Flutter).
+// Textes de l'accueil et de la politique de confidentialité (Dart pur, sans
+// import Flutter). Ceux de « À propos » sont dans lib/langues/.
 
 import '../calcul/identifiants.dart';
 import '../commun/format_nombres.dart';
@@ -27,7 +27,6 @@ String versionAffichee({bool web = surLeWeb}) =>
     web ? '$versionAppli (web)' : versionAppli;
 
 const String nomAppli = 'Phanélie';
-const String accroche = 'Révéler l’image';
 const String presentationAppli =
     'Apprendre à se servir de son reflex$_ins: exposition, netteté, '
     'lumière, puis développement.';
@@ -92,28 +91,10 @@ const String detailJeDebute =
 const String jExplore = 'J’explore';
 const String detailJExplore = 'Tous les outils et les fiches, en accès libre.';
 
-// ── À propos ─────────────────────────────────────────────────────────────────
-
-List<String> paragraphesAPropos({bool web = surLeWeb}) => [
-  'Phanélie aide à comprendre et à maîtriser son appareil photo$_ins: '
-      'chaque notion s’explore avec un outil interactif.',
-  if (web)
-    'Elle est développée bénévolement pour l’association Spiphoto. Elle est '
-        'gratuite, sans publicité et sans compte. Cette version s’utilise '
-        'dans le navigateur$_ins; l’appli Android y ajoute la Prise de vue, '
-        'la boussole et le fonctionnement hors ligne.'
-  else
-    'Elle est développée bénévolement pour l’association Spiphoto. Elle est '
-        'gratuite, sans publicité et sans compte, et fonctionne hors ligne, '
-        'sauf la recherche de commune.',
-  'Son code source est libre (licence MIT).',
-];
-
 // ── Politique de confidentialité ─────────────────────────────────────────────
 // Version web relue le 23/12/2026. Version Android : BROUILLON, à relire par
 // Emmanuel avant publication.
 
-const String titreConfidentialite = 'Politique de confidentialité';
 String dateConfidentialite({bool web = surLeWeb}) =>
     web ? 'Version du 23 décembre 2026' : 'Brouillon du 20 décembre 2026';
 

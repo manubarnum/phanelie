@@ -22,7 +22,7 @@ Future<RenderObject> dessiner(
     decalageLieu: DateTime(jour.year, jour.month, jour.day, 12).timeZoneOffset,
   );
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       home: Scaffold(
         body: Center(

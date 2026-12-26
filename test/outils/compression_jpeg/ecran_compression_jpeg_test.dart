@@ -41,7 +41,7 @@ Future<void> ouvrir(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       home: EcranCompressionJpeg(lireImages: lireImages ?? () async => images),
     ),

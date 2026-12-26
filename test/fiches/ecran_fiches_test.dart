@@ -46,7 +46,7 @@ Future<void> afficherFiche(
   bool web = false,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(echelle)),
@@ -81,7 +81,7 @@ void main() {
       ) async {
         grandEcran(tester);
         await tester.pumpWidget(
-          MaterialApp(
+          AppliTest(
             theme: theme,
             home: EcranListeFiches(fiches: fiches),
           ),
@@ -97,7 +97,7 @@ void main() {
     testWidgets('la carte ouvre sa fiche', (tester) async {
       grandEcran(tester);
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           home: EcranListeFiches(fiches: fiches),
         ),
@@ -113,7 +113,7 @@ void main() {
     testWidgets('toucher le titre d’une carte ouvre sa fiche', (tester) async {
       grandEcran(tester);
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           home: EcranListeFiches(fiches: fiches),
         ),
@@ -132,7 +132,7 @@ void main() {
       grandEcran(tester);
       var lectures = 0;
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           home: EcranListeFiches(
             lire: () => lectures++ == 0
@@ -154,7 +154,7 @@ void main() {
     testWidgets('lit les fiches dans les assets', (tester) async {
       await tester.runAsync(() async {
         await tester.pumpWidget(
-          MaterialApp(theme: themes['jour'], home: const EcranListeFiches()),
+          AppliTest(theme: themes['jour'], home: const EcranListeFiches()),
         );
         await Future<void>.delayed(const Duration(milliseconds: 200));
       });
@@ -430,7 +430,7 @@ void main() {
     testWidgets('liste, texte ×2 : barre à la taille du titre', (tester) async {
       petitEcran(tester);
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),

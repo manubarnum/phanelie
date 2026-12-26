@@ -4,7 +4,6 @@ import 'dart:math' show max;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/calcul/boussole.dart';
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
@@ -71,12 +70,9 @@ Future<ServiceLieu> ouvrir(
   }
   final s = service ?? ServiceLieu();
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       // Textes de Flutter en français, comme dans l'appli.
-      locale: langueAppli,
-      supportedLocales: const [langueAppli],
-      localizationsDelegates: traductionsAppli,
       home: Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context)
@@ -538,7 +534,7 @@ void main() {
       // L'outil ouvert par-dessus une autre page, comme dans l'appli.
       final navigateur = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           navigatorKey: navigateur,
           theme: themes['jour'],
           home: const Scaffold(body: Text('Accueil')),
@@ -615,7 +611,7 @@ void main() {
       );
       final service = ServiceLieu(localiser: () async => reponse);
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           home: EcranHeureDoree(
             service: service,

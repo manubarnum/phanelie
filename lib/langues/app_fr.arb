@@ -1,0 +1,74 @@
+{
+  "@@locale": "fr",
+  "accroche": "Révéler l’image",
+  "@accroche": {
+    "description": "Devise de l’appli, sous son nom. « Révéler » au sens du bain révélateur, en laboratoire photo."
+  },
+  "aProposTitre": "À propos",
+  "@aProposTitre": {
+    "description": "Titre de l’écran de présentation de l’appli, et bouton de l’accueil qui y mène."
+  },
+  "aProposVersion": "Version {version}",
+  "@aProposVersion": {
+    "description": "Sous la devise.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.1.2"
+      }
+    }
+  },
+  "aProposPresentation": "Phanélie aide à comprendre et à maîtriser son appareil photo\u00a0: chaque notion s’explore avec un outil interactif.",
+  "aProposAssociation": "Elle est développée bénévolement pour l’association Spiphoto. Elle est gratuite, sans publicité et sans compte, et fonctionne hors ligne, sauf la recherche de commune.",
+  "@aProposAssociation": {
+    "description": "« Elle » : l’appli Phanélie. Version Android."
+  },
+  "aProposAssociationWeb": "Elle est développée bénévolement pour l’association Spiphoto. Elle est gratuite, sans publicité et sans compte. Cette version s’utilise dans le navigateur\u00a0; l’appli Android y ajoute la Prise de vue, la boussole et le fonctionnement hors ligne.",
+  "@aProposAssociationWeb": {
+    "description": "« Elle » : l’appli Phanélie. Version pour navigateur. « Prise de vue » est le nom d’un outil."
+  },
+  "aProposCodeLibre": "Son code source est libre (licence MIT).",
+  "@aProposCodeLibre": {
+    "description": "« Son » : de l’appli Phanélie."
+  },
+  "aProposContact": "Contact",
+  "@aProposContact": {
+    "description": "Intertitre, au-dessus de l’adresse e-mail de l’association."
+  },
+  "aProposCodeSource": "Code source",
+  "@aProposCodeSource": {
+    "description": "Intertitre, au-dessus de l’adresse du dépôt."
+  },
+  "aProposTheme": "Thème",
+  "@aProposTheme": {
+    "description": "Intertitre, au-dessus du choix entre affichage clair et sombre."
+  },
+  "themeTelephone": "Comme le téléphone",
+  "@themeTelephone": {
+    "description": "Choix du thème : suivre le réglage du téléphone."
+  },
+  "themeSysteme": "Comme le système",
+  "@themeSysteme": {
+    "description": "Choix du thème, dans un navigateur : suivre le réglage de l’ordinateur ou du téléphone."
+  },
+  "themeJour": "Jour (carnet)",
+  "@themeJour": {
+    "description": "Thème clair, aux couleurs d’un carnet de papier."
+  },
+  "themeNuit": "Nuit (chambre noire)",
+  "@themeNuit": {
+    "description": "Thème sombre. « Chambre noire » : le laboratoire photo, pas l’appareil."
+  },
+  "confidentialiteTitre": "Politique de confidentialité",
+  "@confidentialiteTitre": {
+    "description": "Bouton de « À propos » et titre de l’écran."
+  },
+  "licencesTitre": "Licences",
+  "@licencesTitre": {
+    "description": "Bouton vers les licences des logiciels, des polices et des photos."
+  },
+  "licencesMention": "Licence MIT\u00a0— Association Spiphoto",
+  "@licencesMention": {
+    "description": "Sous le nom de l’appli, en tête de la page des licences."
+  }
+}

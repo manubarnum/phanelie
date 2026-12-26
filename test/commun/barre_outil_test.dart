@@ -15,7 +15,7 @@ Widget appli({
   double echelle = 1,
   String titre = 'Profondeur de champ',
   required VoidCallback onReinitialiser,
-}) => MaterialApp(
+}) => AppliTest(
   theme: theme ?? themeJour,
   builder: (context, enfant) => MediaQuery(
     data: MediaQuery.of(context)

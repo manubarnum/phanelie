@@ -11,7 +11,7 @@ void main() {
     final semantique = tester.ensureSemantics();
     var essais = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      AppliTest(
         theme: themes['jour'],
         home: Scaffold(
           body: MessageReessayer(

@@ -68,7 +68,7 @@ Future<void> ouvrir(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       // Taille du texte appliquée à toutes les routes, comme le réglage
       // système (écran d'étape et bilan sont poussés).
@@ -218,7 +218,7 @@ void main() {
   testWidgets('lit les étapes et les fiches dans les assets', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(
-        MaterialApp(theme: themes['jour'], home: const EcranParcours()),
+        AppliTest(theme: themes['jour'], home: const EcranParcours()),
       );
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
@@ -503,7 +503,7 @@ void main() {
     for (final echelle in [1.0, 1.3]) {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)

@@ -28,7 +28,7 @@ Future<void> ouvrir(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       home: EcranExposition(prereglage: prereglage, web: web),
     ),
@@ -236,7 +236,7 @@ void main() {
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     petitEcran(tester);
     await tester.pumpWidget(
-      MaterialApp(
+      AppliTest(
         theme: themes['jour'],
         home: Builder(
           builder: (context) => MediaQuery(

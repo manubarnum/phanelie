@@ -7,7 +7,7 @@ import 'aide_widgets.dart';
 
 Widget bloc(String nom) => SizedBox(height: 300, child: Text(nom));
 
-Widget ecran({ThemeData? theme, double echelle = 1}) => MaterialApp(
+Widget ecran({ThemeData? theme, double echelle = 1}) => AppliTest(
   theme: theme ?? themeJour,
   builder: (context, enfant) => MediaQuery(
     data: MediaQuery.of(context)
@@ -41,7 +41,7 @@ Widget photo({VoidCallback? onCreation}) => Column(
 );
 
 Widget ecranFixe({int placeFixe = 0, Object? page, double echelle = 1}) =>
-    MaterialApp(
+    AppliTest(
       theme: themeJour,
       builder: (context, enfant) => MediaQuery(
         data: MediaQuery.of(context)
@@ -189,7 +189,7 @@ void main() {
     ) async {
       taille(tester, const Size(360, 780));
       var creations = 0;
-      Widget ecranPage(int page) => MaterialApp(
+      Widget ecranPage(int page) => AppliTest(
         home: Scaffold(
           body: DispositionOutil(
             page: page,

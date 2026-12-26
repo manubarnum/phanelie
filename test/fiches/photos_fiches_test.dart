@@ -133,7 +133,7 @@ void main() {
   ) async {
     final f = fiches.firstWhere((f) => f.id == FicheSujetId.filePoseLongue);
     await tester.pumpWidget(
-      MaterialApp(
+      AppliTest(
         theme: themes['jour'],
         home: EcranFicheSujet(fiche: f, fiches: fiches),
       ),
@@ -178,7 +178,7 @@ void main() {
     for (final id in photosFiches.keys) {
       final f = fiches.firstWhere((f) => f.id == id);
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['nuit'],
           home: MediaQuery(
             data: const MediaQueryData(

@@ -54,7 +54,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      AppliTest(
         theme: themes['jour'],
         home: Scaffold(
           body: MediaQuery(
