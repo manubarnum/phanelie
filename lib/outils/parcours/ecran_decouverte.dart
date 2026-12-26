@@ -8,6 +8,7 @@ import '../../calcul/prereglage.dart';
 import '../../commun/message_reessayer.dart';
 import '../../fiches/donnees_fiches.dart';
 import '../../fiches/ecran_fiche_sujet.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'depot_progression.dart';
 import 'textes_parcours.dart';
@@ -99,14 +100,14 @@ class EcranDecouverte extends StatelessWidget {
       // « Réessayer » reconstruit : `chargerFiches` relit après un échec.
       contenu = StatefulBuilder(
         builder: (context, reconstruire) => FutureBuilder<List<FicheSujet>>(
-          future: chargerFiches(),
+          future: chargerFiches(context.textes.langue),
           builder: (context, instantane) {
             final fiches = instantane.data;
             if (fiches == null) {
               return Scaffold(
                 body: instantane.hasError
                     ? MessageReessayer(
-                        message: fichesIllisibles,
+                        message: context.textes.fichesIllisibles,
                         onReessayer: () => reconstruire(() {}),
                       )
                     : const Center(child: CircularProgressIndicator()),

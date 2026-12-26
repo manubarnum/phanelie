@@ -4126,5 +4126,116 @@
   "pdvVersRaw": "comparer RAW et JPEG",
   "@pdvVersRaw": {
     "description": "Après «\u00a0Du capteur à l’image\u00a0:\u00a0»."
+  },
+  "fichesIllisibles": "Les fiches n’ont pas pu être lues.",
+  "@fichesIllisibles": {
+    "description": "Suivi du bouton «\u00a0Réessayer\u00a0»."
+  },
+  "ficheObjectif": "Objectif",
+  "@ficheObjectif": {
+    "description": "Titre\u00a0: ce que la photo doit réussir (pas l’objectif de l’appareil)."
+  },
+  "ficheBoitier": "Sur votre boîtier",
+  "@ficheBoitier": {
+    "description": "Titre\u00a0: le mode scène de l’appareil qui correspond au sujet."
+  },
+  "ficheReglages": "Réglages de départ",
+  "@ficheReglages": {
+    "description": "Titre du tableau."
+  },
+  "fichePourquoi": "Pourquoi",
+  "@fichePourquoi": {
+    "description": "Titre\u00a0: ce qui justifie ces réglages."
+  },
+  "fichePieges": "Pièges courants",
+  "@fichePieges": {
+    "description": "Titre."
+  },
+  "ficheVariantes": "Variantes",
+  "@ficheVariantes": {
+    "description": "Titre\u00a0: autres situations du même sujet."
+  },
+  "ficheEssayer": "Essayer",
+  "@ficheEssayer": {
+    "description": "Titre de la liste d’outils, et bouton qui ouvre un outil déjà réglé."
+  },
+  "ficheMode": "Mode {nom}",
+  "@ficheMode": {
+    "description": "Mode scène d’un appareil.",
+    "placeholders": {
+      "nom": {
+        "type": "String",
+        "example": "Portrait"
+      }
+    }
+  },
+  "ficheModePartiel": "Correspondance partielle avec ce sujet.",
+  "@ficheModePartiel": {
+    "description": "Le mode scène ne convient qu’en partie au sujet."
+  },
+  "ficheCeQueFaitMode": "Ce que fait ce mode\u00a0:",
+  "@ficheCeQueFaitMode": {
+    "description": "Suivi d’une phrase, à la ligne."
+  },
+  "fichePrenezLaMain": "Prenez la main\u00a0:",
+  "@fichePrenezLaMain": {
+    "description": "Régler soi-même au lieu d’utiliser le mode scène. Suivi d’une phrase, à la ligne."
+  },
+  "ficheReglageMode": "Mode",
+  "@ficheReglageMode": {
+    "description": "Ligne du tableau\u00a0: mode de prise de vue (A/Av, M…)."
+  },
+  "ficheReglageMesure": "Mesure",
+  "@ficheReglageMesure": {
+    "description": "Ligne du tableau\u00a0: mode de mesure de la lumière."
+  },
+  "ficheReglageDistance": "Distance",
+  "@ficheReglageDistance": {
+    "description": "Ligne du tableau\u00a0: distance du sujet."
+  },
+  "ficheReglageAutre": "Autre",
+  "@ficheReglageAutre": {
+    "description": "Ligne du tableau."
+  },
+  "ficheColonneReglage": "Réglage",
+  "@ficheColonneReglage": {
+    "description": "En-tête du tableau."
+  },
+  "ficheColonneValeur": "Valeur (plage utile)",
+  "@ficheColonneValeur": {
+    "description": "En-tête du tableau. La plage utile est affichée sous la valeur."
+  },
+  "fichePlageUtile": "Plage utile\u00a0: {plage}",
+  "@fichePlageUtile": {
+    "placeholders": {
+      "plage": {
+        "type": "String",
+        "example": "f/1.8 – f/4"
+      }
+    }
+  },
+  "ficheEssayerOutil": "Essayer dans l’outil {outil}",
+  "@ficheEssayerOutil": {
+    "description": "Bouton lu par TalkBack.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Exposition"
+      }
+    }
+  },
+  "ficheOutilBientot": "{outil}\u00a0: bientôt",
+  "@ficheOutilBientot": {
+    "description": "Lu par TalkBack\u00a0: l’outil n’existe pas encore.",
+    "placeholders": {
+      "outil": {
+        "type": "String",
+        "example": "Exposition"
+      }
+    }
+  },
+  "ficheBientot": "Bientôt",
+  "@ficheBientot": {
+    "description": "Bouton grisé\u00a0: l’outil n’existe pas encore."
   }
 }

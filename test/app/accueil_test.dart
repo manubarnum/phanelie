@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/app/ecran_a_propos.dart';
 import 'package:phanelie/app/ecran_accueil.dart';
@@ -61,7 +62,7 @@ void main() {
   // simulé d'un test ne se terminerait pas et resterait en cache.
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await chargerDonneesParcours();
+    await chargerDonneesParcours(Langue.fr);
   });
 
   setUp(() {

@@ -333,7 +333,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
   Future<void> _ouvrirFicheArchitecture() async {
     final List<FicheSujet> fiches;
     try {
-      fiches = await chargerFiches();
+      fiches = await chargerFiches(context.textes.langue);
     } catch (_) {
       return; // un nouvel appui relit les fiches
     }

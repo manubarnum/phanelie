@@ -4,7 +4,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phanelie/calcul/fiches.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/parcours.dart';
 import 'package:phanelie/commun/avant_apres.dart';
@@ -26,6 +25,7 @@ import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../commun/aide_widgets.dart';
+import '../../commun/donnees_reelles.dart';
 
 const ins = espaceInsecable;
 
@@ -35,12 +35,7 @@ final List<EtapeParcours> etapes = etapesDepuisJson(
 
 EtapeParcours etape(EtapeParcoursId id) => etapes.firstWhere((e) => e.id == id);
 
-final donnees = DonneesParcours(
-  etapes: etapes,
-  fiches: fichesDepuisJson(
-    File('assets/donnees/fiches_sujets.json').readAsStringSync(),
-  ),
-);
+final donnees = DonneesParcours(etapes: etapes, fiches: fichesReelles());
 
 DepotProgression get depot => DepotProgression.instance;
 

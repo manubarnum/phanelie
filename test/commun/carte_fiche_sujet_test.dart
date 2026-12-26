@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/fiches.dart';
@@ -9,11 +7,10 @@ import 'package:phanelie/theme/couleurs.dart';
 import 'package:phanelie/theme/styles.dart';
 
 import 'aide_widgets.dart';
+import 'donnees_reelles.dart';
 
 void main() {
-  final fiches = fichesDepuisJson(
-    File('assets/donnees/fiches_sujets.json').readAsStringSync(),
-  );
+  final fiches = fichesReelles();
   FicheSujet fiche(FicheSujetId id) => fiches.firstWhere((f) => f.id == id);
   final portrait = fiche(FicheSujetId.portrait);
 

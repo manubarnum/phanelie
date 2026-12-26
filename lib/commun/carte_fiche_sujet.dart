@@ -23,7 +23,7 @@ class CarteFicheSujet extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.styles;
     final t = context.textes;
-    final cles = reglagesCles(fiche);
+    final cles = reglagesCles(fiche, langue: t.langue);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(

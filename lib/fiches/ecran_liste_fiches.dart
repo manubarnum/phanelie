@@ -28,9 +28,16 @@ class EcranListeFiches extends StatefulWidget {
 }
 
 class _EcranListeFichesState extends State<EcranListeFiches> {
-  late Future<List<FicheSujet>> _lecture = _lire();
+  late Future<List<FicheSujet>> _lecture;
 
-  Future<List<FicheSujet>> _lire() => (widget.lire ?? chargerFiches)();
+  Future<List<FicheSujet>> _lire() =>
+      widget.lire?.call() ?? chargerFiches(context.textes.langue);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.fiches == null) _lecture = _lire();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +61,7 @@ class _EcranListeFichesState extends State<EcranListeFiches> {
                 builder: (context, etat) => switch (etat) {
                   AsyncSnapshot(hasData: true, :final data?) => _Liste(data),
                   AsyncSnapshot(hasError: true) => MessageReessayer(
-                    message: fichesIllisibles,
+                    message: context.textes.fichesIllisibles,
                     onReessayer: () => setState(() {
                       _lecture = _lire();
                     }),

@@ -7,6 +7,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/largeur_page.dart';
 import '../../commun/message_reessayer.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
 import 'depot_progression.dart';
@@ -45,11 +46,17 @@ class EcranParcours extends StatefulWidget {
 }
 
 class _EcranParcoursState extends State<EcranParcours> {
-  late Future<DonneesParcours> _donnees = _lire();
+  late Future<DonneesParcours> _donnees;
 
   Future<DonneesParcours> _lire() => widget.donnees != null
       ? Future.value(widget.donnees)
-      : (widget.lire ?? chargerDonneesParcours)();
+      : widget.lire?.call() ?? chargerDonneesParcours(context.textes.langue);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _donnees = _lire();
+  }
 
   DepotProgression get _depot => widget.depot ?? DepotProgression.instance;
 

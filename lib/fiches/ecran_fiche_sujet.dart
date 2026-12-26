@@ -56,28 +56,28 @@ class EcranFicheSujet extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: espace8),
                 child: VuePhotoIllustration(photo),
               ),
-            const _Titre('Objectif'),
+            _Titre(context.textes.ficheObjectif),
             _Paragraphe(fiche.objectif),
             if (mode != null) ...[
-              const _Titre('Sur votre boîtier'),
+              _Titre(context.textes.ficheBoitier),
               _SurVotreBoitier(mode),
             ],
-            const _Titre('Réglages de départ'),
+            _Titre(context.textes.ficheReglages),
             for (final jeu in fiche.reglages) _TableauReglages(jeu),
             if (fiche.pourquoi.isNotEmpty) ...[
-              const _Titre('Pourquoi'),
+              _Titre(context.textes.fichePourquoi),
               for (final p in fiche.pourquoi) _Point(p, fiches: fiches),
             ],
             if (fiche.pieges.isNotEmpty) ...[
-              const _Titre('Pièges courants'),
+              _Titre(context.textes.fichePieges),
               for (final p in fiche.pieges) _Point(p, fiches: fiches),
             ],
             if (fiche.variantes.isNotEmpty) ...[
-              const _Titre('Variantes'),
+              _Titre(context.textes.ficheVariantes),
               for (final p in fiche.variantes) _Point(p, fiches: fiches),
             ],
             if (essais.isNotEmpty) ...[
-              const _Titre('Essayer'),
+              _Titre(context.textes.ficheEssayer),
               for (final e in essais)
                 Padding(
                   padding: const EdgeInsets.only(bottom: espace12),
@@ -116,12 +116,6 @@ class _Paragraphe extends StatelessWidget {
       TexteMisEnValeur(texte, style: context.styles.corps);
 }
 
-/// Première lettre en capitale (les textes des données commencent souvent
-/// en minuscule, après un deux-points), sauf « f/8 ».
-String _capitale(String texte) => texte.isEmpty || texte.startsWith('f/')
-    ? texte
-    : texte[0].toUpperCase() + texte.substring(1);
-
 class _SurVotreBoitier extends StatelessWidget {
   const _SurVotreBoitier(this.mode);
 
@@ -140,25 +134,30 @@ class _SurVotreBoitier extends StatelessWidget {
               children: [
                 IconeModeSceneDessin(mode.icone),
                 const SizedBox(width: espace12),
-                Expanded(child: Text('Mode ${mode.nom}', style: s.sousTitre)),
+                Expanded(
+                  child: Text(
+                    context.textes.ficheMode(nom: mode.nom),
+                    style: s.sousTitre,
+                  ),
+                ),
               ],
             ),
             if (mode.partiel) ...[
               const SizedBox(height: espace8),
-              Text('Correspondance partielle avec ce sujet.', style: s.legende),
+              Text(context.textes.ficheModePartiel, style: s.legende),
             ],
             const SizedBox(height: espace12),
             Text(
-              'Ce que fait ce mode$espaceInsecable:',
+              context.textes.ficheCeQueFaitMode,
               style: s.corps.copyWith(fontWeight: FontWeight.w600),
             ),
-            TexteMisEnValeur(_capitale(mode.ceQuilFait), style: s.corps),
+            TexteMisEnValeur(mode.ceQuilFait, style: s.corps),
             const SizedBox(height: espace8),
             Text(
-              'Prenez la main$espaceInsecable:',
+              context.textes.fichePrenezLaMain,
               style: s.corps.copyWith(fontWeight: FontWeight.w600),
             ),
-            TexteMisEnValeur(_capitale(mode.prenezLaMain), style: s.corps),
+            TexteMisEnValeur(mode.prenezLaMain, style: s.corps),
           ],
         ),
       ),
@@ -167,16 +166,16 @@ class _SurVotreBoitier extends StatelessWidget {
 }
 
 /// Nom affiché d'un type de réglage.
-String nomTypeReglage(TypeReglage type) => switch (type) {
-  TypeReglage.mode => 'Mode',
-  TypeReglage.ouverture => 'Ouverture',
-  TypeReglage.vitesse => 'Vitesse',
-  TypeReglage.iso => 'ISO',
-  TypeReglage.focale => 'Focale',
-  TypeReglage.miseAuPoint => 'Mise au point',
-  TypeReglage.mesure => 'Mesure',
-  TypeReglage.distance => 'Distance',
-  TypeReglage.autre => 'Autre',
+String nomTypeReglage(Textes t, TypeReglage type) => switch (type) {
+  TypeReglage.mode => t.ficheReglageMode,
+  TypeReglage.ouverture => t.reglageOuverture,
+  TypeReglage.vitesse => t.reglageVitesse,
+  TypeReglage.iso => t.reglageIso,
+  TypeReglage.focale => t.focale,
+  TypeReglage.miseAuPoint => t.miseAuPoint,
+  TypeReglage.mesure => t.ficheReglageMesure,
+  TypeReglage.distance => t.ficheReglageDistance,
+  TypeReglage.autre => t.ficheReglageAutre,
 };
 
 /// Tableau Réglage / Valeur / Plage utile d'un jeu de réglages. La plage
@@ -217,15 +216,22 @@ class _TableauReglages extends StatelessWidget {
             children: [
               TableRow(
                 children: [
-                  _Cellule(Text('Réglage', style: s.legende)),
-                  _Cellule(Text('Valeur (plage utile)', style: s.legende)),
+                  _Cellule(
+                    Text(context.textes.ficheColonneReglage, style: s.legende),
+                  ),
+                  _Cellule(
+                    Text(context.textes.ficheColonneValeur, style: s.legende),
+                  ),
                 ],
               ),
               for (final l in jeu.lignes)
                 TableRow(
                   children: [
                     _Cellule(
-                      Text(l.libelle ?? nomTypeReglage(l.type), style: s.corps),
+                      Text(
+                        l.libelle ?? nomTypeReglage(context.textes, l.type),
+                        style: s.corps,
+                      ),
                     ),
                     _Cellule(
                       Column(
@@ -237,7 +243,7 @@ class _TableauReglages extends StatelessWidget {
                           ),
                           if (l.plage case final plage?)
                             TexteMisEnValeur(
-                              'Plage utile$espaceInsecable: $plage',
+                              context.textes.fichePlageUtile(plage: plage),
                               style: s.legende,
                             ),
                         ],
@@ -272,6 +278,15 @@ class _Cellule extends StatelessWidget {
   );
 }
 
+/// Espace entre le titre d'un point et son texte. « Titre : texte » : le
+/// deux-points ne passe jamais seul à la ligne, et n'a d'espace avant lui
+/// qu'en français.
+String _apresTitre(PointFiche point, Textes t) => !point.texte.startsWith(':')
+    ? ' '
+    : t.langue.ponctuationEspacee
+    ? espaceInsecable
+    : '';
+
 /// Un point de « Pourquoi », « Pièges » ou « Variantes » : titre, texte,
 /// chiffre éventuel mis en avant et lien éventuel vers une autre fiche.
 class _Point extends StatelessWidget {
@@ -297,11 +312,7 @@ class _Point extends StatelessWidget {
               children: [
                 if (point.titre.isNotEmpty)
                   TextSpan(
-                    // « Titre : texte » : le deux-points ne passe jamais seul
-                    // à la ligne.
-                    text: point.texte.startsWith(':')
-                        ? '${point.titre}$espaceInsecable'
-                        : '${point.titre} ',
+                    text: '${point.titre}${_apresTitre(point, context.textes)}',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ...misEnValeur(point.texte),
@@ -330,7 +341,7 @@ class _Point extends StatelessWidget {
                 ),
                 onPressed: () => ouvrirFiche(context, liee, fiches),
                 icon: const Icon(Icons.arrow_forward),
-                label: Text('Voir la fiche ${liee.titre}'),
+                label: Text(context.textes.ficheVoirNom(titre: liee.titre)),
               ),
             ),
         ],
@@ -359,7 +370,7 @@ class _CarteEssai extends StatelessWidget {
           children: [
             Text(nom, style: s.sousTitre),
             const SizedBox(height: espace4),
-            TexteMisEnValeur(_capitale(essai.libelle), style: s.corps),
+            TexteMisEnValeur(essai.libelle, style: s.corps),
             const SizedBox(height: espace12),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -368,13 +379,17 @@ class _CarteEssai extends StatelessWidget {
                 button: true,
                 enabled: disponible,
                 label: disponible
-                    ? 'Essayer dans l’outil $nom'
-                    : '$nom$espaceInsecable: bientôt',
+                    ? context.textes.ficheEssayerOutil(outil: nom)
+                    : context.textes.ficheOutilBientot(outil: nom),
                 excludeSemantics: true,
                 onTap: disponible ? () => _ouvrir(context) : null,
                 child: FilledButton(
                   onPressed: disponible ? () => _ouvrir(context) : null,
-                  child: Text(disponible ? 'Essayer' : 'Bientôt'),
+                  child: Text(
+                    disponible
+                        ? context.textes.ficheEssayer
+                        : context.textes.ficheBientot,
+                  ),
                 ),
               ),
             ),

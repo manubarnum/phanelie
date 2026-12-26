@@ -1,20 +1,16 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phanelie/calcul/fiches.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/outils/mesure_lumiere/scenes_mesure.dart';
 
 import '../../commun/aide_widgets.dart';
+import '../../commun/donnees_reelles.dart';
 
 /// [texte] avec des espaces ordinaires.
 String espaces(String texte) => texte.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
 
 void main() {
-  final fiches = fichesDepuisJson(
-    File('assets/donnees/fiches_sujets.json').readAsStringSync(),
-  );
+  final fiches = fichesReelles();
 
   /// Texte de la fiche [sujet] sur « [titre] » : un piège ou une variante.
   String conseil(FicheSujetId sujet, String titre) {
