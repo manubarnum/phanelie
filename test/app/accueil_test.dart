@@ -66,6 +66,7 @@ void main() {
   });
 
   setUp(() {
+    telephoneEnFrancais();
     PreferencesAppli.instance.reinitialiser();
     DepotProgression.instance.reinitialiser();
   });

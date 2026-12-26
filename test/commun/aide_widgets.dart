@@ -10,7 +10,10 @@ import 'package:phanelie/app/navigation.dart';
 import 'package:phanelie/app/signalement.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/prereglage.dart';
+import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/langues/genere/textes.dart';
+import 'package:phanelie/langues/langues_proposees.dart';
+import 'package:phanelie/natif/canal_langue.dart';
 import 'package:phanelie/theme/theme.dart';
 
 /// L'écran lui-même, sous le nom que [ecranOutil] lui donne pour signaler une
@@ -20,6 +23,18 @@ Widget? outilSeul(OutilId outil, {Prereglage? prereglage}) =>
 
 /// Langue des tests d'écran, avec son pays : `localeDe(Langue.fr)`.
 const Locale localeFrancaise = Locale('fr', 'FR');
+
+/// Téléphone réglé en français, avant Android 13 : à appeler dans un `setUp`.
+/// Sans cela, l'appli suit la langue des tests, l'anglais, et demande la sienne
+/// à Android, qui ne répond jamais dans le temps des tests.
+void telephoneEnFrancais() {
+  final liaison = TestWidgetsFlutterBinding.ensureInitialized();
+  liaison.platformDispatcher.localesTestValue = const [localeFrancaise];
+  liaison.defaultBinaryMessenger.setMockMethodCallHandler(
+    canalLangue,
+    (_) => throw MissingPluginException(),
+  );
+}
 
 /// Les textes français, pour les chercher à l'écran.
 final Textes textes = lookupTextes(localeFrancaise);
@@ -38,6 +53,23 @@ class AppliTest extends MaterialApp {
   }) : super(
          locale: localeFrancaise,
          supportedLocales: const [localeFrancaise],
+         localizationsDelegates: traductionsAppli,
+       );
+}
+
+/// [AppliTest] dans une autre [langue] de l'appli.
+class AppliTraduite extends MaterialApp {
+  AppliTraduite({
+    super.key,
+    required Langue langue,
+    super.navigatorKey,
+    super.navigatorObservers,
+    super.debugShowCheckedModeBanner,
+    super.theme,
+    super.home,
+  }) : super(
+         locale: localeDe(langue),
+         supportedLocales: [localeDe(langue)],
          localizationsDelegates: traductionsAppli,
        );
 }

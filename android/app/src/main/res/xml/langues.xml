@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Langues de l'appli, proposées aussi dans les réglages d'Android 13 et
+     plus. Les mêmes que les fichiers lib/langues/app_*.arb (vérifié par
+     test/app/langue_appli_test.dart). -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="fr" />
+    <locale android:name="en" />
+</locale-config>

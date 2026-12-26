@@ -9,6 +9,8 @@ import 'package:phanelie/commun/message_limite.dart';
 import 'package:phanelie/theme/couleurs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../commun/aide_widgets.dart';
+
 Future<void> ouvrirDemo(WidgetTester tester) async {
   // Accueil déjà vu : pas de portes.
   SharedPreferences.setMockInitialValues({
@@ -31,6 +33,7 @@ Color fondPage(WidgetTester tester) =>
     tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor!;
 
 void main() {
+  setUp(telephoneEnFrancais);
   testWidgets('accessible en debug, jour puis nuit, sans erreur', (
     tester,
   ) async {

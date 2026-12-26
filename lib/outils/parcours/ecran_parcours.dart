@@ -261,7 +261,7 @@ Future<bool> confirmerRecommencer(BuildContext context) async =>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.textes.annuler),
+            child: Text(context.textes.parcRecommencerNon),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),

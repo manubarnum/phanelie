@@ -3,6 +3,7 @@
 
 import '../calcul/identifiants.dart';
 import '../commun/plateforme.dart';
+import '../langues/etat_langue.dart';
 import '../langues/langues.dart';
 
 /// Version de l'appli, la seule du code : affichée dans « À propos » et
@@ -37,7 +38,7 @@ String descriptionOutil(Textes t, OutilId id) => switch (id) {
 };
 
 // Politique de confidentialité : version web relue le 23/12/2026, sauf la
-// recherche d'un lieu, complétée le 26/12/2026. Version Android : BROUILLON.
+// recherche d'un lieu et la langue, ajoutées le 26/12/2026. Version Android : BROUILLON.
 // À relire par Emmanuel avant publication.
 
 String dateConfidentialite(Textes t, {bool web = surLeWeb}) =>
@@ -48,12 +49,13 @@ typedef SectionTexte = (String, List<String>);
 /// Sections (titre, paragraphes).
 ///
 /// [signalement] : l'appli a des traductions, dont les erreurs se signalent
-/// par e-mail. BROUILLON, à relire par Emmanuel avant la première.
+/// par e-mail. Une traduction rappelle d'abord que le français fait foi.
 List<SectionTexte> sectionsConfidentialite(
   Textes t, {
   bool web = surLeWeb,
   bool signalement = false,
 }) => [
+  if (t.signalable) (t.langueNom, [t.confidentialiteTraduction]),
   ...web ? _confidentialiteWeb(t) : _confidentialiteAndroid(t),
   if (signalement) (t.signalerErreur, [t.confidentialiteSignalement]),
   (t.aProposContact, [t.confidentialiteContact(adresse: adresseContact)]),

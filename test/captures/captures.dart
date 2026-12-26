@@ -11,7 +11,7 @@
 //
 // Avec `LANGUE=fictive`, les écrans sont dans la langue fictive
 // (`test/langues/langue_fictive.dart`), et chaque geste relève ses défauts :
-// `grep DÉFAUT /chemin/*.txt`. À regarder aussi à l'œil, pour les textes
+// `grep DÉFAUT /chemin/*.txt`. Avec `LANGUE=en`, ils sont en anglais. À regarder aussi à l'œil, pour les textes
 // dessinés (schémas, jauges), que le relevé ne voit pas. `ECHELLE=2` fait les
 // gestes en grande taille de texte.
 
@@ -24,6 +24,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/fiches.dart';
+import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/langues/langues_proposees.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
 import 'package:phanelie/theme/theme.dart';
 
@@ -47,15 +49,18 @@ final Directory sortie = Directory(
 );
 
 final bool fictive = Platform.environment['LANGUE'] == 'fictive';
+final Langue langue =
+    langueDeCode(Platform.environment['LANGUE'], languesTraduites) ?? Langue.fr;
 final double echelleGestes = double.parse(
   Platform.environment['ECHELLE'] ?? '1',
 );
 
 final List<FicheSujet> fiches = fichesReelles(
+  langue: langue,
   traduire: fictive ? jsonFictif : null,
 );
 final DonneesParcours parcours = DonneesParcours(
-  etapes: etapesReelles(traduire: fictive ? jsonFictif : null),
+  etapes: etapesReelles(langue: langue, traduire: fictive ? jsonFictif : null),
   fiches: fiches,
 );
 
@@ -156,7 +161,7 @@ void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     if (fictive) servirDonneesFictives();
-    await chargerDonnees();
+    await chargerDonnees(langue: langue);
   });
   setUp(reinitialiser);
 
@@ -191,13 +196,22 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         suivi.ouverts = 0;
         await tester.pumpWidget(
-          (fictive ? AppliFictive.new : AppliTest.new)(
-            navigatorKey: navigation,
-            navigatorObservers: [suivi],
-            debugShowCheckedModeBanner: false,
-            theme: theme,
-            home: ecran(),
-          ),
+          fictive
+              ? AppliFictive(
+                  navigatorKey: navigation,
+                  navigatorObservers: [suivi],
+                  debugShowCheckedModeBanner: false,
+                  theme: theme,
+                  home: ecran(),
+                )
+              : AppliTraduite(
+                  langue: langue,
+                  navigatorKey: navigation,
+                  navigatorObservers: [suivi],
+                  debugShowCheckedModeBanner: false,
+                  theme: theme,
+                  home: ecran(),
+                ),
         );
         await stabiliser(tester);
       }

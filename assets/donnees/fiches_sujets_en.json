@@ -1,0 +1,1229 @@
+{
+  "fiches": {
+    "portrait": {
+      "titre": "Portrait",
+      "objectif": "A sharp face, a blurred background that does not distract, flattering proportions.",
+      "modeScene": {
+        "nom": "Portrait",
+        "ceQuilFait": "It favors a large aperture to blur the background, softens skin tones and shoots continuously.",
+        "prenezLaMain": "Switch to A/Av and choose f/2.8 yourself, with the focus on the eye: you decide how much blur you want."
+      },
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "A / Av (aperture priority)"
+            },
+            {
+              "valeur": "f/2.8",
+              "plage": "f/1.8 – f/4"
+            },
+            {
+              "valeur": "85 mm equiv.",
+              "plage": "50 – 135 mm"
+            },
+            {
+              "valeur": "1/250 (at least 1/125)"
+            },
+            {
+              "valeur": "100, ISO Auto capped at 1600"
+            },
+            {
+              "valeur": "single-servo AF (or Eye Detection AF) on the nearest eye",
+              "plage": "continuous-servo AF for a child on the move"
+            },
+            {
+              "valeur": "evaluative / matrix",
+              "plage": "spot on the face when backlit"
+            },
+            {
+              "valeur": "≈ 2 m (head and shoulders)",
+              "plage": "1.5 – 3 m"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Large aperture",
+          "texte": "→ shallow depth of field → blurred background.",
+          "chiffre": "85 mm at f/2.8, full frame, at 2 m: in focus over ≈ 9 cm only."
+        },
+        {
+          "titre": "Long focal length",
+          "texte": "→ you stand farther away: the perspective is gentler (the nose does not look bigger) and the background is “brought closer,” so it is more blurred and less busy."
+        },
+        {
+          "titre": "Shutter speed ≥ 1/125",
+          "texte": ": a model always moves a little, even when standing still; the “1/focal length” rule is not enough for a living subject."
+        },
+        {
+          "titre": "Focus on the eye",
+          "texte": ": that is where the viewer looks first; an out-of-focus eye ruins the photo."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Aperture too large up close",
+          "texte": "(f/1.4 at 1 m): one eye sharp, the other blurred → stop down to f/2.8 – f/4."
+        },
+        {
+          "titre": "Focusing on the nose or eyelashes",
+          "texte": "instead of the eye."
+        },
+        {
+          "titre": "Backlighting",
+          "texte": ": face too dark → exposure compensation of +2/3 to +2 EV, or spot metering on the face, with +2/3 to +1 EV for light skin."
+        },
+        {
+          "titre": "Wide-angle up close",
+          "texte": ": distorted face."
+        },
+        {
+          "titre": "Dark interior",
+          "texte": ": the shutter speed drops → camera shake; let ISO Auto go up."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Kit lens (18-55 mm)",
+          "texte": ": at 55 mm, it only opens to f/5.6. Zoom in fully, move closer, and move the model away from the background.",
+          "chiffre": "Model at 2 m: a background 4 m behind them instead of 1 m is twice as blurred, the same gain as going from f/5.6 to f/2.8."
+        },
+        {
+          "titre": "Group",
+          "texte": ": f/5.6 – f/8, everyone at the same distance from the camera."
+        },
+        {
+          "titre": "Environmental portrait",
+          "texte": "(the person in their surroundings): 35 mm, f/4 – f/5.6."
+        },
+        {
+          "titre": "Outdoors, soft light",
+          "texte": ": golden hour or overcast sky; avoid the midday sun (hard shadows under the eyes)."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": “Portrait” mode (blur simulated by software), ×2 or ×3 lens rather than the wide-angle one."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "85 mm, f/2.8, 2 m → see the ≈ 9 cm in focus; then f/8 to compare."
+        },
+        {
+          "libelle": "Choose the AF point yourself, as you would to place it on the eye: in Auto, the camera picks whatever is closest."
+        },
+        {
+          "libelle": "f/2.8, 1/250, ISO 100, Equivalence mode, ISO locked → stop down to f/5.6 and watch the shutter speed drop to 1/60."
+        },
+        {
+          "libelle": "A dark subject in front of a bright background: compare evaluative and spot, then compensate."
+        },
+        {
+          "libelle": "Plan a session in soft light."
+        },
+        {
+          "libelle": "Try it with the simulated aperture."
+        }
+      ]
+    },
+    "paysage": {
+      "titre": "Landscape",
+      "objectif": "An image in focus from the foreground to the horizon, a sky that keeps its detail, light that brings out the relief.",
+      "modeScene": {
+        "nom": "Landscape",
+        "ceQuilFait": "It favors a small aperture for a deep depth of field, boosts greens and blues, and turns off the flash.",
+        "prenezLaMain": "Switch to A/Av, f/11, ISO 100, and focus at the hyperfocal distance."
+      },
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "A / Av (aperture priority)"
+            },
+            {
+              "valeur": "f/11",
+              "plage": "f/8 – f/11"
+            },
+            {
+              "valeur": "24 mm equiv.",
+              "plage": "16 – 35 mm (telephoto: see Variations)"
+            },
+            {
+              "valeur": "set by the metering; tripod below 1/30"
+            },
+            {
+              "valeur": "100"
+            },
+            {
+              "valeur": "hyperfocal distance (or twice the distance to the foreground)"
+            },
+            {
+              "valeur": "evaluative / matrix"
+            },
+            {
+              "libelle": "Accessories",
+              "valeur": "tripod, polarizing filter",
+              "plage": "graduated ND filter"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "f/8 – f/11",
+          "texte": ": deep depth of field, and this is where most lenses are at their sharpest."
+        },
+        {
+          "titre": "Wide-angle",
+          "texte": ": it takes in the whole scene and emphasizes the foreground.",
+          "chiffre": "24 mm full frame: ≈ 84° diagonal angle of view."
+        },
+        {
+          "titre": "Focus at the hyperfocal distance",
+          "texte": ": everything is in focus from half that distance to infinity.",
+          "chiffre": "24 mm at f/11, full frame: hyperfocal distance ≈ 1.7 m → in focus from ≈ 0.86 m to infinity."
+        },
+        {
+          "titre": "ISO 100",
+          "texte": ": as little noise as possible; the landscape does not move, so you can use a longer exposure."
+        },
+        {
+          "titre": "Golden hour",
+          "texte": ": low-angle light, long shadows → relief."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Focusing at infinity",
+          "texte": ": blurred foreground, even though it carries the composition."
+        },
+        {
+          "titre": "Stopping down to f/22",
+          "texte": ": diffraction makes the image less sharp, not more."
+        },
+        {
+          "titre": "White, “blown-out” sky",
+          "texte": ": expose for the sky (compensation of −1/3 to −1 EV), or use a graduated filter or bracketing."
+        },
+        {
+          "titre": "Tilted horizon",
+          "texte": "or one that cuts the image right through the middle."
+        },
+        {
+          "titre": "Wind",
+          "texte": ": blurred grass and leaves if the shutter speed is too slow."
+        },
+        {
+          "titre": "Image stabilizer",
+          "texte": ": on some cameras or lenses, turn it off on a tripod (see the manual)."
+        },
+        {
+          "titre": "Polarizing filter on a wide-angle lens",
+          "texte": ": sky darkened in patches."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Telephoto",
+          "texte": "(100 – 200 mm, f/8): isolates a detail and “compresses” the distances (hills, mountains)."
+        },
+        {
+          "titre": "Silky water",
+          "texte": ": long exposure of 1 to 30 s with an ND filter → “Panning and long exposure” cheat sheet."
+        },
+        {
+          "titre": "Snow, mist, beach",
+          "texte": ": the metering darkens the scene → compensation of +1 to +1 2/3 EV."
+        },
+        {
+          "titre": "Panorama",
+          "texte": ": several shots with identical manual settings."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": automatic HDR, wide-angle lens; touch the sky on the screen to lower the exposure."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "24 mm, f/11, focused far away (100 m): in focus from ≈ 1.7 m. Touch “Focus there”: in focus from ≈ 86 cm, still to infinity. Compare with f/4."
+        },
+        {
+          "libelle": "f/11, 1/125, ISO 100, Equivalence mode, ISO locked → open up to f/5.6 and watch the shutter speed rise to 1/500."
+        },
+        {
+          "libelle": "Snow comes out gray: find the right compensation."
+        },
+        {
+          "libelle": "Angle of view of a 24 mm lens depending on the sensor."
+        },
+        {
+          "libelle": "Times and direction of the sun for the chosen place."
+        }
+      ]
+    },
+    "sportAction": {
+      "titre": "Sports and action",
+      "objectif": "Freeze fast motion with a sharp subject, at the right moment.",
+      "modeScene": {
+        "nom": "Sports",
+        "ceQuilFait": "It favors a fast shutter speed, tracks the subject with continuous-servo AF and shoots continuously.",
+        "prenezLaMain": "Switch to S/Tv at 1/1000, with ISO Auto capped: you set the shutter speed that freezes the action yourself."
+      },
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "S / Tv (shutter priority)",
+              "plage": "M + ISO Auto"
+            },
+            {
+              "valeur": "1/1000",
+              "plage": "1/500 (running) – 1/2000 (ball, bird in flight)"
+            },
+            {
+              "valeur": "as large as is reasonable: f/4",
+              "plage": "f/2.8 – f/5.6"
+            },
+            {
+              "valeur": "200 mm equiv.",
+              "plage": "70 – 400 mm"
+            },
+            {
+              "valeur": "auto, capped at 6400"
+            },
+            {
+              "valeur": "continuous-servo AF (AF-C / AI Servo), zone or tracking"
+            },
+            {
+              "libelle": "Drive mode",
+              "valeur": "continuous shooting"
+            },
+            {
+              "valeur": "evaluative / matrix"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Fast shutter speed",
+          "texte": ": this is what freezes motion.",
+          "chiffre": "A cyclist at 40 km/h moves about 1 cm in 1/1000 s, but about 19 cm in 1/60 s."
+        },
+        {
+          "titre": "Large aperture",
+          "texte": ": it lets in enough light to hold the shutter speed without sending the ISO up, and separates the subject from the crowd."
+        },
+        {
+          "titre": "Long focal length",
+          "texte": ": you cannot get close to the field.",
+          "chiffre": "On APS-C (×1.5), a 200 mm lens frames like a 300 mm."
+        },
+        {
+          "titre": "Continuous-servo AF",
+          "texte": ": the distance to the subject changes while you are aiming; single-servo AF would focus where the subject *was*.",
+          "chiffre": "200 mm at f/4, full frame, subject at 20 m: in focus over ≈ 2.4 m only."
+        },
+        {
+          "titre": "ISO Auto",
+          "texte": ": in S/Tv, if the light drops, grain is better than a blurred photo."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Mixing up two rules",
+          "texte": ": “1/focal length” prevents *camera shake*, not blur from the *subject* moving."
+        },
+        {
+          "titre": "Single-servo AF",
+          "texte": ": subject out of focus while the background is sharp."
+        },
+        {
+          "titre": "ISO cap too low",
+          "texte": ": underexposed photos late in the day or indoors."
+        },
+        {
+          "titre": "Venue with LED lighting",
+          "texte": ": banding and shifting colors → your camera’s anti-flicker option, if it has one."
+        },
+        {
+          "titre": "Shooting too late",
+          "texte": ": anticipate the action, follow the subject beforehand, use continuous shooting."
+        },
+        {
+          "titre": "Framing too tight",
+          "texte": ": leave space *in front of* the subject, in the direction of motion."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Panning",
+          "texte": "(streaked background, sharp subject): 1/30 – 1/60 while following the subject → “Panning and long exposure” cheat sheet."
+        },
+        {
+          "titre": "Indoor sports",
+          "texte": ": f/2.8, 1/500, ISO 3200 – 6400."
+        },
+        {
+          "titre": "Children playing",
+          "texte": ": 1/500, 50 – 85 mm, continuous-servo AF."
+        },
+        {
+          "titre": "Birds in flight",
+          "texte": ": 1/2000 or faster, 400 mm and beyond."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": good light is essential; burst or “action” mode; avoid digital zoom."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "f/8, 1/250, ISO 100, Equivalence mode, ISO locked → switch to 1/1000: the aperture opens up to f/4 (≈ S/Tv mode). Then lock the aperture and switch to 1/2000: the ISO rises to 200 (≈ M mode + ISO Auto)."
+        },
+        {
+          "libelle": "200 mm, f/4, 20 m → ≈ 2.4 m in focus."
+        },
+        {
+          "libelle": "A cyclist is approaching: compare single-servo AF and continuous-servo AF."
+        },
+        {
+          "libelle": "How much tighter a 200 mm lens frames depending on the sensor."
+        },
+        {
+          "libelle": "Indoors, take a photo: at 1/1000, the screen explains why you cannot freeze motion afterward."
+        }
+      ]
+    },
+    "animaux": {
+      "titre": "Animals",
+      "objectif": "A sharp animal, especially the eye, behaving naturally, without disturbing it.",
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "A / Av (aperture priority)",
+              "plage": "M + ISO Auto"
+            },
+            {
+              "valeur": "f/5.6 (often the telephoto lens’s maximum aperture)",
+              "plage": "f/4 – f/8"
+            },
+            {
+              "valeur": "at least 1/500",
+              "plage": "1/250 (still animal) – 1/2000 (in motion)"
+            },
+            {
+              "valeur": "400 mm equiv.",
+              "plage": "300 – 600 mm; pets: 50 – 135 mm"
+            },
+            {
+              "valeur": "auto, capped at 6400"
+            },
+            {
+              "valeur": "continuous-servo AF, animal eye detection if available, small zone"
+            },
+            {
+              "libelle": "Drive mode",
+              "valeur": "continuous shooting, silent shutter if available"
+            },
+            {
+              "libelle": "Position",
+              "valeur": "at the animal’s eye level"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "At eye level",
+          "texte": ": you enter the animal’s world; seen from above, it looks small and distant."
+        },
+        {
+          "titre": "Long focal length",
+          "texte": ": it lets you keep your distance, so you do not scare off or stress the animal."
+        },
+        {
+          "titre": "Focus on the eye",
+          "texte": ": same rule as for portraits.",
+          "chiffre": "400 mm at f/5.6, full frame, at 15 m: in focus over ≈ 46 cm only."
+        },
+        {
+          "titre": "Shutter speed ≥ 1/500",
+          "texte": ": at 400 mm, the slightest shake shows (“1/focal length” rule → 1/400 minimum), and the animal can move at any moment."
+        },
+        {
+          "titre": "Silent shutter",
+          "texte": ": the sound of the shutter is enough to alert a wild animal."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Branches in the foreground",
+          "texte": ": autofocus latches onto them → small AF area, or manual focus."
+        },
+        {
+          "titre": "Animal against the sky",
+          "texte": ": it comes out dark → compensation of +1 to +1 2/3 EV."
+        },
+        {
+          "titre": "White or black animal",
+          "texte": ": the metering turns it gray → +2/3 EV for a white animal, −2/3 EV for a black one."
+        },
+        {
+          "titre": "Eye in shadow",
+          "texte": ": wait until the animal turns its head toward the light."
+        },
+        {
+          "titre": "Disturbing wildlife",
+          "texte": ": keep your distance, do not use bait, respect nesting seasons and the rules of nature reserves."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Pets",
+          "texte": ": 50 – 85 mm, f/2.8, 1/500; a treat or a sound to catch their eye."
+        },
+        {
+          "titre": "Birds in flight",
+          "texte": ": settings from the “Sports and action” cheat sheet (1/2000, continuous-servo AF)."
+        },
+        {
+          "titre": "Waiting in a blind at dawn",
+          "texte": "(when animals are active): f/5.6, 1/250, ISO 3200 – 6400."
+        },
+        {
+          "titre": "Zoo",
+          "texte": ": lens right up against the wire fence, large aperture → the fence disappears in the blur."
+        },
+        {
+          "titre": "Insects",
+          "texte": "→ “Macro” cheat sheet."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": move closer rather than zooming in; this works well with pets, much less so with wildlife."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "400 mm, f/5.6, 15 m → ≈ 46 cm in focus."
+        },
+        {
+          "libelle": "A cat behind a branch: in Auto, it is the branch that is in focus."
+        },
+        {
+          "libelle": "On APS-C (×1.5), a 400 mm lens frames like a 600 mm."
+        },
+        {
+          "libelle": "f/5.6, 1/500, ISO 400, aperture locked (the telephoto lens’s maximum aperture) → switch to 1/1000: the ISO rises to 800."
+        },
+        {
+          "libelle": "A black animal comes out too light: find the right compensation."
+        },
+        {
+          "libelle": "Plan a session in a blind at dawn or dusk."
+        }
+      ]
+    },
+    "macro": {
+      "titre": "Macro",
+      "objectif": "Reveal the details of a tiny subject (insect, flower, water drop), in focus exactly where it matters.",
+      "modeScene": {
+        "nom": "Close-up",
+        "ceQuilFait": "It adapts the settings to close-up photography, but does not change the lens: you cannot get closer than its minimum focus distance.",
+        "prenezLaMain": "Switch to M, f/8, diffused flash, and focus by moving the camera forward or backward."
+      },
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "M (or A / Av)"
+            },
+            {
+              "valeur": "f/8",
+              "plage": "f/5.6 – f/11"
+            },
+            {
+              "libelle": "Lens",
+              "valeur": "100 mm macro, 1:1 magnification",
+              "plage": "60 – 180 mm"
+            },
+            {
+              "valeur": "at least 1/250 handheld",
+              "plage": "slower on a tripod (still subject); with a flash, 1/200: the burst of light freezes the motion"
+            },
+            {
+              "valeur": "100 – 800"
+            },
+            {
+              "valeur": "manual: you adjust the distance by moving the camera forward or backward",
+              "plage": "macro rail on a tripod"
+            },
+            {
+              "libelle": "Lighting",
+              "valeur": "flash with a diffuser, or soft light",
+              "plage": "reflector"
+            },
+            {
+              "libelle": "Position",
+              "valeur": "plane of the subject **parallel** to the sensor"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Tiny depth of field",
+          "texte": ": hence f/8 – f/11 rather than the maximum aperture.",
+          "chiffre": "at 1:1, at f/8, full frame: ≈ 1 mm in focus."
+        },
+        {
+          "titre": "Effective aperture",
+          "texte": ": at 1:1, the lens loses ≈ 2 EV of light (set to f/8, it behaves like f/16; a Nikon already displays f/16). The shutter speed drops → flash or higher ISO."
+        },
+        {
+          "titre": "100 mm focal length",
+          "texte": ": this leaves ≈ 15 cm between the lens and the subject: insects are less likely to flee and the lens does not cast a shadow on them."
+        },
+        {
+          "titre": "Manual focus",
+          "texte": ": autofocus struggles at such a short distance; shifting your body slightly is more precise than turning the focus ring."
+        },
+        {
+          "titre": "Subject parallel to the sensor",
+          "texte": ": the thin slice in focus then covers the whole length of the subject (a butterfly’s wing, for example)."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Stopping down to f/22",
+          "texte": ": with the effective aperture, you are close to f/45 → diffraction, soft image."
+        },
+        {
+          "titre": "Wind",
+          "texte": ": at 1:1, a flower that moves by one millimeter is blurred → find shelter, wait for a lull, use a plant clamp."
+        },
+        {
+          "titre": "Camera shake",
+          "texte": ": it is magnified as much as the subject → fast shutter speed or flash."
+        },
+        {
+          "titre": "Your own shadow",
+          "texte": "or the lens’s shadow on the subject."
+        },
+        {
+          "titre": "Busy background",
+          "texte": ": choose an angle where the background is far away, so it melts into blur."
+        },
+        {
+          "titre": "Direct flash",
+          "texte": ": harsh reflections → diffuser."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Focus stacking",
+          "texte": ": a series of photos with the focus shifted each time, merged by software → the whole subject in focus."
+        },
+        {
+          "titre": "Small budget",
+          "texte": ": close-up lens (screwed on like a filter) or extension tubes on a regular lens."
+        },
+        {
+          "titre": "Insects in the early morning",
+          "texte": ": numbed by the cold, they hardly move."
+        },
+        {
+          "titre": "Close-ups",
+          "texte": "(1:4 magnification, whole flowers): a standard lens with a short minimum focus distance is enough."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": macro mode (often the ultra-wide-angle lens) or a clip-on lens; good light needed."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "Macro mode, f/8, 1:1 magnification → ≈ 1 mm in focus, effective aperture f/16 (2 EV loss)."
+        },
+        {
+          "libelle": "f/8, 1/250, ISO 100, ISO locked → switch to f/16: the shutter speed drops to 1/60."
+        },
+        {
+          "libelle": "Move your phone closer to a flower and find its minimum focus distance."
+        }
+      ]
+    },
+    "nuitEtoiles": {
+      "titre": "Night and stars",
+      "objectif": "A starry sky with pinpoint stars (no trails) and, if possible, a foreground in focus.",
+      "modeScene": {
+        "nom": "Night portrait",
+        "ceQuilFait": "It lights the person with the flash and uses a slow shutter speed to keep the background bright (city lights, holiday lights). It is not suited to a starry sky on its own: the flash is useless there.",
+        "prenezLaMain": "For stars, switch to M: f/2.8, 20 s, ISO 3200, tripod."
+      },
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "M"
+            },
+            {
+              "valeur": "f/2.8 (maximum aperture)",
+              "plage": "f/1.8 – f/4"
+            },
+            {
+              "valeur": "20 s",
+              "plage": "following the rule of 500 (see Why)"
+            },
+            {
+              "valeur": "20 mm equiv.",
+              "plage": "14 – 24 mm"
+            },
+            {
+              "valeur": "3200",
+              "plage": "1600 – 6400"
+            },
+            {
+              "valeur": "manual, on a bright star, with the screen zoomed in"
+            },
+            {
+              "libelle": "Equipment",
+              "valeur": "tripod, 2 s self-timer or remote, image stabilizer off",
+              "plage": "headlamp with a red light"
+            },
+            {
+              "libelle": "Format",
+              "valeur": "RAW"
+            },
+            {
+              "libelle": "White balance",
+              "valeur": "≈ 4000 K, otherwise “fluorescent” (adjustable afterward in RAW)",
+              "plage": "3500 – 4500 K"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Maximum aperture and high ISO",
+          "texte": ": there is very little light; you capture as much of it as you can."
+        },
+        {
+          "titre": "Limited exposure time",
+          "texte": ": the Earth rotates, so the stars “trail.”",
+          "chiffre": "Rule of 500: maximum exposure ≈ 500 / equivalent focal length → 20 mm: 25 s; 14 mm: ≈ 36 s. This is a rough rule: use shorter times on high-resolution sensors."
+        },
+        {
+          "titre": "Wide-angle",
+          "texte": ": more sky, and a longer exposure is possible."
+        },
+        {
+          "titre": "Focus on a star",
+          "texte": ": the “infinity” stop on the focus ring often goes *beyond* true infinity."
+        },
+        {
+          "titre": "Foreground in focus",
+          "texte": ": with the focus on a star, everything is in focus beyond a few meters. Focusing at the hyperfocal distance gains a little more, but the stars are not quite as sharp.",
+          "chiffre": "20 mm at f/2.8, full frame: focused on a star, in focus from ≈ 4.5 m; focused at the hyperfocal distance (≈ 4.7 m), in focus from ≈ 2.4 m."
+        },
+        {
+          "titre": "≈ 4000 K",
+          "texte": ": the sky stays midnight blue and the orange glow of light pollution is reduced."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Focus ring turned all the way",
+          "texte": "to infinity → stars become small blurred disks."
+        },
+        {
+          "titre": "Light pollution",
+          "texte": ": get away from cities, turn your back on their glow."
+        },
+        {
+          "titre": "Full moon",
+          "texte": ": it hides the faint stars → choose a moonless night."
+        },
+        {
+          "titre": "Condensation",
+          "texte": "on the lens toward the end of the night."
+        },
+        {
+          "titre": "Screen too bright",
+          "texte": ": you lose your night vision → brightness at minimum."
+        },
+        {
+          "titre": "Exposure too long",
+          "texte": "→ trails; **image stabilizer on** with a tripod → blur."
+        },
+        {
+          "titre": "JPEG",
+          "texte": ": noise and sky are hard to recover → RAW."
+        },
+        {
+          "titre": "Safety",
+          "texte": ": tell someone where you are going, scout the location in daylight, take a headlamp."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Kit lens (18-55 mm)",
+          "texte": ": 18 mm, f/3.5, 15 s, ISO 6400."
+        },
+        {
+          "titre": "City at night, blue hour",
+          "texte": ": f/8 – f/11, 2 to 10 s, ISO 100, tripod; at f/11 streetlights turn into starbursts."
+        },
+        {
+          "titre": "Star trails",
+          "texte": ": a series of 30 s exposures combined by software (an hour or more)."
+        },
+        {
+          "titre": "Fireworks",
+          "texte": ": f/8 – f/11, ISO 100, exposure of 2 to 5 s."
+        },
+        {
+          "titre": "Full moon",
+          "texte": ": it is lit by the sun! → about f/11, 1/125, ISO 100 (“f/11, 1/ISO” rule); a quarter moon needs ≈ 2 EV more."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": night or astro mode, phone resting on something or on a tripod."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "f/2.8, 30 s, ISO 1600, aperture locked → switch to 15 s to keep pinpoint stars: the ISO rises to 3200."
+        },
+        {
+          "libelle": "20 mm, f/2.8, focused far away (100 m), as on a star: foreground in focus from ≈ 4.5 m. “Focus there” brings it into focus from ≈ 2.4 m, but the stars are slightly less sharp."
+        },
+        {
+          "libelle": "The rule of 500 depends on the equivalent focal length, and so on the sensor."
+        },
+        {
+          "libelle": "Go from 4000 K to “incandescent” (3200 K): the image turns blue, like a night sky."
+        },
+        {
+          "libelle": "Blue hour times for the city at night."
+        }
+      ]
+    },
+    "architecture": {
+      "titre": "Architecture",
+      "objectif": "Straight lines, parallel verticals, the whole building in focus, light that brings out the volumes.",
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "A / Av (aperture priority)"
+            },
+            {
+              "valeur": "f/8",
+              "plage": "f/5.6 – f/11"
+            },
+            {
+              "valeur": "24 mm equiv.",
+              "plage": "16 – 35 mm; details: 70 – 200 mm"
+            },
+            {
+              "valeur": "set by the metering; tripod indoors"
+            },
+            {
+              "valeur": "100",
+              "plage": "up to 3200 handheld indoors"
+            },
+            {
+              "valeur": "hyperfocal distance (or twice the distance to the foreground)"
+            },
+            {
+              "libelle": "Framing",
+              "valeur": "grid and electronic level; sensor **vertical**"
+            },
+            {
+              "libelle": "Interior",
+              "valeur": "bracketing (−2, 0, +2 EV)"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Sensor vertical",
+          "texte": ": if you tilt the camera up, the verticals converge and the building seems to fall backward. It is better to step back, keep the camera level and crop."
+        },
+        {
+          "titre": "Wide-angle",
+          "texte": ": in a city, you often cannot step back far enough."
+        },
+        {
+          "titre": "f/8 and hyperfocal distance",
+          "chiffre": "24 mm at f/8, full frame: hyperfocal distance ≈ 2.4 m → in focus from ≈ 1.2 m to infinity."
+        },
+        {
+          "titre": "Side light",
+          "texte": "(morning, evening): it reveals relief and textures; photograph a facade when the sun lights it from the side."
+        },
+        {
+          "titre": "Bracketing indoors",
+          "texte": ": the difference between the windows and the room is more than the sensor can record in a single photo."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Converging verticals",
+          "texte": "that you did not want."
+        },
+        {
+          "titre": "Distortion",
+          "texte": "from wide-angle lenses (lines curving near the edges) → lens profile correction."
+        },
+        {
+          "titre": "Tilted lines",
+          "texte": "→ electronic level."
+        },
+        {
+          "titre": "White windows",
+          "texte": "indoors → bracketing or HDR."
+        },
+        {
+          "titre": "Mixed lighting",
+          "texte": "(lamps and daylight): different color casts in different areas."
+        },
+        {
+          "titre": "Passersby",
+          "texte": ": wait, or use a long exposure with an ND filter to make them disappear."
+        },
+        {
+          "titre": "Rules",
+          "texte": ": tripods are often banned in monuments and museums; recent buildings and sculptures (in France): a private individual may publish photos of them for non-commercial purposes, a club or nonprofit must check."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Details and patterns",
+          "texte": ": telephoto lens, tight, almost abstract framing."
+        },
+        {
+          "titre": "Church interior",
+          "texte": ": tripod, ISO 100, exposures of 1 to 4 s, bracketing."
+        },
+        {
+          "titre": "At night, at blue hour",
+          "texte": "→ “Night and stars” cheat sheet."
+        },
+        {
+          "titre": "Reflections",
+          "texte": "(puddles, shop windows) and centered **symmetry**."
+        },
+        {
+          "titre": "Tilt-shift lens",
+          "texte": ": corrects verticals when you shoot (specialized equipment)."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": grid on, HDR; with the ultra-wide-angle lens, avoid placing straight lines right at the edges."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "24 mm, f/8, focused far away (100 m): in focus from ≈ 2.3 m. Touch “Focus there”: in focus from ≈ 1.2 m."
+        },
+        {
+          "libelle": "f/8, 1/125, ISO 3200, aperture locked → go down to ISO 100: the shutter speed drops to 1/4 → hence the tripod indoors."
+        },
+        {
+          "libelle": "The direction of the sun (azimuth) tells you when the facade is lit from the side."
+        },
+        {
+          "libelle": "“Direct sunlight” scene, “incandescent” setting: everything turns blue. “Incandescent” scene, “direct sunlight” setting: everything turns orange. With both in the same room and only one setting, one of the two lights keeps its color cast."
+        },
+        {
+          "libelle": "The angle of view you need to fit a building into the frame in a narrow street."
+        }
+      ]
+    },
+    "photoDeRue": {
+      "titre": "Street photography",
+      "objectif": "Capture a spontaneous moment of life in a public space, without provoking it or having anyone pose.",
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "M + ISO Auto (or A / Av with a minimum shutter speed)"
+            },
+            {
+              "valeur": "f/8",
+              "plage": "f/5.6 – f/11"
+            },
+            {
+              "valeur": "1/250",
+              "plage": "1/125 – 1/500"
+            },
+            {
+              "valeur": "35 mm equiv.",
+              "plage": "28 – 50 mm"
+            },
+            {
+              "valeur": "auto, capped at 6400"
+            },
+            {
+              "valeur": "**zone focusing**: manual, preset to 3 m",
+              "plage": "continuous-servo AF if you prefer"
+            },
+            {
+              "libelle": "Drive mode",
+              "valeur": "silent shutter if available"
+            },
+            {
+              "valeur": "evaluative / matrix"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Zone focusing",
+          "texte": ": you set the focus in advance and shoot without waiting for the autofocus. Not to be confused with a zone of AF points, which is still autofocus.",
+          "chiffre": "35 mm at f/8, full frame, focused at 3 m: in focus from ≈ 1.9 m to ≈ 7.2 m."
+        },
+        {
+          "titre": "35 mm",
+          "texte": ": a slightly wider field of view than the 50 mm, known as “normal”; it forces you to get closer, which makes for livelier images."
+        },
+        {
+          "titre": "1/250",
+          "texte": ": freezes a passerby walking, along with their gesture."
+        },
+        {
+          "titre": "ISO Auto",
+          "texte": ": the light changes from one street to the next; aperture and shutter speed stay fixed."
+        },
+        {
+          "titre": "Silent shutter",
+          "texte": ": you stay discreet, and people do not change how they behave."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Staying too far away",
+          "texte": "with a telephoto lens: flat images, a voyeur’s attitude."
+        },
+        {
+          "titre": "Hesitating",
+          "texte": ": the moment passes; anticipate and shoot."
+        },
+        {
+          "titre": "Busy background",
+          "texte": ": choose the setting before the subject."
+        },
+        {
+          "titre": "Midday sun",
+          "texte": ": hard shadows on faces… or use them as a pattern."
+        },
+        {
+          "titre": "Respect",
+          "texte": ": if someone objects, delete the photo in front of them."
+        },
+        {
+          "titre": "Image rights",
+          "texte": "(France): to **publish** a photo in which a person is recognizable and singled out, you generally need their consent; for a minor, you need the parents’ written consent. Different rules apply to crowds and news events. This is general information: check it for your own use and country."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Play of light and shadow",
+          "texte": ": expose for the highlights (−2/3 to −1 EV), leave the shadows black."
+        },
+        {
+          "titre": "Fishing",
+          "texte": ": choose a setting (poster, light, doorway) and wait for the passerby who completes the image."
+        },
+        {
+          "titre": "Street at night",
+          "texte": ": f/2.8, 1/125, ISO 3200 – 6400; shop windows and streetlights as light sources."
+        },
+        {
+          "titre": "Deliberate motion blur",
+          "texte": ": 1/15 on passersby, camera held still."
+        },
+        {
+          "titre": "Black-and-white",
+          "texte": ": puts the emphasis on light and shapes."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": the most discreet choice; lock exposure and focus, burst mode."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "35 mm, f/8, 3 m → area in focus from ≈ 1.9 m to ≈ 7.2 m; compare with f/4."
+        },
+        {
+          "libelle": "f/8, 1/250, ISO 400, shutter speed locked (≈ M + ISO Auto) → stop down to f/11 to extend the area in focus: the ISO rises to 800."
+        },
+        {
+          "libelle": "Spot on the bright background: the highlights are kept, the subject becomes almost a silhouette."
+        },
+        {
+          "libelle": "Low-angle light and long shadows in the streets."
+        },
+        {
+          "libelle": "The phone, the street photography tool par excellence."
+        }
+      ]
+    },
+    "filePoseLongue": {
+      "titre": "Panning and long exposure",
+      "objectif": "Show motion instead of freezing it: a sharp subject against a streaked background (**panning**), or water, clouds and lights that turn into trails (**long exposure**).",
+      "reglages": [
+        {
+          "titre": "Panning",
+          "lignes": [
+            {
+              "valeur": "S / Tv"
+            },
+            {
+              "valeur": "1/30 (car 1/60, runner 1/15)"
+            },
+            {
+              "valeur": "set by the metering (f/8 – f/16)"
+            },
+            {
+              "valeur": "70 – 200 mm equiv."
+            },
+            {
+              "valeur": "100"
+            },
+            {
+              "valeur": "continuous-servo AF on the subject"
+            },
+            {
+              "libelle": "Equipment",
+              "valeur": "image stabilizer in “panning” mode if available; continuous shooting"
+            }
+          ]
+        },
+        {
+          "titre": "Long exposure",
+          "lignes": [
+            {
+              "valeur": "M"
+            },
+            {
+              "valeur": "2 s (water) to 30 s (clouds, sea)"
+            },
+            {
+              "valeur": "f/11"
+            },
+            {
+              "valeur": "depends on the scene (often wide-angle)"
+            },
+            {
+              "valeur": "100 (or as low as possible)"
+            },
+            {
+              "valeur": "manual, set **before** you attach the filter"
+            },
+            {
+              "libelle": "Equipment",
+              "valeur": "tripod, remote, ND filter, image stabilizer off"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Panning",
+          "texte": ": the camera follows the subject during the exposure; the subject stays more or less sharp, the surroundings streak past.",
+          "chiffre": "A cyclist at 40 km/h covers ≈ 37 cm in 1/30 s: the background is strongly streaked."
+        },
+        {
+          "titre": "The panning motion",
+          "texte": ": pivot from the hips, follow the subject before, during and **after** you press the shutter button."
+        },
+        {
+          "titre": "Long exposure",
+          "texte": ": whatever is still stays sharp (tripod), whatever moves is smoothed out."
+        },
+        {
+          "titre": "ND filter",
+          "texte": ": it takes away light, counted in EV.",
+          "chiffre": "ND8 = 3 EV, ND64 = 6 EV, ND1000 ≈ 10 EV. In full daylight, f/11, 1/125, ISO 100: with an ND1000, the exposure becomes ≈ 8 s."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Panning too slow",
+          "texte": ": the subject becomes blurred too → use a faster shutter speed or follow it better."
+        },
+        {
+          "titre": "Stopping as you shoot",
+          "texte": ": the movement must carry on."
+        },
+        {
+          "titre": "Plain background",
+          "texte": "(sky, smooth wall): nothing to streak, so the effect does not show → look for a detailed background."
+        },
+        {
+          "titre": "Long exposure without a tripod",
+          "texte": ": everything is blurred."
+        },
+        {
+          "titre": "Strong ND filter",
+          "texte": ": color cast → correct the white balance; autofocus is often impossible through the filter."
+        },
+        {
+          "titre": "Stray light",
+          "texte": "entering through the viewfinder during a long exposure → cover it."
+        },
+        {
+          "titre": "More than 30 s",
+          "texte": ": Bulb mode and a remote."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Headlight trails",
+          "texte": "at night: f/8 – f/11, ISO 100, 15 to 30 s, no filter → “Night and stars” cheat sheet."
+        },
+        {
+          "titre": "Vanishing crowd",
+          "texte": ": an exposure of several minutes with a strong ND filter; passersby disappear."
+        },
+        {
+          "titre": "Carnival rides",
+          "texte": ": 1 to 4 s at blue hour."
+        },
+        {
+          "titre": "Zooming during the exposure",
+          "texte": ": a burst effect from the center."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": “long exposure” or “panning” modes on some phones (several images combined)."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "f/11, 1/125, ISO 100, ISO locked → switch to 2 s: “Limit reached,” there is too much light. Go back to 1/125 and add the ND1000: the shutter speed becomes 8 s."
+        },
+        {
+          "libelle": "Photograph a moving subject: at 1/8 s, the series of viewfinder images streaks the motion. Try 0.5 s too."
+        },
+        {
+          "libelle": "Temperature and tint: the two sliders that correct the color cast of a strong ND filter."
+        },
+        {
+          "libelle": "Times for headlight trails and carnival rides."
+        }
+      ]
+    }
+  }
+}

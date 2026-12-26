@@ -1,0 +1,607 @@
+{
+  "etapes": {
+    "appareilEtModes": {
+      "titre": "My camera and its modes",
+      "objectif": "Recognize the modes on your camera and what each one decides for you.",
+      "decouvrir": [
+        {
+          "consigne": "Read “On your camera”: which icon should you choose, and which mode does the same thing by hand?"
+        }
+      ],
+      "comprendre": [
+        "In Auto mode, the camera chooses everything: aperture, shutter speed, ISO and flash.",
+        "A scene mode (Portrait, Landscape, Sports…) steers these choices toward a type of subject.",
+        "A/Av, S/Tv and M modes give you back control, one setting at a time: this is the thread running through this course."
+      ],
+      "consigneTelephone": "Portrait cheat sheet: compare a DSLR’s Portrait mode with the one in your phone’s camera app",
+      "quiz": [
+        {
+          "enonce": "Which scene mode should you choose to photograph a runner?",
+          "choix": [
+            "Portrait",
+            "Landscape",
+            "Sports",
+            "Close-up"
+          ],
+          "explication": "Sports mode favors a fast shutter speed, continuous-servo AF and continuous shooting."
+        },
+        {
+          "enonce": "What does A mode mean (Av on Canon)?",
+          "choix": [
+            "Fully automatic",
+            "Aperture priority",
+            "Shutter priority",
+            "Manual"
+          ],
+          "explication": "You choose the aperture, the camera chooses the shutter speed.",
+          "enonceTelephone": "In the camera app, which mode lets you set the shutter speed and ISO yourself?",
+          "choixTelephone": [
+            "Photo",
+            "Portrait",
+            "Pro / Manual",
+            "Panorama"
+          ],
+          "explicationTelephone": "Pro (or Manual) mode lets you set the shutter speed, the ISO and often the focus yourself."
+        }
+      ],
+      "mission": "Find the Auto, scene, A/Av, S/Tv and M modes on your camera",
+      "missionTelephone": "In the camera app, find the Photo, Portrait and Night modes, and Pro / Manual if it exists"
+    },
+    "triangleExposition": {
+      "titre": "The exposure triangle",
+      "objectif": "See that several pairs of aperture and shutter speed give the same exposure.",
+      "decouvrir": [
+        {
+          "consigne": "In Equivalence mode, go from f/8 to f/4 without changing the exposure."
+        }
+      ],
+      "comprendre": [
+        "Aperture, shutter speed and ISO are counted in EV: 1 EV doubles or halves the light.",
+        "Opening up from f/8 to f/4 lets in 2 EV more; going from 1/125 to 1/500 takes away 2: the exposure stays the same.",
+        "The pair you choose does change the image, though: at f/4 and 1/500, the background is more blurred and motion is better frozen; at f/8 and 1/125, it is the opposite."
+      ],
+      "quiz": [
+        {
+          "enonce": "What are the three exposure settings?",
+          "choix": [
+            "Aperture, shutter speed, ISO",
+            "Aperture, focal length, ISO",
+            "Shutter speed, white balance, ISO"
+          ],
+          "explication": "Focal length and white balance do not change the amount of light received."
+        },
+        {
+          "enonce": "I stop down from f/8 to f/11 (−1 EV). At constant ISO, to keep the same exposure, the shutter speed goes from 1/250 to:",
+          "choix": [
+            "1/125",
+            "1/500",
+            "1/250"
+          ],
+          "explication": "You need to gain back 1 EV: a shutter speed twice as slow."
+        },
+        {
+          "enonce": "How many 1/3 EV steps make 1 EV?",
+          "choix": [
+            "2",
+            "3",
+            "10"
+          ],
+          "explication": "This is the finest step on the app’s exposure sliders."
+        },
+        {
+          "enonce": "I go from ISO 100 to ISO 400. How many EV have I gained?",
+          "choix": [
+            "1 EV",
+            "2 EV",
+            "4 EV"
+          ],
+          "explication": "Each doubling of the ISO is worth 1 EV: 100 → 200 → 400."
+        }
+      ],
+      "mission": "Same scene, two equivalent pairs of aperture and shutter speed",
+      "missionTelephone": "In Pro mode, same scene with two equivalent pairs of shutter speed and ISO (a phone’s aperture is fixed)"
+    },
+    "ouvertureEtFlou": {
+      "titre": "Aperture and blur",
+      "objectif": "Control the extent of the area in focus with the aperture.",
+      "decouvrir": [
+        {
+          "consigne": "Get less than 10 cm in focus."
+        },
+        {
+          "consigne": "Then more than 10 m."
+        }
+      ],
+      "comprendre": [
+        "The larger the aperture (small f-number), the shorter the area in focus.",
+        "On full frame, at 50 mm, f/8 and 3 m, the area in focus is about 1.85 m deep; at 85 mm, f/2.8 and 2 m, less than 10 cm.",
+        "Distance matters too: the closer you get to the subject, the smaller the area in focus."
+      ],
+      "consigneTelephone": "Your phone has a tiny sensor: its area in focus is very deep. To blur the background, it uses Portrait mode or the telephoto lens",
+      "quiz": [
+        {
+          "enonce": "To blur the background, I:",
+          "choix": [
+            "open up (e.g. f/2.8)",
+            "stop down (e.g. f/16)",
+            "raise the ISO"
+          ],
+          "explication": "Large aperture = shallow depth of field."
+        },
+        {
+          "enonce": "Which of these apertures lets in the most light?",
+          "choix": [
+            "f/2",
+            "f/8",
+            "f/16"
+          ],
+          "explication": "The f-number is a divisor: the smaller it is, the wider the aperture."
+        },
+        {
+          "enonce": "At the same aperture and focal length, what else increases depth of field?",
+          "choix": [
+            "Moving away from the subject",
+            "Moving closer to the subject",
+            "Using a longer focal length"
+          ],
+          "explication": "50 mm, f/8, full frame: focused at 3 m → ≈ 1.85 m in focus (from 2.34 m to 4.19 m); focused at 10.5 m → in focus from ≈ 5.2 m to infinity."
+        }
+      ],
+      "mission": "A nearby object, with a blurred background, then a sharp one",
+      "missionTelephone": "A nearby object, in Portrait mode (blurred background) then in Photo mode (sharp background)"
+    },
+    "vitesseEtMouvement": {
+      "titre": "Shutter speed and motion",
+      "objectif": "Choose the shutter speed to freeze motion or streak it.",
+      "decouvrir": [
+        {
+          "consigne": "Freeze the subject in the thumbnail: 1/1000 s or faster."
+        },
+        {
+          "consigne": "Then streak it: 1/15 s or slower."
+        }
+      ],
+      "comprendre": [
+        "Shutter speed is the time during which the sensor receives light.",
+        "At 40 km/h, a cyclist moves about 1 cm in 1/1000 s: they look frozen. In 1/30 s, they move 37 cm: they become blurred.",
+        "For silky water, on the contrary, you choose a slow shutter speed, with the camera on a tripod. For panning, it is slow too, but you follow the subject with the camera."
+      ],
+      "quiz": [
+        {
+          "enonce": "To freeze a cyclist passing in front of me, I choose:",
+          "choix": [
+            "1/1000",
+            "1/30",
+            "1 s"
+          ],
+          "explication": "At 40 km/h, they move ≈ 1 cm in 1/1000 s, and ≈ 37 cm in 1/30 s."
+        },
+        {
+          "enonce": "With the camera on a tripod, a waterfall photographed for 1 s looks:",
+          "choix": [
+            "frozen into droplets",
+            "silky, streaked",
+            "black"
+          ],
+          "explication": "A slow shutter speed streaks whatever moves, and whatever is still stays sharp."
+        },
+        {
+          "enonce": "Handheld with a 200 mm lens (full frame), the recommended minimum shutter speed is about:",
+          "choix": [
+            "1/200",
+            "1/50",
+            "1/20"
+          ],
+          "explication": "“1/focal length” rule: it prevents camera shake, not blur from the subject moving."
+        }
+      ],
+      "mission": "The same moving scene at 1/1000 and at 1/15",
+      "missionTelephone": "In Pro mode (if it exists), the same moving scene at 1/1000, then at 1/15"
+    },
+    "isoEtBruit": {
+      "titre": "ISO and noise",
+      "objectif": "Understand the cost of raising the ISO.",
+      "decouvrir": [
+        {
+          "consigne": "It is dark: 1/30 s is too slow. Raise the ISO until you are back at 1/250 s, and look at the grain."
+        }
+      ],
+      "comprendre": [
+        "When the light drops, raising the ISO lets you keep a fast enough shutter speed.",
+        "Each doubling of the ISO gains 1 EV: from ISO 400 to 3200, you gain 3 EV.",
+        "In exchange, noise (grain) increases, especially in the shadows."
+      ],
+      "quiz": [
+        {
+          "enonce": "Raising the ISO mainly lets you:",
+          "choix": [
+            "keep a fast shutter speed when the light drops",
+            "increase the depth of field",
+            "correct the colors"
+          ],
+          "explication": "Raising the ISO amplifies the sensor’s signal: the shutter speed can stay fast when the light drops."
+        },
+        {
+          "enonce": "What is the downside of a high ISO?",
+          "choix": [
+            "More noise (grain)",
+            "More background blur",
+            "Warmer colors"
+          ],
+          "explication": "The signal is amplified, and the noise with it: grain and less clean colors."
+        },
+        {
+          "enonce": "In S/Tv at 1/250, the aperture is already at its maximum and the light is dropping. To avoid a photo that is too dark, the camera has to:",
+          "choix": [
+            "raise the ISO (ISO Auto)",
+            "slow down the shutter speed",
+            "stop down"
+          ],
+          "explication": "In S/Tv, the shutter speed is your choice: only the ISO can still compensate."
+        }
+      ],
+      "mission": "A photo in a dark interior at ISO 400, then 3200",
+      "missionTelephone": "In Pro mode, a photo in a dark interior at ISO 400, then 3200; otherwise, compare Photo and Night modes"
+    },
+    "prioriteOuverture": {
+      "titre": "Aperture priority (A/Av)",
+      "objectif": "Move from Portrait mode to aperture priority.",
+      "decouvrir": [
+        {
+          "consigne": "Find what replaces Portrait mode: mode, aperture, focal length."
+        }
+      ],
+      "comprendre": [
+        "In A/Av, you choose the aperture; the camera calculates the shutter speed.",
+        "At f/2.8, the background melts into blur; at f/8, you can make it out again.",
+        "Keep an eye on the shutter speed displayed: if it becomes too slow, raise the ISO."
+      ],
+      "liens": [
+        {
+          "libelle": "Choosing your AF point"
+        },
+        {
+          "libelle": "A dark subject in front of a bright background: where should you meter?"
+        }
+      ],
+      "consigneTelephone": "Your phone does not have an A mode: its Portrait mode simulates the blur. Compare it with the f/2.8 setting on the cheat sheet",
+      "quiz": [
+        {
+          "enonce": "In A/Av, who chooses what?",
+          "choix": [
+            "I choose the aperture, the camera the shutter speed",
+            "I choose the shutter speed, the camera the aperture",
+            "The camera chooses everything"
+          ],
+          "explication": "Aperture decides whether the background is blurred or sharp: this is the mode for portraits and landscapes."
+        },
+        {
+          "enonce": "Recommended starting setting for a portrait with a blurred background:",
+          "choix": [
+            "f/2.8 and 85 mm",
+            "f/16 and 24 mm",
+            "f/8 and 14 mm"
+          ],
+          "explication": "85 mm at f/2.8, full frame, at 2 m: ≈ 9 cm in focus."
+        },
+        {
+          "enonce": "In a portrait, where should you focus?",
+          "choix": [
+            "On the nearest eye",
+            "On the nose",
+            "On the background"
+          ],
+          "explication": "That is where the viewer looks first."
+        }
+      ],
+      "mission": "A portrait with a blurred background, in A/Av",
+      "missionTelephone": "A portrait with a blurred background, in Portrait mode"
+    },
+    "prioriteVitesse": {
+      "titre": "Shutter priority (S/Tv)",
+      "objectif": "Move from Sports mode to shutter priority.",
+      "decouvrir": [
+        {
+          "consigne": "Find what replaces Sports mode: mode, shutter speed, autofocus."
+        }
+      ],
+      "comprendre": [
+        "In S/Tv, you choose the shutter speed; the camera calculates the aperture.",
+        "At 1/1000 s, a runner is frozen; at 1/60 s, their legs become blurred.",
+        "If there is not enough light, the aperture reaches its limit: raise the ISO to keep the shutter speed."
+      ],
+      "liens": [
+        {
+          "libelle": "Single-servo AF or continuous-servo AF?"
+        }
+      ],
+      "consigneTelephone": "In Pro mode, set the shutter speed; without Pro mode, shoot in bright light and in burst mode: the shutter speed will be faster.",
+      "quiz": [
+        {
+          "enonce": "In S/Tv, I choose the shutter speed. The camera then sets:",
+          "choix": [
+            "the aperture",
+            "the focal length",
+            "the white balance"
+          ],
+          "explication": "It adjusts the aperture to keep the right exposure; with ISO Auto, it can also change the ISO."
+        },
+        {
+          "enonce": "A subject is running toward me. Which autofocus should I choose?",
+          "choix": [
+            "Continuous (AI Servo / AF-C)",
+            "Single (One-Shot / AF-S)",
+            "Manual"
+          ],
+          "explication": "Single-servo AF would focus where the subject was."
+        },
+        {
+          "enonce": "Late in the day, my sports photos in S/Tv are too dark. I:",
+          "choix": [
+            "raise the ISO Auto cap",
+            "switch to 1/2000",
+            "stop down to f/11"
+          ],
+          "explication": "Grain is better than a blurred or black photo."
+        }
+      ],
+      "mission": "A moving subject, frozen, in S/Tv",
+      "missionTelephone": "A moving subject, frozen, in Pro mode at 1/1000 or in burst mode"
+    },
+    "composerImage": {
+      "titre": "Composing your image",
+      "objectif": "Place the subject to guide the eye.",
+      "decouvrir": [
+        {
+          "consigne": "Place the subject on a rule-of-thirds point, then play “Where does the eye go?”"
+        }
+      ],
+      "comprendre": [
+        "The rule of thirds divides the image into nine: a subject on a rule-of-thirds point often makes a livelier image than in the center.",
+        "Lines (road, railing, river) lead the eye to the subject.",
+        "These are not laws: the center suits a symmetrical scene very well."
+      ],
+      "quiz": [
+        {
+          "enonce": "Following the rule of thirds, I place the subject:",
+          "choix": [
+            "on one of the four key points",
+            "exactly in the center",
+            "against an edge"
+          ],
+          "explication": "The key points are where the lines dividing the image into three, across and down, cross each other."
+        },
+        {
+          "enonce": "In a photo, the eye goes first to:",
+          "choix": [
+            "the sharp, bright, high-contrast area",
+            "the blurred, dark area",
+            "the edges"
+          ],
+          "explication": "That is why it helps to have the subject in focus, in the light, against a darker or blurred background."
+        },
+        {
+          "enonce": "A passerby is walking to the right. I leave space:",
+          "choix": [
+            "in front of them, on the right",
+            "behind them, on the left",
+            "above them"
+          ],
+          "explication": "The space in front gives the motion a direction."
+        }
+      ],
+      "mission": "One photo with the subject on a third, another with lines leading to it",
+      "missionTelephone": "With the camera app’s grid on: one photo with the subject on a third, another with lines leading to it"
+    },
+    "couleurLumiere": {
+      "titre": "The color of light",
+      "objectif": "See that light changes color over the course of the day.",
+      "decouvrir": [
+        {
+          "consigne": "Play the three rounds of the Challenge."
+        },
+        {
+          "consigne": "Find the next golden hour where you live."
+        }
+      ],
+      "comprendre": [
+        "The color of light is measured in kelvins: about 5500 K at midday, around 3000 K at sunset.",
+        "White balance corrects this color cast, or keeps it when it creates the mood.",
+        "Golden hour, shortly after sunrise and shortly before sunset, gives warm, low-angle light."
+      ],
+      "quiz": [
+        {
+          "enonce": "White balance set to “incandescent” (3200 K) in direct sunlight (5500 K): the photo becomes:",
+          "choix": [
+            "bluer",
+            "more orange",
+            "correct"
+          ],
+          "explication": "The setting compensates for an orange light that is not there."
+        },
+        {
+          "enonce": "Golden hour is:",
+          "choix": [
+            "when the sun is low, shortly after sunrise or before sunset",
+            "the middle of the day",
+            "the dead of night"
+          ],
+          "explication": "Sun between +6° and −4° relative to the horizon."
+        },
+        {
+          "enonce": "Why is golden hour light so sought after?",
+          "choix": [
+            "It is warm and low, with long shadows that bring out the relief",
+            "It is the strongest light of the day",
+            "It removes all shadows"
+          ],
+          "explication": "Low-angle light sculpts volumes; at midday, the high sun flattens the relief."
+        }
+      ],
+      "mission": "The same subject at midday and at golden hour"
+    },
+    "modeManuel": {
+      "titre": "Manual mode (M)",
+      "objectif": "Set aperture, shutter speed and ISO yourself, by reading the exposure indicator.",
+      "decouvrir": [
+        {
+          "consigne": "In Free mode, bring the exposure indicator back to 0."
+        },
+        {
+          "consigne": "Find the filter that gives an 8 s exposure in full daylight."
+        }
+      ],
+      "comprendre": [
+        "In M, the exposure indicator shows the difference, in EV, between your settings and the camera’s metering.",
+        "Bringing the indicator back to 0 gives the metered exposure; moving away from it is a choice: a lighter or darker image.",
+        "An ND1000 filter takes away 10 EV: in full daylight, 1/125 s becomes about 8 s, enough to smooth out water."
+      ],
+      "liens": [
+        {
+          "libelle": "Where does the camera’s metering come from?"
+        }
+      ],
+      "consigneTelephone": "In Pro mode, set the shutter speed and ISO; without Pro mode, the Shooting tool simulates long exposure",
+      "consigneTelephoneWeb": "In Pro mode, set the shutter speed and ISO; without Pro mode, the Shooting tool in the Android app simulates long exposure",
+      "quiz": [
+        {
+          "enonce": "In M mode, the exposure indicator shows −1. The photo will be:",
+          "choix": [
+            "underexposed by 1 EV",
+            "overexposed by 1 EV",
+            "correct"
+          ],
+          "explication": "The indicator compares your setting with the camera’s metering: −1 means 1 EV less light."
+        },
+        {
+          "enonce": "The indicator shows −1. To bring it back to 0 without touching the aperture or the ISO, I:",
+          "choix": [
+            "slow the shutter speed by 1 EV (e.g. 1/250 → 1/125)",
+            "speed up the shutter speed by 1 EV",
+            "change the white balance"
+          ],
+          "explication": "A shutter speed twice as slow lets in twice as much light: +1 EV."
+        },
+        {
+          "enonce": "In full daylight (f/11, 1/125, ISO 100), I want an exposure of about 8 s to smooth out the water. I need:",
+          "choix": [
+            "an ND8 filter (3 EV)",
+            "an ND64 filter (6 EV)",
+            "an ND1000 filter (≈ 10 EV)"
+          ],
+          "explication": "10 EV less: 1/125 → ≈ 8 s."
+        },
+        {
+          "enonce": "For a long exposure, the essential piece of equipment is:",
+          "choix": [
+            "a tripod",
+            "a flash",
+            "a lens hood"
+          ],
+          "explication": "Whatever is still must stay still for several seconds."
+        }
+      ],
+      "mission": "A long exposure or a night photo on a tripod",
+      "missionTelephone": "In Pro or Night mode, a night photo, with the phone resting on something or on a tripod"
+    },
+    "capteursEtFocales": {
+      "titre": "Sensors and focal lengths",
+      "objectif": "Understand why the same focal length frames differently depending on the sensor.",
+      "decouvrir": [
+        {
+          "consigne": "Choose your camera’s sensor and focal length: what is its equivalent focal length?"
+        }
+      ],
+      "comprendre": [
+        "A small sensor only keeps the center of the image: at the same focal length, it frames more tightly.",
+        "A 50 mm lens on a Nikon APS-C (crop factor 1.5) frames like a 75 mm on full frame.",
+        "Equivalent focal length lets you compare all cameras, phones included."
+      ],
+      "consigneTelephone": "Start with the “Your phone” card: it gives the equivalent focal lengths of its lenses",
+      "consigneTelephoneWeb": "",
+      "quiz": [
+        {
+          "enonce": "A 50 mm lens on an APS-C sensor (×1.5) frames like:",
+          "choix": [
+            "35 mm",
+            "50 mm",
+            "75 mm"
+          ],
+          "explication": "50 × 1.5 = 75: the small sensor only keeps the center of the image."
+        },
+        {
+          "enonce": "With the same framing and aperture, a small sensor (phone) gives:",
+          "choix": [
+            "more depth of field",
+            "less depth of field",
+            "the same"
+          ],
+          "explication": "That is why it is hard to blur the background with a phone."
+        },
+        {
+          "enonce": "Which focal length has the widest angle of view?",
+          "choix": [
+            "24 mm",
+            "85 mm",
+            "200 mm"
+          ],
+          "explication": "24 mm full frame: ≈ 84° diagonal."
+        }
+      ],
+      "mission": "Same framing with a wide-angle and a telephoto lens (by moving forward/backward)",
+      "missionTelephone": "Same framing with the wide-angle lens, then the telephoto, by moving forward or backward"
+    },
+    "rawImageFinale": {
+      "titre": "From RAW to the final image",
+      "objectif": "Follow a photo from the RAW file to the final image.",
+      "decouvrir": [
+        {
+          "consigne": "Darken the overly bright photo all the way, then compare the sky in RAW and in JPEG."
+        },
+        {
+          "consigne": "Lower the exposure until the clouds come back."
+        },
+        {
+          "consigne": "Remove the three dust spots from the sky."
+        }
+      ],
+      "comprendre": [
+        "RAW keeps everything the sensor received; JPEG has already been developed and compressed by the camera.",
+        "A sky overexposed by about 1 EV can still be recovered from the RAW, but no longer from the JPEG.",
+        "Developing means adjusting exposure, colors and contrast; retouching means making local corrections, without changing the scene."
+      ],
+      "consigneTelephone": "If your phone saves in RAW (DNG), try it with your own photos; otherwise, work on the images in the app",
+      "quiz": [
+        {
+          "enonce": "Which setting can you still change without any loss on a RAW file?",
+          "choix": [
+            "White balance",
+            "Aperture",
+            "Shutter speed"
+          ],
+          "explication": "Aperture and shutter speed are fixed when you take the photo."
+        },
+        {
+          "enonce": "A sky overexposed by about 1 EV is corrected by −1 EV: with the RAW rather than the JPEG, you get:",
+          "choix": [
+            "clouds that reappear",
+            "exactly the same result",
+            "a more blurred image"
+          ],
+          "explication": "The JPEG clipped the sky to white; the RAW still keeps about 1 EV of headroom above it."
+        },
+        {
+          "enonce": "Which of these edits is generally accepted in a photo contest?",
+          "choix": [
+            "Removing a sensor dust spot",
+            "Adding a moon found on the Internet",
+            "Replacing the sky with AI"
+          ],
+          "explication": "Correcting a flaw is not changing the scene; always check the rules."
+        }
+      ],
+      "mission": "Shoot in RAW and develop a photo (darktable, RawTherapee or DPP)",
+      "missionTelephone": "If your phone allows it, shoot in RAW (DNG) and develop a photo; otherwise, develop a photo from the app"
+    }
+  }
+}
