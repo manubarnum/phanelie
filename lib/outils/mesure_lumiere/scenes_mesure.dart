@@ -5,6 +5,7 @@ import 'dart:math';
 import '../../calcul/mesure_lumiere.dart';
 import '../../commun/photo_illustration.dart';
 import '../../commun/typographie.dart';
+import '../../langues/langues.dart';
 
 /// Photo de la Découverte : une statue sombre devant de la neige.
 const photoStatue = PhotoIllustration(
@@ -13,9 +14,7 @@ const photoStatue = PhotoIllustration(
   hauteur: 960,
   auteur: 'Safal Paudel',
   page: 'https://wordpress.org/photos/photo/3396a262c3/',
-  description:
-      'Une statue de Bouddha en pierre sombre, assise de profil, devant une '
-      'pente enneigée.',
+  description: _statue,
 );
 
 /// Au départ, la statue est sous le collimateur de gauche, et le centre du
@@ -74,9 +73,7 @@ final List<DefiMesure> defisMesure = [
       hauteur: 960,
       auteur: 'Topher',
       page: 'https://wordpress.org/photos/photo/4567f90d91/',
-      description:
-          'Un champ sous la neige, des arbres nus et une lisière de forêt, '
-          'sous un ciel couvert.',
+      description: _neige,
     ),
     consigne:
         'Sans correction, la neige sort grise. Choisissez la correction qui '
@@ -104,8 +101,7 @@ final List<DefiMesure> defisMesure = [
       hauteur: 960,
       auteur: 'vanessartavia',
       page: 'https://wordpress.org/photos/photo/1676ae9764/',
-      description:
-          "Un chat noir de profil, en gros plan, devant de l'herbe floue.",
+      description: _chatNoir,
     ),
     consigne:
         "Sans correction, la photo sort trop claire : l'herbe est trop vive, "
@@ -134,9 +130,7 @@ final List<DefiMesure> defisMesure = [
       hauteur: 960,
       auteur: 'Nilo Velez',
       page: 'https://wordpress.org/photos/photo/243677d1b2/',
-      description:
-          "Une personne de dos, en veste orange, assise à l'ombre devant une "
-          'place et des arbres au soleil.',
+      description: _contreJour,
     ),
     consigne:
         'Sans correction, la personne sort trop sombre devant le fond au '
@@ -152,3 +146,13 @@ final List<DefiMesure> defisMesure = [
         'de +2/3 à +2 IL selon la lumière ; le fond sera plus clair.',
   ),
 ];
+
+// Descriptions des photos, dans la langue de l’appli.
+
+String _statue(Textes t) => t.photoStatue;
+
+String _neige(Textes t) => t.photoNeige;
+
+String _chatNoir(Textes t) => t.photoChatNoir;
+
+String _contreJour(Textes t) => t.photoContreJour;

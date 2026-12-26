@@ -10,7 +10,6 @@ import '../../commun/barre_outil.dart';
 import '../../commun/bouton_essayer_photo.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../commun/jauge_il.dart';
 import '../../commun/message_limite.dart';
 import '../../commun/plateforme.dart';
@@ -262,7 +261,7 @@ class _EcranExpositionState extends State<EcranExposition> {
                 _expo,
                 modifie: _modifie,
               ));
-    return texte.isEmpty ? consigneEquivalence : texte;
+    return texte.isEmpty ? context.textes.expoConsigne : texte;
   }
 
   /// Ouvre la Prise de vue avec l'ouverture, la vitesse et le filtre ND
@@ -299,7 +298,7 @@ class _EcranExpositionState extends State<EcranExposition> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Revenir aux réglages de départ',
+        aideReinitialiser: context.textes.reglagesDeDepart,
         onReinitialiser: _reinitialiser,
       ),
       body: SafeArea(
@@ -309,8 +308,11 @@ class _EcranExpositionState extends State<EcranExposition> {
             _ChoixMode(mode: _mode, onChoix: _changerMode),
             const SizedBox(height: espace8),
             _ModeReflex(
-              libelle: libelleModeReflex(modeReflex(_mode, _modifie, _verrou)),
-              aide: aideModeReflex(_mode),
+              libelle: libelleModeReflex(
+                context.textes,
+                modeReflex(_mode, _modifie, _verrou),
+              ),
+              aide: aideModeReflex(context.textes, _mode),
             ),
             const SizedBox(height: espace12),
             Padding(
@@ -351,9 +353,9 @@ class _EcranExpositionState extends State<EcranExposition> {
               onTiers: _choisirFiltre,
             ),
             SwitchListTile(
-              title: Text(libellePasTiers, style: s.corps),
+              title: Text(context.textes.expoPasTiers, style: s.corps),
               subtitle: Text(
-                detailPas(_pas),
+                detailPas(context.textes, _pas),
                 style: s.legende.copyWith(color: c.texteSecondaire),
               ),
               value: _pas == Pas.tiersIL,
@@ -382,8 +384,12 @@ class _ChoixMode extends StatelessWidget {
       spacing: espace8,
       children: [
         for (final (m, libelle, icone) in [
-          (ModeExposition.equivalence, 'Équivalence', Icons.balance_outlined),
-          (ModeExposition.libre, 'Libre', Icons.tune_outlined),
+          (
+            ModeExposition.equivalence,
+            context.textes.modeEquivalence,
+            Icons.balance_outlined,
+          ),
+          (ModeExposition.libre, context.textes.modeLibre, Icons.tune_outlined),
         ])
           ChoiceChip(
             avatar: Icon(icone),
@@ -456,10 +462,10 @@ class _SensLumiere extends StatelessWidget {
         spacing: espace4,
         children: [
           Icon(Icons.remove, size: 16, color: c.texteSecondaire),
-          Text('moins de lumière', style: style),
+          Text(context.textes.moinsDeLumiere, style: style),
           Text('·', style: style),
           Icon(Icons.add, size: 16, color: c.texteSecondaire),
-          Text('plus de lumière', style: style),
+          Text(context.textes.plusDeLumiere, style: style),
         ],
       ),
     );
@@ -493,7 +499,7 @@ class _LigneReglage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dernier = reglage.indexMax;
-    final nom = nomReglage(reglage);
+    final nom = nomReglage(context.textes, reglage);
 
     // Position sur la piste (0 = le moins de lumière) <-> index.
     int versIndex(int position) =>
@@ -510,11 +516,11 @@ class _LigneReglage extends StatelessWidget {
 
     return CurseurGradue(
       nom: nom,
-      valeur: libelleReglage(reglage, index),
+      valeur: libelleReglage(context.textes, reglage, index),
       index: position,
       indexMax: dernier,
-      aideMoins: 'Moins de lumière$espaceInsecable: $nom',
-      aidePlus: 'Plus de lumière$espaceInsecable: $nom',
+      aideMoins: context.textes.moinsDeLumiereReglage(reglage: nom),
+      aidePlus: context.textes.plusDeLumiereReglage(reglage: nom),
       onMoins: position - crans >= 0 ? () => pas(-1) : null,
       onPlus: position + crans <= dernier ? () => pas(1) : null,
       onDebut: onDebut,
@@ -558,7 +564,7 @@ class _ReglageFiltre extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: espace16),
-            child: Text('Filtre ND', style: s.sousTitre),
+            child: Text(context.textes.filtreNd, style: s.sousTitre),
           ),
           const SizedBox(height: espace4),
           Padding(
@@ -568,7 +574,7 @@ class _ReglageFiltre extends StatelessWidget {
               children: [
                 for (final f in FiltreNd.values)
                   ChoiceChip(
-                    label: Text(nomChoixFiltreNd(f)),
+                    label: Text(nomChoixFiltreNd(context.textes, f)),
                     selected: f == FiltreNd.libre
                         ? libre
                         : !libre && f.tiers == tiers,
@@ -579,13 +585,13 @@ class _ReglageFiltre extends StatelessWidget {
           ),
           if (libre)
             CurseurGradue(
-              nom: 'Filtre ND',
+              nom: context.textes.filtreNd,
               valeur: libelleFiltreNd(context.textes, tiers),
               index: position,
               indexMax: nombre,
               crans: 1,
-              aideMoins: 'Filtre moins dense',
-              aidePlus: 'Filtre plus dense',
+              aideMoins: context.textes.filtreMoinsDense,
+              aidePlus: context.textes.filtrePlusDense,
               onMoins: position > 0
                   ? () => onTiers(versTiers(position - 1))
                   : null,
@@ -661,7 +667,7 @@ class _PanneauLibre extends StatelessWidget {
         TextButton.icon(
           onPressed: onDefinirReference,
           icon: const Icon(Icons.push_pin_outlined),
-          label: const Text('Définir comme référence'),
+          label: Text(context.textes.expoDefinirReference),
         ),
       ],
     );

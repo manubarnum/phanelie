@@ -132,24 +132,28 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
       appBar: barreOutil(
         context,
         titre: nomOutil(context.textes, OutilId.compressionJpeg),
-        aideReinitialiser: 'Revenir aux réglages de départ',
+        aideReinitialiser: context.textes.reglagesDeDepart,
         onReinitialiser: _reinitialiser,
       ),
       body: DispositionOutil(
         fixe: _vueImage(),
         gauche: [
-          _texte(legendeCompression(_correction), annonce: true, haut: espace8),
+          _texte(
+            legendeCompression(context.textes, _correction),
+            annonce: true,
+            haut: espace8,
+          ),
         ],
         droite: [
-          _intertitre(titreEclaircir),
+          _intertitre(context.textes.jpegTitreEclaircir),
           CurseurGradue(
-            nom: 'Éclaircir la photo',
+            nom: context.textes.jpegEclaircirPhoto,
             valeur: ecartIL(context.textes, _correction),
             detail: detailCorrection(context.textes),
             index: _correction,
             indexMax: correctionMax,
-            aideMoins: 'Assombrir',
-            aidePlus: 'Éclaircir',
+            aideMoins: context.textes.assombrir,
+            aidePlus: context.textes.eclaircir,
             onMoins: _correction > 0
                 ? () => _changer(() => _correction--)
                 : null,
@@ -158,9 +162,9 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
                 : null,
             onIndex: (v) => _changer(() => _correction = v),
           ),
-          _intertitre(titreComparer),
-          _texte(consigneComparer),
-          _intertitre(titreCompression),
+          _intertitre(context.textes.jpegTitreComparer),
+          _texte(context.textes.jpegConsigneComparer),
+          _intertitre(context.textes.jpegTitreCompression),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: espace16),
             child: Wrap(
@@ -168,7 +172,7 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
               children: [
                 for (final n in NiveauCompression.values)
                   ChoiceChip(
-                    label: Text(nomNiveau(n)),
+                    label: Text(nomNiveau(context.textes, n)),
                     selected: n == _niveau,
                     onSelected: (_) {
                       if (n != _niveau) _changer(() => _niveau = n);
@@ -178,20 +182,20 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
             ),
           ),
           _texte(
-            resultatCompression(_niveau, _correction),
+            resultatCompression(context.textes, _niveau, _correction),
             annonce: true,
             haut: espace8,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(espace16, espace8, espace16, 0),
             child: Text(
-              poidsExtrait,
+              context.textes.jpegPoids,
               style: s.legende.copyWith(
                 color: context.couleurs.texteSecondaire,
               ),
             ),
           ),
-          _intertitre(titrePourquoi),
+          _intertitre(context.textes.jpegTitrePourquoi),
           Card(
             margin: const EdgeInsets.fromLTRB(
               espace16,
@@ -201,7 +205,7 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
             ),
             child: Padding(
               padding: const EdgeInsets.all(espace16),
-              child: Text(explicationCompression, style: s.corps),
+              child: Text(context.textes.jpegExplication, style: s.corps),
             ),
           ),
         ],
@@ -243,7 +247,7 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
                       rapport: 1,
                       etiquetteAvant: 'RAW',
                       etiquetteApres: 'JPEG',
-                      description: descriptionExtrait,
+                      description: context.textes.jpegDescription,
                       avant: vue(raw),
                       apres: vue(jpeg),
                     ),

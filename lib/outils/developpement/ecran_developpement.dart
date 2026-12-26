@@ -319,7 +319,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             child: Center(
               child: Semantics(
                 image: true,
-                label: photoDeveloppement.description,
+                label: photoDeveloppement.description(context.textes),
                 child: RawImage(image: im),
               ),
             ),
@@ -421,7 +421,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                     heightFactor: 1,
                     child: AvantApres(
                       description:
-                          '${photoDeveloppement.description} À gauche la '
+                          '${photoDeveloppement.description(context.textes)} À gauche la '
                           'photo d’origine, à droite la photo développée.',
                       avant: RawImage(image: avant, fit: BoxFit.contain),
                       apres: RawImage(image: apres, fit: BoxFit.contain),
@@ -839,7 +839,7 @@ class _Verticales extends StatelessWidget {
           AvantApres(
             rapport: photoVerticales.largeur / photoVerticales.hauteur,
             description:
-                '${photoVerticales.description} À gauche les verticales '
+                '${photoVerticales.description(context.textes)} À gauche les verticales '
                 'penchent les unes vers les autres, à droite elles sont '
                 'redressées.',
             avant: image,

@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../calcul/exposition.dart';
-import '../../commun/format_nombres.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_exposition.dart';
 
@@ -55,17 +55,19 @@ class VignetteExposition extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final flou = _flouMax * pow(intensiteFlouVignette(expo.ouverture), 1.5);
-    final profondeur = legendeProfondeur(expo.ouverture);
-    final mouvement = legendeMouvement(expo.vitesse);
-    final grain = legendeGrain(expo.iso);
+    final profondeur = legendeProfondeur(context.textes, expo.ouverture);
+    final mouvement = legendeMouvement(context.textes, expo.vitesse);
+    final grain = legendeGrain(context.textes, expo.iso);
 
     return Column(
       children: [
         Semantics(
           image: true,
-          label:
-              'Illustration$espaceInsecable: profondeur de champ $profondeur, '
-              'mouvement $mouvement, grain $grain',
+          label: context.textes.vignetteLue(
+            profondeur: profondeur,
+            mouvement: mouvement,
+            grain: grain,
+          ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(rayonCarte),
             child: SizedBox(
@@ -112,9 +114,9 @@ class VignetteExposition extends StatelessWidget {
         ExcludeSemantics(
           child: Row(
             children: [
-              _Legende('Profondeur de champ', profondeur),
-              _Legende('Mouvement', mouvement),
-              _Legende('Grain', grain),
+              _Legende(context.textes.vignetteProfondeur, profondeur),
+              _Legende(context.textes.vignetteMouvement, mouvement),
+              _Legende(context.textes.vignetteGrain, grain),
             ],
           ),
         ),

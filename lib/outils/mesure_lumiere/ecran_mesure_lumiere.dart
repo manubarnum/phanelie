@@ -217,7 +217,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       appBar: barreOutil(
         context,
         titre: nomOutil(context.textes, OutilId.mesureLumiere),
-        aideReinitialiser: 'Revenir aux réglages de départ',
+        aideReinitialiser: context.textes.reglagesDeDepart,
         onReinitialiser: _reinitialiser,
       ),
       body: SafeArea(
@@ -334,7 +334,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       rapport: _rapport,
       allumes: {_collimateur},
       collimateur: _collimateur,
-      libelle: photoStatue.description,
+      libelle: photoStatue.description(context.textes),
       valeur: valeurViseur(context.textes, _collimateur, points[_collimateur]),
       valeurPour: (i) => valeurViseur(context.textes, i, points[i]),
       onCollimateur: (i) => setState(() => _collimateur = i),
@@ -492,7 +492,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
       return Semantics(
         container: true,
         image: true,
-        label: descriptionSansCorrection(photo.description),
+        label: descriptionSansCorrection(photo.description(context.textes)),
         child: AspectRatio(
           aspectRatio: _rapport,
           child: ClipRRect(
@@ -505,7 +505,7 @@ class _EcranMesureLumiereState extends State<EcranMesureLumiere> {
     return AvantApres(
       etiquetteAvant: sansCorrection,
       etiquetteApres: corrigee,
-      description: photo.description,
+      description: photo.description(context.textes),
       avant: sans,
       apres: PhotoExposee(photo, ecart: scene.ecart(validee)),
     );

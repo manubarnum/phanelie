@@ -411,7 +411,7 @@ void main() {
     await ouvrir(tester);
     expect(
       tester.getSemantics(viseur),
-      isSemantics(isImage: true, label: photoStatue.description),
+      isSemantics(isImage: true, label: photoStatue.description(textes)),
     );
     expect(
       reglageViseur.evaluate().single,

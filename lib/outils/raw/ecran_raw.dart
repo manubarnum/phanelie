@@ -290,7 +290,7 @@ class _EcranRawState extends State<EcranRaw> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Revenir aux réglages de départ',
+        aideReinitialiser: context.textes.reglagesDeDepart,
         onReinitialiser: _reinitialiser,
       ),
       body: DispositionOutil(
@@ -310,7 +310,7 @@ class _EcranRawState extends State<EcranRaw> {
                     zoom: _zoom,
                     semantique:
                         '${semantiqueExtrait(_etape, _extrait.nom)} '
-                        '${_extrait.photo.description}',
+                        '${_extrait.photo.description(context.textes)}',
                     onAvant: _etape == EtapeRaw.dematricage
                         ? (v) => _changer(() => _avant = v)
                         : null,

@@ -10,7 +10,6 @@ import '../../calcul/profondeur_champ.dart'
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../natif/canal_objectifs.dart';
@@ -136,7 +135,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Revenir aux réglages de départ',
+        aideReinitialiser: context.textes.reglagesDeDepart,
         onReinitialiser: () => setState(_appliquerDepart),
       ),
       body: SafeArea(
@@ -148,7 +147,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
               // Titre commun des pastilles, pour TalkBack : un titre visible
               // repousserait la photo hors de l'écran à 360 × 640.
               child: Semantics(
-                label: titreCapteurs,
+                label: context.textes.capteurTitre,
                 container: true,
                 child: Wrap(
                   spacing: espace8,
@@ -156,7 +155,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
                   children: [
                     for (final c in capteurs)
                       ChoiceChip(
-                        label: Text(libelleCapteur(c.id)),
+                        label: Text(libelleCapteur(context.textes, c.id)),
                         selected: c.id == _capteur.id,
                         onSelected: (_) => _changerCapteur(c.id),
                       ),
@@ -185,6 +184,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
               ),
               child: Text(
                 legendeCadrage(
+                  context.textes,
                   depasse: CadragePhoto.depasse(_focaleMm, _capteur),
                   telephone: _capteur.id == CapteurId.smartphone,
                 ),
@@ -219,6 +219,7 @@ class _EcranCapteursState extends State<EcranCapteurs> {
               capteur: _capteur,
               ouverture: _ouverture,
               lien: libelleLienProfondeur(
+                context.textes,
                 focaleMm: _focaleMm,
                 focaleOutil: _focaleProfondeur,
               ),
@@ -256,15 +257,16 @@ class _Resultats extends StatelessWidget {
               container: true,
               liveRegion: true,
               child: Text(
-                phraseEquivalence(focaleMm, capteur),
+                phraseEquivalence(context.textes, focaleMm, capteur),
                 textAlign: TextAlign.center,
                 style: s.sousTitre,
               ),
             ),
             const SizedBox(height: espace8),
             Text(
-              'Angle de champ$espaceInsecable: '
-              '${libelleAngle(angle.diagonalDeg)} en diagonale',
+              context.textes.capteurAngle(
+                angle: libelleAngle(context.textes, angle.diagonalDeg),
+              ),
               textAlign: TextAlign.center,
               style: s.corps.copyWith(
                 color: c.accentTexte,
@@ -272,8 +274,10 @@ class _Resultats extends StatelessWidget {
               ),
             ),
             Text(
-              'horizontal ${libelleAngle(angle.horizontalDeg)} · '
-              'vertical ${libelleAngle(angle.verticalDeg)}',
+              context.textes.capteurAngles(
+                horizontal: libelleAngle(context.textes, angle.horizontalDeg),
+                vertical: libelleAngle(context.textes, angle.verticalDeg),
+              ),
               textAlign: TextAlign.center,
               style: s.legende.copyWith(color: c.texteSecondaire),
             ),
@@ -302,14 +306,14 @@ class _ReglageFocale extends StatelessWidget {
     final index = indexCranLePlusProche(focaleMm, crans);
     final dernier = crans.length - 1;
     return CurseurGradue(
-      nom: 'Focale',
-      valeur: libelleFocaleMm(focaleMm),
-      detail: libelleEquivalente(focaleMm, capteur),
+      nom: context.textes.focale,
+      valeur: libelleFocaleMm(context.textes, focaleMm),
+      detail: libelleEquivalente(context.textes, focaleMm, capteur),
       index: index,
       indexMax: dernier,
       crans: 1,
-      aideMoins: 'Focale plus courte',
-      aidePlus: 'Focale plus longue',
+      aideMoins: context.textes.focalePlusCourte,
+      aidePlus: context.textes.focalePlusLongue,
       onMoins: index > 0 ? () => onFocale(crans[index - 1]) : null,
       onPlus: index < dernier ? () => onFocale(crans[index + 1]) : null,
       onIndex: (i) => onFocale(crans[i]),
@@ -330,12 +334,12 @@ class _ReglageOuverture extends StatelessWidget {
     final dernier = Reglage.ouverture.indexMax;
     final position = dernier - index;
     return CurseurGradue(
-      nom: 'Ouverture',
+      nom: context.textes.reglageOuverture,
       valeur: libelleOuverture(index),
       index: position,
       indexMax: dernier,
-      aideMoins: 'Fermer le diaphragme',
-      aidePlus: 'Ouvrir le diaphragme',
+      aideMoins: context.textes.fermerDiaphragme,
+      aidePlus: context.textes.ouvrirDiaphragme,
       onMoins: index < dernier ? () => onIndex(index + 1) : null,
       onPlus: index > 0 ? () => onIndex(index - 1) : null,
       onIndex: (p) => onIndex(dernier - p),
@@ -360,7 +364,11 @@ class _FlouEquivalent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phrase = phraseOuvertureEquivalente(ouverture, capteur);
+    final phrase = phraseOuvertureEquivalente(
+      context.textes,
+      ouverture,
+      capteur,
+    );
     return Card(
       margin: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace4),
       child: Padding(
@@ -373,7 +381,7 @@ class _FlouEquivalent extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              phrase ?? phraseFlouPleinFormat,
+              phrase ?? context.textes.capteurFlouPleinFormat,
               textAlign: TextAlign.center,
               style: context.styles.corps,
             ),
@@ -419,12 +427,14 @@ class _VotreTelephone extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: Text('Votre téléphone', style: s.sousTitre),
+                  child: Text(
+                    context.textes.capteurVotreTelephone,
+                    style: s.sousTitre,
+                  ),
                 ),
                 const SizedBox(height: espace4),
                 Text(
-                  'Chaque objectif a son propre capteur$espaceInsecable: sa '
-                  'focale réelle ne dit rien sans lui.',
+                  context.textes.capteurChaqueObjectif,
                   style: s.legende.copyWith(color: c.texteSecondaire),
                 ),
                 for (final o in liste)
@@ -438,13 +448,13 @@ class _VotreTelephone extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  natureObjectif(o),
+                                  natureObjectif(context.textes, o),
                                   style: s.corps.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 Text(
-                                  detailObjectif(o),
+                                  detailObjectif(context.textes, o),
                                   style: s.legende.copyWith(
                                     color: c.texteSecondaire,
                                   ),
@@ -455,7 +465,7 @@ class _VotreTelephone extends StatelessWidget {
                           const SizedBox(width: espace8),
                           Flexible(
                             child: Text(
-                              equivalentObjectif(o),
+                              equivalentObjectif(context.textes, o),
                               textAlign: TextAlign.right,
                               style: s.corps.copyWith(
                                 color: c.accentTexte,

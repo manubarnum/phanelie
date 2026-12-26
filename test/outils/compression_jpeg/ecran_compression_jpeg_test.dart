@@ -112,7 +112,7 @@ void main() {
     final semantique = tester.ensureSemantics();
     await ouvrir(tester);
     await verifierVues(tester, NiveauCompression.moyenne, 0);
-    expect(find.text(legendeCompression(0)), findsOneWidget);
+    expect(find.text(legendeCompression(textes, 0)), findsOneWidget);
     expect(find.text('Éclaircissez d’abord la photo (1).'), findsOneWidget);
     expect(choisi(tester, 'Moyenne'), isTrue);
     expect(find.text('RAW'), findsOneWidget);
@@ -161,23 +161,29 @@ void main() {
     await ouvrir(tester);
     await eclaircir(tester);
     for (final n in NiveauCompression.values) {
-      await toucher(tester, find.widgetWithText(ChoiceChip, nomNiveau(n)));
-      expect(choisi(tester, nomNiveau(n)), isTrue);
-      expect(find.text(resultatCompression(n, correctionMax)), findsOneWidget);
+      await toucher(
+        tester,
+        find.widgetWithText(ChoiceChip, nomNiveau(textes, n)),
+      );
+      expect(choisi(tester, nomNiveau(textes, n)), isTrue);
+      expect(
+        find.text(resultatCompression(textes, n, correctionMax)),
+        findsOneWidget,
+      );
       await verifierVues(tester, n, correctionMax);
     }
-    expect(find.text(poidsExtrait), findsOneWidget);
+    expect(find.text(textes.jpegPoids), findsOneWidget);
   });
 
   testWidgets('trois gestes dans l’ordre, puis « Pourquoi »', (tester) async {
     await ouvrir(tester);
     final hauteurs = [
       for (final t in [
-        titreEclaircir,
-        titreComparer,
-        titreCompression,
-        titrePourquoi,
-        explicationCompression,
+        textes.jpegTitreEclaircir,
+        textes.jpegTitreComparer,
+        textes.jpegTitreCompression,
+        textes.jpegTitrePourquoi,
+        textes.jpegExplication,
       ])
         tester.getTopLeft(find.text(t)).dy,
     ];
@@ -198,7 +204,7 @@ void main() {
     await toucher(tester, find.byTooltip('Revenir aux réglages de départ'));
     expect(valeurTrait(tester), '50 % RAW');
     expect(choisi(tester, 'Moyenne'), isTrue);
-    expect(find.text(legendeCompression(0)), findsOneWidget);
+    expect(find.text(legendeCompression(textes, 0)), findsOneWidget);
     await verifierVues(tester, NiveauCompression.moyenne, 0);
     semantique.dispose();
   });
@@ -230,7 +236,10 @@ void main() {
     await ouvrir(tester);
     expect(
       tester.getSemantics(find.byType(AvantApres)),
-      isSemantics(isImage: true, label: 'RAW / JPEG$ins: $descriptionExtrait'),
+      isSemantics(
+        isImage: true,
+        label: 'RAW / JPEG$ins: ${textes.jpegDescription}',
+      ),
     );
     expect(
       find.semantics.byLabel(textes.avantApresSeparateur).evaluate().single,
@@ -244,15 +253,19 @@ void main() {
       ),
     );
     for (final t in [
-      legendeCompression(0),
-      resultatCompression(NiveauCompression.moyenne, 0),
+      legendeCompression(textes, 0),
+      resultatCompression(textes, NiveauCompression.moyenne, 0),
     ]) {
       expect(
         tester.getSemantics(find.text(t)),
         isSemantics(label: t, isLiveRegion: true),
       );
     }
-    for (final t in [titreEclaircir, titreComparer, titreCompression]) {
+    for (final t in [
+      textes.jpegTitreEclaircir,
+      textes.jpegTitreComparer,
+      textes.jpegTitreCompression,
+    ]) {
       expect(
         tester.getSemantics(find.text(t)),
         isSemantics(label: t, isHeader: true),
@@ -278,7 +291,7 @@ void main() {
     }
     expect(tester.getRect(photo), avant);
     // La fin de l'explication est lisible.
-    final fin = tester.getRect(find.text(explicationCompression)).bottom;
+    final fin = tester.getRect(find.text(textes.jpegExplication)).bottom;
     expect(fin, inInclusiveRange(avant.bottom, 780));
   });
 

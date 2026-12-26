@@ -94,7 +94,7 @@ class _JeuRegardState extends State<JeuRegard>
             child: Semantics(
               container: true,
               image: true,
-              label: _courante.photo.description,
+              label: _courante.photo.description(context.textes),
               child: AspectRatio(
                 aspectRatio: scene.largeur / scene.hauteur,
                 child: LayoutBuilder(

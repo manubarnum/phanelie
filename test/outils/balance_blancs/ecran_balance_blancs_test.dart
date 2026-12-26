@@ -428,7 +428,7 @@ void main() {
       expect(noeud, isSemantics(isImage: true, hasTapAction: true));
       expect(
         noeud.getSemanticsData().label,
-        contains(photoBalanceBlancs.description),
+        contains(photoBalanceBlancs.description(textes)),
       );
       semantique.dispose();
     });

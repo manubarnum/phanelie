@@ -56,8 +56,8 @@ class PhotoIllustration {
   /// Page d'origine de la photo, si elle est publiée.
   final String? page;
 
-  /// Description lue par TalkBack.
-  final String description;
+  /// Description lue par TalkBack, dans la langue de l'appli.
+  final String Function(Textes t) description;
 
   final LicencePhoto licence;
 
@@ -96,7 +96,7 @@ class VuePhotoIllustration extends StatelessWidget {
             children: [
               Semantics(
                 image: true,
-                label: photo.description,
+                label: photo.description(context.textes),
                 child: ExcludeSemantics(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(rayonCarte),

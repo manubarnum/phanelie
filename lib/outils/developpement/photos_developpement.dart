@@ -6,6 +6,7 @@ import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart';
 import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
+import '../../langues/langues.dart';
 import 'images_substitution.dart';
 
 /// Photo de l'outil 9 : un ciel de contre-jour, des arbres en silhouette.
@@ -16,9 +17,7 @@ const photoDeveloppement = PhotoIllustration(
   hauteur: 960,
   auteur: 'mrahat9',
   page: 'https://wordpress.org/photos/photo/706af0ae93/',
-  description:
-      'Un soleil voilé derrière des nuages, des rayons de lumière, et des '
-      'arbres sombres en silhouette.',
+  description: _soleilVoile,
 );
 
 /// Photo des verticales fuyantes (page Recadrage).
@@ -28,8 +27,7 @@ const photoVerticales = PhotoIllustration(
   hauteur: 1440,
   auteur: 'gavande1',
   page: 'https://wordpress.org/photos/photo/5696ac096c/',
-  description:
-      'Une église et des immeubles anciens photographiés en contre-plongée.',
+  description: _eglise,
 );
 
 /// Correction de la photo des verticales : point de fuite relevé sur la
@@ -99,3 +97,9 @@ final _grande = LectureMemorisee(
 /// (de nouveau après un échec).
 Future<PixelsPhoto> chargerPhotoDeveloppement({bool grande = false}) =>
     grande ? _grande() : _apercu();
+
+// Descriptions des photos, dans la langue de l’appli.
+
+String _soleilVoile(Textes t) => t.photoSoleilVoile;
+
+String _eglise(Textes t) => t.photoEglise;

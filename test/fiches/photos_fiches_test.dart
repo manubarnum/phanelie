@@ -95,7 +95,7 @@ void main() {
         origine == null ? isNull : startsWith(origine),
         reason: p.fichier,
       );
-      expect(p.description, isNot(contains('  ')));
+      expect(p.description(textes), isNot(contains('  ')));
     }
   });
 
@@ -155,7 +155,7 @@ void main() {
     );
     for (final p in photosFiches[f.id]!) {
       expect(
-        find.bySemanticsLabel('${p.description}\n${p.credit(textes)}'),
+        find.bySemanticsLabel('${p.description(textes)}\n${p.credit(textes)}'),
         findsOneWidget,
       );
       expect(find.text(p.credit(textes)), findsOneWidget);

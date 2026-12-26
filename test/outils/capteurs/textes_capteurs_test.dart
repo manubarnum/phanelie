@@ -4,6 +4,8 @@ import 'package:phanelie/calcul/exposition.dart' show Reglage;
 import 'package:phanelie/calcul/objectifs.dart';
 import 'package:phanelie/outils/capteurs/textes_capteurs.dart';
 
+import '../../commun/aide_widgets.dart';
+
 const ins = '\u00A0';
 
 /// Gluon après la barre de « f/8 » : pas de retour à la ligne.
@@ -15,43 +17,46 @@ void main() {
   final micro43 = capteurParId(CapteurId.micro43);
 
   test('noms courts et « sur … »', () {
-    expect(libelleCapteur(CapteurId.apscNikon), 'APS-C');
-    expect(CapteurId.values.map(libelleCapteur).toSet(), hasLength(6));
-    expect(surCapteur(CapteurId.pleinFormat), 'en plein format');
-    expect(surCapteur(CapteurId.micro43), 'sur Micro 4/3');
-    expect(surCapteur(CapteurId.smartphone), 'sur un téléphone');
+    expect(libelleCapteur(textes, CapteurId.apscNikon), 'APS-C');
+    expect(
+      CapteurId.values.map((c) => libelleCapteur(textes, c)).toSet(),
+      hasLength(6),
+    );
+    expect(surCapteur(textes, CapteurId.pleinFormat), 'en plein format');
+    expect(surCapteur(textes, CapteurId.micro43), 'sur Micro 4/3');
+    expect(surCapteur(textes, CapteurId.smartphone), 'sur un téléphone');
   });
 
   test('focales, équivalences et angles', () {
-    expect(libelleFocaleMm(50), '50${ins}mm');
-    expect(libelleFocaleMm(2.6), '2,6${ins}mm');
-    expect(libelleFocaleMm(13.4), '13${ins}mm');
-    expect(libelleEquivalente(50, apsc), '≈${ins}75${ins}mm éq.');
-    expect(libelleEquivalente(50, pleinFormat), isNull);
-    expect(libelleAngle(46.83), '46,8°');
-    expect(libelleAngle(114.2), '114°');
+    expect(libelleFocaleMm(textes, 50), '50${ins}mm');
+    expect(libelleFocaleMm(textes, 2.6), '2,6${ins}mm');
+    expect(libelleFocaleMm(textes, 13.4), '13${ins}mm');
+    expect(libelleEquivalente(textes, 50, apsc), '≈${ins}75${ins}mm éq.');
+    expect(libelleEquivalente(textes, 50, pleinFormat), isNull);
+    expect(libelleAngle(textes, 46.83), '46,8°');
+    expect(libelleAngle(textes, 114.2), '114°');
   });
 
   test('légende du schéma de l\'angle', () {
     expect(
-      legendeSchemaAngle(50, apsc),
+      legendeSchemaAngle(textes, 50, apsc),
       'Capteur 23,5$ins×${ins}15,6${ins}mm · 50${ins}mm · 26,4° en largeur',
     );
     // Le téléphone, dessiné 5 fois plus grand, et la légende le dit (E4).
     final telephone = capteurParId(CapteurId.smartphone);
     expect(
-      legendeSchemaAngle(4.8, telephone),
+      legendeSchemaAngle(textes, 4.8, telephone),
       endsWith(' (capteur et focale dessinés 5${ins}fois plus grands)'),
     );
   });
 
   test('phrase d\'équivalence', () {
     expect(
-      phraseEquivalence(50, apsc),
+      phraseEquivalence(textes, 50, apsc),
       'Un 50${ins}mm sur APS-C cadre comme un 75${ins}mm en plein format.',
     );
     expect(
-      phraseEquivalence(50, pleinFormat),
+      phraseEquivalence(textes, 50, pleinFormat),
       'Le plein format (24$ins×${ins}36) sert de référence. Sur APS-C, ce '
       '50${ins}mm cadrerait comme un 75${ins}mm.',
     );
@@ -61,23 +66,26 @@ void main() {
     // Le flou change, pas l'exposition (§ 3) : la confusion la plus
     // courante sur ce sujet.
     expect(
-      phraseOuvertureEquivalente(6, micro43),
+      phraseOuvertureEquivalente(textes, 6, micro43),
       'f/${gluon}2.8 sur Micro 4/3 floute l’arrière-plan comme f/${gluon}5.6 '
       'en plein format, à cadrage égal. L’exposition, elle, reste celle de '
       'f/${gluon}2.8.',
     );
     // f/2.8 × 1,5 = 4,2 → f/4
     expect(
-      phraseOuvertureEquivalente(6, apsc),
+      phraseOuvertureEquivalente(textes, 6, apsc),
       contains('comme f/${gluon}4 en'),
     );
     // f/16 × 2 = 32 : au-delà de la table
     expect(
-      phraseOuvertureEquivalente(21, micro43),
+      phraseOuvertureEquivalente(textes, 21, micro43),
       contains('comme une ouverture plus fermée que f/${gluon}22 en'),
     );
-    expect(phraseOuvertureEquivalente(6, pleinFormat), isNull);
-    expect(phraseFlouPleinFormat, contains('à cadrage et ouverture égaux'));
+    expect(phraseOuvertureEquivalente(textes, 6, pleinFormat), isNull);
+    expect(
+      textes.capteurFlouPleinFormat,
+      contains('à cadrage et ouverture égaux'),
+    );
   });
 
   test('ouverture équivalente : aucune ouverture coupée en fin de ligne '
@@ -86,7 +94,7 @@ void main() {
     var phrases = 0;
     for (final c in capteurs) {
       for (var o = 0; o <= Reglage.ouverture.indexMax; o++) {
-        final phrase = phraseOuvertureEquivalente(o, c);
+        final phrase = phraseOuvertureEquivalente(textes, o, c);
         if (phrase == null) continue;
         phrases++;
         expect(phrase, isNot(matches(sansGluon)), reason: '${c.id.name}, $o');
@@ -98,33 +106,33 @@ void main() {
   test('lien vers la profondeur de champ : la focale où il ouvre, si elle '
       'change (E6)', () {
     expect(
-      libelleLienProfondeur(focaleMm: 50, focaleOutil: 50),
+      libelleLienProfondeur(textes, focaleMm: 50, focaleOutil: 50),
       'Voir la profondeur de champ',
     );
     expect(
-      libelleLienProfondeur(focaleMm: 8, focaleOutil: 14),
+      libelleLienProfondeur(textes, focaleMm: 8, focaleOutil: 14),
       'Voir la profondeur de champ (à partir de 14${ins}mm)',
     );
     // 250 mm : l'outil 2 n'a que 200 et 300 mm.
     expect(
-      libelleLienProfondeur(focaleMm: 250, focaleOutil: 300),
+      libelleLienProfondeur(textes, focaleMm: 250, focaleOutil: 300),
       'Voir la profondeur de champ (à 300${ins}mm)',
     );
   });
 
   test('légende du cadrage', () {
-    expect(legendeCadrage(depasse: false), isNot(contains('dépasse')));
-    expect(legendeCadrage(depasse: true), contains('dépasse la photo'));
+    expect(legendeCadrage(textes, depasse: false), isNot(contains('dépasse')));
+    expect(legendeCadrage(textes, depasse: true), contains('dépasse la photo'));
     // Les traits fins expliqués, sauf pour le téléphone, qui n'en a pas
     // (E3).
     expect(
-      legendeCadrage(depasse: false),
+      legendeCadrage(textes, depasse: false),
       'La photo entière représente le champ d’un 24${ins}mm en plein '
       'format. Traits fins$ins: les autres capteurs, derrière le même '
       'objectif. Plus le capteur est petit, plus il recadre.',
     );
     expect(
-      legendeCadrage(depasse: false, telephone: true),
+      legendeCadrage(textes, depasse: false, telephone: true),
       isNot(contains('Traits fins')),
     );
   });
@@ -132,12 +140,12 @@ void main() {
   test('objectifs du téléphone', () {
     const o = ObjectifTelephone(focaleMm: 6.9, largeurMm: 9.8, hauteurMm: 7.4);
     expect(
-      detailObjectif(o),
+      detailObjectif(textes, o),
       '6,9${ins}mm réels · capteur 9,8$ins×${ins}7,4'
       '${ins}mm · ×3,5',
     );
-    expect(equivalentObjectif(o), '≈${ins}24${ins}mm éq.');
-    expect(natureObjectif(o), 'Grand-angle');
+    expect(equivalentObjectif(textes, o), '≈${ins}24${ins}mm éq.');
+    expect(natureObjectif(textes, o), 'Grand-angle');
     ObjectifTelephone de(
       double mm, {
       SensObjectif sens = SensObjectif.arriere,
@@ -149,10 +157,13 @@ void main() {
       sens: sens,
       principal: principal,
     );
-    expect(natureObjectif(de(2.6)), 'Ultra grand-angle'); // ≈ 14 mm
-    expect(natureObjectif(de(8)), 'Standard'); // ≈ 43 mm
-    expect(natureObjectif(de(13)), 'Téléobjectif'); // ≈ 70 mm
-    expect(natureObjectif(de(4.8, principal: true)), 'Principal');
-    expect(natureObjectif(de(3, sens: SensObjectif.avant)), 'Caméra avant');
+    expect(natureObjectif(textes, de(2.6)), 'Ultra grand-angle'); // ≈ 14 mm
+    expect(natureObjectif(textes, de(8)), 'Standard'); // ≈ 43 mm
+    expect(natureObjectif(textes, de(13)), 'Téléobjectif'); // ≈ 70 mm
+    expect(natureObjectif(textes, de(4.8, principal: true)), 'Principal');
+    expect(
+      natureObjectif(textes, de(3, sens: SensObjectif.avant)),
+      'Caméra avant',
+    );
   });
 }

@@ -8,6 +8,7 @@ import '../../calcul/image_lineaire.dart';
 import '../../calcul/raw.dart' show lineariserRgba8;
 import '../../commun/lecture_memorisee.dart';
 import '../../commun/photo_illustration.dart';
+import '../../langues/langues.dart';
 
 /// Côté des extraits, en pixels (pair, pour la mosaïque de Bayer).
 const int coteExtrait = 256;
@@ -27,9 +28,7 @@ enum ExtraitRaw {
       hauteur: coteExtrait,
       auteur: 'CHiSA',
       page: 'https://wordpress.org/photos/photo/4366b22a9a/',
-      description:
-          'Gros nuages blancs au-dessus de la mer, une côte rocheuse et '
-          'boisée en bas à droite.',
+      description: _nuages,
     ),
     zoneDetails: (180, 228),
   ),
@@ -41,7 +40,7 @@ enum ExtraitRaw {
       hauteur: coteExtrait,
       auteur: 'Indira Rodríguez Guzmán',
       page: 'https://wordpress.org/photos/photo/246ae2cd0e/',
-      description: 'Un mur de briques orangées aux joints gris.',
+      description: _briques,
     ),
     zoneDetails: (96, 20),
   ),
@@ -53,8 +52,7 @@ enum ExtraitRaw {
       hauteur: coteExtrait,
       auteur: 'Elena Zheng (zleena)',
       page: 'https://wordpress.org/photos/photo/26069de9ae/',
-      description:
-          'La trame fine d’une nappe beige à carreaux blancs, en gros plan.',
+      description: _nappe,
     ),
     zoneDetails: (92, 128),
   );
@@ -89,3 +87,11 @@ Future<Map<ExtraitRaw, ImageLineaire>> _decoderScenes() async => {
       (await decoderPhoto(e.photo, coteExtrait, coteExtrait)).rgba,
     ),
 };
+
+// Descriptions des photos, dans la langue de l’appli.
+
+String _nuages(Textes t) => t.photoNuages;
+
+String _briques(Textes t) => t.photoBriques;
+
+String _nappe(Textes t) => t.photoNappe;

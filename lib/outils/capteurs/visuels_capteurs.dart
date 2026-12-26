@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/capteurs.dart';
-import '../../commun/format_nombres.dart';
 import '../../langues/langues.dart';
 import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
@@ -23,11 +22,12 @@ class SchemaAngle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
-    final legende = legendeSchemaAngle(focaleMm, capteur);
+    final legende = legendeSchemaAngle(context.textes, focaleMm, capteur);
     return Semantics(
-      label:
-          'Schéma de l’angle de champ, ${libelleCapteur(capteur.id)}$espaceInsecable: '
-          '$legende',
+      label: context.textes.capteurSchemaLu(
+        capteur: libelleCapteur(context.textes, capteur.id),
+        legende: legende,
+      ),
       child: ExcludeSemantics(
         child: Container(
           clipBehavior: Clip.antiAlias,
@@ -231,10 +231,11 @@ class CadragePhoto extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
-          label:
-              'Cadrage d’un ${libelleFocaleMm(focaleMm)} '
-              '${surCapteur(capteur.id)} sur la photo : '
-              '${photoCapteurs.description}',
+          label: context.textes.capteurCadrageLu(
+            focale: libelleFocaleMm(context.textes, focaleMm),
+            capteur: surCapteur(context.textes, capteur.id),
+            description: photoCapteurs.description(context.textes),
+          ),
           child: ExcludeSemantics(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(rayonCarte),
@@ -242,6 +243,7 @@ class CadragePhoto extends StatelessWidget {
                 aspectRatio: photoCapteurs.rapport,
                 child: CustomPaint(
                   foregroundPainter: PeintreCadrage(
+                    nom: libelleCapteur(context.textes, capteur.id),
                     capteur: capteur,
                     focaleMm: focaleMm,
                     style: context.styles.legende,
@@ -265,11 +267,14 @@ class CadragePhoto extends StatelessWidget {
 /// Dessin des cadres des capteurs, par-dessus la photo.
 class PeintreCadrage extends CustomPainter {
   PeintreCadrage({
+    required this.nom,
     required this.capteur,
     required this.focaleMm,
     required this.style,
   });
 
+  /// Nom du capteur choisi, écrit au-dessus de son cadre.
+  final String nom;
   final Capteur capteur;
   final double focaleMm;
   final TextStyle style;
@@ -329,7 +334,7 @@ class PeintreCadrage extends CustomPainter {
     // place), sur un fond sombre.
     final nom = TextPainter(
       text: TextSpan(
-        text: libelleCapteur(capteur.id),
+        text: this.nom,
         style: style.copyWith(color: _blanc, fontWeight: FontWeight.w600),
       ),
       textDirection: TextDirection.ltr,
@@ -349,6 +354,7 @@ class PeintreCadrage extends CustomPainter {
 
   @override
   bool shouldRepaint(PeintreCadrage ancien) =>
+      ancien.nom != nom ||
       ancien.capteur != capteur ||
       ancien.focaleMm != focaleMm ||
       ancien.style != style;

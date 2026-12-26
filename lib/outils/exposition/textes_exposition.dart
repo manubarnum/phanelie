@@ -1,6 +1,6 @@
 // Textes de l'outil Exposition (fonctions pures, sans import Flutter,
-// testées). Les libellés des réglages, de l'écart et du filtre ND sont dans
-// `calcul/exposition.dart`.
+// testées). Les libellés de l'écart et du filtre ND sont dans
+// `langues/textes_calcul.dart`.
 
 import '../../calcul/exposition.dart';
 import '../../commun/format_nombres.dart';
@@ -9,18 +9,18 @@ import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 
 /// Nom d'un réglage : « Ouverture », « Vitesse », « ISO ».
-String nomReglage(Reglage r) => switch (r) {
-  Reglage.ouverture => 'Ouverture',
-  Reglage.vitesse => 'Vitesse',
-  Reglage.iso => 'ISO',
+String nomReglage(Textes t, Reglage r) => switch (r) {
+  Reglage.ouverture => t.reglageOuverture,
+  Reglage.vitesse => t.reglageVitesse,
+  Reglage.iso => t.reglageIso,
 };
 
 /// Libellé de la valeur [index] du réglage [r] : « f/8 », « 1/125 s »,
 /// « ISO 1 600 ».
-String libelleReglage(Reglage r, int index) => switch (r) {
+String libelleReglage(Textes t, Reglage r, int index) => switch (r) {
   Reglage.ouverture => libelleOuverture(index),
-  Reglage.vitesse => libelleVitesse(index),
-  Reglage.iso => libelleIso(index),
+  Reglage.vitesse => libelleVitesse(index, langue: t.langue),
+  Reglage.iso => libelleIso(index, langue: t.langue),
 };
 
 /// Écart signé : « +1 IL », « −2/3 IL », « 0 IL ».
@@ -40,72 +40,58 @@ const int _isoFaible = 6, _isoVisible = 15;
 
 /// Profondeur de champ : « faible » jusqu'à f/2.8, « moyenne » jusqu'à
 /// f/8, « grande » au-delà.
-String legendeProfondeur(int ouverture) {
-  if (ouverture <= _ouvertureFaible) return 'faible';
-  if (ouverture <= _ouvertureMoyenne) return 'moyenne';
-  return 'grande';
+String legendeProfondeur(Textes t, int ouverture) {
+  if (ouverture <= _ouvertureFaible) return t.profondeurFaible;
+  if (ouverture <= _ouvertureMoyenne) return t.profondeurMoyenne;
+  return t.profondeurGrande;
 }
 
 /// Mouvement du sujet : « figé » jusqu'à 1/500, « léger flou » jusqu'à la
 /// moitié de la traînée, « filé » au-delà.
-String legendeMouvement(int vitesse) {
-  final t = intensiteFileVignette(vitesse);
-  if (t == 0) return 'figé';
-  if (t <= 0.5) return 'léger flou';
-  return 'filé';
+String legendeMouvement(Textes t, int vitesse) {
+  final trainee = intensiteFileVignette(vitesse);
+  if (trainee == 0) return t.mouvementFige;
+  if (trainee <= 0.5) return t.mouvementLegerFlou;
+  return t.mouvementFile;
 }
 
 /// Grain : « faible » jusqu'à ISO 400, « visible » jusqu'à ISO 3 200,
 /// « fort » au-delà.
-String legendeGrain(int iso) {
-  if (iso <= _isoFaible) return 'faible';
-  if (iso <= _isoVisible) return 'visible';
-  return 'fort';
+String legendeGrain(Textes t, int iso) {
+  if (iso <= _isoFaible) return t.grainFaible;
+  if (iso <= _isoVisible) return t.grainVisible;
+  return t.grainFort;
 }
 
 // ── Mode du reflex équivalent ──────────────────────────────────────────────
 
 /// « ≈ mode A / Av (priorité ouverture) »… ; sans mode déterminé (aucun
 /// réglage encore modifié), rappelle les trois possibilités.
-String libelleModeReflex(ModeReflex? mode) => switch (mode) {
-  ModeReflex.prioriteOuverture =>
-    '≈${espaceInsecable}mode A / Av (priorité ouverture)',
-  ModeReflex.prioriteVitesse =>
-    '≈${espaceInsecable}mode S / Tv (priorité vitesse)',
-  ModeReflex.manuelIsoAuto => '≈${espaceInsecable}mode M + ISO auto',
-  ModeReflex.manuel => '≈${espaceInsecable}mode M (manuel)',
-  null => '≈${espaceInsecable}mode A, S ou M selon le réglage modifié',
+String libelleModeReflex(Textes t, ModeReflex? mode) => switch (mode) {
+  ModeReflex.prioriteOuverture => t.reflexPrioriteOuverture,
+  ModeReflex.prioriteVitesse => t.reflexPrioriteVitesse,
+  ModeReflex.manuelIsoAuto => t.reflexManuelIsoAuto,
+  ModeReflex.manuel => t.reflexManuel,
+  null => t.reflexIndetermine,
 };
 
 /// Aide sur le mode du reflex.
-String aideModeReflex(ModeExposition mode) => switch (mode) {
-  ModeExposition.libre =>
-    'La jauge reproduit l’indicateur d’exposition du viseur.',
-  ModeExposition.equivalence =>
-    'L’exposition de départ joue le rôle de la mesure de lumière '
-        'du reflex.',
+String aideModeReflex(Textes t, ModeExposition mode) => switch (mode) {
+  ModeExposition.libre => t.reflexAideLibre,
+  ModeExposition.equivalence => t.reflexAideEquivalence,
 };
 
 // ── Écran ──────────────────────────────────────────────────────────────────
 
-/// Consigne du mode Équivalence, avant le premier geste.
-const String consigneEquivalence =
-    'Verrouillez un réglage, puis modifiez-en un autre$espaceInsecable: le '
-    'troisième compense, l’exposition reste la même.';
-
-/// Option du pas et son détail.
-const String libellePasTiers = 'Pas de 1/3${espaceInsecable}d’IL';
-String detailPas(Pas pas) => switch (pas) {
-  Pas.tiersIL => 'Réglages au tiers, comme sur la plupart des boîtiers',
-  Pas.unIL =>
-    'Réglages par IL entier (un «${espaceInsecable}diaph'
-        '$espaceInsecable»)',
+String detailPas(Textes t, Pas pas) => switch (pas) {
+  Pas.tiersIL => t.expoPasTiersDetail,
+  Pas.unIL => t.expoPasEntierDetail,
 };
 
 /// Nom d'une pastille du filtre ND.
-String nomChoixFiltreNd(FiltreNd f) => switch (f) {
-  FiltreNd.aucun => 'Aucun',
-  FiltreNd.libre => 'Libre',
+String nomChoixFiltreNd(Textes t, FiltreNd f) => switch (f) {
+  FiltreNd.aucun => t.filtreAucun,
+  FiltreNd.libre => t.filtreLibre,
   _ => f.name.toUpperCase(),
 };
 
@@ -114,11 +100,15 @@ String nomChoixFiltreNd(FiltreNd f) => switch (f) {
 /// première partie.
 String messageFiltreNd(Textes t, Exposition avant, Exposition apres) {
   final effet = avant.filtreNd - apres.filtreNd; // filtre ↑ = − de lumière
-  final debut =
-      '${libelleFiltreNd(t, avant.filtreNd)} → ${libelleFiltreNd(t, apres.filtreNd)}'
-      '$espaceInsecable: ${ecartIL(t, effet)}';
+  final debut = t.compensationChangement(
+    avant: libelleFiltreNd(t, avant.filtreNd),
+    apres: libelleFiltreNd(t, apres.filtreNd),
+    effet: ecartIL(t, effet),
+  );
   final suite = messageCompensation(t, avant, apres);
-  return suite.isEmpty ? debut : '$debut · donc $suite';
+  return suite.isEmpty
+      ? debut
+      : t.compensationSuite(debut: debut, suite: suite);
 }
 
 /// « Référence : f/8 · 1/125 s · ISO 100 », filtre ND compris s'il y en a.
@@ -126,8 +116,11 @@ String messageFiltreNd(Textes t, Exposition avant, Exposition apres) {
 String libelleReference(Textes t, Exposition r) {
   final valeurs = [
     for (final reglage in Reglage.values)
-      libelleReglage(reglage, r.indexDe(reglage)),
+      libelleReglage(t, reglage, r.indexDe(reglage)),
     if (r.filtreNd > 0) libelleFiltreNd(t, r.filtreNd),
   ];
-  return typographier('Référence$espaceInsecable: ${valeurs.join(' · ')}');
+  return typographier(
+    t.expoReference(reglages: valeurs.join(' · ')),
+    langue: t.langue,
+  );
 }
