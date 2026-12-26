@@ -24,9 +24,9 @@ String creditPhotoOutil(String auteur, String outil) =>
 /// Version de l'appli, la seule du code : affichée dans « À propos » et
 /// envoyée dans le `User-Agent` de l'outil Heure dorée. Doit suivre
 /// `version:` de pubspec.yaml, sans le numéro de compilation (testé).
-const String versionAppli = '1.1.2';
+const String versionAppli = '1.1.3';
 
-/// Version montrée à l'utilisateur : « 1.1.2 », ou « 1.1.2 (web) ».
+/// Version montrée à l'utilisateur : « 1.1.3 », ou « 1.1.3 (web) ».
 String versionAffichee({bool web = surLeWeb}) =>
     web ? '$versionAppli (web)' : versionAppli;
 
