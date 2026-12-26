@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../app/lien_outil.dart';
+import '../../app/signalement.dart';
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
@@ -135,41 +136,47 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
               ),
             ],
           ),
-          body: DispositionOutil(
-            gauche: [
-              _entete(p),
-              _blocDecouvrir(p, profil),
-              if (_etape.comprendre.isNotEmpty || _etape.liens.isNotEmpty)
-                _blocComprendre(),
-            ],
-            droite: [
-              _blocVerifier(p, profil),
-              _blocPratiquer(p, profil),
-              if (!derniere || toutFait)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    espace16,
-                    espace24,
-                    espace16,
-                    0,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(zoneTactileMin, zoneTactileMin),
-                      ),
-                      onPressed: toutFait ? _bilan : _suivante,
-                      icon: const Icon(Icons.arrow_forward),
-                      label: Text(
-                        toutFait
-                            ? context.textes.parcVoirBilan
-                            : context.textes.parcEtapeSuivante,
+          body: EcranSignalable(
+            nom: (t) => '${repereEtape(t, _etape.id)} · ${_etape.titre}',
+            child: DispositionOutil(
+              gauche: [
+                _entete(p),
+                _blocDecouvrir(p, profil),
+                if (_etape.comprendre.isNotEmpty || _etape.liens.isNotEmpty)
+                  _blocComprendre(),
+              ],
+              droite: [
+                _blocVerifier(p, profil),
+                _blocPratiquer(p, profil),
+                if (!derniere || toutFait)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      espace16,
+                      espace24,
+                      espace16,
+                      0,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(
+                            zoneTactileMin,
+                            zoneTactileMin,
+                          ),
+                        ),
+                        onPressed: toutFait ? _bilan : _suivante,
+                        icon: const Icon(Icons.arrow_forward),
+                        label: Text(
+                          toutFait
+                              ? context.textes.parcVoirBilan
+                              : context.textes.parcEtapeSuivante,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },

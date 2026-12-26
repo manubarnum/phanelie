@@ -6,8 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
+import 'package:phanelie/app/navigation.dart';
+import 'package:phanelie/app/signalement.dart';
+import 'package:phanelie/calcul/identifiants.dart';
+import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/langues/genere/textes.dart';
 import 'package:phanelie/theme/theme.dart';
+
+/// L'écran lui-même, sous le nom que [ecranOutil] lui donne pour signaler une
+/// erreur de traduction.
+Widget? outilSeul(OutilId outil, {Prereglage? prereglage}) =>
+    (ecranOutil(outil, prereglage: prereglage) as EcranSignalable?)?.child;
 
 /// Langue des tests d'écran, avec son pays : `localeDe(Langue.fr)`.
 const Locale localeFrancaise = Locale('fr', 'FR');

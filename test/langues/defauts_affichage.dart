@@ -111,6 +111,8 @@ final _admis = [
   // Repère de la comparaison : une part et un sigle, puis le texte traduit.
   RegExp(r'^\d+ % (RAW|JPEG)$'),
   RegExp(r'^RAW / JPEG : \['),
+  // Nom d'une fenêtre pour TalkBack : texte de Flutter.
+  RegExp(r'^(Alerte|Benachrichtigung)$'),
   // Commune du lieu par défaut.
   RegExp(r'^(Gournay-en-Bray|76220 · Seine-Maritime)$'),
 ];

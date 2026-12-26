@@ -17,6 +17,7 @@ import 'package:phanelie/app/langue_appli.dart';
 import 'package:phanelie/app/licences.dart';
 import 'package:phanelie/app/navigation.dart';
 import 'package:phanelie/app/preferences_appli.dart';
+import 'package:phanelie/app/signalement.dart';
 import 'package:phanelie/calcul/balance_blancs.dart';
 import 'package:phanelie/calcul/capteurs.dart';
 import 'package:phanelie/calcul/developpement.dart';
@@ -138,6 +139,7 @@ Map<String, Widget Function()> ecrans(
       OutilId.developpement,
       prereglage: Prereglage(etapeDeveloppement: e),
     )!,
+  'signalement': () => const FenetreSignalement(ecran: 'ƒ/8'),
   for (final web in [false, true])
     'outil-heureDoree${web ? '-web' : ''}': () => EcranHeureDoree(
       horloge: () => DateTime(2026, 6, 21, 10),

@@ -37,6 +37,8 @@ const _exclus = {
 /// Textes à ne pas traduire.
 const _invariables = {
   'Phanélie',
+  // Objet de l'e-mail, le même dans toutes les langues pour le tri.
+  '… – traduction – …',
   // Bouton du mode debug.
   'Composants (debug)',
   // Nom d'une police, dans la page « Licences ».

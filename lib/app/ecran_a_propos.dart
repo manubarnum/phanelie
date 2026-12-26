@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../commun/barre_outil.dart';
-import '../commun/largeur_page.dart';
 import '../commun/format_nombres.dart';
+import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
 import '../commun/mots_entiers.dart';
 import '../commun/plateforme.dart';
@@ -11,6 +11,7 @@ import '../langues/langues_proposees.dart';
 import '../theme/theme.dart';
 import 'ecran_confidentialite.dart';
 import 'langue_appli.dart';
+import 'mention_a_relire.dart';
 import 'preferences_appli.dart';
 import 'textes_accueil.dart';
 
@@ -98,6 +99,7 @@ class EcranAPropos extends StatelessWidget {
             if (LangueAppli.instance.reglable) ...[
               _Titre(t.aProposLangue),
               _ChoixLangue(web: web),
+              MentionARelire(ecran: t.aProposTitre),
             ],
             const SizedBox(height: espace16),
             Align(

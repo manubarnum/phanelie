@@ -13,9 +13,11 @@ import 'package:phanelie/outils/developpement/ecran_developpement.dart';
 import 'package:phanelie/outils/mesure_lumiere/ecran_mesure_lumiere.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 
+import '../commun/aide_widgets.dart';
+
 void main() {
   test('Défi : nombre de manches du préréglage, 5 sinon', () {
-    final parcours = ecranOutil(
+    final parcours = outilSeul(
       OutilId.balanceBlancs,
       prereglage: const Prereglage(
         modeBalanceBlancs: ModeBalanceBlancs.defi,
@@ -23,12 +25,12 @@ void main() {
       ),
     );
     expect((parcours! as EcranBalanceBlancs).manches, 3);
-    final seul = ecranOutil(OutilId.balanceBlancs);
+    final seul = outilSeul(OutilId.balanceBlancs);
     expect((seul! as EcranBalanceBlancs).manches, manchesDefi);
   });
 
   test('Développement : étape d’ouverture du préréglage', () {
-    final ecran = ecranOutil(
+    final ecran = outilSeul(
       OutilId.developpement,
       prereglage: const Prereglage(
         etapeDeveloppement: EtapeDeveloppement.exposition,
@@ -36,13 +38,13 @@ void main() {
     );
     expect((ecran! as EcranDeveloppement).etape, EtapeDeveloppement.exposition);
     expect(
-      (ecranOutil(OutilId.developpement)! as EcranDeveloppement).etape,
+      (outilSeul(OutilId.developpement)! as EcranDeveloppement).etape,
       isNull,
     );
   });
 
   test('Collimateurs : mode d’ouverture du préréglage', () {
-    final ecran = ecranOutil(
+    final ecran = outilSeul(
       OutilId.collimateurs,
       prereglage: const Prereglage(
         modeCollimateurs: ModeCollimateurs.mouvement,
@@ -53,13 +55,13 @@ void main() {
       ModeCollimateurs.mouvement,
     );
     expect(
-      (ecranOutil(OutilId.collimateurs)! as EcranCollimateurs).prereglage,
+      (outilSeul(OutilId.collimateurs)! as EcranCollimateurs).prereglage,
       isNull,
     );
   });
 
   test('Mesure de la lumière : mode et photo du préréglage', () {
-    final ecran = ecranOutil(
+    final ecran = outilSeul(
       OutilId.mesureLumiere,
       prereglage: const Prereglage(
         modeMesureLumiere: ModeMesureLumiere.defi,
@@ -70,18 +72,18 @@ void main() {
     expect(prereglage.modeMesureLumiere, ModeMesureLumiere.defi);
     expect(prereglage.sceneMesure, SceneMesureId.animalNoir);
     expect(
-      (ecranOutil(OutilId.mesureLumiere)! as EcranMesureLumiere).prereglage,
+      (outilSeul(OutilId.mesureLumiere)! as EcranMesureLumiere).prereglage,
       isNull,
     );
   });
 
   test('Prise de vue : origine « fiche » quand des réglages sont imposés', () {
-    final fiche = ecranOutil(
+    final fiche = outilSeul(
       OutilId.priseDeVue,
       prereglage: const Prereglage(vitesse: 6),
     );
     expect((fiche! as EcranPriseDeVue).origine, OrigineReglages.fiche);
-    final seule = ecranOutil(OutilId.priseDeVue);
+    final seule = outilSeul(OutilId.priseDeVue);
     expect((seule! as EcranPriseDeVue).origine, isNull);
   });
 

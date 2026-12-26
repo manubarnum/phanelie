@@ -527,7 +527,7 @@ void main() {
               isTrue,
               reason: '${f.id} ${e.outil}',
             );
-            final ecran = ecranOutil(e.outil, prereglage: e.prereglage);
+            final ecran = outilSeul(e.outil, prereglage: e.prereglage);
             switch (ecran) {
               case EcranExposition(:final prereglage) ||
                   EcranProfondeurChamp(:final prereglage) ||
@@ -564,7 +564,7 @@ void main() {
     test('tous les outils sont disponibles et ont un écran', () {
       for (final o in OutilId.values) {
         expect(outilDisponible(o), isTrue, reason: '$o');
-        expect(ecranOutil(o), isNotNull, reason: '$o');
+        expect(outilSeul(o), isNotNull, reason: '$o');
       }
     });
   });

@@ -6,6 +6,7 @@ import '../commun/mots_entiers.dart';
 import '../commun/plateforme.dart';
 import '../langues/langues.dart';
 import '../theme/theme.dart';
+import 'langue_appli.dart';
 import 'textes_accueil.dart';
 
 /// Politique de confidentialité, propre à chaque version (Android ou web).
@@ -41,6 +42,7 @@ class EcranConfidentialite extends StatelessWidget {
             for (final (titre, paragraphes) in sectionsConfidentialite(
               t,
               web: web,
+              signalement: LangueAppli.instance.reglable,
             )) ...[
               Padding(
                 padding: const EdgeInsets.only(top: espace16, bottom: espace4),

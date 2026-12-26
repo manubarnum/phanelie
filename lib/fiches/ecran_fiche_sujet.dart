@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/navigation.dart';
+import '../app/signalement.dart';
 import '../calcul/fiches.dart';
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
@@ -8,6 +9,7 @@ import '../commun/largeur_page.dart';
 import '../commun/mots_entiers.dart';
 import '../commun/photo_illustration.dart';
 import '../commun/plateforme.dart';
+import '../langues/etat_langue.dart';
 import '../langues/langues.dart';
 import '../langues/textes_calcul.dart';
 import '../theme/theme.dart';
@@ -85,6 +87,7 @@ class EcranFicheSujet extends StatelessWidget {
                   child: _CarteEssai(e),
                 ),
             ],
+            if (context.textes.signalable) LienSignalement(ecran: fiche.titre),
           ],
         ),
       ),

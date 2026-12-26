@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/signalement.dart';
 import '../theme/theme.dart';
 
 /// Largeur à partir de laquelle un écran paysage passe en deux colonnes.
@@ -16,6 +17,7 @@ const double partMaxFixe = 0.55;
 /// portrait, sous l'image [fixe] s'il y en a une ; deux colonnes défilant
 /// chacune de leur côté quand l'écran est large (≥ 600 dp) et en paysage.
 /// [gauche] reçoit d'ordinaire la jauge ou l'image, [droite] les réglages.
+/// « Signaler une erreur de traduction » suit [droite], dans une traduction.
 class DispositionOutil extends StatelessWidget {
   const DispositionOutil({
     super.key,
@@ -44,12 +46,23 @@ class DispositionOutil extends StatelessWidget {
   /// listes en haut, sans reconstruire [fixe].
   final Object? page;
 
+  static const _margesLien = EdgeInsets.fromLTRB(
+    espace16,
+    espace24,
+    espace16,
+    0,
+  );
   static const _marges = EdgeInsets.only(top: espace16, bottom: espace24);
 
   @override
   Widget build(BuildContext context) {
     final cle = page == null ? null : ValueKey(page);
     final image = fixe;
+    final droite = [
+      ...this.droite,
+      if (LienSignalement.utile(context))
+        const LienSignalement(marges: _margesLien),
+    ];
     final gaucheComplete = [
       ...gauche.take(placeFixe),
       ?image,

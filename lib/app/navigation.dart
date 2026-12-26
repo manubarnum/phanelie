@@ -6,6 +6,7 @@ import '../calcul/parcours.dart' show EtatOutil;
 import '../calcul/prereglage.dart';
 import '../calcul/prise_de_vue.dart' show OrigineReglages;
 import '../commun/plateforme.dart';
+import '../langues/textes_calcul.dart';
 import '../outils/balance_blancs/ecran_balance_blancs.dart';
 import '../outils/capteurs/ecran_capteurs.dart';
 import '../outils/collimateurs/ecran_collimateurs.dart';
@@ -19,11 +20,23 @@ import '../outils/prise_de_vue/prise_de_vue.dart';
 import '../outils/profondeur_champ/ecran_profondeur_champ.dart';
 import '../outils/raw/ecran_raw.dart';
 import '../outils/retouche/ecran_retouche.dart';
+import 'signalement.dart';
 
 /// Écran de l'outil [outil], dans l'état donné par [prereglage] ; `null` si
 /// l'outil n'est pas encore disponible. [surEtat] reçoit l'état des outils
 /// observés par le parcours (Exposition, Profondeur de champ).
 Widget? ecranOutil(
+  OutilId outil, {
+  Prereglage? prereglage,
+  ValueChanged<EtatOutil>? surEtat,
+}) {
+  final ecran = _ecranOutil(outil, prereglage: prereglage, surEtat: surEtat);
+  if (ecran == null) return null;
+  // Nom de l'outil, pour « Signaler une erreur de traduction ».
+  return EcranSignalable(nom: (t) => nomOutil(t, outil), child: ecran);
+}
+
+Widget? _ecranOutil(
   OutilId outil, {
   Prereglage? prereglage,
   ValueChanged<EtatOutil>? surEtat,

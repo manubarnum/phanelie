@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../app/navigation.dart';
+import '../../app/signalement.dart';
 import '../../calcul/identifiants.dart';
 import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
@@ -103,6 +104,7 @@ class _EcranCompositionState extends State<EcranComposition> {
                   ],
                 ),
               ),
+            if (LienSignalement.utile(context)) const LienSignalement(),
           ],
         ),
       ),

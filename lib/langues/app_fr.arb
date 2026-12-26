@@ -4,6 +4,10 @@
   "@langueNom": {
     "description": "Nom de cette langue, écrit dans cette langue\u00a0: Deutsch, English, Español… Pour la choisir dans « À propos »."
   },
+  "langueEtat": "origine",
+  "@langueEtat": {
+    "description": "Ne pas traduire, jamais affiché. État de cette langue\u00a0: « a_relire » pour une traduction pas encore relue, « relue » ensuite ; « origine » pour le français seulement."
+  },
   "accroche": "Révéler l’image",
   "@accroche": {
     "description": "Devise de l’appli, sous son nom. « Révéler » au sens du bain révélateur, en laboratoire photo."
@@ -3308,6 +3312,61 @@
   "@retAvantApresLu": {
     "description": "Lu par TalkBack, après «\u00a0Avant / après\u00a0:\u00a0»."
   },
+  "fermer": "Fermer",
+  "@fermer": {
+    "description": "Bouton\u00a0: referme une fenêtre ou un message."
+  },
+  "accueilNom": "Accueil",
+  "@accueilNom": {
+    "description": "Nom de l’écran d’accueil, dans le message qui signale une erreur de traduction."
+  },
+  "traductionARelire": "Traduction à relire. Une erreur\u00a0? Dites-le-nous.",
+  "@traductionARelire": {
+    "description": "Affiché dans une langue que personne n’a encore relue, au-dessus du bouton « Signaler une erreur de traduction »."
+  },
+  "signalerErreur": "Signaler une erreur de traduction",
+  "@signalerErreur": {
+    "description": "Bouton en bas des outils, des fiches et des étapes, et titre de la fenêtre qu’il ouvre."
+  },
+  "signalerExplication": "Votre application d’e-mail s’ouvrira avec ce message. Complétez-le, puis envoyez-le à l’association\u00a0: rien ne part sans vous.",
+  "@signalerExplication": {
+    "description": "Dans la fenêtre « Signaler une erreur de traduction », au-dessus de l’adresse et du message."
+  },
+  "signalerMessage": "Langue\u00a0: {langue}\nÉcran\u00a0: {ecran}\nVersion\u00a0: {version}\n\nTexte à corriger\u00a0:\n\nCe que vous proposez\u00a0:\n",
+  "@signalerMessage": {
+    "description": "Corps de l’e-mail, que l’utilisateur complète après « Texte à corriger » et « Ce que vous proposez ». Garder les retours à la ligne.",
+    "placeholders": {
+      "langue": {
+        "type": "String",
+        "example": "Deutsch"
+      },
+      "ecran": {
+        "type": "String",
+        "example": "Profondeur de champ"
+      },
+      "version": {
+        "type": "String",
+        "example": "1.1.3 (web)"
+      }
+    }
+  },
+  "signalerEcrire": "Écrire l’e-mail",
+  "@signalerEcrire": {
+    "description": "Bouton\u00a0: ouvre l’application d’e-mail."
+  },
+  "signalerCopier": "Copier le message",
+  "@signalerCopier": {
+    "description": "Bouton\u00a0: copie le message, si aucune application d’e-mail ne s’ouvre."
+  },
+  "signalerCopie": "Message copié. Collez-le dans un e-mail à l’adresse ci-dessus.",
+  "@signalerCopie": {
+    "description": "Après « Copier le message »."
+  },
+  "signalerSansApplication": "Aucune application d’e-mail n’a répondu. Copiez le message et envoyez-le à l’adresse ci-dessus.",
+  "@signalerSansApplication": {
+    "description": "Après « Écrire l’e-mail », si le téléphone n’a pas d’application d’e-mail."
+  },
+  "confidentialiteSignalement": "Quand vous signalez une erreur de traduction, l’appli prépare un e-mail avec la langue, le nom de l’écran et la version de l’appli. Elle ne l’envoie pas\u00a0: vous le relisez, vous le complétez et vous l’envoyez vous-même. L’association reçoit alors votre adresse e-mail et votre message\u00a0; elle ne s’en sert que pour corriger la traduction, puis les efface.",
   "annuler": "Annuler",
   "@annuler": {
     "description": "Bouton\u00a0: annuler la dernière retouche."
