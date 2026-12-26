@@ -26,7 +26,7 @@ const branche = 0, chat = 1, fond = 2;
 final photo = find.byType(VueMouvement);
 
 Future<void> choisir(WidgetTester tester, ChoixCollimateur choix) async {
-  await tester.tap(find.widgetWithText(ChoiceChip, nomChoix(choix)));
+  await tester.tap(find.widgetWithText(ChoiceChip, nomChoix(textes, choix)));
   await tester.pump();
 }
 
@@ -42,7 +42,9 @@ void verifier(
   for (final c in ChoixCollimateur.values) {
     expect(
       tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nomChoix(c)))
+          .widget<ChoiceChip>(
+            find.widgetWithText(ChoiceChip, nomChoix(textes, c)),
+          )
           .selected,
       c == choix,
       reason: c.name,
@@ -54,7 +56,7 @@ void verifier(
     [for (var i = 0; i < 3; i++) i == net],
   );
   expect(
-    find.text(messageMiseAuPoint(textes, sceneBranche, choix, collimateur)),
+    find.text(messageMiseAuPoint(textes, photoBranche, choix, collimateur)),
     findsOneWidget,
   );
   expect(
@@ -68,7 +70,7 @@ void verifier(
 }
 
 Future<void> choisirAf(WidgetTester tester, ModeAf mode) async {
-  await tester.tap(find.widgetWithText(ChoiceChip, nomModeAf(mode)));
+  await tester.tap(find.widgetWithText(ChoiceChip, nomModeAf(textes, mode)));
   await tester.pump();
 }
 
@@ -85,16 +87,18 @@ void verifierMouvement(WidgetTester tester, ModeAf mode, int i) {
   for (final m in ModeAf.values) {
     expect(
       tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nomModeAf(m)))
+          .widget<ChoiceChip>(
+            find.widgetWithText(ChoiceChip, nomModeAf(textes, m)),
+          )
           .selected,
       m == mode,
       reason: m.name,
     );
   }
-  expect(find.text(libelleDelai(i / 20)), findsOneWidget);
+  expect(find.text(libelleDelai(textes, i / 20)), findsOneWidget);
   final vue = tester.widget<VueMouvement>(photo);
   expect((vue.sujetMm, vue.pointMm), (attendu.sujetMm, attendu.pointMm));
-  expect(vue.libelle, descriptionMouvement(net: attendu.net));
+  expect(vue.libelle, descriptionMouvement(textes, net: attendu.net));
   final bande = tester.widget<BandeDistances>(find.byType(BandeDistances));
   expect((bande.sujetMm, bande.pointMm), (attendu.sujetMm, attendu.pointMm));
   expect(
@@ -114,7 +118,7 @@ void verifierMouvement(WidgetTester tester, ModeAf mode, int i) {
     attendu.net ? findsNothing : findsOneWidget,
   );
   expect(
-    find.text(aideSuivi),
+    find.text(textes.mapAideSuivi),
     mode == ModeAf.continu ? findsOneWidget : findsNothing,
   );
 }
@@ -126,7 +130,7 @@ void main() {
     await ouvrir(tester);
     verifier(tester, auto, 4, net: branche, allumes: {4});
     expect(find.text('f/5.6'), findsOneWidget);
-    expect(find.text(introDecouverte), findsOneWidget);
+    expect(find.text(textes.mapIntro), findsOneWidget);
     expect(find.text(photoBranche.credit(textes)), findsOneWidget);
     final [_, flouChat, flouFond] = taches(tester);
     expect(flouChat, closeTo(0.01355, 0.0001));
@@ -252,7 +256,7 @@ void main() {
     await ouvrir(tester);
     await tester.tap(find.byTooltip('Fermer le diaphragme'));
     await tester.pump();
-    await tester.tap(find.text(lienProfondeur));
+    await tester.tap(find.text(textes.capteurLienProfondeur));
     await tester.pumpAndSettle();
     final p = tester
         .widget<EcranProfondeurChamp>(find.byType(EcranProfondeurChamp))
@@ -271,7 +275,7 @@ void main() {
     await ouvrir(tester);
     expect(
       tester.getSemantics(viseur),
-      isSemantics(isImage: true, label: descriptionBranche),
+      isSemantics(isImage: true, label: textes.photoChatBranche),
     );
     expect(
       reglageViseur.evaluate().single,
@@ -291,7 +295,7 @@ void main() {
       reglageViseur.evaluate().single,
       isSemantics(value: 'Collimateur droite$ins: le fond'),
     );
-    final message = messageMiseAuPoint(textes, sceneBranche, unique, 5);
+    final message = messageMiseAuPoint(textes, photoBranche, unique, 5);
     expect(
       tester.getSemantics(find.text(message)),
       isSemantics(label: message, isLiveRegion: true),
@@ -402,7 +406,7 @@ void main() {
       tester,
     ) async {
       await ouvrir(tester, prereglage: mouvement);
-      await tester.tap(find.text(lienProfondeur));
+      await tester.tap(find.text(textes.capteurLienProfondeur));
       await tester.pumpAndSettle();
       final p = tester
           .widget<EcranProfondeurChamp>(find.byType(EcranProfondeurChamp))
@@ -424,7 +428,7 @@ void main() {
         expect(
           tester.getSemantics(photo),
           isSemantics(
-            label: descriptionMouvement(net: attendu.net),
+            label: descriptionMouvement(textes, net: attendu.net),
             isImage: true,
           ),
         );
@@ -457,7 +461,7 @@ void main() {
   testWidgets('« Voir aussi » mène à la Mesure de la lumière', (tester) async {
     await ouvrir(tester);
     final lien = find.text(
-      texteVoirAussi(textes, voirAussiCollimateurs.single),
+      texteVoirAussi(textes, voirAussiCollimateurs(textes).single),
     );
     await tester.tap(lien);
     await tester.pump();
@@ -475,9 +479,15 @@ void main() {
       null,
       viseur,
       (328, 160),
-      texteVoirAussi(textes, voirAussiCollimateurs.last),
+      texteVoirAussi(textes, voirAussiCollimateurs(textes).last),
     ),
-    ('Mouvement', mouvement, photo, (328, 160), aSavoirMouvement.last.texte),
+    (
+      'Mouvement',
+      mouvement,
+      photo,
+      (328, 160),
+      aSavoirMouvement(textes).last.texte,
+    ),
     (
       'Défi',
       defi,
@@ -564,7 +574,7 @@ void main() {
         expect(suit ? texte.top + 40 : texte.bottom, lessThan(bas));
       }
 
-      aCote(viseur, messageMiseAuPoint(textes, sceneBranche, unique, 5));
+      aCote(viseur, messageMiseAuPoint(textes, photoBranche, unique, 5));
       await changerMode(tester, ModeCollimateurs.mouvement);
       aCote(
         photo,
@@ -574,10 +584,7 @@ void main() {
       await changerMode(tester, ModeCollimateurs.defi);
       await lirePhotos(tester);
       await viser(tester, 5);
-      aCote(
-        viseur,
-        retourDefi(textes, photosDefi.first.scene, 5, montre: false),
-      );
+      aCote(viseur, retourDefi(textes, photosDefi.first, 5, montre: false));
     });
   }
 }

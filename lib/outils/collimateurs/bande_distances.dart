@@ -26,7 +26,7 @@ class BandeDistances extends StatelessWidget {
     final style = context.styles.legende.copyWith(color: c.texteSecondaire);
     final echelle = MediaQuery.textScalerOf(context);
     final mesure = TextPainter(
-      text: TextSpan(text: libelleZoneNette, style: style),
+      text: TextSpan(text: context.textes.mapZoneNette, style: style),
       textDirection: TextDirection.ltr,
       textScaler: echelle,
     )..layout();
@@ -126,7 +126,12 @@ class PeintreBande extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2,
       );
-    _texte(canvas, size, libelleZoneNette, Offset(surface.center.dx, _marge));
+    _texte(
+      canvas,
+      size,
+      textes.mapZoneNette,
+      Offset(surface.center.dx, _marge),
+    );
 
     // Axe : interrompu entre l'appareil et la première graduation.
     final p = Paint()
@@ -181,7 +186,7 @@ class PeintreBande extends CustomPainter {
         Paint()..color = repere,
       );
     // À gauche du repère s'il manque de place à droite (texte agrandi).
-    final nom = _peintreTexte(libellePoint, couleur: repere, gras: true);
+    final nom = _peintreTexte(textes.mapPoint, couleur: repere, gras: true);
     final aDroite = xPoint + 9 + nom.width <= size.width - 4;
     nom
       ..paint(

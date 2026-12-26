@@ -42,11 +42,11 @@ void verifier(
   }
 
   if (validee == null) {
-    expect(find.text(defi.consigne), findsOneWidget);
+    expect(find.text(defi.consigne(textes)), findsOneWidget);
     expect(find.byType(AvantApres), findsNothing);
     expect(ecarts(tester), [sans]);
   } else {
-    expect(find.text(defi.consigne), findsNothing);
+    expect(find.text(defi.consigne(textes)), findsNothing);
     expect(find.text(retour), findsOneWidget);
     final vue = tester.widget<AvantApres>(find.byType(AvantApres));
     expect((vue.avant as PhotoExposee).ecart, sans);
@@ -58,10 +58,13 @@ void verifier(
       findsOneWidget,
     );
   }
-  expect(find.text(defi.explication), trouve ? findsOneWidget : findsNothing);
-  expect(find.text(voirReponse), trouve ? findsNothing : findsOneWidget);
   expect(
-    find.text(n == 2 ? premierePhoto : photoSuivante),
+    find.text(defi.explication(textes)),
+    trouve ? findsOneWidget : findsNothing,
+  );
+  expect(find.text(textes.voirReponse), trouve ? findsNothing : findsOneWidget);
+  expect(
+    find.text(n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante),
     trouve ? findsOneWidget : findsNothing,
   );
 }
@@ -77,8 +80,8 @@ void main() {
     await lireDefis(tester);
     verifier(tester, 0);
     expect(viseur, findsNothing);
-    expect(find.text(introMiCourse), findsNothing);
-    expect(find.text(introDecouverte), findsNothing);
+    expect(find.text(textes.mesIntroMiCourse), findsNothing);
+    expect(find.text(textes.mesIntro), findsNothing);
   });
 
   testWidgets('trop peu, trop, puis trouvé : la photo ne change qu’en '
@@ -86,7 +89,7 @@ void main() {
     await ouvrir(tester, prereglage: defi);
     await corriger(tester, 1);
     verifier(tester, 0, essai: 1);
-    await toucher(tester, valider);
+    await toucher(tester, textes.valider);
     verifier(
       tester,
       0,
@@ -100,7 +103,7 @@ void main() {
     await corriger(tester, 8);
     // Le retour et l'image restent ceux de l'essai précédent.
     expect(ecarts(tester), [-4, -3]);
-    await toucher(tester, valider);
+    await toucher(tester, textes.valider);
     verifier(
       tester,
       0,
@@ -112,7 +115,7 @@ void main() {
     );
 
     await corriger(tester, 4);
-    await toucher(tester, valider);
+    await toucher(tester, textes.valider);
     verifier(
       tester,
       0,
@@ -126,7 +129,7 @@ void main() {
 
     // On peut encore essayer : l'explication et la suite restent.
     await corriger(tester, -3);
-    await toucher(tester, valider);
+    await toucher(tester, textes.valider);
     verifier(
       tester,
       0,
@@ -153,7 +156,7 @@ void main() {
         ),
       );
       verifier(tester, n);
-      await toucher(tester, valider);
+      await toucher(tester, textes.valider);
       verifier(
         tester,
         n,
@@ -173,7 +176,7 @@ void main() {
       (2, 4, 'avec +1\u00A0IL\u00A01/3, la personne ressort bien.'),
     ]) {
       verifier(tester, n);
-      await toucher(tester, voirReponse);
+      await toucher(tester, textes.voirReponse);
       verifier(
         tester,
         n,
@@ -182,7 +185,10 @@ void main() {
         trouve: true,
         retour: 'Réponse\u00A0: $retour',
       );
-      await toucher(tester, n == 2 ? premierePhoto : photoSuivante);
+      await toucher(
+        tester,
+        n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante,
+      );
       await tester.pump();
     }
     verifier(tester, 0);
@@ -194,8 +200,8 @@ void main() {
     await corriger(tester, 2);
     await changerMode(tester, ModeMesureLumiere.defi);
     await lireDefis(tester);
-    await toucher(tester, voirReponse);
-    await toucher(tester, photoSuivante);
+    await toucher(tester, textes.voirReponse);
+    await toucher(tester, textes.photoSuivante);
     await corriger(tester, 5);
     await changerMode(tester, ModeMesureLumiere.decouverte);
     expect(photo(tester).ecart, -1);
@@ -231,29 +237,29 @@ void main() {
     final scene = defisMesure.first;
     expect(
       find.semantics.byLabel(
-        descriptionSansCorrection(scene.photo.description(textes)),
+        descriptionSansCorrection(textes, scene.photo.description(textes)),
       ),
       findsOne,
     );
     expect(
-      tester.getSemantics(find.text(scene.consigne)),
-      isSemantics(label: scene.consigne, isLiveRegion: true),
+      tester.getSemantics(find.text(scene.consigne(textes))),
+      isSemantics(label: scene.consigne(textes), isLiveRegion: true),
     );
-    await toucher(tester, voirReponse);
+    await toucher(tester, textes.voirReponse);
     final retour = find.textContaining('Réponse');
     expect(
       tester.getSemantics(retour),
       isSemantics(label: tester.widget<Text>(retour).data, isLiveRegion: true),
     );
-    expect(find.text(sansCorrection), findsOneWidget);
-    expect(find.text(corrigee), findsOneWidget);
+    expect(find.text(textes.sansCorrection), findsOneWidget);
+    expect(find.text(textes.mesCorrigee), findsOneWidget);
     semantique.dispose();
   });
 
   testWidgets('zones tactiles ≥ 48 dp, toutes nommées', (tester) async {
     final semantique = tester.ensureSemantics();
     await ouvrir(tester, prereglage: defi);
-    for (final suite in [voirReponse, valider]) {
+    for (final suite in [textes.voirReponse, textes.valider]) {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await toucher(tester, suite);
@@ -276,14 +282,14 @@ void main() {
         tester.getSize(find.byType(PhotoExposee)).width,
         greaterThanOrEqualTo(160),
       );
-      await montrer(tester, find.text(voirReponse));
-      await toucher(tester, voirReponse);
+      await montrer(tester, find.text(textes.voirReponse));
+      await toucher(tester, textes.voirReponse);
       expect(find.byType(AvantApres), findsOneWidget);
       for (var i = 0; i < 20; i++) {
         await tester.drag(find.byType(ListView), const Offset(0, -300));
         await tester.pump();
       }
-      expect(find.text(legendeDefi), findsOneWidget);
+      expect(find.text(textes.mesLegendeDefi), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -293,11 +299,14 @@ void main() {
       'défiler', (tester) async {
     await chargerPolices(tester);
     await ouvrir(tester, prereglage: defi, taille: const Size(360, 780));
-    expect(tester.getRect(find.text(valider)).bottom, lessThan(780));
-    await toucher(tester, voirReponse);
+    expect(tester.getRect(find.text(textes.valider)).bottom, lessThan(780));
+    await toucher(tester, textes.voirReponse);
     final image = tester.getRect(find.byType(AvantApres));
     expect(image.width, closeTo(328, 1));
-    expect(tester.getRect(find.text(photoSuivante)).bottom, lessThan(780));
+    expect(
+      tester.getRect(find.text(textes.photoSuivante)).bottom,
+      lessThan(780),
+    );
   });
 
   for (final taille in [const Size(780, 360), const Size(914, 411)]) {
@@ -308,7 +317,7 @@ void main() {
       tester.view.padding = const FakeViewPadding(top: barre, bottom: barre);
       await ouvrir(tester, prereglage: defi, taille: taille);
       final bas = taille.height - barre;
-      await toucher(tester, voirReponse);
+      await toucher(tester, textes.voirReponse);
       final cadre = tester.getRect(find.byType(AvantApres));
       expect(cadre.bottom, lessThan(bas));
       final texte = tester.getRect(find.textContaining('Réponse'));

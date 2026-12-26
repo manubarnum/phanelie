@@ -27,7 +27,7 @@ void verifier(
   final s = photo.scene;
   expect(find.text('Photo ${n + 1} sur 3'), findsOneWidget);
   expect(find.text(photo.credit(textes)), findsOneWidget);
-  expect(find.text(consigneDefi(s)), findsOneWidget);
+  expect(find.text(photo.consigne(textes)), findsOneWidget);
 
   final plan = essai == null ? 0 : s.planVise[essai];
   expect(
@@ -41,7 +41,7 @@ void verifier(
   expect(find.byType(Card), essai == null ? findsNothing : findsOneWidget);
   if (essai != null) {
     expect(
-      find.text(retourDefi(textes, s, essai, montre: montre)),
+      find.text(retourDefi(textes, photo, essai, montre: montre)),
       findsOneWidget,
     );
     final reussi = plan == s.planSujet;
@@ -50,10 +50,13 @@ void verifier(
       findsOneWidget,
     );
   }
-  expect(find.text(photo.explication), trouve ? findsOneWidget : findsNothing);
-  expect(find.text(voirReponse), trouve ? findsNothing : findsOneWidget);
   expect(
-    find.text(n == 2 ? premierePhoto : photoSuivante),
+    find.text(photo.explication(textes)),
+    trouve ? findsOneWidget : findsNothing,
+  );
+  expect(find.text(textes.voirReponse), trouve ? findsNothing : findsOneWidget);
+  expect(
+    find.text(n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante),
     trouve ? findsOneWidget : findsNothing,
   );
 }
@@ -66,7 +69,10 @@ Future<void> toucher(WidgetTester tester, String bouton) async {
 /// Trouve le sujet, puis passe à la photo suivante.
 Future<void> reussir(WidgetTester tester, int n) async {
   await viser(tester, bons[n]);
-  await toucher(tester, n == 2 ? premierePhoto : photoSuivante);
+  await toucher(
+    tester,
+    n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante,
+  );
 }
 
 void main() {
@@ -94,7 +100,10 @@ void main() {
       // Une fois le sujet trouvé, on peut encore essayer.
       await viser(tester, faux.first);
       verifier(tester, n, essai: faux.first, trouve: true);
-      await toucher(tester, n == 2 ? premierePhoto : photoSuivante);
+      await toucher(
+        tester,
+        n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante,
+      );
     }
     verifier(tester, 0);
   });
@@ -104,7 +113,7 @@ void main() {
     for (final (n, photo) in photosDefi.indexed) {
       // Avant ou après un essai manqué.
       if (n == 1) await viser(tester, 0);
-      await toucher(tester, voirReponse);
+      await toucher(tester, textes.voirReponse);
       final s = photo.scene;
       verifier(
         tester,
@@ -113,7 +122,10 @@ void main() {
         montre: true,
         trouve: true,
       );
-      await toucher(tester, n == 2 ? premierePhoto : photoSuivante);
+      await toucher(
+        tester,
+        n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante,
+      );
     }
   });
 
@@ -150,7 +162,7 @@ void main() {
 
     await changerMode(tester, ModeCollimateurs.decouverte);
     const unique = ChoixCollimateur.pointUnique;
-    final message = messageMiseAuPoint(textes, sceneBranche, unique, 5);
+    final message = messageMiseAuPoint(textes, photoBranche, unique, 5);
     expect(find.text(message), findsOneWidget);
     await changerMode(tester, ModeCollimateurs.defi);
     verifier(tester, 1, essai: 4);
@@ -167,14 +179,14 @@ void main() {
     final semantique = tester.ensureSemantics();
     await ouvrir(tester, prereglage: defi);
     final photo = photosDefi.first;
-    final consigne = consigneDefi(photo.scene);
+    final consigne = photo.consigne(textes);
     expect(
       tester.getSemantics(find.text(consigne)),
       isSemantics(label: consigne, isLiveRegion: true),
     );
     expect(
       tester.getSemantics(viseur),
-      isSemantics(isImage: true, label: photo.description),
+      isSemantics(isImage: true, label: photo.description(textes)),
     );
     expect(
       reglageViseur.evaluate().single,
@@ -190,7 +202,7 @@ void main() {
     tester.semantics.increase(reglageViseur);
     await tester.pump();
     verifier(tester, 0, essai: 5, trouve: true);
-    final retour = retourDefi(textes, photo.scene, 5, montre: false);
+    final retour = retourDefi(textes, photo, 5, montre: false);
     expect(
       tester.getSemantics(find.text(retour)),
       isSemantics(label: retour, isLiveRegion: true),
@@ -208,14 +220,17 @@ void main() {
     );
     await viser(tester, bons[0]);
     await tester.scrollUntilVisible(
-      find.text(photoSuivante),
+      find.text(textes.photoSuivante),
       100,
       scrollable: find.byType(Scrollable).last,
     );
     await tester.pumpAndSettle();
     expect(find.text('Photo 1 sur 3'), findsNothing);
-    await toucher(tester, photoSuivante);
-    expect(find.text(nomMode(ModeCollimateurs.defi)).hitTestable(), findsOne);
+    await toucher(tester, textes.photoSuivante);
+    expect(
+      find.text(nomMode(textes, ModeCollimateurs.defi)).hitTestable(),
+      findsOne,
+    );
     expect(find.text('Photo 2 sur 3').hitTestable(), findsOne);
   });
 
@@ -238,12 +253,15 @@ void main() {
       }
       await viser(tester, bons[n]);
       await tester.scrollUntilVisible(
-        find.text(n == 2 ? premierePhoto : photoSuivante),
+        find.text(n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante),
         100,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
-      await toucher(tester, n == 2 ? premierePhoto : photoSuivante);
+      await toucher(
+        tester,
+        n == 2 ? textes.jeuPremierePhoto : textes.photoSuivante,
+      );
     }
   });
 
@@ -279,7 +297,7 @@ void main() {
     await changerMode(tester, ModeCollimateurs.defi);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(viseur, findsNothing);
-    expect(find.text(consigneDefi(photosDefi.first.scene)), findsOneWidget);
+    expect(find.text(photosDefi.first.consigne(textes)), findsOneWidget);
     expect(find.text(photosDefi.first.credit(textes)), findsOneWidget);
 
     await attendre(find.text(textes.photoIllisible));

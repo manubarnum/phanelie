@@ -66,7 +66,7 @@ Future<void> lirePhotos(WidgetTester tester) async {
 }
 
 Future<void> changerMode(WidgetTester tester, ModeCollimateurs mode) async {
-  await tester.tap(find.text(nomMode(mode)));
+  await tester.tap(find.text(nomMode(textes, mode)));
   await tester.pump();
 }
 

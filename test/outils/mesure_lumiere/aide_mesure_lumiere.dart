@@ -80,7 +80,7 @@ Future<void> lireDefis(WidgetTester tester) async {
 }
 
 Future<void> changerMode(WidgetTester tester, ModeMesureLumiere mode) async {
-  await tester.tap(find.text(nomModeOutil(mode)));
+  await tester.tap(find.text(nomModeOutil(textes, mode)));
   await tester.pump();
 }
 
@@ -93,12 +93,12 @@ Future<void> montrer(WidgetTester tester, Finder cible) async {
 }
 
 Future<void> choisirMesure(WidgetTester tester, ModeMesure mode) async {
-  await tester.tap(find.widgetWithText(ChoiceChip, nomMesure(mode)));
+  await tester.tap(find.widgetWithText(ChoiceChip, nomMesure(textes, mode)));
   await tester.pump();
 }
 
 Future<void> placerSpot(WidgetTester tester, PlaceSpot place) async {
-  await tester.tap(find.widgetWithText(ChoiceChip, nomPlace(place)));
+  await tester.tap(find.widgetWithText(ChoiceChip, nomPlace(textes, place)));
   await tester.pump();
 }
 

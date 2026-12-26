@@ -4,7 +4,6 @@
 import '../../calcul/mise_au_point.dart';
 import '../../commun/photo_illustration.dart';
 import 'photo_plans.dart';
-import 'textes_collimateurs.dart';
 
 /// Découverte : un chat derrière une branche, au téléobjectif. Le muret est à
 /// la même distance que lui.
@@ -13,19 +12,9 @@ const SceneMiseAuPoint sceneBranche = SceneMiseAuPoint(
   focaleMm: 400,
   ouverture: 12, // f/5.6
   plans: [
-    PlanScene(
-      nom: 'la branche',
-      net: 'est nette',
-      flou: 'est floue',
-      distanceM: 12,
-    ),
-    PlanScene(
-      nom: 'le chat et le muret',
-      net: 'sont nets',
-      flou: 'sont flous',
-      distanceM: 15,
-    ),
-    PlanScene(nom: 'le fond', net: 'est net', flou: 'est flou', distanceM: 40),
+    PlanScene(distanceM: 12),
+    PlanScene(distanceM: 15),
+    PlanScene(distanceM: 40),
   ],
   planVise: [1, 1, 1, 1, 0, 2, 1, 1, 1],
   planSujet: 1,
@@ -36,7 +25,24 @@ final PhotoPlans photoBranche = PhotoPlans(
   scene: sceneBranche,
   auteur: 'Emmanuel Enkirche',
   licence: LicencePhoto.reservee,
-  description: descriptionBranche,
+  description: (t) => t.photoChatBranche,
+  textesPlans: [
+    TextesPlan(
+      nom: (t) => t.mapPlanBranche,
+      point: (t, distance, autre) =>
+          t.mapPointBranche(distance: distance, autre: autre),
+    ),
+    TextesPlan(
+      nom: (t) => t.mapPlanChat,
+      point: (t, distance, autre) =>
+          t.mapPointChat(distance: distance, autre: autre),
+    ),
+    TextesPlan(
+      nom: (t) => t.mapPlanFond,
+      point: (t, distance, autre) =>
+          t.mapPointFond(distance: distance, autre: autre),
+    ),
+  ],
 );
 
 /// Mouvement : un cycliste qui approche, le point fait à 20 m.

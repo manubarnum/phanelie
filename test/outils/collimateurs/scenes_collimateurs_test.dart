@@ -44,7 +44,7 @@ void main() {
           expect(
             VueTroisPlans.fondPerdu,
             greaterThan(2.9 * tache / 4),
-            reason: 'point sur ${net.nom}, ${autre.nom}',
+            reason: 'point à ${net.distanceM} m, ${autre.distanceM} m',
           );
         }
       }
@@ -66,7 +66,8 @@ void main() {
               autre.distanceM * 1000,
             ),
             autre == net,
-            reason: 'point sur ${net.nom}, ${autre.nom}, index $i',
+            reason:
+                'point à ${net.distanceM} m, ${autre.distanceM} m, index $i',
           );
         }
       }

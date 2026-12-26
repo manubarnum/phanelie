@@ -37,10 +37,10 @@ String libelleReglagesPhoto(Textes t, ReglagesPhoto r) => typographier(
 );
 
 /// Sous « RAW ou JPEG ? » : l'outil RAW, à la page qui compare les deux.
-const VoirAussi lienRawOuJpeg = (
+VoirAussi lienRawOuJpeg(Textes t) => (
   outil: OutilId.raw,
-  apport: 'comparer RAW et JPEG',
-  prereglage: Prereglage(etapeRaw: EtapeRaw.rawContreJpeg),
+  apport: t.pdvVersRaw,
+  prereglage: const Prereglage(etapeRaw: EtapeRaw.rawContreJpeg),
 );
 
 /// Écart d'exposition de la simulation avec la photo.
