@@ -47,7 +47,7 @@ Future<void> ouvrir(
     addTearDown(tester.view.reset);
   }
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       home: EcranCapteurs(prereglage: prereglage, objectifs: objectifs),
     ),

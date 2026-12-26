@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../commun/largeur_page.dart';
 import '../commun/plateforme.dart';
+import '../langues/genere/textes.dart';
 import '../theme/theme.dart';
 import 'ecran_demarrage.dart';
 import 'preferences_appli.dart';
@@ -13,9 +13,9 @@ import 'textes_accueil.dart';
 /// français, et les dates se saisissent en jj/mm/aaaa.
 const Locale langueAppli = Locale('fr', 'FR');
 
-/// Traductions des textes de Flutter, pour [langueAppli].
+/// Textes de l'appli ([Textes]) et de Flutter, dans [langueAppli].
 const List<LocalizationsDelegate<dynamic>> traductionsAppli =
-    GlobalMaterialLocalizations.delegates;
+    Textes.localizationsDelegates;
 
 class AppliPhanelie extends StatefulWidget {
   const AppliPhanelie({super.key, this.web = surLeWeb});

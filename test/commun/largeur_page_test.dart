@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/app/ecran_a_propos.dart';
 import 'package:phanelie/app/ecran_demarrage.dart';
-import 'package:phanelie/app/textes_accueil.dart';
 import 'package:phanelie/commun/largeur_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -79,10 +78,10 @@ void main() {
   testWidgets('À propos sur un écran large : lignes de 720 dp', (tester) async {
     fenetre(tester, 1200, 2000);
     await tester.pumpWidget(
-      MaterialApp(theme: themes['jour'], home: const EcranAPropos()),
+      AppliTest(theme: themes['jour'], home: const EcranAPropos()),
     );
     await tester.pumpAndSettle();
-    final r = tester.getRect(find.text(paragraphesAPropos().first));
+    final r = tester.getRect(find.text(paragraphesAPropos(textes).first));
     expect(r.left, 240);
     expect(r.right, lessThanOrEqualTo(960));
   });

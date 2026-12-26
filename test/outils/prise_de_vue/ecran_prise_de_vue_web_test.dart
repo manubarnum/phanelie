@@ -45,7 +45,7 @@ void main() {
     ) async {
       petitEcran(tester);
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: theme,
           home: MediaQuery.withClampedTextScaling(
             minScaleFactor: 2,

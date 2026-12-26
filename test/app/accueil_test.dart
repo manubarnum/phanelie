@@ -174,7 +174,7 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(theme: themes['jour'], home: const EcranAccueil(web: true)),
+        AppliTest(theme: themes['jour'], home: const EcranAccueil(web: true)),
       );
       await tester.pumpAndSettle();
       for (final carte in tester.widgetList<CarteOutil>(
@@ -219,7 +219,7 @@ void main() {
       expect(find.text(adresseContact), findsOneWidget);
       expect(find.textContaining('association Spiphoto'), findsOneWidget);
 
-      await tester.tap(find.text(libelleTheme(ChoixTheme.nuit)));
+      await tester.tap(find.text(libelleTheme(textes, ChoixTheme.nuit)));
       await tester.pumpAndSettle();
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(ClesPreferences.themeChoix), 'nuit');
@@ -228,7 +228,7 @@ void main() {
         Brightness.dark,
       );
 
-      await tester.tap(find.text(titreConfidentialite));
+      await tester.tap(find.text(textes.confidentialiteTitre));
       await tester.pumpAndSettle();
       expect(find.byType(EcranConfidentialite), findsOneWidget);
       await tester.tap(find.byTooltip('Retour'));
@@ -261,15 +261,18 @@ void main() {
 
     test('version web : textes propres au navigateur, espaces insécables', () {
       expect(
-        libelleTheme(ChoixTheme.systeme, web: false),
+        libelleTheme(textes, ChoixTheme.systeme, web: false),
         'Comme le téléphone',
       );
-      expect(libelleTheme(ChoixTheme.systeme, web: true), 'Comme le système');
+      expect(
+        libelleTheme(textes, ChoixTheme.systeme, web: true),
+        'Comme le système',
+      );
       expect(versionAffichee(web: false), versionAppli);
       expect(versionAffichee(web: true), '$versionAppli (web)');
 
-      final android = paragraphesAPropos(web: false);
-      final web = paragraphesAPropos(web: true);
+      final android = paragraphesAPropos(textes, web: false);
+      final web = paragraphesAPropos(textes, web: true);
       expect(web, hasLength(3));
       expect(web.first, android.first);
       expect(web.last, android.last);
@@ -308,13 +311,13 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(theme: themes['jour'], home: const EcranAPropos(web: true)),
+        AppliTest(theme: themes['jour'], home: const EcranAPropos(web: true)),
       );
       await tester.pumpAndSettle();
       expect(find.text('Version $versionAppli (web)'), findsOneWidget);
       expect(find.text('Comme le système'), findsOneWidget);
       expect(find.textContaining('téléphone'), findsNothing);
-      await tester.tap(find.text(titreConfidentialite));
+      await tester.tap(find.text(textes.confidentialiteTitre));
       await tester.pumpAndSettle();
       expect(find.text('Hébergement'), findsOneWidget);
       expect(find.textContaining('ML Kit'), findsNothing);
@@ -383,7 +386,7 @@ void main() {
 }
 
 /// Écran complet, texte ×2.
-Widget enveloppeEcran(Widget ecran) => MaterialApp(
+Widget enveloppeEcran(Widget ecran) => AppliTest(
   theme: themes['jour'],
   home: Builder(
     builder: (context) => MediaQuery(

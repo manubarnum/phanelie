@@ -1,0 +1,10 @@
+# Textes de l'appli : un fichier par langue, d'où Flutter tire la classe
+# `Textes` à chaque `flutter pub get`, `run`, `build` ou `test`. Après une
+# modification à la main, `flutter gen-l10n` suffit.
+arb-dir: lib/langues
+template-arb-file: app_fr.arb
+output-dir: lib/langues/genere
+output-class: Textes
+output-localization-file: textes.dart
+nullable-getter: false
+use-named-parameters: true

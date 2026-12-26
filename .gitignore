@@ -48,4 +48,7 @@ app.*.map.json
 .widget_preview/
 
 # Instructions Claude Code locales (non partagées)
+# Refait par Flutter depuis lib/langues/*.arb
+/lib/langues/genere/
+
 CLAUDE.local.md

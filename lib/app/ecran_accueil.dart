@@ -7,6 +7,7 @@ import '../commun/carte_outil.dart';
 import '../commun/logo_phanelie.dart';
 import '../commun/plateforme.dart';
 import '../fiches/ecran_liste_fiches.dart';
+import '../langues/genere/textes.dart';
 import '../outils/parcours/carte_reprendre_parcours.dart';
 import '../theme/theme.dart';
 import 'demo_composants.dart';
@@ -56,7 +57,7 @@ class EcranAccueil extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
-            tooltip: 'À propos',
+            tooltip: Textes.of(context).aProposTitre,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const EcranAPropos()),
             ),
@@ -77,7 +78,7 @@ class EcranAccueil extends StatelessWidget {
                 espace32,
               ),
               children: [
-                Text(accroche, style: s.sousTitre),
+                Text(Textes.of(context).accroche, style: s.sousTitre),
                 const SizedBox(height: espace4),
                 Text(presentationAppli, style: s.corps),
                 const SizedBox(height: espace16),

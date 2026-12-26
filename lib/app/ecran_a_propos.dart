@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../commun/barre_outil.dart';
-import '../commun/format_nombres.dart';
 import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
 import '../commun/plateforme.dart';
+import '../langues/genere/textes.dart';
 import '../theme/theme.dart';
 import 'ecran_confidentialite.dart';
 import 'preferences_appli.dart';
 import 'textes_accueil.dart';
 
-String libelleTheme(ChoixTheme c, {bool web = surLeWeb}) => switch (c) {
-  ChoixTheme.systeme when web => 'Comme le système',
-  ChoixTheme.systeme => 'Comme le téléphone',
-  ChoixTheme.jour => 'Jour (carnet)',
-  ChoixTheme.nuit => 'Nuit (chambre noire)',
-};
+String libelleTheme(Textes t, ChoixTheme c, {bool web = surLeWeb}) =>
+    switch (c) {
+      ChoixTheme.systeme when web => t.themeSysteme,
+      ChoixTheme.systeme => t.themeTelephone,
+      ChoixTheme.jour => t.themeJour,
+      ChoixTheme.nuit => t.themeNuit,
+    };
+
+List<String> paragraphesAPropos(Textes t, {bool web = surLeWeb}) => [
+  t.aProposPresentation,
+  web ? t.aProposAssociationWeb : t.aProposAssociation,
+  t.aProposCodeLibre,
+];
 
 /// À propos : présentation, thème, contact, code source, politique de
 /// confidentialité et licences.
@@ -27,11 +34,12 @@ class EcranAPropos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.styles;
+    final t = Textes.of(context);
     final prefs = PreferencesAppli.instance;
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: const Text('À propos'),
+        title: Text(t.aProposTitre),
       ),
       body: SafeArea(
         top: false,
@@ -43,19 +51,22 @@ class EcranAPropos extends StatelessWidget {
           children: [
             Semantics(header: true, child: const LogoPhanelie()),
             const SizedBox(height: espace8),
-            Text(accroche, style: s.annotation),
-            Text('Version ${versionAffichee(web: web)}', style: s.legende),
+            Text(t.accroche, style: s.annotation),
+            Text(
+              t.aProposVersion(version: versionAffichee(web: web)),
+              style: s.legende,
+            ),
             const SizedBox(height: espace16),
-            for (final p in paragraphesAPropos(web: web))
+            for (final p in paragraphesAPropos(t, web: web))
               Padding(
                 padding: const EdgeInsets.only(bottom: espace8),
                 child: Text(p, style: s.corps),
               ),
-            _Titre('Contact'),
+            _Titre(t.aProposContact),
             SelectableText(adresseContact, style: s.corps),
-            _Titre('Code source'),
+            _Titre(t.aProposCodeSource),
             SelectableText(adresseDepot, style: s.corps),
-            _Titre('Thème'),
+            _Titre(t.aProposTheme),
             ValueListenableBuilder<ChoixTheme>(
               valueListenable: prefs.theme,
               builder: (context, choix, _) => RadioGroup<ChoixTheme>(
@@ -69,7 +80,10 @@ class EcranAPropos extends StatelessWidget {
                       RadioListTile<ChoixTheme>(
                         contentPadding: EdgeInsets.zero,
                         value: c,
-                        title: Text(libelleTheme(c, web: web), style: s.corps),
+                        title: Text(
+                          libelleTheme(t, c, web: web),
+                          style: s.corps,
+                        ),
                       ),
                   ],
                 ),
@@ -88,7 +102,7 @@ class EcranAPropos extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.privacy_tip_outlined),
-                label: const Text(titreConfidentialite),
+                label: Text(t.confidentialiteTitre),
               ),
             ),
             const SizedBox(height: espace12),
@@ -106,11 +120,10 @@ class EcranAPropos extends StatelessWidget {
                     padding: EdgeInsets.all(espace8),
                     child: LogoPhanelie(hauteur: 48, iconeSeule: true),
                   ),
-                  applicationLegalese:
-                      'Licence MIT$espaceInsecable— Association Spiphoto',
+                  applicationLegalese: t.licencesMention,
                 ),
                 icon: const Icon(Icons.description_outlined),
-                label: const Text('Licences'),
+                label: Text(t.licencesTitre),
               ),
             ),
           ],

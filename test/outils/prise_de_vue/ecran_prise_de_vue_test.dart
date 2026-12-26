@@ -173,7 +173,7 @@ Future<FauxService> ouvrir(
   }
   final service = FauxService(etat, photo: photo);
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       home: EcranPriseDeVue(
         service: service,
@@ -241,7 +241,7 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           home: EcranPriseDeVue(service: service, atelier: FauxAtelier.new),
         ),
@@ -554,7 +554,7 @@ void main() {
         photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        AppliTest(
           theme: themes['jour'],
           home: Builder(
             builder: (context) => TextButton(
@@ -693,7 +693,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(theme: themes['jour'], home: const EcranExposition()),
+      AppliTest(theme: themes['jour'], home: const EcranExposition()),
     );
     await tester.pumpAndSettle();
     expect(find.text(BoutonEssayerPhoto.libelle), findsOneWidget);
@@ -709,7 +709,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(theme: themes['jour'], home: const EcranExposition()),
+      AppliTest(theme: themes['jour'], home: const EcranExposition()),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('ND8'));

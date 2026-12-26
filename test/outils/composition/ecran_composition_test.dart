@@ -24,7 +24,7 @@ Future<void> ouvrir(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    AppliTest(
       theme: theme ?? themes['jour'],
       home: Builder(
         builder: (context) => MediaQuery(

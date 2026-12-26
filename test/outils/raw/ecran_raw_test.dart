@@ -58,7 +58,7 @@ Future<void> ouvrir(
   await tester.runAsync(() async {
     await chargerScenes();
     await tester.pumpWidget(
-      MaterialApp(
+      AppliTest(
         theme: theme ?? themes['jour'],
         home: EcranRaw(
           prereglage: etape == null ? null : Prereglage(etapeRaw: etape),
@@ -364,7 +364,7 @@ void main() {
     await tester.runAsync(chargerScenes);
     var lectures = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      AppliTest(
         theme: themes['jour'],
         home: EcranRaw(
           calculer: calculer,

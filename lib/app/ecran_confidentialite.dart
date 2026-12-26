@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../commun/barre_outil.dart';
 import '../commun/largeur_page.dart';
 import '../commun/plateforme.dart';
+import '../langues/genere/textes.dart';
 import '../theme/theme.dart';
 import 'textes_accueil.dart';
 
@@ -30,7 +31,10 @@ class EcranConfidentialite extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text(titreConfidentialite, style: s.titreEcran),
+              child: Text(
+                Textes.of(context).confidentialiteTitre,
+                style: s.titreEcran,
+              ),
             ),
             Text(dateConfidentialite(web: web), style: s.legende),
             for (final (titre, paragraphes) in sectionsConfidentialite(
