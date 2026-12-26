@@ -17,10 +17,9 @@ const _ins = espaceInsecable;
 /// Ouverture réelle : « f/1.8 », « f/8 ».
 String ouvertureReelle(double n) => formaterOuverture(n);
 
-/// Durée de pose réelle : « 1/125 s » sous 0,3 s, sinon « 0,5 s », « 2 s ».
-String dureeReelle(double t) => t < 0.3
-    ? '1/${formaterReglage((1 / t).round())}${_ins}s'
-    : '${formaterDecimal(t)}${_ins}s';
+/// Durée de pose réelle : « 1/1600 s » sous 0,3 s, sinon « 0,5 s », « 2 s ».
+String dureeReelle(double t) =>
+    t < 0.3 ? '1/${(1 / t).round()}${_ins}s' : '${formaterDecimal(t)}${_ins}s';
 
 /// Sensibilité réelle : « ISO 1 250 ».
 String isoReel(num iso) => 'ISO$_ins${formaterReglage(iso.round())}';
