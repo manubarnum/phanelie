@@ -427,7 +427,7 @@
   "@confidentialiteTitreCourt": {
     "description": "Dans la barre du haut, où le titre complet ne tient pas."
   },
-  "confidentialiteDateAndroid": "Brouillon du 26 décembre 2026",
+  "confidentialiteDateAndroid": "Version du 26 décembre 2026",
   "@confidentialiteDateAndroid": {
     "description": "Date de la politique de confidentialité, version Android."
   },
@@ -439,7 +439,7 @@
   "@confidentialiteTitreBref": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteBrefAndroid": "Phanélie ne collecte aucune donnée personnelle, sauf les données de diagnostic envoyées par ML Kit (voir «\u00a0Appareil photo\u00a0»). Il n’y a ni compte, ni publicité, ni mesure d’audience. Vos réglages et votre progression restent sur votre téléphone.",
+  "confidentialiteBrefAndroid": "Phanélie n’envoie rien à l’association\u00a0: ni compte, ni publicité, ni mesure d’audience. Vos réglages et votre progression restent sur votre téléphone. Une seule information est envoyée par l’appli\u00a0: le nom de la commune que vous cherchez, à un service public français.",
   "confidentialiteTraduction": "Cette politique est traduite du français. En cas de différence, la version française fait foi.",
   "@confidentialiteTraduction": {
     "description": "Politique de confidentialité, premier paragraphe. Affiché seulement dans une traduction."
@@ -464,7 +464,7 @@
     "description": "Intertitre de la politique de confidentialité."
   },
   "confidentialiteAppareilPhoto": "Les photos sont traitées sur le téléphone. Elles ne sont enregistrées dans la galerie ou partagées que si vous le demandez, avec l’appli que vous choisissez.",
-  "confidentialiteAppareilPhotoDetourage": "Le détourage du sujet utilise ML Kit, de Google. Son modèle est téléchargé une fois par les services Google Play et l’analyse se fait sur le téléphone\u00a0; ML Kit peut toutefois envoyer à Google des données de diagnostic et de performances, sans les photos.",
+  "confidentialiteAppareilPhotoDetourage": "Pour séparer le sujet du fond, Phanélie utilise ML Kit, un composant de Google. L’analyse se fait sur le téléphone\u00a0: la photo n’est pas envoyée. Les services Google Play téléchargent une fois le modèle nécessaire\u00a0; comme pour tout téléchargement, Google reçoit alors l’adresse IP et des informations sur le téléphone. L’envoi de statistiques prévu par ML Kit est désactivé dans Phanélie.",
   "confidentialiteTitreAutorisations": "Autorisations",
   "@confidentialiteTitreAutorisations": {
     "description": "Intertitre de la politique de confidentialité."

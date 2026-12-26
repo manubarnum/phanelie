@@ -258,6 +258,25 @@ void main() {
       }
     });
 
+    test(
+      'confidentialité : statistiques de ML Kit désactivées, comme promis',
+      () {
+        final texte = [
+          for (final (_, ps) in sectionsConfidentialite(textes)) ...ps,
+        ].join(' ');
+        expect(
+          texte,
+          contains('L’envoi de statistiques prévu par ML Kit est désactivé'),
+        );
+        // Le service d'envoi est retiré du manifeste : sans cette ligne, la
+        // phrase ci-dessus serait fausse.
+        expect(
+          File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
+          matches(RegExp(r'TransportBackendDiscovery"\s+tools:node="remove"')),
+        );
+      },
+    );
+
     test('confidentialité : adresse IP, Internet non refusable', () {
       final texte = [
         for (final (titre, ps) in sectionsConfidentialite(textes)) ...[
