@@ -17,8 +17,8 @@ void main() {
     final textes = textesFrancais();
     expect(textes, isNotEmpty);
     // Une espace ordinaire, ou aucune, devant une ponctuation double ou à
-    // l'intérieur des guillemets. « https:// » n'est pas une ponctuation.
-    final oubli = RegExp('[^\u00a0\u202f?!][:;?!»](?!//)|«[^\u00a0\u202f]');
+    // l'intérieur des guillemets. « https:// » et « 1:10 » n'en sont pas.
+    final oubli = RegExp(r'[^\u00a0\u202f?!][:;?!»](?!//|\d)|«[^\u00a0\u202f]');
     for (final MapEntry(:key, :value) in textes.entries) {
       expect(value, isNot(contains("'")), reason: key);
       expect(oubli.hasMatch(value), isFalse, reason: '$key : $value');

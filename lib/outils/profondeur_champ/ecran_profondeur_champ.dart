@@ -276,9 +276,9 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
                 onDistance: _changerDistance,
               ),
             SwitchListTile(
-              title: Text('Mode macro', style: s.corps),
+              title: Text(context.textes.macroMode, style: s.corps),
               subtitle: Text(
-                'Grossissement de 1:10 à 1:1 à la place de la distance',
+                context.textes.macroModeDetail,
                 style: s.legende.copyWith(color: c.texteSecondaire),
               ),
               value: _macro,
@@ -319,14 +319,14 @@ class _ReglageFocale extends StatelessWidget {
     final index = indexCranLePlusProche(focaleMm, crans);
     final dernier = crans.length - 1;
     return CurseurGradue(
-      nom: 'Focale',
-      valeur: libelleFocale(focaleMm),
-      detail: libelleEquivalent(focaleMm, capteur),
+      nom: context.textes.focale,
+      valeur: libelleFocale(context.textes, focaleMm),
+      detail: libelleEquivalent(context.textes, focaleMm, capteur),
       index: index,
       indexMax: dernier,
       crans: 1,
-      aideMoins: 'Focale plus courte',
-      aidePlus: 'Focale plus longue',
+      aideMoins: context.textes.focalePlusCourte,
+      aidePlus: context.textes.focalePlusLongue,
       onMoins: index > 0 ? () => onIndex(index - 1) : null,
       onPlus: index < dernier ? () => onIndex(index + 1) : null,
       onIndex: onIndex,
@@ -347,12 +347,12 @@ class _ReglageOuverture extends StatelessWidget {
     final dernier = Reglage.ouverture.indexMax;
     final position = dernier - index;
     return CurseurGradue(
-      nom: 'Ouverture',
+      nom: context.textes.reglageOuverture,
       valeur: libelleOuverture(index),
       index: position,
       indexMax: dernier,
-      aideMoins: 'Fermer le diaphragme',
-      aidePlus: 'Ouvrir le diaphragme',
+      aideMoins: context.textes.fermerDiaphragme,
+      aidePlus: context.textes.ouvrirDiaphragme,
       onMoins: index < dernier ? () => onIndex(index + 1) : null,
       onPlus: index > 0 ? () => onIndex(index - 1) : null,
       onIndex: (p) => onIndex(dernier - p),
@@ -383,13 +383,13 @@ class _ReglageDistance extends StatelessWidget {
         cranPrecedent(distanceM, minimumM: minimumM) ??
         (distanceMm > minimumMm * 1.0001 ? minimumM : null);
     return CurseurGradue(
-      nom: 'Mise au point',
-      valeur: libelleDistance(distanceMm),
+      nom: context.textes.miseAuPoint,
+      valeur: libelleDistance(context.textes, distanceMm),
       index: indexCranLePlusProche(distanceM, crans),
       indexMax: crans.length - 1,
       crans: 1,
-      aideMoins: 'Plus près',
-      aidePlus: 'Plus loin',
+      aideMoins: context.textes.plusPres,
+      aidePlus: context.textes.plusLoin,
       onMoins: plusPres == null ? null : () => onDistance(plusPres * 1000),
       onPlus: plusLoin == null ? null : () => onDistance(plusLoin * 1000),
       // Les crans sous la distance minimale ramènent au minimum.
@@ -408,13 +408,13 @@ class _ReglageGrossissement extends StatelessWidget {
   Widget build(BuildContext context) {
     final dernier = grossissements.length - 1;
     return CurseurGradue(
-      nom: 'Grossissement',
+      nom: context.textes.grossissement,
       valeur: libelleGrossissement(grossissements[index]),
       index: index,
       indexMax: dernier,
       crans: 1,
-      aideMoins: 'Grossissement plus faible',
-      aidePlus: 'Grossissement plus fort',
+      aideMoins: context.textes.grossissementPlusFaible,
+      aidePlus: context.textes.grossissementPlusFort,
       onMoins: index > 0 ? () => onIndex(index - 1) : null,
       onPlus: index < dernier ? () => onIndex(index + 1) : null,
       onIndex: onIndex,
@@ -454,14 +454,14 @@ class _Resultats extends StatelessWidget {
             Semantics(
               liveRegion: true,
               child: Text(
-                libelleZone(zone),
+                libelleZone(context.textes, zone),
                 textAlign: TextAlign.center,
                 style: s.sousTitre,
               ),
             ),
             const SizedBox(height: espace4),
             Text(
-              libelleProfondeur(zone),
+              libelleProfondeur(context.textes, zone),
               textAlign: TextAlign.center,
               style: s.legende.copyWith(color: c.texteSecondaire),
             ),
@@ -472,7 +472,7 @@ class _Resultats extends StatelessWidget {
               spacing: espace8,
               children: [
                 Tooltip(
-                  message: aideHyperfocale,
+                  message: context.textes.hyperfocaleAide,
                   triggerMode: TooltipTriggerMode.tap,
                   showDuration: const Duration(seconds: 5),
                   child: ConstrainedBox(
@@ -484,7 +484,7 @@ class _Resultats extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            libelleHyperfocale(hyperfocaleMm),
+                            libelleHyperfocale(context.textes, hyperfocaleMm),
                             style: s.legende.copyWith(
                               color: c.accentTexte,
                               fontWeight: FontWeight.w600,
@@ -515,7 +515,7 @@ class _Resultats extends StatelessWidget {
                         const SizedBox(width: espace4),
                         Flexible(
                           child: Text(
-                            libelleNetJusquALInfini,
+                            context.textes.netJusquALInfini,
                             style: s.legende.copyWith(
                               color: c.etatCorrecte,
                               fontWeight: FontWeight.w600,
@@ -528,7 +528,7 @@ class _Resultats extends StatelessWidget {
                 else
                   TextButton(
                     onPressed: onHyperfocale,
-                    child: const Text(libelleYFaireLePoint),
+                    child: Text(context.textes.hyperfocaleBouton),
                   ),
               ],
             ),
@@ -567,6 +567,7 @@ class _ResultatsMacro extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 libelleProfondeurMacro(
+                  context.textes,
                   profondeurChampMacroMm(n, cercleMm, grossissement),
                 ),
                 textAlign: TextAlign.center,
@@ -576,19 +577,23 @@ class _ResultatsMacro extends StatelessWidget {
             const SizedBox(height: espace8),
             Text(
               libelleOuvertureEffectiveComplete(
+                context.textes,
                 ouvertureEffective(n, grossissement),
               ),
               textAlign: TextAlign.center,
               style: secondaire,
             ),
             Text(
-              libellePerteLumiere(perteLumiereIL(grossissement)),
+              libellePerteLumiere(
+                context.textes,
+                perteLumiereIL(grossissement),
+              ),
               textAlign: TextAlign.center,
               style: secondaire,
             ),
             const SizedBox(height: espace8),
             Text(
-              aideMacro,
+              context.textes.macroAide,
               textAlign: TextAlign.center,
               style: s.legende.copyWith(color: c.texteSecondaire),
             ),

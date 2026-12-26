@@ -467,7 +467,6 @@ void main() {
       hauteur: 2000,
       pointInteret: Point<double>(2000, 1333),
       attraits: {AttraitRegard.nettete, AttraitRegard.couleur},
-      explication: 'Texte de substitution.',
     );
 
     test('rectangle de l\'image', () {

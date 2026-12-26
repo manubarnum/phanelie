@@ -164,7 +164,6 @@ class SceneComposition {
     required this.hauteur,
     required this.pointInteret,
     required this.attraits,
-    required this.explication,
   });
 
   /// Identifiant de la scène.
@@ -178,9 +177,6 @@ class SceneComposition {
 
   /// Ce qui attire l'œil dans cette scène.
   final Set<AttraitRegard> attraits;
-
-  /// Texte affiché après la touche.
-  final String explication;
 
   /// Rectangle de l'image entière : (0, 0, largeur, hauteur).
   Rectangle<double> get image => Rectangle<double>(0, 0, largeur, hauteur);

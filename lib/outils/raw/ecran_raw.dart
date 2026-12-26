@@ -592,10 +592,10 @@ class _EcranRawState extends State<EcranRaw> {
       const SizedBox(height: espace8),
       CurseurGradue(
         nom: 'Réglage de l’appareil',
-        valeur: libelleKelvin(_reglageK),
+        valeur: libelleKelvin(context.textes, _reglageK),
         detail:
             'Lumière de la scène$espaceInsecable: '
-            '${libelleKelvin(lumiereExtraitsK)}',
+            '${libelleKelvin(context.textes, lumiereExtraitsK)}',
         index: indexDeKelvin(_reglageK),
         indexMax: pasTemperature,
         crans: 10,

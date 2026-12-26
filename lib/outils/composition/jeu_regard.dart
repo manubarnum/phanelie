@@ -81,8 +81,12 @@ class _JeuRegardState extends State<JeuRegard>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(consigneJeu, style: s.corps),
-        if (n > 1) Text('Photo ${_manche + 1} sur $n', style: s.legende),
+        Text(context.textes.compoConsigneJeu, style: s.corps),
+        if (n > 1)
+          Text(
+            context.textes.photoNumero(numero: '${_manche + 1}', total: '$n'),
+            style: s.legende,
+          ),
         const SizedBox(height: espace8),
         // En paysage, l'image ne dépasse pas 60 % de l'écran : la photo se
         // voit d'un coup d'œil.
@@ -147,7 +151,7 @@ class _JeuRegardState extends State<JeuRegard>
                 minimumSize: const Size(zoneTactileMin, zoneTactileMin),
               ),
               onPressed: () => setState(() => _reponse = true),
-              child: const Text('Voir la réponse'),
+              child: Text(context.textes.voirReponse),
             ),
           )
         else
@@ -169,14 +173,15 @@ class _JeuRegardState extends State<JeuRegard>
                       const SizedBox(width: espace8),
                       Expanded(
                         child: Text(
-                          retourJeu(reussie: _reussie),
+                          retourJeu(context.textes, reussie: _reussie),
                           style: s.corps.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
                   ),
                 const SizedBox(height: espace8),
-                Text(scene.explication, style: s.corps),
+                if (_courante.explication case final explication?)
+                  Text(explication(context.textes), style: s.corps),
                 const SizedBox(height: espace8),
                 Wrap(
                   spacing: espace8,
@@ -186,7 +191,7 @@ class _JeuRegardState extends State<JeuRegard>
                       if (scene.attraits.contains(a))
                         Chip(
                           avatar: Icon(_iconeAttrait(a), size: 18),
-                          label: Text(nomAttrait(a)),
+                          label: Text(nomAttrait(context.textes, a)),
                         ),
                   ],
                 ),
@@ -199,7 +204,7 @@ class _JeuRegardState extends State<JeuRegard>
                         minimumSize: const Size(zoneTactileMin, zoneTactileMin),
                       ),
                       onPressed: _recommencer,
-                      child: const Text('Recommencer'),
+                      child: Text(context.textes.recommencer),
                     ),
                     if (n > 1)
                       FilledButton(
@@ -212,8 +217,8 @@ class _JeuRegardState extends State<JeuRegard>
                         onPressed: _suivante,
                         child: Text(
                           _derniere
-                              ? 'Revenir à la première photo'
-                              : 'Photo suivante',
+                              ? context.textes.jeuPremierePhoto
+                              : context.textes.photoSuivante,
                         ),
                       ),
                   ],

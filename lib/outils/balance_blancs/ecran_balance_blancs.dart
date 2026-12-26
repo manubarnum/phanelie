@@ -8,7 +8,6 @@ import '../../calcul/prereglage.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../commun/onglets_modes.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -256,8 +255,8 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
         titre: nom,
         aideReinitialiser: switch (_mode) {
           ModeBalanceBlancs.decouverte => context.textes.reglagesDeDepart,
-          ModeBalanceBlancs.defi => 'Nouvelle partie',
-          ModeBalanceBlancs.pipette => 'Annuler la correction',
+          ModeBalanceBlancs.defi => context.textes.nouvellePartie,
+          ModeBalanceBlancs.pipette => context.textes.bbAnnuler,
         },
         onReinitialiser: _reinitialiser,
       ),
@@ -278,7 +277,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
               ),
               child: OngletsModes(
                 modes: ModeBalanceBlancs.values,
-                nom: nomModeOutil,
+                nom: (m) => nomModeOutil(context.textes, m),
                 choisi: _mode,
                 onChoix: (mode) => setState(() => _mode = mode),
               ),
@@ -316,20 +315,17 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
           _reglageK,
           teinteAppliquee(_teinteScene, _teinte),
         ),
-        badge: 'Sans dominante',
-        semantique: 'Photo de la scène. $message',
+        badge: context.textes.bbSansDominante,
+        semantique: context.textes.bbPhotoLue(message: message),
       ),
       apres: [
-        const _Aide(
-          'Appui long sur la photo$espaceInsecable: la photo sans '
-          'dominante.',
-        ),
+        _Aide(context.textes.bbAppuiLong),
         _Message(
           message: message,
           dominante: dominante(_sceneK, _reglageK),
           details: [
-            explicationBalance(_sceneK, _reglageK),
-            messageTeinte(_teinteScene, _teinte),
+            explicationBalance(context.textes, _sceneK, _reglageK),
+            messageTeinte(context.textes, _teinteScene, _teinte),
           ],
         ),
       ],
@@ -337,16 +333,17 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   }
 
   List<Widget> _reglagesDecouverte() => [
-    const _Titre('Lumière de la scène'),
+    _Titre(context.textes.bbLumiereScene),
     _Pastilles(
       prereglages: PrereglageLumiere.values,
       choisie: _scene,
-      semantique: (p) =>
-          'Lumière de la scène$espaceInsecable: '
-          '${libelleKelvin(p.kelvin)}, ${nomLumiere(context.textes, p)}',
+      semantique: (p) => context.textes.bbLumiereLue(
+        kelvin: libelleKelvin(context.textes, p.kelvin),
+        lumiere: nomLumiere(context.textes, p),
+      ),
       onChoix: _choisirScene,
     ),
-    const _Titre('Réglage de l’appareil'),
+    _Titre(context.textes.bbReglageAppareil),
     _Pastilles(
       prereglages: prereglagesAppareil,
       choisie: _prereglage,
@@ -357,12 +354,14 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
     _CurseurTemperature(
       kelvin: _reglageK,
       detail: _prereglage == null
-          ? 'Réglage libre'
-          : 'Préréglage ${nomLumiere(context.textes, _prereglage!)}',
+          ? context.textes.bbReglageLibre
+          : context.textes.bbPrereglage(
+              prereglage: nomLumiere(context.textes, _prereglage!),
+            ),
       onKelvin: _changerKelvin,
     ),
-    const _Aide(aideReglageAppareil),
-    const _Aide(aideBalanceAuto),
+    _Aide(context.textes.bbAideReglage),
+    _Aide(context.textes.bbAideAuto),
     if (!_teinteUtile)
       Align(
         alignment: Alignment.centerLeft,
@@ -371,20 +370,20 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
           child: TextButton.icon(
             onPressed: () => setState(() => _teinteOuverte = !_teinteOuverte),
             icon: Icon(_teinteOuverte ? Icons.expand_less : Icons.expand_more),
-            label: const Text('Teinte (néons)'),
+            label: Text(context.textes.bbTeinteNeons),
           ),
         ),
       ),
     if (_teinteOuverte || _teinteUtile)
       CurseurGradue(
-        nom: 'Teinte',
-        valeur: libelleTeinte(_teinte),
-        detail: 'Vert ↔ magenta (néons)',
+        nom: context.textes.bbTeinte,
+        valeur: libelleTeinte(context.textes, _teinte),
+        detail: context.textes.bbTeinteDetail,
         index: (_teinte * 10).round() + 10,
         indexMax: 20,
         crans: 10,
-        aideMoins: 'Vers le vert',
-        aidePlus: 'Vers le magenta',
+        aideMoins: context.textes.bbVersVert,
+        aidePlus: context.textes.bbVersMagenta,
         onMoins: _teinte > -1 ? () => _changerTeinte(_teinte - 0.1) : null,
         onPlus: _teinte < 1 ? () => _changerTeinte(_teinte + 0.1) : null,
         onIndex: (i) => _changerTeinte((i - 10) / 10),
@@ -407,7 +406,11 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
           child: Semantics(
             header: true,
             child: Text(
-              libelleManche(_manche, widget.manches).toUpperCase(),
+              libelleManche(
+                context.textes,
+                _manche,
+                widget.manches,
+              ).toUpperCase(),
               style: s.legende.copyWith(
                 color: c.accentTexte,
                 fontWeight: FontWeight.w700,
@@ -419,14 +422,11 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
       ],
       photo: PhotoBalance(
         correction: coefficients(_sceneDefi, _reglageDefi, 0),
-        badge: 'Sans dominante',
-        semantique: 'Photo sous une lumière inconnue',
+        badge: context.textes.bbSansDominante,
+        semantique: context.textes.bbPhotoInconnueLue,
       ),
       apres: [
-        const _Aide(
-          'Appui long sur la photo$espaceInsecable: la photo sans '
-          'dominante.',
-        ),
+        _Aide(context.textes.bbAppuiLong),
         Card(
           margin: const EdgeInsets.fromLTRB(
             espace16,
@@ -442,21 +442,19 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!_valide)
-                    Text(
-                      'Une lumière inconnue éclaire la scène. Réglez la '
-                      'température pour que les blancs redeviennent blancs, '
-                      'puis validez.',
-                      style: principal,
-                    )
+                    Text(context.textes.bbConsigneDefi, style: principal)
                   else ...[
                     Text(
-                      resultatManche(_sceneDefi, _reglageDefi),
+                      resultatManche(context.textes, _sceneDefi, _reglageDefi),
                       style: principal,
                     ),
                     if (score != null) ...[
                       const SizedBox(height: espace8),
                       Text(
-                        '${libelleScore(score)} · ${nomNiveau(niveauDefi(score))}',
+                        context.textes.bbScoreNiveau(
+                          score: libelleScore(context.textes, score),
+                          niveau: nomNiveau(context.textes, niveauDefi(score)),
+                        ),
                         style: s.sousTitre,
                       ),
                       if (_partieComplete && meilleur != null)
@@ -464,15 +462,22 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
                           padding: const EdgeInsets.only(top: espace4),
                           child: Text(
                             _record
-                                ? 'Nouveau record$espaceInsecable!'
-                                : 'Record$espaceInsecable: '
-                                      '${libelleMireds(meilleur.toDouble())}',
+                                ? context.textes.nouveauRecord
+                                : context.textes.record(
+                                    score: libelleMireds(
+                                      context.textes,
+                                      meilleur.toDouble(),
+                                    ),
+                                  ),
                             style: secondaire,
                           ),
                         ),
                       Padding(
                         padding: const EdgeInsets.only(top: espace8),
-                        child: Text(explicationMireds, style: secondaire),
+                        child: Text(
+                          context.textes.bbAideMireds,
+                          style: secondaire,
+                        ),
                       ),
                     ],
                   ],
@@ -483,18 +488,18 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
                         ? FilledButton.icon(
                             onPressed: _valider,
                             icon: const Icon(Icons.check),
-                            label: const Text('Valider'),
+                            label: Text(context.textes.valider),
                           )
                         : _fini
                         ? FilledButton.icon(
                             onPressed: _nouvellePartie,
                             icon: const Icon(Icons.replay),
-                            label: const Text('Rejouer'),
+                            label: Text(context.textes.rejouer),
                           )
                         : FilledButton.icon(
                             onPressed: _mancheSuivante,
                             icon: const Icon(Icons.arrow_forward),
-                            label: const Text('Manche suivante'),
+                            label: Text(context.textes.mancheSuivante),
                           ),
                   ),
                 ],
@@ -507,7 +512,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   }
 
   List<Widget> _reglagesDefi() => [
-    const _Titre('Réglage de l’appareil'),
+    _Titre(context.textes.bbReglageAppareil),
     _CurseurTemperature(
       kelvin: _reglageDefi,
       actif: !_valide,
@@ -522,10 +527,11 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
     final c = context.couleurs;
     final secondaire = s.legende.copyWith(color: c.texteSecondaire);
     final alerte = switch (_mesure) {
-      MesurePipette.tropColoree => pipetteTropColoree,
-      MesurePipette.brulee => pipetteBrulee,
-      MesurePipette.tropSombre => pipetteTropSombre,
+      MesurePipette.tropColoree => context.textes.bbPipetteTropColoree,
+      MesurePipette.brulee => context.textes.bbPipetteBrulee,
+      MesurePipette.tropSombre => context.textes.bbPipetteTropSombre,
       MesurePipette.fauxNeutre => pipetteFauxNeutre(
+        context.textes,
         _photoPipette.lumiereK,
         _estimeK!,
       ),
@@ -540,7 +546,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
             children: [
               for (final p in PhotoPipette.values)
                 ChoiceChip(
-                  label: Text(p.nom),
+                  label: Text(nomPhotoPipette(context.textes, p)),
                   selected: p == _photoPipette,
                   onSelected: (_) => _choisirPhotoPipette(p),
                 ),
@@ -551,19 +557,16 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
       photo: PhotoBalance(
         dominante: _photoPipette.dominante,
         correction: _correction ?? _neutre,
-        badge: 'Sans correction',
-        semantique:
-            'Photo à corriger$espaceInsecable: touchez une zone blanche '
-            'ou grise',
+        badge: context.textes.sansCorrection,
+        semantique: context.textes.bbPhotoPipetteLue,
         onToucher: _mesurer,
         point: _point,
       ),
       apres: [
         _Aide(
           _correction == null
-              ? aidePipette
-              : 'Appui long sur la photo$espaceInsecable: la photo sans '
-                    'correction.',
+              ? context.textes.bbAidePipette
+              : context.textes.bbAppuiLongPipette,
         ),
         if (_mesure != null)
           Card(
@@ -582,12 +585,15 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
                   children: [
                     if (_mesure == MesurePipette.neutralisee) ...[
                       Text(
-                        messagePipette(_estimeK!),
+                        messagePipette(context.textes, _estimeK!),
                         style: s.corps.copyWith(fontWeight: FontWeight.w600),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: espace4),
-                        child: Text(pipetteNeutralisee, style: secondaire),
+                        child: Text(
+                          context.textes.bbPipetteNeutralisee,
+                          style: secondaire,
+                        ),
                       ),
                     ],
                     if (alerte != null)
@@ -613,11 +619,11 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
   }
 
   List<Widget> _reglagesPipette() => [
-    const _Titre('Balance personnalisée'),
+    _Titre(context.textes.bbTitrePipette),
     Padding(
       padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
       child: Text(
-        explicationPipette,
+        context.textes.bbPipetteExplication,
         style: context.styles.corps.copyWith(
           color: context.couleurs.texteSecondaire,
         ),
@@ -801,14 +807,14 @@ class _CurseurTemperature extends StatelessWidget {
     final plusBas = actif ? kelvinVoisin(kelvin, -1, minK: reglageMinK) : null;
     final plusHaut = actif ? kelvinVoisin(kelvin, 1) : null;
     return CurseurGradue(
-      nom: 'Température',
-      valeur: libelleKelvin(kelvin),
+      nom: context.textes.bbTemperature,
+      valeur: libelleKelvin(context.textes, kelvin),
       detail: detail,
       index: indexDeKelvin(kelvin) - indexReglageMin,
       indexMax: pasTemperature - indexReglageMin,
       crans: 10,
-      aideMoins: 'Température plus basse',
-      aidePlus: 'Température plus haute',
+      aideMoins: context.textes.bbTemperatureBasse,
+      aidePlus: context.textes.bbTemperatureHaute,
       onMoins: plusBas == null ? null : () => onKelvin(plusBas),
       onPlus: plusHaut == null ? null : () => onKelvin(plusHaut),
       onIndex: (i) {

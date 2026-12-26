@@ -50,10 +50,10 @@ void main() {
     for (final lumiere in PhotoPipette.values) {
       final p = pixelsSousDominante(photo, lumiere.dominante);
       final m = mesurer(p, mur);
-      expect(m.mesure, MesurePipette.neutralisee, reason: lumiere.nom);
+      expect(m.mesure, MesurePipette.neutralisee, reason: lumiere.name);
       // Les blancs de la photo sont un peu chauds (≈ 5 200 K) : l'estimation
       // reste proche de la lumière simulée.
-      expect(m.kelvin, closeTo(lumiere.lumiereK, 500), reason: lumiere.nom);
+      expect(m.kelvin, closeTo(lumiere.lumiereK, 500), reason: lumiere.name);
       expect(mesurer(p, gazon).mesure, MesurePipette.tropColoree);
       expect(mesurer(p, minaret).mesure, MesurePipette.brulee);
     }

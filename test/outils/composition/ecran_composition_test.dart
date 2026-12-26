@@ -82,10 +82,10 @@ void main() {
       await ouvrir(tester, theme: theme);
       expect(tester.takeException(), isNull);
       for (final t in [
-        titrePointInteret,
-        titrePlacer,
-        titreMettreEnValeur,
-        titrePieges,
+        textes.compoTitreInteret,
+        textes.compoTitrePlacer,
+        textes.compoTitreValeur,
+        textes.compoTitrePieges,
       ]) {
         await voir(tester, find.text(t));
         expect(find.text(t), findsOneWidget);
@@ -104,7 +104,7 @@ void main() {
   testWidgets('petit écran, texte ×2 : aucun débordement', (tester) async {
     await ouvrir(tester, echelle: 2, taille: const Size(320, 640));
     // Jusqu'en bas de la page, en glissant dans la marge.
-    await voir(tester, find.text(textesPieges.last));
+    await voir(tester, find.text(textesPieges(textes).last));
     expect(tester.takeException(), isNull);
   });
 
@@ -112,7 +112,7 @@ void main() {
     testWidgets('au départ, l’îlot n’est sur aucun point fort', (tester) async {
       await ouvrir(tester);
       await voir(tester, find.byType(Recadreur));
-      expect(find.text(etatRecadreur(null)), findsOneWidget);
+      expect(find.text(etatRecadreur(textes, null)), findsOneWidget);
     });
 
     testWidgets('les boutons posent l’îlot sur un point fort', (tester) async {
@@ -120,14 +120,14 @@ void main() {
       await voir(tester, find.byTooltip('Cadre plus grand'));
       // Cadre entier 1 440 × 960 : point fort haut-droite à ≈ 104 px de
       // l'îlot (seuil ≈ 87 px).
-      expect(find.text(etatRecadreur(null)), findsOneWidget);
+      expect(find.text(etatRecadreur(textes, null)), findsOneWidget);
       // Deux crans plus petit (1 166 px de large, seuil ≈ 70 px) : ≈ 57 px.
       await toucherBouton(tester, 'Cadre plus petit', 2);
-      expect(find.text(etatRecadreur(1)), findsOneWidget);
+      expect(find.text(etatRecadreur(textes, 1)), findsOneWidget);
       // Puis un pas de 72 px vers le haut : ≈ 128 px du point fort
       // haut-droite, ≈ 131 px du point fort bas-droite.
       await toucherBouton(tester, 'Cadre vers le haut');
-      expect(find.text(etatRecadreur(null)), findsOneWidget);
+      expect(find.text(etatRecadreur(textes, null)), findsOneWidget);
     });
 
     testWidgets(
@@ -136,7 +136,7 @@ void main() {
         await ouvrir(tester);
         await voir(tester, find.byTooltip('Cadre plus petit'));
         await toucherBouton(tester, 'Cadre plus petit', 2);
-        expect(find.text(etatRecadreur(1)), findsOneWidget);
+        expect(find.text(etatRecadreur(textes, 1)), findsOneWidget);
         double defilement() => tester
             .state<ScrollableState>(find.byType(Scrollable).first)
             .position
@@ -148,7 +148,7 @@ void main() {
           find.byTooltip('Réinitialiser le recadreur et le jeu'),
         );
         await tester.pump();
-        expect(find.text(etatRecadreur(null)), findsOneWidget);
+        expect(find.text(etatRecadreur(textes, null)), findsOneWidget);
         expect(defilement(), avant);
       },
     );
@@ -261,6 +261,7 @@ void main() {
     }
 
     final scene = manchesJeu.first.scene;
+    final explication = manchesJeu.first.explication!(textes);
 
     testWidgets('une touche juste, puis une touche fausse', (tester) async {
       await ouvrir(tester);
@@ -271,8 +272,8 @@ void main() {
       );
       await tester.tapAt(juste);
       await tester.pump();
-      expect(find.text(retourJeu(reussie: true)), findsOneWidget);
-      expect(find.text(scene.explication), findsOneWidget);
+      expect(find.text(retourJeu(textes, reussie: true)), findsOneWidget);
+      expect(find.text(explication), findsOneWidget);
       expect(find.text('Les lignes'), findsWidgets);
 
       await voir(tester, find.text('Recommencer'));
@@ -280,8 +281,8 @@ void main() {
       await tester.pump();
       await tester.tapAt(await pointImage(tester, 200, 200));
       await tester.pump();
-      expect(find.text(retourJeu(reussie: false)), findsOneWidget);
-      expect(find.text(scene.explication), findsOneWidget);
+      expect(find.text(retourJeu(textes, reussie: false)), findsOneWidget);
+      expect(find.text(explication), findsOneWidget);
     });
 
     testWidgets('TalkBack : la photo n’a pas d’action « toucher »', (
@@ -335,7 +336,7 @@ void main() {
       await voir(tester, find.text('Voir la réponse'));
       await tester.tap(find.text('Voir la réponse'));
       await tester.pump();
-      expect(find.text(scene.explication), findsOneWidget);
+      expect(find.text(explication), findsOneWidget);
     });
 
     testWidgets('les trois manches, puis retour à la première', (tester) async {
@@ -345,7 +346,7 @@ void main() {
         expect(find.text('Photo ${i + 1} sur ${manchesJeu.length}'), findsOne);
         await tester.tap(find.text('Voir la réponse'));
         await tester.pump();
-        expect(find.text(manchesJeu[i].scene.explication), findsOneWidget);
+        expect(find.text(manchesJeu[i].explication!(textes)), findsOneWidget);
         expect(find.text(manchesJeu[i].photo.credit(textes)), findsOneWidget);
         final suivant = find.text(
           i < manchesJeu.length - 1
@@ -357,7 +358,7 @@ void main() {
         await tester.pump();
       }
       expect(find.text('Photo 1 sur ${manchesJeu.length}'), findsOneWidget);
-      expect(find.text(scene.explication), findsNothing);
+      expect(find.text(explication), findsNothing);
     });
   });
 
@@ -369,7 +370,7 @@ void main() {
     await ouvrir(tester, taille: const Size(400, 800));
     await voir(tester, find.byTooltip('Cadre plus petit'));
     await toucherBouton(tester, 'Cadre plus petit', 2);
-    expect(find.text(etatRecadreur(1)), findsOneWidget);
+    expect(find.text(etatRecadreur(textes, 1)), findsOneWidget);
     await voir(tester, find.text('Voir la réponse'));
     await tester.tap(find.text('Voir la réponse'));
     await tester.pump();
@@ -382,11 +383,11 @@ void main() {
 
     // En bas de la page, le recadreur est sorti de la zone gardée par la
     // liste ; en haut, le jeu aussi.
-    await voir(tester, find.text(textesPieges.last));
-    await revoir(tester, find.text(titrePointInteret));
+    await voir(tester, find.text(textesPieges(textes).last));
+    await revoir(tester, find.text(textes.compoTitreInteret));
 
     await voir(tester, find.byType(Recadreur));
-    expect(find.text(etatRecadreur(1)), findsOneWidget);
+    expect(find.text(etatRecadreur(textes, 1)), findsOneWidget);
     await voir(tester, image(JeuRegard));
     expect(find.text('Photo 2 sur ${manchesJeu.length}'), findsOneWidget);
   });

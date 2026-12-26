@@ -39,8 +39,8 @@ final String introDecouverte = typographier(
 );
 
 /// Sous l'image : d'où vient le flou, et l'appui long.
-String legendeVue(SceneMiseAuPoint s) => typographier(
-  'Flou simulé, comme au ${libelleFocale(s.focaleMm)}. '
+String legendeVue(Textes t, SceneMiseAuPoint s) => typographier(
+  'Flou simulé, comme au ${libelleFocale(t, s.focaleMm)}. '
   "Appui long sur l'image : tout est net.",
 );
 
@@ -53,6 +53,7 @@ final String descriptionBranche = typographier(
 /// Résultat de la mise au point : le plan net, puis le sujet resté flou ou,
 /// si le sujet est net, le premier plan qui ne l'est pas.
 String messageMiseAuPoint(
+  Textes t,
   SceneMiseAuPoint s,
   ChoixCollimateur choix,
   int collimateur,
@@ -69,9 +70,9 @@ String messageMiseAuPoint(
   };
   final suite = plan == s.planSujet
       ? "c'est le bon plan. "
-            '${_majuscule(_situer(s.plans.first))}, ${s.plans.first.flou}.'
-      : '${_situer(sujet)}, ${sujet.flou}.';
-  return typographier('${raison}Le point est sur ${_situer(net)} : $suite');
+            '${_majuscule(_situer(t, s.plans.first))}, ${s.plans.first.flou}.'
+      : '${_situer(t, sujet)}, ${sujet.flou}.';
+  return typographier('${raison}Le point est sur ${_situer(t, net)} : $suite');
 }
 
 /// État du viseur pour TalkBack : « Collimateur droite : le chat ».
@@ -92,9 +93,9 @@ String valeurViseur(
 }
 
 /// « la branche, à 12 m », « l'arrière-plan, à 5 km ».
-String _situer(PlanScene p) {
+String _situer(Textes t, PlanScene p) {
   final distance = p.distanceM < 1000
-      ? libelleDistance(p.distanceM * 1000)
+      ? libelleDistance(t, p.distanceM * 1000)
       : '${formaterDecimal(p.distanceM / 1000)} km';
   return '${p.nom}, à $distance';
 }
@@ -163,27 +164,32 @@ String nomModeAf(ModeAf m) => switch (m) {
 String libelleDelai(double tempsS) =>
     '${formaterDecimal(tempsS, decimales: 2)}${espaceInsecable}s';
 
-String introMouvement(SceneMouvement s) => typographier(
+String introMouvement(Textes t, SceneMouvement s) => typographier(
   'Un cycliste approche à ${formaterDecimal(s.vitesseKmh)} km/h. Vous faites '
-  'le point sur lui, à ${libelleDistance(s.departM * 1000)}, puis la photo '
+  'le point sur lui, à ${libelleDistance(t, s.departM * 1000)}, puis la photo '
   'part un peu plus tard.',
 );
 
 /// Sous l'image : d'où vient le flou, et ce que montre la loupe.
-String legendeMouvement(SceneMouvement s) => typographier(
-  'Flou simulé, comme au ${libelleFocale(s.focaleMm)}, à '
+String legendeMouvement(Textes t, SceneMouvement s) => typographier(
+  'Flou simulé, comme au ${libelleFocale(t, s.focaleMm)}, à '
   '${libelleOuverture(s.ouverture)}. La loupe grossit le visage six fois.',
 );
 
 /// Ce que devient la netteté du cycliste, [tempsS] secondes après la mise au
 /// point.
-String messageMouvement(SceneMouvement s, ModeAf mode, double tempsS) {
+String messageMouvement(
+  Textes t,
+  SceneMouvement s,
+  ModeAf mode,
+  double tempsS,
+) {
   if (mode == ModeAf.continu) {
     return typographier(
       'AF continu : le point suit le cycliste, il reste net.',
     );
   }
-  final depart = libelleDistance(s.departM * 1000);
+  final depart = libelleDistance(t, s.departM * 1000);
   if (tempsS == 0) {
     return typographier(
       "AF ponctuel : le point est à $depart. La photo part aussitôt, le "
@@ -215,12 +221,16 @@ const String libelleZoneNette = 'zone nette';
 const String libellePoint = 'point';
 
 /// La bande des distances, pour TalkBack.
-String descriptionBande(ZoneNettete zone, double pointMm, double sujetMm) =>
-    typographier(
-      'Vue de profil : zone nette de ${libelleDistance(zone.procheMm)} à '
-      '${libelleDistance(zone.lointaineMm)}, point à '
-      '${libelleDistance(pointMm)}, cycliste à ${libelleDistance(sujetMm)}.',
-    );
+String descriptionBande(
+  Textes t,
+  ZoneNettete zone,
+  double pointMm,
+  double sujetMm,
+) => typographier(
+  'Vue de profil : zone nette de ${libelleDistance(t, zone.procheMm)} à '
+  '${libelleDistance(t, zone.lointaineMm)}, point à '
+  '${libelleDistance(t, pointMm)}, cycliste à ${libelleDistance(t, sujetMm)}.',
+);
 
 /// « À savoir » du mode Mouvement : garder le point ou le faire suivre.
 final List<PointASavoir> aSavoirMouvement = pointsASavoir(const [
@@ -260,8 +270,8 @@ String consigneDefi(SceneMiseAuPoint s) {
 }
 
 /// Sous la photo : d'où vient le flou, et l'appui long.
-String legendeDefi(SceneMiseAuPoint s) => typographier(
-  'Flou simulé, comme au ${libelleFocale(s.focaleMm)}, à '
+String legendeDefi(Textes t, SceneMiseAuPoint s) => typographier(
+  'Flou simulé, comme au ${libelleFocale(t, s.focaleMm)}, à '
   "${libelleOuverture(s.ouverture)}. Appui long sur l'image : tout est net.",
 );
 
@@ -274,7 +284,7 @@ String retourDefi(
   required bool montre,
 }) {
   final plan = s.planVise[collimateur];
-  final point = 'e point est sur ${_situer(s.plans[plan])}.';
+  final point = 'e point est sur ${_situer(t, s.plans[plan])}.';
   if (montre) {
     final exemple = _reponseUnique(s) ? '' : ', par exemple';
     return typographier(

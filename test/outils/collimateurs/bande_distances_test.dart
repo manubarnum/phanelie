@@ -131,7 +131,12 @@ void main() {
     expect(
       tester.getSemantics(find.byType(BandeDistances)),
       isSemantics(
-        label: descriptionBande(photo.zone, photo.pointMm, photo.sujetMm),
+        label: descriptionBande(
+          textes,
+          photo.zone,
+          photo.pointMm,
+          photo.sujetMm,
+        ),
         isImage: true,
       ),
     );

@@ -83,11 +83,11 @@ void main() {
     tester,
   ) async {
     await ouvrir(tester);
-    expect(find.text(aideReglageAppareil), findsOneWidget);
-    expect(find.text(aideBalanceAuto), findsOneWidget);
+    expect(find.text(textes.bbAideReglage), findsOneWidget);
+    expect(find.text(textes.bbAideAuto), findsOneWidget);
     // Sous le curseur de température.
     expect(
-      tester.getTopLeft(find.text(aideReglageAppareil)).dy,
+      tester.getTopLeft(find.text(textes.bbAideReglage)).dy,
       greaterThan(tester.getTopLeft(find.byType(CurseurGradue).first).dy),
     );
   });
@@ -399,7 +399,7 @@ void main() {
         ),
       );
       expect(
-        [for (final p in PhotoPipette.values) p.nom],
+        [for (final p in PhotoPipette.values) nomPhotoPipette(textes, p)],
         ['Lumière chaude', 'Lumière froide'],
       );
       expect(pastille('Lumière chaude'), findsOneWidget);

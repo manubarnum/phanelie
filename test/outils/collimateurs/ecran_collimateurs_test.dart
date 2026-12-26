@@ -54,7 +54,7 @@ void verifier(
     [for (var i = 0; i < 3; i++) i == net],
   );
   expect(
-    find.text(messageMiseAuPoint(sceneBranche, choix, collimateur)),
+    find.text(messageMiseAuPoint(textes, sceneBranche, choix, collimateur)),
     findsOneWidget,
   );
   expect(
@@ -102,7 +102,7 @@ void verifierMouvement(WidgetTester tester, ModeAf mode, int i) {
     (attendu.zone.procheMm, attendu.zone.lointaineMm),
   );
   expect(
-    find.text(messageMouvement(sceneCycliste, mode, i / 20)),
+    find.text(messageMouvement(textes, sceneCycliste, mode, i / 20)),
     findsOneWidget,
   );
   expect(
@@ -291,7 +291,7 @@ void main() {
       reglageViseur.evaluate().single,
       isSemantics(value: 'Collimateur droite$ins: le fond'),
     );
-    final message = messageMiseAuPoint(sceneBranche, unique, 5);
+    final message = messageMiseAuPoint(textes, sceneBranche, unique, 5);
     expect(
       tester.getSemantics(find.text(message)),
       isSemantics(label: message, isLiveRegion: true),
@@ -313,7 +313,7 @@ void main() {
       expect(photo, findsNothing);
       await changerMode(tester, ModeCollimateurs.mouvement);
       expect(viseur, findsNothing);
-      expect(find.text(introMouvement(sceneCycliste)), findsOneWidget);
+      expect(find.text(introMouvement(textes, sceneCycliste)), findsOneWidget);
       verifierMouvement(tester, ponctuel, 4);
       expect(taches(tester).first, greaterThan(0));
     });
@@ -428,14 +428,24 @@ void main() {
             isImage: true,
           ),
         );
-        final message = messageMouvement(sceneCycliste, ponctuel, i / 20);
+        final message = messageMouvement(
+          textes,
+          sceneCycliste,
+          ponctuel,
+          i / 20,
+        );
         expect(
           tester.getSemantics(find.text(message)),
           isSemantics(label: message, isLiveRegion: true),
         );
         expect(
           find.semantics.byLabel(
-            descriptionBande(attendu.zone, attendu.pointMm, attendu.sujetMm),
+            descriptionBande(
+              textes,
+              attendu.zone,
+              attendu.pointMm,
+              attendu.sujetMm,
+            ),
           ),
           findsOne,
         );
@@ -468,7 +478,13 @@ void main() {
       texteVoirAussi(textes, voirAussiCollimateurs.last),
     ),
     ('Mouvement', mouvement, photo, (328, 160), aSavoirMouvement.last.texte),
-    ('Défi', defi, viseur, (240, 120), legendeDefi(photosDefi.first.scene)),
+    (
+      'Défi',
+      defi,
+      viseur,
+      (240, 120),
+      legendeDefi(textes, photosDefi.first.scene),
+    ),
   ]) {
     testWidgets('$nom, 360 × 780 : l’image reste en haut, la page se lit '
         'jusqu’au bout', (tester) async {
@@ -548,9 +564,12 @@ void main() {
         expect(suit ? texte.top + 40 : texte.bottom, lessThan(bas));
       }
 
-      aCote(viseur, messageMiseAuPoint(sceneBranche, unique, 5));
+      aCote(viseur, messageMiseAuPoint(textes, sceneBranche, unique, 5));
       await changerMode(tester, ModeCollimateurs.mouvement);
-      aCote(photo, messageMouvement(sceneCycliste, ModeAf.ponctuel, 0.2));
+      aCote(
+        photo,
+        messageMouvement(textes, sceneCycliste, ModeAf.ponctuel, 0.2),
+      );
       expect(find.byType(Slider).hitTestable(), findsOneWidget);
       await changerMode(tester, ModeCollimateurs.defi);
       await lirePhotos(tester);

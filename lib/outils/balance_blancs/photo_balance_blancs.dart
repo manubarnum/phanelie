@@ -26,12 +26,10 @@ const photoBalanceBlancs = PhotoIllustration(
 /// réglé sur soleil, ne compense pas. Le bâtiment est dehors, en plein
 /// soleil : les noms disent la lumière, pas le lieu (décision 23).
 enum PhotoPipette {
-  chaude('Lumière chaude', 3600),
-  froide('Lumière froide', 8000);
+  chaude(3600),
+  froide(8000);
 
-  const PhotoPipette(this.nom, this.lumiereK);
-
-  final String nom;
+  const PhotoPipette(this.lumiereK);
 
   /// Lumière de la scène, en kelvins.
   final double lumiereK;

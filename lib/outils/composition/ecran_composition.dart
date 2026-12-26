@@ -6,7 +6,6 @@ import '../../app/navigation.dart';
 import '../../calcul/identifiants.dart';
 import '../../commun/avant_apres.dart';
 import '../../commun/barre_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../commun/largeur_page.dart';
 import '../../commun/photo_illustration.dart';
 import '../../langues/langues.dart';
@@ -39,7 +38,7 @@ class _EcranCompositionState extends State<EcranComposition> {
       appBar: barreOutil(
         context,
         titre: nom,
-        aideReinitialiser: 'Réinitialiser le recadreur et le jeu',
+        aideReinitialiser: context.textes.compoReinitialiser,
         onReinitialiser: () => setState(() => _generation++),
       ),
       body: SafeArea(
@@ -47,37 +46,36 @@ class _EcranCompositionState extends State<EcranComposition> {
         child: ListView(
           padding: margesLecture(context, const EdgeInsets.all(espace16)),
           children: [
-            const _Titre(titrePointInteret),
-            for (final p in textesPointInteret) _Paragraphe(p),
-            const _Titre(titrePlacer),
-            for (final p in textesPlacer) _Paragraphe(p),
+            _Titre(context.textes.compoTitreInteret),
+            for (final p in textesPointInteret(context.textes)) _Paragraphe(p),
+            _Titre(context.textes.compoTitrePlacer),
+            for (final p in textesPlacer(context.textes)) _Paragraphe(p),
             _Comparaison(
               photo: sceneRecadreur.photo,
-              description:
-                  'l’îlot au centre de la photo, puis sur un point fort, '
-                  'l’horizon près de la ligne du haut.',
+              description: context.textes.compoDescriptionIlot,
               avant: cadreIlotCentre,
               apres: cadreIlotTiers,
             ),
             const SizedBox(height: espace16),
             _Comparaison(
               photo: photoSymetrie,
-              description:
-                  'la rive du lac sur la ligne du haut, avec beaucoup de '
-                  'cailloux devant, puis au milieu : les montagnes et leur '
-                  'reflet se répondent.',
+              description: context.textes.compoDescriptionLac,
               avant: cadreSymetrieTiers,
               apres: cadreSymetrieCentre,
             ),
             const SizedBox(height: espace16),
-            Text(consigneRecadreur, style: context.styles.corps),
+            Text(
+              context.textes.compoConsigneRecadreur,
+              style: context.styles.corps,
+            ),
             const SizedBox(height: espace8),
             Recadreur(
               key: ValueKey('recadreur$_generation'),
               scene: sceneRecadreur,
             ),
-            const _Titre(titreMettreEnValeur),
-            for (final p in textesMettreEnValeur) _Paragraphe(p),
+            _Titre(context.textes.compoTitreValeur),
+            for (final p in textesMettreEnValeur(context.textes))
+              _Paragraphe(p),
             Wrap(
               spacing: espace8,
               children: [
@@ -91,8 +89,8 @@ class _EcranCompositionState extends State<EcranComposition> {
             ),
             const SizedBox(height: espace16),
             JeuRegard(key: ValueKey('jeu$_generation'), manches: manchesJeu),
-            const _Titre(titrePieges),
-            for (final p in textesPieges)
+            _Titre(context.textes.compoTitrePieges),
+            for (final p in textesPieges(context.textes))
               Padding(
                 padding: const EdgeInsets.only(bottom: espace8),
                 child: Row(
@@ -138,7 +136,7 @@ class _Comparaison extends StatelessWidget {
       // Ce que montre la paire ; TalkBack le lit déjà sur l'image.
       ExcludeSemantics(
         child: Text(
-          'Avant / après$espaceInsecable: $description',
+          context.textes.avantApresLegende(description: description),
           style: context.styles.corps,
         ),
       ),
