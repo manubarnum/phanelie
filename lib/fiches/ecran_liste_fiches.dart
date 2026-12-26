@@ -48,10 +48,7 @@ class _EcranListeFichesState extends State<EcranListeFiches> {
         toolbarHeight: hauteurBarre(context),
         backgroundColor: c.fond,
         foregroundColor: c.textePrincipal,
-        title: Text(
-          nomRubrique(context.textes, RubriqueId.parSujet),
-          style: context.styles.titreEcran,
-        ),
+        title: TitreBarre(nomRubrique(context.textes, RubriqueId.parSujet)),
       ),
       body: SafeArea(
         child: donnees != null

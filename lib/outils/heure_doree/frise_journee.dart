@@ -232,6 +232,9 @@ class PeintreFrise extends CustomPainter {
     final traitGraduation = Paint()
       ..color = couleurs.texteSecondaire
       ..strokeWidth = 1;
+    // Une heure qui toucherait la précédente (grande taille de texte) n'est
+    // pas écrite.
+    var libre = double.negativeInfinity;
     for (var h = 0; h <= 24; h += 6) {
       final xh = x(DateTime(jour.year, jour.month, jour.day, h));
       canvas.drawLine(
@@ -245,7 +248,10 @@ class PeintreFrise extends CustomPainter {
         textScaler: echelleTexte,
       )..layout();
       final gauche = (xh - tp.width / 2).clamp(0, largeur - tp.width);
-      tp.paint(canvas, Offset(gauche.toDouble(), _haut + _hauteurBande + 6));
+      if (gauche >= libre) {
+        tp.paint(canvas, Offset(gauche.toDouble(), _haut + _hauteurBande + 6));
+        libre = gauche + tp.width + 4;
+      }
       tp.dispose();
     }
   }

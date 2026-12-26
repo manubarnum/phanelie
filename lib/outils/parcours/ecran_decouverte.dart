@@ -6,6 +6,7 @@ import '../../calcul/fiches.dart';
 import '../../calcul/parcours.dart';
 import '../../calcul/prereglage.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/mots_entiers.dart';
 import '../../fiches/donnees_fiches.dart';
 import '../../fiches/ecran_fiche_sujet.dart';
 import '../../langues/langues.dart';
@@ -233,7 +234,7 @@ class LigneSousObjectif extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(decouverte.consigne, style: s.corps),
+                  MotsEntiers(child: Text(decouverte.consigne, style: s.corps)),
                   // Annoncé par TalkBack quand la consigne se coche.
                   Semantics(
                     container: true,

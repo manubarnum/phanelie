@@ -8,6 +8,7 @@ import '../../calcul/prereglage.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
+import '../../commun/mots_entiers.dart';
 import '../../commun/onglets_modes.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -546,7 +547,7 @@ class _EcranBalanceBlancsState extends State<EcranBalanceBlancs> {
             children: [
               for (final p in PhotoPipette.values)
                 ChoiceChip(
-                  label: Text(nomPhotoPipette(context.textes, p)),
+                  label: LibellePastille(nomPhotoPipette(context.textes, p)),
                   selected: p == _photoPipette,
                   onSelected: (_) => _choisirPhotoPipette(p),
                 ),
@@ -773,9 +774,9 @@ class _Pastilles extends StatelessWidget {
           for (final p in prereglages)
             ChoiceChip(
               avatar: Icon(iconeLumiere(p), size: 18),
-              label: Text(
+              label: LibellePastille(
                 nomPrereglage(context.textes, p),
-                semanticsLabel: semantique(p),
+                semantique: semantique(p),
               ),
               selected: p == choisie,
               showCheckmark: false,

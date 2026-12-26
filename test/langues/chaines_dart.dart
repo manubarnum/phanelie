@@ -86,3 +86,21 @@ List<ChaineDart> chainesDart(String source) {
   }
   return chaines;
 }
+
+/// Unités, écrites de la même façon dans toutes les langues.
+final _unites = RegExp(
+  r'(?<=^|[…\d\s])(?:mm|cm|km|s|K|px|ISO|ND)(?=$|[\s…,.])',
+);
+
+final _accent = RegExp('[À-ÖØ-öø-ÿŒœ’«»]');
+final _motAvecEspace = RegExp(r'[A-Za-z]{2,}\s|\s[A-Za-z]{2,}');
+final _motSeul = RegExp(r'^[A-Z][a-z]+[\s.:!?…]*$');
+
+/// Vrai si [texte] ressemble à un texte affiché : un accent, un mot et une
+/// espace, ou un seul mot avec une capitale (« Annuler »).
+bool sembleAffiche(String texte) {
+  final t = texte.replaceAll(_unites, '');
+  return _accent.hasMatch(t) ||
+      _motAvecEspace.hasMatch(t) ||
+      _motSeul.hasMatch(t);
+}

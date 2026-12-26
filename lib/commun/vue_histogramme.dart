@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../calcul/developpement.dart';
 import '../langues/langues.dart';
 import '../theme/theme.dart';
+import 'mots_entiers.dart';
 
 /// Part des pixels dans la classe extrême au-delà de laquelle on signale
 /// l'écrêtage : 0,5 %.
@@ -70,15 +71,21 @@ class VueHistogramme extends StatelessWidget {
                     size: 18,
                     color: c.etatSousExposee,
                   ),
-                  Flexible(child: Text(t.histogrammeOmbres, style: s.legende)),
+                  Flexible(
+                    child: MotsEntiers(
+                      child: Text(t.histogrammeOmbres, style: s.legende),
+                    ),
+                  ),
                 ],
                 const Spacer(),
                 if (lumieres) ...[
                   Flexible(
-                    child: Text(
-                      t.histogrammeLumieres,
-                      style: s.legende,
-                      textAlign: TextAlign.end,
+                    child: MotsEntiers(
+                      child: Text(
+                        t.histogrammeLumieres,
+                        style: s.legende,
+                        textAlign: TextAlign.end,
+                      ),
                     ),
                   ),
                   Icon(Icons.arrow_upward, size: 18, color: c.etatSurexposee),

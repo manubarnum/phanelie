@@ -82,6 +82,9 @@ class PeintreSchemaProfil extends CustomPainter {
   static const double _max = 150;
   static const List<double> _graduations = [0.5, 1, 2, 5, 10, 20, 50];
 
+  /// Espace entre deux distances de l'échelle, en dp.
+  static const double ecartTextes = 4;
+
   /// Largeur minimale de la zone nette dessinée, en dp.
   static const double largeurZoneMin = 4;
 
@@ -133,9 +136,17 @@ class PeintreSchemaProfil extends CustomPainter {
       ..color = trait
       ..strokeWidth = 1.2;
     canvas.drawLine(Offset(gauche, axe), Offset(droite, axe), p);
+    // Une distance qui toucherait la précédente n'est pas écrite.
+    var libre = double.negativeInfinity;
     for (final d in _graduations) {
       canvas.drawLine(Offset(x(d), axe), Offset(x(d), axe + 4), p);
-      _texte(canvas, libelleDistance(textes, d * 1000), Offset(x(d), axe + 6));
+      final fin = _texte(
+        canvas,
+        libelleDistance(textes, d * 1000),
+        Offset(x(d), axe + 6),
+        apres: libre,
+      );
+      libre = fin ?? libre;
     }
     _texte(canvas, '∞', Offset(droite, axe + 4));
 
@@ -184,13 +195,16 @@ class PeintreSchemaProfil extends CustomPainter {
     );
   }
 
-  /// Texte centré horizontalement sur [haut].
-  void _texte(
+  /// Texte centré horizontalement sur [haut]. Renvoie l'abscisse à partir de
+  /// laquelle la place est libre, ou `null`, sans rien écrire, si le texte
+  /// commencerait avant [apres].
+  double? _texte(
     Canvas canvas,
     String texte,
     Offset haut, {
     Color? couleur,
     bool gras = false,
+    double apres = double.negativeInfinity,
   }) {
     final tp = TextPainter(
       text: TextSpan(
@@ -203,8 +217,12 @@ class PeintreSchemaProfil extends CustomPainter {
       textDirection: TextDirection.ltr,
       textScaler: echelleTexte,
     )..layout();
-    tp.paint(canvas, Offset(haut.dx - tp.width / 2, haut.dy));
+    final gauche = haut.dx - tp.width / 2;
+    final libre = gauche >= apres;
+    if (libre) tp.paint(canvas, Offset(gauche, haut.dy));
+    final fin = gauche + tp.width + ecartTextes;
     tp.dispose();
+    return libre ? fin : null;
   }
 
   @override

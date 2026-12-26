@@ -10,6 +10,7 @@ import '../../calcul/profondeur_champ.dart'
 import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../natif/canal_objectifs.dart';
@@ -155,7 +156,9 @@ class _EcranCapteursState extends State<EcranCapteurs> {
                   children: [
                     for (final c in capteurs)
                       ChoiceChip(
-                        label: Text(libelleCapteur(context.textes, c.id)),
+                        label: LibellePastille(
+                          libelleCapteur(context.textes, c.id),
+                        ),
                         selected: c.id == _capteur.id,
                         onSelected: (_) => _changerCapteur(c.id),
                       ),

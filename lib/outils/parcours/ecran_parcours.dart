@@ -6,6 +6,7 @@ import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/largeur_page.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'choix_profil.dart';
@@ -93,7 +94,7 @@ class _EcranParcoursState extends State<EcranParcours> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: Text(context.textes.parcTitre),
+        title: TitreBarre(context.textes.parcTitre),
         actions: [
           IconButton(
             icon: const Icon(Icons.restart_alt),
@@ -246,7 +247,7 @@ Future<bool> confirmerRecommencer(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(context.textes.parcRecommencerTitre),
+        title: MotsEntiers(child: Text(context.textes.parcRecommencerTitre)),
         content: Text(context.textes.parcRecommencerTexte),
         actions: [
           TextButton(
@@ -255,7 +256,7 @@ Future<bool> confirmerRecommencer(BuildContext context) async =>
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.textes.recommencer),
+            child: MotsEntiers(child: Text(context.textes.recommencer)),
           ),
         ],
       ),

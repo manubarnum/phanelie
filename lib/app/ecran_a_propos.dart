@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../commun/barre_outil.dart';
 import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
+import '../commun/mots_entiers.dart';
 import '../commun/plateforme.dart';
 import '../langues/langues.dart';
 import '../theme/theme.dart';
@@ -39,7 +40,7 @@ class EcranAPropos extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: Text(t.aProposTitre),
+        title: TitreBarre(t.aProposTitre),
       ),
       body: SafeArea(
         top: false,
@@ -80,9 +81,11 @@ class EcranAPropos extends StatelessWidget {
                       RadioListTile<ChoixTheme>(
                         contentPadding: EdgeInsets.zero,
                         value: c,
-                        title: Text(
-                          libelleTheme(t, c, web: web),
-                          style: s.corps,
+                        title: MotsEntiers(
+                          child: Text(
+                            libelleTheme(t, c, web: web),
+                            style: s.corps,
+                          ),
                         ),
                       ),
                   ],
@@ -143,7 +146,7 @@ class _Titre extends StatelessWidget {
     padding: const EdgeInsets.only(top: espace16, bottom: espace4),
     child: Semantics(
       header: true,
-      child: Text(texte, style: context.styles.sousTitre),
+      child: MotsEntiers(child: Text(texte, style: context.styles.sousTitre)),
     ),
   );
 }

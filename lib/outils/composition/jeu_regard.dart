@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../theme/couleurs.dart';
 import '../../theme/theme.dart';
@@ -191,7 +192,7 @@ class _JeuRegardState extends State<JeuRegard>
                       if (scene.attraits.contains(a))
                         Chip(
                           avatar: Icon(_iconeAttrait(a), size: 18),
-                          label: Text(nomAttrait(context.textes, a)),
+                          label: LibellePastille(nomAttrait(context.textes, a)),
                         ),
                   ],
                 ),

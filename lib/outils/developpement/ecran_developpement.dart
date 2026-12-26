@@ -16,6 +16,7 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/mots_entiers.dart';
 import '../../commun/plateforme.dart';
 import '../../commun/vue_histogramme.dart';
 import '../../fiches/donnees_fiches.dart';
@@ -146,7 +147,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
 
   void _signaler(String message) =>
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+          .showSnackBar(SnackBar(content: MotsEntiers(child: Text(message))));
 
   @override
   void dispose() {
@@ -312,7 +313,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
         builder: (context) => Scaffold(
           appBar: AppBar(
             toolbarHeight: hauteurBarre(context),
-            title: Text(context.textes.devEnGrand),
+            title: TitreBarre(context.textes.devEnGrand),
           ),
           body: InteractiveViewer(
             maxScale: 6,
@@ -462,19 +463,23 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             Text(reperePage(context.textes, _page), style: s.legende),
           Semantics(
             header: true,
-            child: Text(
-              etape == null
-                  ? context.textes.devTitreLibre
-                  : titreEtape(context.textes, etape),
-              style: s.sousTitre,
+            child: MotsEntiers(
+              child: Text(
+                etape == null
+                    ? context.textes.devTitreLibre
+                    : titreEtape(context.textes, etape),
+                style: s.sousTitre,
+              ),
             ),
           ),
           const SizedBox(height: espace8),
-          Text(
-            etape == null
-                ? context.textes.devLibre
-                : explicationEtape(context.textes, etape),
-            style: s.corps,
+          MotsEntiers(
+            child: Text(
+              etape == null
+                  ? context.textes.devLibre
+                  : explicationEtape(context.textes, etape),
+              style: s.corps,
+            ),
           ),
         ],
       ),
@@ -491,13 +496,13 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             spacing: espace8,
             children: [
               ChoiceChip(
-                label: Text(context.textes.devImageEntiere),
+                label: LibellePastille(context.textes.devImageEntiere),
                 selected: _format == null,
                 onSelected: (_) => _cadrer(entiere: true),
               ),
               for (final f in FormatCadre.values)
                 ChoiceChip(
-                  label: Text(libelleFormat(f)),
+                  label: LibellePastille(libelleFormat(f)),
                   tooltip: context.textes.compoFormat(format: libelleFormat(f)),
                   selected: _format == f,
                   onSelected: (_) => _cadrer(format: f),
@@ -567,7 +572,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           divisions: 40,
           onChanged: (v) => _regler(r.copieAvec(teinte: v)),
         ),
-        _LienOutil(OutilId.balanceBlancs),
+        const _LienOutil(OutilId.balanceBlancs),
       ],
       EtapeDeveloppement.exposition => [
         CurseurGradue(
@@ -592,14 +597,18 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           },
         ),
         SwitchListTile(
-          title: Text(
-            context.textes.devPartirJpeg,
-            style: context.styles.corps,
+          title: MotsEntiers(
+            child: Text(
+              context.textes.devPartirJpeg,
+              style: context.styles.corps,
+            ),
           ),
           subtitle: _jpeg
-              ? Text(
-                  context.textes.devPartirJpegDetail,
-                  style: context.styles.legende,
+              ? MotsEntiers(
+                  child: Text(
+                    context.textes.devPartirJpegDetail,
+                    style: context.styles.legende,
+                  ),
                 )
               : null,
           value: _jpeg,
@@ -608,7 +617,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             _developper();
           },
         ),
-        _LienOutil(OutilId.raw),
+        const _LienOutil(OutilId.raw),
       ],
       EtapeDeveloppement.hautesLumieresOmbres => [
         _Curseur(
@@ -700,7 +709,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
             children: [
               for (final b in BandeTeinte.values)
                 ChoiceChip(
-                  label: Text(nomBande(context.textes, b)),
+                  label: LibellePastille(nomBande(context.textes, b)),
                   selected: b == _bande,
                   onSelected: (_) => setState(() => _bande = b),
                 ),
@@ -728,7 +737,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
           divisions: 20,
           onChanged: (v) => _regler(r.copieAvec(nettete: v)),
         ),
-        _LienOutil(OutilId.exposition),
+        const _LienOutil(OutilId.exposition),
       ],
     };
   }

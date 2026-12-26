@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../commun/largeur_page.dart';
 import '../commun/logo_phanelie.dart';
+import '../commun/mots_entiers.dart';
 import '../langues/langues.dart';
 import '../outils/parcours/ecran_parcours.dart';
 import '../theme/theme.dart';
@@ -69,11 +70,11 @@ class EcranPortes extends StatelessWidget {
             const SizedBox(height: espace24),
             Semantics(header: true, child: const LogoPhanelie()),
             const SizedBox(height: espace8),
-            Text(t.accroche, style: s.annotation),
+            MotsEntiers(child: Text(t.accroche, style: s.annotation)),
             const SizedBox(height: espace16),
-            Text(t.presentationCourte, style: s.corps),
+            MotsEntiers(child: Text(t.presentationCourte, style: s.corps)),
             const SizedBox(height: espace32),
-            Text(t.portesQuestion, style: s.sousTitre),
+            MotsEntiers(child: Text(t.portesQuestion, style: s.sousTitre)),
             const SizedBox(height: espace16),
             _Porte(
               icone: Icons.flag_outlined,
@@ -123,24 +124,26 @@ class _Porte extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  titre,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    // Police variable : la graisse passe par l'axe wght.
-                    fontVariations: [FontVariation.weight(600)],
+                MotsEntiers(
+                  child: Text(
+                    titre,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      // Police variable : la graisse passe par l'axe wght.
+                      fontVariations: [FontVariation.weight(600)],
+                    ),
                   ),
                 ),
-                Text(detail),
+                MotsEntiers(child: Text(detail)),
               ],
             ),
           ),
         ],
       ),
     );
-    final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(64, 64)),
+    final style = const ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(64, 64)),
       alignment: AlignmentDirectional.centerStart,
     );
     return principale

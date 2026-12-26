@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../langues/langues.dart';
 import '../theme/theme.dart';
 import 'annotation_carnet.dart';
+import 'mots_entiers.dart';
 
 /// Carte d'accueil d'un outil : icône au trait, titre, une ligne de
 /// description. Un outil à venir porte la mention « Bientôt » (annotation
@@ -70,9 +71,11 @@ class CarteOutil extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(titre, style: s.sousTitre),
+                          MotsEntiers(child: Text(titre, style: s.sousTitre)),
                           const SizedBox(height: espace4),
-                          Text(description, style: s.legende),
+                          MotsEntiers(
+                            child: Text(description, style: s.legende),
+                          ),
                           if (reserveAndroid)
                             AnnotationCarnet(t.carteAndroid)
                           else if (bientot)

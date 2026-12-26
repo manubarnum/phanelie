@@ -12,6 +12,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
@@ -172,7 +173,7 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
               children: [
                 for (final n in NiveauCompression.values)
                   ChoiceChip(
-                    label: Text(nomNiveau(context.textes, n)),
+                    label: LibellePastille(nomNiveau(context.textes, n)),
                     selected: n == _niveau,
                     onSelected: (_) {
                       if (n != _niveau) _changer(() => _niveau = n);

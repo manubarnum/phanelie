@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_parcours.dart';
@@ -103,9 +104,11 @@ class _VueQuizState extends State<VueQuiz> {
         children: [
           Text(repereQuestion(context.textes, i, n), style: s.legende),
           const SizedBox(height: espace4),
-          Text(
-            q.enoncePour(p),
-            style: s.corps.copyWith(fontWeight: FontWeight.w600),
+          MotsEntiers(
+            child: Text(
+              q.enoncePour(p),
+              style: s.corps.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
           const SizedBox(height: espace8),
           for (final k in _ordres[i])
@@ -144,11 +147,13 @@ class _VueQuizState extends State<VueQuiz> {
                           ),
                         ),
                         if (juste || explication.isNotEmpty)
-                          Text(
-                            explication.isNotEmpty
-                                ? explication
-                                : bonneReponse(context.textes, choix[bonne]),
-                            style: s.corps,
+                          MotsEntiers(
+                            child: Text(
+                              explication.isNotEmpty
+                                  ? explication
+                                  : bonneReponse(context.textes, choix[bonne]),
+                              style: s.corps,
+                            ),
                           ),
                       ],
                     ),
@@ -208,7 +213,7 @@ class _Choix extends StatelessWidget {
           children: [
             Icon(marque, size: 20),
             const SizedBox(width: espace8),
-            Expanded(child: Text(texte)),
+            Expanded(child: MotsEntiers(child: Text(texte))),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../langues/langues.dart';
 import '../theme/theme.dart';
+import 'mots_entiers.dart';
 
 /// Opacité des éléments d'un réglage verrouillé : estompés mais lisibles.
 const double opaciteVerrouille = 0.55;
@@ -101,16 +102,24 @@ class CurseurGradue extends StatelessWidget {
                         opacity: actif ? 1 : opaciteVerrouille,
                         child: Column(
                           children: [
-                            Text(nom, style: s.legende),
+                            MotsEntiers(
+                              child: Text(
+                                nom,
+                                style: s.legende,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(valeur, style: s.valeurReglage),
                             ),
                             if (detail != null)
-                              Text(
-                                detail!,
-                                style: s.legende,
-                                textAlign: TextAlign.center,
+                              MotsEntiers(
+                                child: Text(
+                                  detail!,
+                                  style: s.legende,
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                           ],
                         ),

@@ -7,6 +7,7 @@ import '../../calcul/identifiants.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/grille_composition.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../natif/canal_galerie.dart';
@@ -109,9 +110,11 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
     } catch (e) {
       debugPrint('Prise de vue : $e');
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.textes.pdvPriseEchec)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: MotsEntiers(child: Text(context.textes.pdvPriseEchec)),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _priseEnCours = false);
@@ -133,7 +136,9 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
     );
     messager.showSnackBar(
       SnackBar(
-        content: Text(messageEnregistrement(textes, resultat, photo: true)),
+        content: MotsEntiers(
+          child: Text(messageEnregistrement(textes, resultat, photo: true)),
+        ),
       ),
     );
   }
@@ -149,7 +154,9 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
       );
     } catch (e) {
       debugPrint('Partage de la photo : $e');
-      messager.showSnackBar(SnackBar(content: Text(textes.pdvPartageEchec)));
+      messager.showSnackBar(
+        SnackBar(content: MotsEntiers(child: Text(textes.pdvPartageEchec))),
+      );
     }
   }
 
