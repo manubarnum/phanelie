@@ -44,7 +44,8 @@ String legendeVue(SceneMiseAuPoint s) => typographier(
 
 /// Ce que montre la scène de la Découverte, pour TalkBack.
 final String descriptionBranche = typographier(
-  'Un chat assis sur un muret, en partie caché par une branche.',
+  'Un chat blanc, noir et roux sur un muret, derrière une fine branche ; au '
+  'fond, des troncs et de l\'herbe.',
 );
 
 /// Résultat de la mise au point : le plan net, puis le sujet resté flou ou,

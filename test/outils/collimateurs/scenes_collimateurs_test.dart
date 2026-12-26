@@ -1,7 +1,3 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/capteurs.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
@@ -75,80 +71,5 @@ void main() {
         }
       }
     }
-  });
-
-  group('branche, dessin à l’appui', () {
-    // Cadre de 600 × 400 px, entouré de son fond perdu.
-    const largeur = 600, hauteur = 400;
-    final marge = (largeur * VueTroisPlans.fondPerdu).round();
-    final taille = Size(largeur + 2.0 * marge, hauteur + 2.0 * marge);
-    final opacites = <ByteData>[];
-
-    /// Opacité (0 à 255) du calque [i] au point ([x], [y]) du cadre.
-    int opacite(int i, num x, num y) => opacites[i].getUint8(
-      ((y.round() + marge) * taille.width.toInt() + x.round() + marge) * 4 + 3,
-    );
-
-    setUpAll(() async {
-      for (final calque in calquesBranche) {
-        final enregistreur = ui.PictureRecorder();
-        (calque as CustomPaint).painter!.paint(Canvas(enregistreur), taille);
-        final dessin = enregistreur.endRecording();
-        final image = await dessin.toImage(
-          taille.width.toInt(),
-          taille.height.toInt(),
-        );
-        opacites.add(
-          (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!,
-        );
-        image.dispose();
-        dessin.dispose();
-      }
-    });
-
-    test(
-      'un calque par plan ; chaque collimateur posé sur le plan annoncé',
-      () {
-        expect(opacites, hasLength(sceneBranche.plans.length));
-        for (final (i, c) in collimateurs.indexed) {
-          // Le centre, puis les coins du petit carré (12 dp sur 328).
-          for (final (dx, dy) in const [
-            (0, 0),
-            (-11, -11),
-            (11, -11),
-            (-11, 11),
-            (11, 11),
-          ]) {
-            final vu = [for (var plan = 0; plan < opacites.length; plan++) plan]
-                .firstWhere(
-                  (plan) =>
-                      opacite(plan, c.x * largeur + dx, c.y * hauteur + dy) >
-                      127,
-                );
-            expect(vu, sceneBranche.planVise[i], reason: '${c.nom} ($dx, $dy)');
-          }
-        }
-      },
-    );
-
-    test('ce qui touche un bord se prolonge dans le fond perdu', () {
-      final gauche = -marge, haut = -marge;
-      final droite = largeur + marge - 1, bas = hauteur + marge - 1;
-      for (final (x, y) in [
-        (gauche, haut),
-        (droite, haut),
-        (gauche, bas),
-        (droite, bas),
-        (gauche, 200),
-        (droite, 200),
-        (300, haut),
-      ]) {
-        expect(opacite(2, x, y), 255, reason: 'fond ($x, $y)');
-      }
-      for (final x in [gauche, 300, droite]) {
-        expect(opacite(1, x, bas), 255, reason: 'muret ($x)');
-      }
-      expect(opacite(0, gauche, 0.607 * hauteur), 255, reason: 'branche');
-    });
   });
 }

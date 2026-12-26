@@ -4,9 +4,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/licences.dart';
+import 'package:phanelie/app/textes_accueil.dart';
 import 'package:phanelie/calcul/collimateurs.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
+import 'package:phanelie/outils/collimateurs/photo_plans.dart';
 import 'package:phanelie/outils/collimateurs/photos_defi.dart';
+import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_trois_plans.dart';
 
 /// Un calque décodé : ses dimensions et ses pixels RVBA.
@@ -42,7 +45,7 @@ void main() {
     }
   });
 
-  for (final photo in photosDefi) {
+  for (final photo in [photoBranche, ...photosDefi]) {
     final s = photo.scene;
 
     test('${s.id} : trois calques de la taille du cadre et de son fond perdu, '
@@ -75,13 +78,9 @@ void main() {
       final cadre = fond.largeur / (1 + 2 * VueTroisPlans.fondPerdu);
       final marge = VueTroisPlans.fondPerdu * cadre;
       for (final (i, c) in collimateurs.indexed) {
-        for (final (dx, dy) in const [
-          (0, 0),
-          (-5, -5),
-          (5, -5),
-          (-5, 5),
-          (5, 5),
-        ]) {
+        // La branche du chat est plus fine que le petit carré.
+        final e = photo == photoBranche && s.planVise[i] == 0 ? 2 : 5;
+        for (final (dx, dy) in [(0, 0), (-e, -e), (e, -e), (-e, e), (e, e)]) {
           final vu = calques.indexWhere(
             (calque) =>
                 opacite(
@@ -129,7 +128,9 @@ void main() {
   test('chaque fichier du dossier est utilisé ; crédits dans LICENCE.md', () {
     expect(
       Directory(dossierPlans).listSync().map((f) => f.path),
-      unorderedEquals([for (final p in photosDefi) ...p.calques]),
+      unorderedEquals([
+        for (final p in [photoBranche, ...photosDefi]) ...p.calques,
+      ]),
     );
     final licence = File('assets/images/LICENCE.md').readAsStringSync();
     for (final p in photosDefi) {
@@ -140,6 +141,16 @@ void main() {
       expect(p.page, startsWith('https://wordpress.org/photos/photo/'));
       expect(p.credit, 'Photo\u00A0: ${p.auteur} (CC0)');
     }
+    // Le chat : une photo prêtée, jamais présentée comme libre.
+    expect(
+      licence,
+      contains('| `branche-*.webp` | Emmanuel Enkirche | non publiée |'),
+    );
+    expect(photoBranche.page, isNull);
+    expect(
+      photoBranche.credit,
+      'Photo\u00A0: Emmanuel Enkirche (tous droits réservés)',
+    );
   });
 
   testWidgets('les photos sont créditées dans la page « Licences »', (
@@ -153,5 +164,14 @@ void main() {
     for (final p in photosDefi) {
       expect(lignes, contains('${p.auteur} — ${p.page}'));
     }
+    // Celle du chat vient juste après l'introduction des photos prêtées.
+    final textes = lignes.toList();
+    final intro = textes.indexOf(introPhotosReservees);
+    expect(intro, isNonNegative);
+    expect(
+      textes[intro + 1],
+      'Emmanuel Enkirche — outil «\u00A0Collimateurs et mise au '
+      'point\u00A0»',
+    );
   });
 }

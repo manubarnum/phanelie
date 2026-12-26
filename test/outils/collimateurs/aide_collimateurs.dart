@@ -9,6 +9,7 @@ import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/photos_defi.dart';
+import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/textes_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/vue_trois_plans.dart';
 
@@ -24,13 +25,14 @@ final viseur = find.byType(ViseurCollimateurs);
 /// Le réglage du viseur, dans l'arbre lu par TalkBack.
 final reglageViseur = find.semantics.byLabel(ViseurCollimateurs.nom);
 
-/// Ouvre l'écran ; en mode Défi, une fois les photos lues.
+/// Ouvre l'écran, une fois les photos lues, sauf si [lire] est faux.
 Future<void> ouvrir(
   WidgetTester tester, {
   Prereglage? prereglage,
   ThemeData? theme,
   Size taille = const Size(800, 3000),
   double echelle = 1,
+  bool lire = true,
 }) async {
   tester.view
     ..physicalSize = taille
@@ -44,15 +46,15 @@ Future<void> ouvrir(
       home: EcranCollimateurs(prereglage: prereglage),
     ),
   );
-  if (prereglage == defi) await lirePhotos(tester);
+  if (lire) await lirePhotos(tester);
 }
 
-/// Laisse se lire les photos du Défi, hors du temps simulé.
+/// Laisse se lire les photos, hors du temps simulé.
 Future<void> lirePhotos(WidgetTester tester) async {
   final contexte = tester.element(find.byType(EcranCollimateurs));
   await tester.runAsync(
     () => Future.wait([
-      for (final photo in photosDefi)
+      for (final photo in [photoBranche, ...photosDefi])
         for (final calque in photo.calques)
           precacheImage(AssetImage(calque), contexte),
     ]),

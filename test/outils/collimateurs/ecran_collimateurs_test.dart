@@ -124,21 +124,22 @@ void main() {
 
   testWidgets('départ : Auto, la branche nette, f/5.6', (tester) async {
     await ouvrir(tester);
-    verifier(tester, auto, 4, net: branche, allumes: {1, 3, 4});
+    verifier(tester, auto, 4, net: branche, allumes: {4});
     expect(find.text('f/5.6'), findsOneWidget);
     expect(find.text(introDecouverte), findsOneWidget);
+    expect(find.text(photoBranche.credit), findsOneWidget);
     final [_, flouChat, flouFond] = taches(tester);
     expect(flouChat, closeTo(0.01355, 0.0001));
     expect(flouFond, closeTo(0.04741, 0.0001));
   });
 
   testWidgets('toucher l’image en Auto passe en Point unique ; le '
-      'collimateur droit rend le chat net', (tester) async {
+      'collimateur en haut à droite rend le chat net', (tester) async {
     await ouvrir(tester);
+    await viser(tester, 2);
+    verifier(tester, unique, 2, net: chat, allumes: {2});
     await viser(tester, 5);
-    verifier(tester, unique, 5, net: chat, allumes: {5});
-    await viser(tester, 0);
-    verifier(tester, unique, 0, net: fond, allumes: {0});
+    verifier(tester, unique, 5, net: fond, allumes: {5});
     await viser(tester, 4);
     verifier(tester, unique, 4, net: branche, allumes: {4});
   });
@@ -148,9 +149,9 @@ void main() {
     await ouvrir(tester);
     await viser(tester, 5);
     await choisir(tester, zone);
-    verifier(tester, zone, 5, net: chat, allumes: {2, 5, 7});
+    verifier(tester, zone, 5, net: chat, allumes: {2, 7});
     await viser(tester, 4);
-    verifier(tester, zone, 4, net: branche, allumes: {1, 4});
+    verifier(tester, zone, 4, net: branche, allumes: {4});
   });
 
   testWidgets('les pastilles gardent le collimateur choisi, celui du centre '
@@ -158,11 +159,11 @@ void main() {
     await ouvrir(tester);
     await choisir(tester, unique);
     verifier(tester, unique, 4, net: branche, allumes: {4});
-    await viser(tester, 5);
+    await viser(tester, 2);
     await choisir(tester, auto);
-    verifier(tester, auto, 5, net: branche, allumes: {1, 3, 4});
+    verifier(tester, auto, 2, net: branche, allumes: {4});
     await choisir(tester, unique);
-    verifier(tester, unique, 5, net: chat, allumes: {5});
+    verifier(tester, unique, 2, net: chat, allumes: {2});
   });
 
   testWidgets('ouverture : de f/2.8 à f/22, le flou suit', (tester) async {
@@ -193,7 +194,7 @@ void main() {
     expect(bouton('Fermer le diaphragme').onPressed, isNull);
     // Fermer ne suffit pas : le chat reste flou, le message aussi.
     expect(taches(tester)[chat], closeTo(0.00339, 0.0001));
-    verifier(tester, auto, 4, net: branche, allumes: {1, 3, 4});
+    verifier(tester, auto, 4, net: branche, allumes: {4});
   });
 
   testWidgets('appui long : tout est net tant que le doigt reste posé, sans '
@@ -206,7 +207,7 @@ void main() {
     await geste.up();
     await tester.pump();
     expect(taches(tester), flous);
-    verifier(tester, auto, 4, net: branche, allumes: {1, 3, 4});
+    verifier(tester, auto, 4, net: branche, allumes: {4});
 
     // Geste interrompu par le système : le flou revient aussi.
     final interrompu = await tester.startGesture(place(tester, 5));
@@ -239,7 +240,7 @@ void main() {
     expect(find.text('f/5.6'), findsNothing);
     await tester.tap(find.byTooltip('Revenir aux réglages de départ'));
     await tester.pump();
-    verifier(tester, auto, 4, net: branche, allumes: {1, 3, 4});
+    verifier(tester, auto, 4, net: branche, allumes: {4});
     expect(find.text('f/5.6'), findsOneWidget);
     // Le collimateur aussi est oublié : le centre, donc la branche.
     await choisir(tester, unique);
@@ -277,18 +278,18 @@ void main() {
       isSemantics(
         isSlider: true,
         value: 'Auto$ins: la branche',
-        increasedValue: 'Collimateur droite$ins: le chat',
-        decreasedValue: 'Collimateur gauche$ins: la branche',
+        increasedValue: 'Collimateur droite$ins: le fond',
+        decreasedValue: 'Collimateur gauche$ins: le chat et le muret',
         hasTapAction: false,
         hasLongPressAction: false,
       ),
     );
     tester.semantics.increase(reglageViseur);
     await tester.pump();
-    verifier(tester, unique, 5, net: chat, allumes: {5});
+    verifier(tester, unique, 5, net: fond, allumes: {5});
     expect(
       reglageViseur.evaluate().single,
-      isSemantics(value: 'Collimateur droite$ins: le chat'),
+      isSemantics(value: 'Collimateur droite$ins: le fond'),
     );
     final message = messageMiseAuPoint(sceneBranche, unique, 5);
     expect(
@@ -376,7 +377,7 @@ void main() {
       await choisirAf(tester, continu);
       await regler(tester, 7);
       await changerMode(tester, ModeCollimateurs.decouverte);
-      verifier(tester, unique, 5, net: chat, allumes: {5});
+      verifier(tester, unique, 5, net: fond, allumes: {5});
       await changerMode(tester, ModeCollimateurs.mouvement);
       verifierMouvement(tester, continu, 7);
 
@@ -385,14 +386,14 @@ void main() {
       await tester.pump();
       verifierMouvement(tester, ponctuel, 4);
       await changerMode(tester, ModeCollimateurs.decouverte);
-      verifier(tester, unique, 5, net: chat, allumes: {5});
+      verifier(tester, unique, 5, net: fond, allumes: {5});
 
       await changerMode(tester, ModeCollimateurs.mouvement);
       await regler(tester, 1);
       await changerMode(tester, ModeCollimateurs.decouverte);
       await tester.tap(reinitialiser);
       await tester.pump();
-      verifier(tester, auto, 4, net: branche, allumes: {1, 3, 4});
+      verifier(tester, auto, 4, net: branche, allumes: {4});
       await changerMode(tester, ModeCollimateurs.mouvement);
       verifierMouvement(tester, ponctuel, 1);
     });

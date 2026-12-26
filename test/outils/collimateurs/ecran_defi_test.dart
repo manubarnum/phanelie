@@ -246,13 +246,14 @@ void main() {
   });
 
   // En dernier : le canal des fichiers reste remplacé.
-  testWidgets('sablier pendant la lecture ; photo illisible une fois : '
-      '« Réessayer », puis la photo et, d’avance, la suivante', (tester) async {
+  testWidgets('Découverte puis Défi, sablier pendant la lecture ; photo '
+      'illisible une fois : « Réessayer », puis la photo et, en Défi, '
+      'd’avance, la suivante', (tester) async {
     await tester.runAsync(() => AssetManifest.loadFromAssetBundle(rootBundle));
     imageCache
       ..clear()
       ..clearLiveImages();
-    premiereLectureEnEchec(photosDefi.first.calques[1]);
+    premiereLectureEnEchec(photoBranche.calques[1]);
     Future<void> attendre(Finder f) async {
       for (var i = 0; i < 200 && f.evaluate().isEmpty; i++) {
         await tester.runAsync(
@@ -263,7 +264,16 @@ void main() {
       expect(f, findsOneWidget);
     }
 
-    await ouvrir(tester);
+    await ouvrir(tester, lire: false);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(viseur, findsNothing);
+    expect(find.text(photoBranche.credit), findsOneWidget);
+    await attendre(find.text(messagePhotoIllisible));
+    await toucher(tester, 'Réessayer');
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await attendre(viseur);
+
+    premiereLectureEnEchec(photosDefi.first.calques[1]);
     await changerMode(tester, ModeCollimateurs.defi);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(viseur, findsNothing);

@@ -17,6 +17,7 @@ import '../../commun/precharger_images.dart';
 import '../../commun/viseur_collimateurs.dart';
 import '../../theme/theme.dart';
 import 'bande_distances.dart';
+import 'photo_plans.dart';
 import 'photos_defi.dart';
 import 'scenes_collimateurs.dart';
 import 'textes_collimateurs.dart';
@@ -39,6 +40,10 @@ class EcranCollimateurs extends StatefulWidget {
 class _EcranCollimateursState extends State<EcranCollimateurs> {
   late ModeCollimateurs _mode =
       widget.prereglage?.modeCollimateurs ?? ModeCollimateurs.decouverte;
+
+  /// Photos dont les calques sont en mémoire, et celles qui n'ont pas pu être
+  /// lues.
+  final _lues = <PhotoPlans>{}, _illisibles = <PhotoPlans>{};
 
   // ── Découverte ──
 
@@ -84,16 +89,10 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
   /// Vrai une fois le sujet net : on peut encore essayer, ou continuer.
   bool _trouve = false;
 
-  /// Photos dont les calques sont en mémoire.
-  final _lues = <PhotoDefi>{};
-
-  /// Vrai si la photo affichée n'a pas pu être lue.
-  bool _illisible = false;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_mode == ModeCollimateurs.defi) _lirePhotos();
+    _lirePhotos();
   }
 
   void _changerMode(ModeCollimateurs mode) {
@@ -102,7 +101,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       // L'image quittée emporte son geste : sa fin ne serait pas signalée.
       _toutNet = false;
     });
-    if (mode == ModeCollimateurs.defi) _lirePhotos();
+    _lirePhotos();
   }
 
   void _reinitialiser() {
@@ -155,24 +154,29 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       _essai = null;
       _montre = false;
       _trouve = false;
-      _illisible = false;
       _toutNet = false;
     });
     _lirePhotos();
   }
 
-  /// Lit les trois calques de la photo affichée, pour la montrer d'un coup,
-  /// puis d'avance ceux de la suivante.
+  /// Lit les trois calques de la photo affichée, pour la montrer d'un coup ;
+  /// en Défi, puis d'avance ceux de la suivante.
   Future<void> _lirePhotos() async {
-    for (final photo in photosDefi.skip(_photo).take(2)) {
+    final photos = switch (_mode) {
+      ModeCollimateurs.decouverte => [photoBranche],
+      ModeCollimateurs.mouvement => const <PhotoPlans>[],
+      ModeCollimateurs.defi => photosDefi.skip(_photo).take(2).toList(),
+    };
+    for (final photo in photos) {
       if (_lues.contains(photo)) continue;
+      _illisibles.remove(photo);
       final lue = await prechargerImages(context, photo.calques);
       if (!mounted) return;
       setState(() {
         if (lue) {
           _lues.add(photo);
-        } else if (photo == photosDefi[_photo]) {
-          _illisible = true;
+        } else {
+          _illisibles.add(photo);
         }
       });
     }
@@ -199,7 +203,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
             child: Center(
               heightFactor: 1,
               child: switch (_mode) {
-                ModeCollimateurs.decouverte => _limiter(_viseurBranche()),
+                ModeCollimateurs.decouverte => _photoBranche(),
                 ModeCollimateurs.mouvement => _limiter(_photoCycliste()),
                 ModeCollimateurs.defi => _photoDefi(),
               },
@@ -222,7 +226,12 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
               ),
             ),
             ...switch (_mode) {
-              ModeCollimateurs.decouverte => [LegendeOutil(legendeVue(_scene))],
+              ModeCollimateurs.decouverte => [
+                LegendeOutil(legendeVue(_scene)),
+                // Dans la page : sous l'image fixe, il la rétrécirait trop
+                // sur un petit écran.
+                LegendeOutil(photoBranche.credit),
+              ],
               ModeCollimateurs.mouvement => [
                 TexteOutil(introMouvement(_cycliste)),
                 LegendeOutil(legendeMouvement(_cycliste)),
@@ -275,10 +284,8 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
     ...blocsVoirAussi(voirAussiCollimateurs),
   ];
 
-  Widget _viseurBranche() => _viseur(
-    _scene,
-    calques: calquesBranche,
-    description: descriptionBranche,
+  Widget _photoBranche() => _photoPlans(
+    photoBranche,
     ouverture: _ouverture,
     choix: _choix,
     collimateur: _collimateur,
@@ -371,31 +378,14 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
-          child: _limiter(
-            _lues.contains(photo)
-                ? _viseur(
-                    photo.scene,
-                    calques: [
-                      for (final calque in photo.calques)
-                        Image.asset(calque, fit: BoxFit.fill),
-                    ],
-                    description: photo.description,
-                    ouverture: photo.scene.ouverture,
-                    choix: essai == null
-                        ? ChoixCollimateur.auto
-                        : ChoixCollimateur.pointUnique,
-                    collimateur: essai ?? collimateurCentral,
-                    onCollimateur: _essayer,
-                  )
-                : AspectRatio(
-                    aspectRatio: photo.scene.rapport,
-                    child: _illisible
-                        ? MessageReessayer(
-                            message: messagePhotoIllisible,
-                            onReessayer: () => _montrerPhoto(_photo),
-                          )
-                        : const Center(child: CircularProgressIndicator()),
-                  ),
+          child: _photoPlans(
+            photo,
+            ouverture: photo.scene.ouverture,
+            choix: essai == null
+                ? ChoixCollimateur.auto
+                : ChoixCollimateur.pointUnique,
+            collimateur: essai ?? collimateurCentral,
+            onCollimateur: _essayer,
           ),
         ),
         const SizedBox(height: espace4),
@@ -440,17 +430,46 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
 
   // ── Communs aux modes ──
 
-  /// La scène [s] sous les collimateurs, floutée selon le plan où est le
-  /// point ; toute nette pendant un appui long.
+  /// [photo] sous les collimateurs, ou le sablier tant qu'elle n'est pas lue.
+  Widget _photoPlans(
+    PhotoPlans photo, {
+    required int ouverture,
+    required ChoixCollimateur choix,
+    required int collimateur,
+    required ValueChanged<int> onCollimateur,
+  }) => _limiter(
+    _lues.contains(photo)
+        ? _viseur(
+            photo,
+            ouverture: ouverture,
+            choix: choix,
+            collimateur: collimateur,
+            onCollimateur: onCollimateur,
+          )
+        : AspectRatio(
+            aspectRatio: photo.scene.rapport,
+            child: _illisibles.contains(photo)
+                ? MessageReessayer(
+                    message: messagePhotoIllisible,
+                    onReessayer: () {
+                      setState(() => _illisibles.remove(photo));
+                      _lirePhotos();
+                    },
+                  )
+                : const Center(child: CircularProgressIndicator()),
+          ),
+  );
+
+  /// [photo] sous les collimateurs, floutée selon le plan où est le point ;
+  /// toute nette pendant un appui long.
   Widget _viseur(
-    SceneMiseAuPoint s, {
-    required List<Widget> calques,
-    required String description,
+    PhotoPlans photo, {
     required int ouverture,
     required ChoixCollimateur choix,
     required int collimateur,
     required ValueChanged<int> onCollimateur,
   }) {
+    final s = photo.scene;
     final (:plan, :allumes) = faireLePoint(s, choix, collimateur);
     final n = nombreOuvertureExact(ouverture);
     final pointMm = s.plans[plan].distanceM * 1000;
@@ -463,12 +482,15 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         rapport: s.rapport,
         allumes: allumes,
         collimateur: collimateur,
-        libelle: description,
+        libelle: photo.description,
         valeur: valeurViseur(s, choix, collimateur),
         valeurPour: (i) => valeurViseur(s, _manuel(choix), i),
         onCollimateur: onCollimateur,
         child: VueTroisPlans(
-          calques: calques,
+          calques: [
+            for (final calque in photo.calques)
+              Image.asset(calque, fit: BoxFit.fill),
+          ],
           taches: [
             for (final p in s.plans)
               _toutNet

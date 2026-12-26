@@ -1,46 +1,21 @@
 // Photos du mode Défi : plans, crédit et explication.
 
 import '../../calcul/mise_au_point.dart';
-import '../../commun/photo_illustration.dart';
 import '../../commun/typographie.dart';
-
-/// Dossier des photos du Défi, à part des photos d'illustration : chacune y
-/// est découpée en trois calques par `design/plans/decouper.py`.
-const String dossierPlans = 'assets/images/plans';
+import 'photo_plans.dart';
 
 /// Une photo où trouver le bon collimateur.
-class PhotoDefi {
+class PhotoDefi extends PhotoPlans {
   PhotoDefi({
-    required this.scene,
-    required this.auteur,
-    required this.page,
-    required String description,
+    required super.scene,
+    required super.auteur,
+    required String super.page,
+    required super.description,
     required String explication,
-  }) : description = typographier(description),
-       explication = typographier(explication);
-
-  final SceneMiseAuPoint scene;
-
-  /// Nom de l'auteur, tel qu'il est publié.
-  final String auteur;
-
-  /// Page d'origine de la photo.
-  final String page;
-
-  /// Description lue par TalkBack.
-  final String description;
+  }) : explication = typographier(explication);
 
   /// Ce qui a trompé l'Auto, et quoi faire : affiché une fois le sujet net.
   final String explication;
-
-  /// Fichiers des calques, du plus proche au plus loin.
-  List<String> get calques => [
-    for (final plan in const ['avant', 'milieu', 'fond'])
-      '$dossierPlans/${scene.id}-$plan.webp',
-  ];
-
-  /// Crédit affiché sous la photo.
-  String get credit => creditPhoto(auteur);
 }
 
 /// Les photos du Défi, de la plus facile à la plus difficile. Les distances

@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../calcul/identifiants.dart';
 import '../commun/format_nombres.dart';
 import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
 import '../outils/balance_blancs/photo_balance_blancs.dart';
 import '../outils/capteurs/photo_capteurs.dart';
 import '../outils/collimateurs/photos_defi.dart';
+import '../outils/collimateurs/scenes_collimateurs.dart';
 import '../outils/composition/scenes_composition.dart';
 import '../outils/compression_jpeg/images_compression_jpeg.dart';
 import '../outils/developpement/photos_developpement.dart';
@@ -14,7 +16,8 @@ import '../outils/mesure_lumiere/scenes_mesure.dart';
 import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
-import 'textes_accueil.dart' show nomAppli;
+import 'textes_accueil.dart'
+    show creditPhotoOutil, introPhotosReservees, nomAppli;
 
 const _licencesPolices = {
   policeTitres: 'assets/fonts/licences/Fraunces-OFL.txt',
@@ -75,6 +78,7 @@ String _introduction(LicencePhoto licence) => switch (licence) {
         '(https://unsplash.com/license)$espaceInsecable: usage et '
         'modification gratuits. Le crédit est donné par courtoisie. Elles ne '
         'sont pas couvertes par la licence MIT de l’appli.',
+  LicencePhoto.reservee => introPhotosReservees,
 };
 
 /// Ajoute les crédits des photos, rangés par licence, à la page « Licences ».
@@ -94,6 +98,11 @@ void declarerLicencesPhotos() {
                 '${photoSourceCompression.auteur} — '
                 '${photoSourceCompression.page}',
           ],
+          if (licence == photoBranche.licence)
+            creditPhotoOutil(
+              photoBranche.auteur,
+              outils.firstWhere((o) => o.id == OutilId.collimateurs).nom,
+            ),
         ],
       ].join('\n\n'),
     );
