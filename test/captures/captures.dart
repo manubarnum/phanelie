@@ -35,7 +35,6 @@ import 'package:phanelie/calcul/fiches.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
-import 'package:phanelie/calcul/parcours.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/calcul/raw.dart';
@@ -88,9 +87,7 @@ final Directory sortie = Directory(
 
 final List<FicheSujet> fiches = fichesReelles();
 final DonneesParcours parcours = DonneesParcours(
-  etapes: etapesDepuisJson(
-    File('assets/donnees/parcours.json').readAsStringSync(),
-  ),
+  etapes: etapesReelles(),
   fiches: fiches,
 );
 
@@ -313,7 +310,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     await Future.wait<void>([
       chargerFiches(Langue.fr),
-      chargerEtapes(),
+      chargerEtapes(Langue.fr),
       chargerScenes(),
       chargerPhotoMesure(),
       chargerPhotoBalanceBlancs(),

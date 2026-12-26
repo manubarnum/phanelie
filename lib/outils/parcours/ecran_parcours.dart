@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../commun/largeur_page.dart';
 import '../../commun/message_reessayer.dart';
 import '../../langues/langues.dart';
@@ -94,11 +93,11 @@ class _EcranParcoursState extends State<EcranParcours> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: const Text(titreParcours),
+        title: Text(context.textes.parcTitre),
         actions: [
           IconButton(
             icon: const Icon(Icons.restart_alt),
-            tooltip: 'Recommencer le parcours',
+            tooltip: context.textes.parcRecommencer,
             onPressed: _recommencer,
           ),
         ],
@@ -110,7 +109,7 @@ class _EcranParcoursState extends State<EcranParcours> {
           final d = instantane.data;
           if (d == null && instantane.hasError) {
             return MessageReessayer(
-              message: parcoursIllisible,
+              message: context.textes.parcIllisible,
               onReessayer: () => setState(() {
                 _donnees = _lire();
               }),
@@ -135,7 +134,7 @@ class _EcranParcoursState extends State<EcranParcours> {
       return ListView(
         padding: margesLecture(context, const EdgeInsets.all(espace16)),
         children: [
-          Text(introParcours, style: s.corps),
+          Text(context.textes.parcIntro, style: s.corps),
           const SizedBox(height: espace24),
           ChoixProfil(
             onChoix: (choix) => _depot.modifier((p) => p.avecProfil(choix)),
@@ -158,12 +157,12 @@ class _EcranParcoursState extends State<EcranParcours> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(introParcours, style: s.corps),
+              Text(context.textes.parcIntro, style: s.corps),
               const SizedBox(height: espace12),
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  avancement(faites, etapes.length),
+                  avancement(context.textes, faites, etapes.length),
                   style: s.corps.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -178,7 +177,9 @@ class _EcranParcoursState extends State<EcranParcours> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Mon appareil$espaceInsecable: ${nomProfil(profil)}',
+                    context.textes.parcMonAppareil(
+                      appareil: nomProfil(context.textes, profil),
+                    ),
                     style: s.corps,
                   ),
                   TextButton(
@@ -191,7 +192,7 @@ class _EcranParcoursState extends State<EcranParcours> {
                         await _depot.modifier((p) => p.avecProfil(choix));
                       }
                     },
-                    child: const Text('Changer'),
+                    child: Text(context.textes.parcChangerAppareil),
                   ),
                 ],
               ),
@@ -208,8 +209,10 @@ class _EcranParcoursState extends State<EcranParcours> {
                     icon: const Icon(Icons.arrow_forward),
                     label: Text(
                       faites == 0
-                          ? 'Commencer'
-                          : 'Continuer$espaceInsecable: étape ${suivante.index + 1}',
+                          ? context.textes.parcCommencer
+                          : context.textes.parcContinuer(
+                              numero: '${suivante.index + 1}',
+                            ),
                     ),
                   ),
                 )
@@ -222,7 +225,7 @@ class _EcranParcoursState extends State<EcranParcours> {
                     ),
                     onPressed: () => _bilan(d),
                     icon: const Icon(Icons.flag_outlined),
-                    label: const Text('Voir le bilan'),
+                    label: Text(context.textes.parcVoirBilan),
                   ),
                 ),
             ],
@@ -243,16 +246,16 @@ Future<bool> confirmerRecommencer(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(recommencerTitre),
-        content: const Text(recommencerTexte),
+        title: Text(context.textes.parcRecommencerTitre),
+        content: Text(context.textes.parcRecommencerTexte),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.textes.annuler),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Recommencer'),
+            child: Text(context.textes.recommencer),
           ),
         ],
       ),

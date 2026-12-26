@@ -1,82 +1,31 @@
 {
   "version": 1,
-  "niveaux": [
-    {
-      "numero": 1,
-      "titre": "Comprendre la lumière"
-    },
-    {
-      "numero": 2,
-      "titre": "Prendre la main"
-    },
-    {
-      "numero": 3,
-      "titre": "Aller plus loin"
-    }
-  ],
   "etapes": [
     {
       "id": "appareilEtModes",
       "numero": 1,
       "niveau": 1,
-      "titre": "Mon appareil et ses modes",
       "dureeMinutes": 10,
-      "objectif": "Reconnaître les modes de son appareil et ce que chacun décide à votre place.",
       "decouvrir": [
         {
-          "fiche": "portrait",
-          "consigne": "Lisez « Sur votre boîtier » : quelle icône choisir, et quel mode fait la même chose à la main ?"
+          "fiche": "portrait"
         }
       ],
-      "comprendre": [
-        "En mode Auto, l'appareil choisit tout : ouverture, vitesse, ISO et flash.",
-        "Un mode scène (Portrait, Paysage, Sport…) oriente ces choix vers un type de sujet.",
-        "Les modes A/Av, S/Tv et M vous rendent la main, un réglage après l'autre : c'est le fil de ce parcours."
-      ],
-      "consigneTelephone": "Fiche Portrait : comparer le mode Portrait d'un reflex à celui de l'appli photo du téléphone",
       "quiz": [
         {
-          "enonce": "Quel mode scène choisir pour photographier un coureur ?",
-          "choix": [
-            "Portrait",
-            "Paysage",
-            "Sport",
-            "Gros-plan"
-          ],
-          "bonneReponse": 2,
-          "explication": "Le mode Sport privilégie une vitesse rapide, l'autofocus continu et la rafale."
+          "bonneReponse": 2
         },
         {
-          "enonce": "Que signifie le mode A (Av chez Canon) ?",
-          "choix": [
-            "Tout automatique",
-            "Priorité ouverture",
-            "Priorité vitesse",
-            "Manuel"
-          ],
           "bonneReponse": 1,
-          "explication": "Vous choisissez l'ouverture, l'appareil choisit la vitesse.",
-          "enonceTelephone": "Dans l'appli photo, quel mode permet de régler soi-même la vitesse et l'ISO ?",
-          "choixTelephone": [
-            "Photo",
-            "Portrait",
-            "Pro / Manuel",
-            "Panorama"
-          ],
-          "bonneReponseTelephone": 2,
-          "explicationTelephone": "Le mode Pro (ou Manuel) laisse régler soi-même la vitesse, l'ISO et souvent la mise au point."
+          "bonneReponseTelephone": 2
         }
-      ],
-      "mission": "Repérer sur son appareil les modes Auto, scène, A/Av, S/Tv, M",
-      "missionTelephone": "Repérer dans l'appli photo les modes Photo, Portrait, Nuit, et Pro / Manuel s'il existe"
+      ]
     },
     {
       "id": "triangleExposition",
       "numero": 2,
       "niveau": 1,
-      "titre": "Le triangle de l'exposition",
       "dureeMinutes": 10,
-      "objectif": "Voir qu'une même exposition s'obtient avec plusieurs couples ouverture / vitesse.",
       "decouvrir": [
         {
           "outil": "exposition",
@@ -87,70 +36,32 @@
             "mode": "equivalence",
             "verrouille": "iso"
           },
-          "consigne": "En mode Équivalence, passez de f/8 à f/4 sans changer l'exposition.",
           "conditionDeReussite": {
             "type": "expositionEquivalente",
             "seuil": 9
           }
         }
       ],
-      "comprendre": [
-        "L'ouverture, la vitesse et l'ISO se comptent en IL : 1 IL double ou divise par deux la lumière.",
-        "Ouvrir de f/8 à f/4 fait entrer 2 IL de plus ; passer de 1/125 à 1/500 en retire 2 : l'exposition reste la même.",
-        "Le couple choisi change pourtant l'image : à f/4 et 1/500, le fond est plus flou et le mouvement mieux figé ; à f/8 et 1/125, c'est l'inverse."
-      ],
       "quiz": [
         {
-          "enonce": "Quels sont les trois réglages de l'exposition ?",
-          "choix": [
-            "Ouverture, vitesse, ISO",
-            "Ouverture, focale, ISO",
-            "Vitesse, balance des blancs, ISO"
-          ],
-          "bonneReponse": 0,
-          "explication": "La focale et la balance des blancs ne changent pas la quantité de lumière reçue."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Je ferme de f/8 à f/11 (−1 IL). À ISO constant, pour garder la même exposition, la vitesse passe de 1/250 à :",
-          "choix": [
-            "1/125",
-            "1/500",
-            "1/250"
-          ],
-          "bonneReponse": 0,
-          "explication": "Il faut regagner 1 IL : une vitesse deux fois plus lente."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Combien de crans de 1/3 d'IL font 1 IL ?",
-          "choix": [
-            "2",
-            "3",
-            "10"
-          ],
-          "bonneReponse": 1,
-          "explication": "C'est le cran le plus fin des curseurs d'exposition de l'appli."
+          "bonneReponse": 1
         },
         {
-          "enonce": "Je passe de ISO 100 à ISO 400. Combien d'IL ai-je gagnés ?",
-          "choix": [
-            "1 IL",
-            "2 IL",
-            "4 IL"
-          ],
-          "bonneReponse": 1,
-          "explication": "Chaque doublement de l'ISO vaut 1 IL : 100 → 200 → 400."
+          "bonneReponse": 1
         }
-      ],
-      "mission": "Même scène, deux couples ouverture/vitesse équivalents",
-      "missionTelephone": "En mode Pro, même scène avec deux couples vitesse / ISO équivalents (l'ouverture d'un téléphone est fixe)"
+      ]
     },
     {
       "id": "ouvertureEtFlou",
       "numero": 3,
       "niveau": 1,
-      "titre": "L'ouverture et le flou",
       "dureeMinutes": 15,
-      "objectif": "Régler l'étendue de la zone nette avec l'ouverture.",
       "decouvrir": [
         {
           "outil": "profondeurChamp",
@@ -160,7 +71,6 @@
             "ouverture": 15,
             "distanceM": 3
           },
-          "consigne": "Obtenez moins de 10 cm de zone nette.",
           "conditionDeReussite": {
             "type": "profondeurInferieureA",
             "seuil": 0.1
@@ -168,61 +78,29 @@
         },
         {
           "outil": "profondeurChamp",
-          "consigne": "Puis plus de 10 m.",
           "conditionDeReussite": {
             "type": "profondeurSuperieureA",
             "seuil": 10
           }
         }
       ],
-      "comprendre": [
-        "Plus l'ouverture est grande (petit nombre f), plus la zone nette est courte.",
-        "En plein format, à 50 mm, f/8 et 3 m, la zone nette fait environ 1,85 m ; à 85 mm, f/2.8 et 2 m, moins de 10 cm.",
-        "La distance compte aussi : plus on s'approche du sujet, plus la zone nette se réduit."
-      ],
-      "consigneTelephone": "Votre téléphone a un tout petit capteur : sa zone nette est très profonde. Pour flouter le fond, il utilise le mode Portrait ou le module téléobjectif",
       "quiz": [
         {
-          "enonce": "Pour flouter l'arrière-plan, je :",
-          "choix": [
-            "ouvre le diaphragme (ex. f/2.8)",
-            "ferme le diaphragme (ex. f/16)",
-            "monte l'ISO"
-          ],
-          "bonneReponse": 0,
-          "explication": "Grande ouverture = faible profondeur de champ."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Laquelle de ces ouvertures laisse entrer le plus de lumière ?",
-          "choix": [
-            "f/2",
-            "f/8",
-            "f/16"
-          ],
-          "bonneReponse": 0,
-          "explication": "Le nombre f est un diviseur : plus il est petit, plus le diaphragme est ouvert."
+          "bonneReponse": 0
         },
         {
-          "enonce": "À ouverture et focale égales, qu'est-ce qui augmente aussi la profondeur de champ ?",
-          "choix": [
-            "S'éloigner du sujet",
-            "S'approcher du sujet",
-            "Prendre une focale plus longue"
-          ],
-          "bonneReponse": 0,
-          "explication": "50 mm, f/8, plein format : point à 3 m → ≈ 1,85 m de netteté (de 2,34 m à 4,19 m) ; point à 10,5 m → net de ≈ 5,2 m à l'infini."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Un objet proche, fond flou puis fond net",
-      "missionTelephone": "Un objet proche, en mode Portrait (fond flou) puis en mode Photo (fond net)"
+      ]
     },
     {
       "id": "vitesseEtMouvement",
       "numero": 4,
       "niveau": 1,
-      "titre": "La vitesse et le mouvement",
       "dureeMinutes": 10,
-      "objectif": "Choisir la vitesse pour figer ou étirer un mouvement.",
       "decouvrir": [
         {
           "outil": "exposition",
@@ -231,7 +109,6 @@
             "vitesse": 15,
             "iso": 0
           },
-          "consigne": "Figez le sujet de la vignette : 1/1000 s ou plus rapide.",
           "conditionDeReussite": {
             "type": "vitesseAuPlus",
             "seuil": 6
@@ -239,60 +116,29 @@
         },
         {
           "outil": "exposition",
-          "consigne": "Puis étirez-le : 1/15 s ou plus lent.",
           "conditionDeReussite": {
             "type": "vitesseAuMoins",
             "seuil": 24
           }
         }
       ],
-      "comprendre": [
-        "La vitesse est le temps pendant lequel le capteur reçoit la lumière.",
-        "À 40 km/h, un cycliste avance d'environ 1 cm en 1/1000 s : il paraît figé. En 1/30 s, il avance de 37 cm : il devient flou.",
-        "Pour une eau soyeuse, on choisit au contraire une vitesse lente, appareil sur trépied. Pour un filé, elle est lente aussi, mais on suit le sujet avec l'appareil."
-      ],
       "quiz": [
         {
-          "enonce": "Pour figer un cycliste qui passe devant moi, je choisis :",
-          "choix": [
-            "1/1000",
-            "1/30",
-            "1 s"
-          ],
-          "bonneReponse": 0,
-          "explication": "À 40 km/h, il avance d'≈ 1 cm en 1/1000 s, de ≈ 37 cm en 1/30 s."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Appareil sur trépied, une cascade photographiée pendant 1 s apparaît :",
-          "choix": [
-            "figée en gouttelettes",
-            "soyeuse, filée",
-            "noire"
-          ],
-          "bonneReponse": 1,
-          "explication": "Une vitesse lente étire ce qui bouge, ce qui est fixe reste net."
+          "bonneReponse": 1
         },
         {
-          "enonce": "À main levée avec un 200 mm (plein format), la vitesse minimale conseillée est d'environ :",
-          "choix": [
-            "1/200",
-            "1/50",
-            "1/20"
-          ],
-          "bonneReponse": 0,
-          "explication": "Règle « 1/focale » : elle évite le flou de bougé du photographe, pas celui du sujet."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Une même scène en mouvement à 1/1000 et à 1/15",
-      "missionTelephone": "En mode Pro (s'il existe), une même scène en mouvement à 1/1000 puis à 1/15"
+      ]
     },
     {
       "id": "isoEtBruit",
       "numero": 5,
       "niveau": 2,
-      "titre": "L'ISO et le bruit",
       "dureeMinutes": 10,
-      "objectif": "Comprendre ce que coûte la montée en ISO.",
       "decouvrir": [
         {
           "outil": "exposition",
@@ -303,300 +149,140 @@
             "mode": "equivalence",
             "verrouille": "ouverture"
           },
-          "consigne": "Il fait sombre : 1/30 s, c'est trop lent. Montez l'ISO jusqu'à retrouver 1/250 s, et regardez le grain.",
           "conditionDeReussite": {
             "type": "vitesseAuPlus",
             "seuil": 12
           }
         }
       ],
-      "comprendre": [
-        "Quand la lumière baisse, monter l'ISO permet de garder une vitesse assez rapide.",
-        "Chaque doublement de l'ISO gagne 1 IL : d'ISO 400 à 3 200, on gagne 3 IL.",
-        "En échange, le bruit (le grain) augmente, surtout dans les ombres."
-      ],
       "quiz": [
         {
-          "enonce": "Monter l'ISO permet surtout :",
-          "choix": [
-            "de garder une vitesse rapide quand la lumière baisse",
-            "d'augmenter la profondeur de champ",
-            "de corriger les couleurs"
-          ],
-          "bonneReponse": 0,
-          "explication": "Monter l'ISO amplifie le signal du capteur : la vitesse peut rester rapide quand la lumière baisse."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Quelle est la contrepartie d'un ISO élevé ?",
-          "choix": [
-            "Plus de bruit (grain)",
-            "Plus de flou d'arrière-plan",
-            "Des couleurs plus chaudes"
-          ],
-          "bonneReponse": 0,
-          "explication": "Le signal est amplifié, et le bruit avec lui : grain et couleurs moins propres."
+          "bonneReponse": 0
         },
         {
-          "enonce": "En S/Tv à 1/250, l'ouverture est déjà au maximum et la lumière baisse. Pour éviter une photo trop sombre, l'appareil doit :",
-          "choix": [
-            "monter l'ISO (ISO auto)",
-            "ralentir la vitesse",
-            "fermer le diaphragme"
-          ],
-          "bonneReponse": 0,
-          "explication": "En S/Tv, la vitesse est votre choix : seul l'ISO peut encore compenser."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Photo en intérieur sombre à ISO 400 puis 3 200",
-      "missionTelephone": "En mode Pro, une photo en intérieur sombre à ISO 400 puis 3 200 ; sinon, comparer les modes Photo et Nuit"
+      ]
     },
     {
       "id": "prioriteOuverture",
       "numero": 6,
       "niveau": 2,
-      "titre": "Priorité ouverture (A/Av)",
       "dureeMinutes": 10,
-      "objectif": "Passer du mode Portrait à la priorité ouverture.",
       "decouvrir": [
         {
-          "fiche": "portrait",
-          "consigne": "Trouvez ce qui remplace le mode Portrait : mode, ouverture, focale."
+          "fiche": "portrait"
         }
-      ],
-      "comprendre": [
-        "En A/Av, vous choisissez l'ouverture ; l'appareil calcule la vitesse.",
-        "À f/2.8, le fond se fond dans le flou ; à f/8, il redevient lisible.",
-        "Surveillez la vitesse affichée : si elle devient trop lente, montez l'ISO."
       ],
       "liens": [
         {
-          "outil": "collimateurs",
-          "libelle": "Choisir son collimateur"
+          "outil": "collimateurs"
         },
         {
-          "outil": "mesureLumiere",
-          "libelle": "Un sujet sombre devant un fond clair : où mesurer ?"
+          "outil": "mesureLumiere"
         }
       ],
-      "consigneTelephone": "Votre téléphone n'a pas de mode A : son mode Portrait simule le flou. Comparez-le au réglage f/2.8 de la fiche",
       "quiz": [
         {
-          "enonce": "En A/Av, qui choisit quoi ?",
-          "choix": [
-            "Je choisis l'ouverture, l'appareil la vitesse",
-            "Je choisis la vitesse, l'appareil l'ouverture",
-            "L'appareil choisit tout"
-          ],
-          "bonneReponse": 0,
-          "explication": "L'ouverture décide du flou ou de la netteté de l'arrière-plan : c'est le mode des portraits et des paysages."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Réglage de départ conseillé pour un portrait au fond flou :",
-          "choix": [
-            "f/2.8 et 85 mm",
-            "f/16 et 24 mm",
-            "f/8 et 14 mm"
-          ],
-          "bonneReponse": 0,
-          "explication": "85 mm à f/2.8, plein format, à 2 m : ≈ 9 cm de netteté."
+          "bonneReponse": 0
         },
         {
-          "enonce": "En portrait, où faire la mise au point ?",
-          "choix": [
-            "Sur l'œil le plus proche",
-            "Sur le nez",
-            "Sur l'arrière-plan"
-          ],
-          "bonneReponse": 0,
-          "explication": "C'est là que le regard du spectateur va en premier."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Un portrait au fond flou, en A/Av",
-      "missionTelephone": "Un portrait au fond flou, en mode Portrait"
+      ]
     },
     {
       "id": "prioriteVitesse",
       "numero": 7,
       "niveau": 2,
-      "titre": "Priorité vitesse (S/Tv)",
       "dureeMinutes": 10,
-      "objectif": "Passer du mode Sport à la priorité vitesse.",
       "decouvrir": [
         {
-          "fiche": "sportAction",
-          "consigne": "Trouvez ce qui remplace le mode Sport : mode, vitesse, autofocus."
+          "fiche": "sportAction"
         }
-      ],
-      "comprendre": [
-        "En S/Tv, vous choisissez la vitesse ; l'appareil calcule l'ouverture.",
-        "À 1/1000 s, un coureur est figé ; à 1/60 s, ses jambes deviennent floues.",
-        "Si la lumière manque, l'ouverture atteint sa limite : montez l'ISO pour garder la vitesse."
       ],
       "liens": [
         {
           "outil": "collimateurs",
-          "libelle": "AF ponctuel ou AF continu ?",
           "prereglage": {
             "modeCollimateurs": "mouvement"
           }
         }
       ],
-      "consigneTelephone": "En mode Pro, réglez la vitesse ; sans mode Pro, photographiez en pleine lumière et en rafale : la vitesse sera plus rapide.",
       "quiz": [
         {
-          "enonce": "En S/Tv, je choisis la vitesse. L'appareil règle alors :",
-          "choix": [
-            "l'ouverture",
-            "la focale",
-            "la balance des blancs"
-          ],
-          "bonneReponse": 0,
-          "explication": "Il ajuste l'ouverture pour garder la bonne exposition ; en ISO auto, il peut aussi changer l'ISO."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Un sujet court vers moi. Quel autofocus choisir ?",
-          "choix": [
-            "Continu (AI Servo / AF-C)",
-            "Ponctuel (One Shot / AF-S)",
-            "Manuel"
-          ],
-          "bonneReponse": 0,
-          "explication": "L'autofocus ponctuel ferait le point là où le sujet était."
+          "bonneReponse": 0
         },
         {
-          "enonce": "En fin de journée, mes photos de sport en S/Tv sont trop sombres. Je :",
-          "choix": [
-            "relève le plafond de l'ISO auto",
-            "passe à 1/2000",
-            "ferme à f/11"
-          ],
-          "bonneReponse": 0,
-          "explication": "Mieux vaut du grain qu'une photo floue ou noire."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Un sujet en mouvement figé, en S/Tv",
-      "missionTelephone": "Un sujet en mouvement figé, en mode Pro à 1/1000 ou en rafale"
+      ]
     },
     {
       "id": "composerImage",
       "numero": 8,
       "niveau": 2,
-      "titre": "Composer son image",
       "dureeMinutes": 15,
-      "objectif": "Placer le sujet pour guider le regard.",
       "decouvrir": [
         {
-          "outil": "composition",
-          "consigne": "Placez le sujet sur un point fort, puis jouez à « Où regarde-t-on ? »."
+          "outil": "composition"
         }
-      ],
-      "comprendre": [
-        "La règle des tiers partage l'image en neuf : un sujet sur un point fort donne souvent une image plus vivante qu'au centre.",
-        "Les lignes (route, rambarde, rivière) conduisent l'œil vers le sujet.",
-        "Ce ne sont pas des lois : le centre convient très bien à une scène symétrique."
       ],
       "quiz": [
         {
-          "enonce": "Selon la règle des tiers, je place le sujet :",
-          "choix": [
-            "sur l'un des quatre points forts",
-            "exactement au centre",
-            "contre un bord"
-          ],
-          "bonneReponse": 0,
-          "explication": "Les points forts sont les croisements des lignes qui partagent l'image en trois, en largeur et en hauteur."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Dans une photo, l'œil va d'abord vers :",
-          "choix": [
-            "la zone nette, claire et contrastée",
-            "la zone floue et sombre",
-            "les bords"
-          ],
-          "bonneReponse": 0,
-          "explication": "D'où l'intérêt de placer le sujet au net, dans la lumière, sur un fond plus sombre ou flou."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Un passant marche vers la droite. Je laisse de l'espace :",
-          "choix": [
-            "devant lui, à droite",
-            "derrière lui, à gauche",
-            "au-dessus de lui"
-          ],
-          "bonneReponse": 0,
-          "explication": "L'espace devant donne une direction au mouvement."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Une photo avec le sujet sur un tiers, une autre avec des lignes qui y mènent",
-      "missionTelephone": "Grille de l'appli photo activée : une photo avec le sujet sur un tiers, une autre avec des lignes qui y mènent"
+      ]
     },
     {
       "id": "couleurLumiere",
       "numero": 9,
       "niveau": 3,
-      "titre": "La couleur de la lumière",
       "dureeMinutes": 15,
-      "objectif": "Voir que la lumière change de couleur au fil de la journée.",
       "decouvrir": [
         {
           "outil": "balanceBlancs",
           "prereglage": {
             "modeBalanceBlancs": "defi",
             "manches": 3
-          },
-          "consigne": "Faites les trois manches du Défi."
+          }
         },
         {
-          "outil": "heureDoree",
-          "consigne": "Trouvez la prochaine heure dorée chez vous."
+          "outil": "heureDoree"
         }
-      ],
-      "comprendre": [
-        "La couleur de la lumière se mesure en kelvins : environ 5 500 K à midi, autour de 3 000 K au coucher du soleil.",
-        "La balance des blancs corrige cette dominante, ou la garde quand elle fait l'ambiance.",
-        "L'heure dorée, peu après le lever et peu avant le coucher du soleil, donne une lumière chaude et rasante."
       ],
       "quiz": [
         {
-          "enonce": "Balance des blancs réglée sur « ampoule » (3 200 K) en plein soleil (5 500 K) : la photo devient :",
-          "choix": [
-            "plus bleue",
-            "plus orange",
-            "correcte"
-          ],
-          "bonneReponse": 0,
-          "explication": "Le réglage compense une lumière orangée qui n'est pas là."
+          "bonneReponse": 0
         },
         {
-          "enonce": "L'heure dorée, c'est :",
-          "choix": [
-            "quand le soleil est bas, peu après le lever ou avant le coucher",
-            "le plein midi",
-            "la nuit noire"
-          ],
-          "bonneReponse": 0,
-          "explication": "Soleil entre +6° et −4° sur l'horizon."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Pourquoi la lumière de l'heure dorée est-elle recherchée ?",
-          "choix": [
-            "Elle est chaude et rasante, avec des ombres longues qui donnent du relief",
-            "Elle est la plus forte de la journée",
-            "Elle supprime toutes les ombres"
-          ],
-          "bonneReponse": 0,
-          "explication": "Une lumière rasante creuse les volumes ; à midi, le soleil haut écrase le relief."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Même sujet à midi et à l'heure dorée"
+      ]
     },
     {
       "id": "modeManuel",
       "numero": 10,
       "niveau": 3,
-      "titre": "Le mode manuel (M)",
       "dureeMinutes": 15,
-      "objectif": "Régler ouverture, vitesse et ISO soi-même, en lisant la jauge.",
       "decouvrir": [
         {
           "outil": "exposition",
@@ -611,197 +297,90 @@
               "iso": 0
             }
           },
-          "consigne": "En mode Libre, ramenez la jauge à 0.",
           "conditionDeReussite": {
             "type": "jaugeAZero",
             "seuil": 1
           }
         },
         {
-          "fiche": "filePoseLongue",
-          "consigne": "Cherchez le filtre qui donne une pose de 8 s en plein jour."
+          "fiche": "filePoseLongue"
         }
-      ],
-      "comprendre": [
-        "En M, la jauge indique l'écart, en IL, entre vos réglages et la mesure de l'appareil.",
-        "Ramener la jauge à 0 donne l'exposition mesurée ; s'en écarter est un choix : image plus claire ou plus sombre.",
-        "Un filtre ND1000 retire 10 IL : en plein jour, 1/125 s devient environ 8 s, de quoi lisser l'eau."
       ],
       "liens": [
         {
-          "outil": "mesureLumiere",
-          "libelle": "D'où vient la mesure de l'appareil ?"
+          "outil": "mesureLumiere"
         }
       ],
-      "consigneTelephone": "En mode Pro, réglez vitesse et ISO ; sans mode Pro, l'outil Prise de vue simule la pose longue",
-      "consigneTelephoneWeb": "En mode Pro, réglez vitesse et ISO ; sans mode Pro, l'outil Prise de vue de l'appli Android simule la pose longue",
       "quiz": [
         {
-          "enonce": "En mode M, l'indicateur d'exposition affiche −1. La photo sera :",
-          "choix": [
-            "sous-exposée de 1 IL",
-            "surexposée de 1 IL",
-            "correcte"
-          ],
-          "bonneReponse": 0,
-          "explication": "L'indicateur compare votre réglage à la mesure de l'appareil : −1 signifie 1 IL de lumière en moins."
+          "bonneReponse": 0
         },
         {
-          "enonce": "L'indicateur affiche −1. Pour le ramener à 0 sans toucher à l'ouverture ni à l'ISO, je :",
-          "choix": [
-            "ralentis la vitesse de 1 IL (ex. 1/250 → 1/125)",
-            "accélère la vitesse de 1 IL",
-            "change la balance des blancs"
-          ],
-          "bonneReponse": 0,
-          "explication": "Une vitesse deux fois plus lente laisse entrer deux fois plus de lumière : +1 IL."
+          "bonneReponse": 0
         },
         {
-          "enonce": "En plein jour (f/11, 1/125, ISO 100), je veux une pose d'environ 8 s pour lisser l'eau. Il me faut :",
-          "choix": [
-            "un filtre ND8 (3 IL)",
-            "un filtre ND64 (6 IL)",
-            "un filtre ND1000 (≈ 10 IL)"
-          ],
-          "bonneReponse": 2,
-          "explication": "10 IL de moins : 1/125 → ≈ 8 s."
+          "bonneReponse": 2
         },
         {
-          "enonce": "Pour une pose longue, le matériel indispensable est :",
-          "choix": [
-            "un trépied",
-            "un flash",
-            "un pare-soleil"
-          ],
-          "bonneReponse": 0,
-          "explication": "Tout ce qui est fixe doit le rester pendant plusieurs secondes."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Une pose longue ou une photo de nuit sur trépied",
-      "missionTelephone": "En mode Pro ou Nuit, une photo de nuit, téléphone posé ou sur trépied"
+      ]
     },
     {
       "id": "capteursEtFocales",
       "numero": 11,
       "niveau": 3,
-      "titre": "Capteurs et focales",
       "dureeMinutes": 10,
-      "objectif": "Comprendre pourquoi une même focale cadre différemment selon le capteur.",
       "decouvrir": [
         {
-          "outil": "capteurs",
-          "consigne": "Choisissez le capteur et la focale de votre appareil : quelle est sa focale équivalente ?"
+          "outil": "capteurs"
         }
       ],
-      "comprendre": [
-        "Un petit capteur ne garde que le centre de l'image : à focale égale, il cadre plus serré.",
-        "Un 50 mm sur un APS-C Nikon (coefficient 1,5) cadre comme un 75 mm en plein format.",
-        "La focale équivalente permet de comparer tous les appareils, téléphones compris."
-      ],
-      "consigneTelephone": "Commencez par la carte « Votre téléphone » : elle donne les focales équivalentes de ses modules",
-      "consigneTelephoneWeb": "",
       "quiz": [
         {
-          "enonce": "Un 50 mm sur un capteur APS-C (×1,5) cadre comme :",
-          "choix": [
-            "35 mm",
-            "50 mm",
-            "75 mm"
-          ],
-          "bonneReponse": 2,
-          "explication": "50 × 1,5 = 75 : le petit capteur ne garde que le centre de l'image."
+          "bonneReponse": 2
         },
         {
-          "enonce": "À cadrage et ouverture égaux, un petit capteur (téléphone) donne :",
-          "choix": [
-            "plus de profondeur de champ",
-            "moins de profondeur de champ",
-            "la même"
-          ],
-          "bonneReponse": 0,
-          "explication": "D'où la difficulté à flouter le fond avec un téléphone."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Quelle focale a l'angle de champ le plus large ?",
-          "choix": [
-            "24 mm",
-            "85 mm",
-            "200 mm"
-          ],
-          "bonneReponse": 0,
-          "explication": "24 mm plein format : ≈ 84° en diagonale."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Même cadrage au grand-angle et au téléobjectif (en avançant/reculant)",
-      "missionTelephone": "Même cadrage avec le module grand-angle puis le téléobjectif, en avançant ou en reculant"
+      ]
     },
     {
       "id": "rawImageFinale",
       "numero": 12,
       "niveau": 3,
-      "titre": "Du RAW à l'image finale",
       "dureeMinutes": 15,
-      "objectif": "Suivre une photo du fichier RAW jusqu'à l'image finale.",
       "decouvrir": [
         {
           "outil": "raw",
           "prereglage": {
             "etapeRaw": "rawContreJpeg"
-          },
-          "consigne": "Assombrissez la photo trop claire jusqu'au bout, puis comparez le ciel en RAW et en JPEG."
+          }
         },
         {
           "outil": "developpement",
           "prereglage": {
             "etapeDeveloppement": "exposition"
-          },
-          "consigne": "Baissez l'exposition jusqu'à retrouver les nuages."
+          }
         },
         {
-          "outil": "retouche",
-          "consigne": "Effacez les trois poussières du ciel."
+          "outil": "retouche"
         }
       ],
-      "comprendre": [
-        "Le RAW garde tout ce que le capteur a reçu ; le JPEG est déjà développé et compressé par l'appareil.",
-        "Un ciel surexposé d'environ 1 IL se rattrape encore sur le RAW, plus sur le JPEG.",
-        "Développer, c'est régler l'exposition, les couleurs et le contraste ; retoucher, c'est corriger localement, sans changer la scène."
-      ],
-      "consigneTelephone": "Si votre téléphone enregistre en RAW (DNG), essayez avec vos photos ; sinon, travaillez sur les images de l'appli",
       "quiz": [
         {
-          "enonce": "Quel réglage peut-on encore changer sans perte sur un fichier RAW ?",
-          "choix": [
-            "La balance des blancs",
-            "L'ouverture",
-            "La vitesse"
-          ],
-          "bonneReponse": 0,
-          "explication": "L'ouverture et la vitesse sont fixées au déclenchement."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Un ciel surexposé d'environ 1 IL est rattrapé de −1 IL : avec le RAW plutôt qu'avec le JPEG, on obtient :",
-          "choix": [
-            "des nuages qui réapparaissent",
-            "exactement le même résultat",
-            "une image plus floue"
-          ],
-          "bonneReponse": 0,
-          "explication": "Le JPEG a écrêté le ciel au blanc ; le RAW garde encore environ 1 IL de marge au-dessus."
+          "bonneReponse": 0
         },
         {
-          "enonce": "Laquelle de ces retouches est en général acceptée dans un concours photo ?",
-          "choix": [
-            "Effacer une poussière du capteur",
-            "Ajouter une lune trouvée sur Internet",
-            "Remplacer le ciel avec une IA"
-          ],
-          "bonneReponse": 0,
-          "explication": "Corriger un défaut n'est pas modifier la scène ; vérifier toujours le règlement."
+          "bonneReponse": 0
         }
-      ],
-      "mission": "Photographier en RAW et développer une photo (darktable, RawTherapee ou DPP)",
-      "missionTelephone": "Si le téléphone le permet, photographier en RAW (DNG) et développer une photo ; sinon, développer une photo de l'appli"
+      ]
     }
   ]
 }

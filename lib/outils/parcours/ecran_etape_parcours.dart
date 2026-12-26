@@ -99,7 +99,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: hauteurBarre(context),
-            title: Text(repereEtape(_etape.id)),
+            title: Text(repereEtape(context.textes, _etape.id)),
             actions: [
               IconButton(
                 icon: Icon(
@@ -107,7 +107,9 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
                       ? Icons.smartphone
                       : Icons.photo_camera_outlined,
                 ),
-                tooltip: 'Mon appareil$espaceInsecable: ${nomProfil(profil)}',
+                tooltip: context.textes.parcMonAppareil(
+                  appareil: nomProfil(context.textes, profil),
+                ),
                 onPressed: () async {
                   final choix = await demanderProfil(context, p.profil);
                   if (choix != null) {
@@ -144,7 +146,9 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
                       onPressed: toutFait ? _bilan : _suivante,
                       icon: const Icon(Icons.arrow_forward),
                       label: Text(
-                        toutFait ? 'Voir le bilan' : 'Étape suivante',
+                        toutFait
+                            ? context.textes.parcVoirBilan
+                            : context.textes.parcEtapeSuivante,
                       ),
                     ),
                   ),
@@ -168,8 +172,8 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
         children: [
           Text(
             [
-              titreNiveau(_etape.niveau),
-              if (duree != null) libelleDuree(duree),
+              titreNiveau(context.textes, _etape.niveau),
+              if (duree != null) libelleDuree(context.textes, duree),
             ].join(' · '),
             style: s.legende,
           ),
@@ -191,7 +195,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
                   const SizedBox(width: espace8),
                   Flexible(
                     child: Text(
-                      etapeFaite,
+                      context.textes.parcEtapeFaite,
                       style: s.corps.copyWith(
                         color: c.accentTexte,
                         fontWeight: FontWeight.w600,
@@ -210,7 +214,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
     final reussies = p.decouvertesReussies[_etape.id] ?? const <int>{};
     final tel = _etape.consigneTelephonePour(web: widget.web);
     return _Bloc(
-      titre: titreDecouvrir,
+      titre: context.textes.parcDecouvrir,
       icone: Icons.explore_outlined,
       enfants: [
         for (var i = 0; i < _etape.decouvrir.length; i++) ...[
@@ -233,6 +237,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
                   ),
                   label: Text(
                     ouvrirCible(
+                      context.textes,
                       _nomCible(_etape.decouvrir[i]),
                       fiche: _etape.decouvrir[i].fiche != null,
                     ),
@@ -254,7 +259,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
   }
 
   Widget _blocComprendre() => _Bloc(
-    titre: titreComprendre,
+    titre: context.textes.parcComprendre,
     icone: Icons.lightbulb_outline,
     enfants: [
       for (final phrase in _etape.comprendre)
@@ -278,7 +283,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
     final c = context.couleurs;
     final s = context.styles;
     return _Bloc(
-      titre: titreVerifier,
+      titre: context.textes.parcVerifier,
       icone: Icons.quiz_outlined,
       enfants: [
         if (reussi)
@@ -290,7 +295,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
               children: [
                 Icon(Icons.check_circle, color: c.accent),
                 Text(
-                  quizReussiTexte,
+                  context.textes.parcQuizReussi,
                   style: s.corps.copyWith(
                     color: c.accentTexte,
                     fontWeight: FontWeight.w600,
@@ -302,7 +307,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
                       minimumSize: const Size(zoneTactileMin, zoneTactileMin),
                     ),
                     onPressed: () => setState(() => _revoirQuiz = true),
-                    child: const Text('Refaire le quiz'),
+                    child: Text(context.textes.parcRefaireQuiz),
                   ),
               ],
             ),
@@ -330,13 +335,13 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
         ? _etape.missionTelephone ?? _etape.mission
         : _etape.mission;
     return _Bloc(
-      titre: titrePratiquer,
+      titre: context.textes.parcPratiquer,
       icone: Icons.photo_camera_outlined,
       enfants: [
         const SizedBox(height: espace8),
         Text(mission, style: s.corps.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: espace4),
-        Text(missionFacultative, style: s.legende),
+        Text(context.textes.parcMissionFacultative, style: s.legende),
         const SizedBox(height: espace8),
         if (faite)
           Row(
@@ -345,7 +350,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
               const SizedBox(width: espace8),
               Flexible(
                 child: Text(
-                  missionFaite,
+                  context.textes.parcMissionFaite,
                   style: s.corps.copyWith(
                     color: c.accentTexte,
                     fontWeight: FontWeight.w600,
@@ -363,7 +368,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
               ),
               onPressed: () => _depot.modifier((p) => p.avecMission(_etape.id)),
               icon: const Icon(Icons.done),
-              label: const Text(jaiFait),
+              label: Text(context.textes.parcJaiFait),
             ),
           ),
       ],
@@ -432,7 +437,8 @@ class _NoteTelephone extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '$sousTitreTelephone$espaceInsecable: ',
+                    text:
+                        '${context.textes.parcAvecTelephone}$espaceInsecable: ',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   TextSpan(text: texte),

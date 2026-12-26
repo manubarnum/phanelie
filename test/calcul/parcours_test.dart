@@ -3,7 +3,6 @@
 // 1/125 = 15, 1/15 = 24, 8 s = 45 ; ISO 100 = 0.
 
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +14,8 @@ import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/parcours.dart';
 import 'package:phanelie/calcul/prereglage.dart';
+
+import '../commun/donnees_reelles.dart';
 
 Exposition expo(int o, int v, int i, [int nd = 0]) => Exposition(o, v, i, nd);
 
@@ -141,7 +142,7 @@ ProgressionParcours faire(ProgressionParcours p, EtapeParcours e) {
 void main() {
   group('Lecture JSON', () {
     test('exemple valide', () {
-      final etapes = etapesDepuisJson(jsonEncode(exemple()));
+      final etapes = etapesDepuisJson(jsonEncode(exemple()), '{}');
       expect(etapes.map((e) => e.id), [
         EtapeParcoursId.appareilEtModes,
         EtapeParcoursId.triangleExposition,
@@ -171,33 +172,43 @@ void main() {
         return jsonEncode(j);
       }
 
-      expect(() => etapesDepuisJson('{'), erreur);
-      expect(() => etapesDepuisJson('[]'), erreur);
-      expect(() => etapesDepuisJson('{"version":1}'), erreur);
-      expect(() => etapesDepuisJson(avec((e) => e['id'] = 'inconnue')), erreur);
-      expect(() => etapesDepuisJson(avec((e) => e.remove('titre'))), erreur);
+      expect(() => etapesDepuisJson('{', '{}'), erreur);
+      expect(() => etapesDepuisJson('[]', '{}'), erreur);
+      expect(() => etapesDepuisJson('{"version":1}', '{}'), erreur);
+      expect(
+        () => etapesDepuisJson(avec((e) => e['id'] = 'inconnue'), '{}'),
+        erreur,
+      );
+      expect(
+        () => etapesDepuisJson(avec((e) => e.remove('titre')), '{}'),
+        erreur,
+      );
       // Outil et fiche à la fois, puis ni l'un ni l'autre.
       expect(
         () => etapesDepuisJson(
           avec((e) => (e['decouvrir'] as List)[0]['outil'] = 'exposition'),
+          '{}',
         ),
         erreur,
       );
       expect(
         () => etapesDepuisJson(
           avec((e) => (e['decouvrir'] as List)[0].remove('fiche')),
+          '{}',
         ),
         erreur,
       );
       expect(
         () => etapesDepuisJson(
           avec((e) => (e['quiz'] as List)[0]['bonneReponse'] = 4),
+          '{}',
         ),
         erreur,
       );
       expect(
         () => etapesDepuisJson(
           avec((e) => (e['quiz'] as List)[1].remove('bonneReponseTelephone')),
+          '{}',
         ),
         erreur,
       );
@@ -208,6 +219,7 @@ void main() {
               'type': 'profondeurInferieureA',
             },
           ),
+          '{}',
         ),
         erreur,
       );
@@ -231,10 +243,11 @@ void main() {
             },
           ]),
         ),
+        '{}',
       );
       final [mesure, collimateurs] = etapes[0].liens;
       expect(mesure.outil, OutilId.mesureLumiere);
-      expect(mesure.libelle, 'D’où vient la mesure\u00A0?');
+      expect(mesure.libelle, "D'où vient la mesure ?");
       expect(mesure.prereglage, isNull);
       expect(collimateurs.outil, OutilId.collimateurs);
       expect(
@@ -255,7 +268,7 @@ void main() {
         ],
       ]) {
         expect(
-          () => etapesDepuisJson(jsonEncode(avecLiens(faux))),
+          () => etapesDepuisJson(jsonEncode(avecLiens(faux)), '{}'),
           throwsFormatException,
           reason: '$faux',
         );
@@ -268,7 +281,7 @@ void main() {
       ) {
         final j = jsonDecode(jsonEncode(exemple())) as Map<String, dynamic>;
         modifier((j['etapes'] as List)[1] as Map<String, dynamic>);
-        return etapesDepuisJson(jsonEncode(j));
+        return etapesDepuisJson(jsonEncode(j), '{}');
       }
 
       void condition(Map<String, dynamic> e, Map<String, dynamic> c) =>
@@ -593,11 +606,10 @@ void main() {
   });
 
   // Tests sur les données réelles.
-  final fichier = File('assets/donnees/parcours.json');
   group('assets/donnees/parcours.json', () {
     late List<EtapeParcours> etapes;
     setUpAll(() {
-      etapes = etapesDepuisJson(fichier.readAsStringSync());
+      etapes = etapesReelles();
     });
 
     test('cas 1 : 12 étapes dans l\'ordre, 4 par niveau', () {

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/commun/format_nombres.dart';
+import 'package:phanelie/commun/lecture_donnees.dart';
 import 'package:phanelie/outils/parcours/donnees_parcours.dart';
 
 import '../../commun/aide_widgets.dart';
@@ -11,7 +12,7 @@ void main() {
   test(
     'parcours illisible au premier essai : « Réessayer » le relit',
     () async {
-      premiereLectureEnEchec(cheminParcours);
+      premiereLectureEnEchec(cheminTextes(donneesParcours, Langue.fr));
       await expectLater(
         chargerDonneesParcours(Langue.fr),
         throwsA(isA<FlutterError>()),
