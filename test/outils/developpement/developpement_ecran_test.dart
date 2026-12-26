@@ -241,18 +241,18 @@ void main() {
 
   group('Textes', () {
     test('valeurs et repères', () {
-      expect(valeurSignee(0.5), '+0,5');
-      expect(valeurSignee(-0.25), '−0,25');
-      expect(valeurSignee(0), '0');
-      expect(libelleKelvins(5500), '5${espaceFine}500${ins}K');
-      expect(libelleAngle(-2.5), '−2,5°');
-      expect(libellePourcent(0.8), '80$ins%');
-      expect(reperePage(0), 'Étape 1 sur 8');
-      expect(reperePage(8), titreLibre);
+      expect(valeurSignee(textes, 0.5), '+0,5');
+      expect(valeurSignee(textes, -0.25), '−0,25');
+      expect(valeurSignee(textes, 0), '0');
+      expect(libelleKelvins(textes, 5500), '5${espaceFine}500${ins}K');
+      expect(libelleAngle(textes, -2.5), '−2,5°');
+      expect(libellePourcent(textes, 0.8), '80$ins%');
+      expect(reperePage(textes, 0), 'Étape 1 sur 8');
+      expect(reperePage(textes, 8), textes.devTitreLibre);
     });
 
     test('explications des étapes (§ 3, décision 15)', () {
-      String e(EtapeDeveloppement x) => explicationEtape(x);
+      String e(EtapeDeveloppement x) => explicationEtape(textes, x);
       final recadrage = e(EtapeDeveloppement.recadrage);
       expect(recadrage, isNot(contains('perdu')));
       expect(
@@ -467,16 +467,19 @@ void main() {
       tester,
     ) async {
       await monter(tester, courbeIdentite);
-      expect(find.text(aideCourbe), findsOneWidget);
+      expect(find.text(textes.devAideCourbe), findsOneWidget);
       expect(
-        aideCourbe,
+        textes.devAideCourbe,
         'Toucher ajoute un point, glisser le déplace, un appui long le '
         'retire.',
       );
-      expect(find.bySemanticsLabel(descriptionCourbe(0)), findsOneWidget);
-      expect(descriptionCourbe(0), contains('aucun point ajouté'));
-      expect(descriptionCourbe(1), contains('1 point ajouté.'));
-      expect(descriptionCourbe(2), contains('2 points ajoutés.'));
+      expect(
+        find.bySemanticsLabel(descriptionCourbe(textes, 0)),
+        findsOneWidget,
+      );
+      expect(descriptionCourbe(textes, 0), contains('aucun point ajouté'));
+      expect(descriptionCourbe(textes, 1), contains('1 point ajouté.'));
+      expect(descriptionCourbe(textes, 2), contains('2 points ajoutés.'));
     });
 
     testWidgets('un point glissé reste entre ses voisins', (tester) async {
@@ -511,11 +514,11 @@ void main() {
         await ouvrir(tester, theme: theme);
         for (var i = 0; i < nombrePages; i++) {
           if (i < EtapeDeveloppement.values.length) {
-            expect(find.text(reperePage(i)), findsOneWidget);
+            expect(find.text(reperePage(textes, i)), findsOneWidget);
           }
           if (i < EtapeDeveloppement.values.length) {
             expect(
-              find.text(titreEtape(EtapeDeveloppement.values[i])),
+              find.text(titreEtape(textes, EtapeDeveloppement.values[i])),
               findsWidgets,
             );
             await toucher(tester, find.text('Suivant'));
@@ -523,8 +526,8 @@ void main() {
         }
         expect(find.text('Suivant'), findsNothing);
         for (final e in EtapeDeveloppement.values) {
-          await voir(tester, find.text(titreEtape(e)));
-          expect(find.text(titreEtape(e)), findsWidgets);
+          await voir(tester, find.text(titreEtape(textes, e)));
+          expect(find.text(titreEtape(textes, e)), findsWidgets);
         }
         expect(find.byType(VueHistogramme), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -575,7 +578,7 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await toucher(tester, find.text('Suivant'));
       }
-      expect(find.text(reperePage(6)), findsOneWidget);
+      expect(find.text(reperePage(textes, 6)), findsOneWidget);
       await voir(tester, find.text('Suivant'));
       await tester.ensureVisible(find.text('Suivant'));
       await tester.pump();
@@ -609,11 +612,11 @@ void main() {
       final avant = tester.getRect(photoPrincipale);
       for (var i = 0; i < EtapeDeveloppement.values.length - 1; i++) {
         await toucher(tester, find.text('Suivant'));
-        final repere = tester.getRect(find.text(reperePage(i + 1)));
+        final repere = tester.getRect(find.text(reperePage(textes, i + 1)));
         expect(
           repere.top,
           greaterThanOrEqualTo(tester.getRect(find.byType(ListView)).top),
-          reason: reperePage(i + 1),
+          reason: reperePage(textes, i + 1),
         );
         // La photo, gardée en haut, n'a pas bougé.
         expect(tester.getRect(photoPrincipale), avant);
@@ -624,8 +627,8 @@ void main() {
       tester,
     ) async {
       await ouvrir(tester, etape: EtapeDeveloppement.exposition);
-      expect(find.text(reperePage(3)), findsOneWidget);
-      expect(reperePage(3), 'Étape 4 sur 8');
+      expect(find.text(reperePage(textes, 3)), findsOneWidget);
+      expect(reperePage(textes, 3), 'Étape 4 sur 8');
       expect(find.byTooltip('Moins de lumière'), findsOneWidget);
     });
 
@@ -667,7 +670,7 @@ void main() {
         await toucher(tester, find.byTooltip('Moins de lumière'));
         await attendreQue(
           tester,
-          () => find.text(reglageNonApplique).evaluate().isNotEmpty,
+          () => find.text(textes.devReglageNonApplique).evaluate().isNotEmpty,
           'échec signalé',
         );
         await toucher(tester, find.byTooltip('Moins de lumière'));
@@ -685,14 +688,14 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await toucher(tester, find.text('Suivant'));
       }
-      expect(find.text(reperePage(3)), findsOneWidget);
+      expect(find.text(reperePage(textes, 3)), findsOneWidget);
       await toucher(tester, find.byTooltip('Moins de lumière'));
       await attendreQue(
         tester,
         () => demandes.last.reglages.expositionTiers == -1,
         'exposition à −1 tiers demandée',
       );
-      await toucher(tester, find.text(libelleJpeg));
+      await toucher(tester, find.text(textes.devPartirJpeg));
       await attendreQue(
         tester,
         () =>
@@ -799,11 +802,14 @@ void main() {
         () => photoPrincipale.evaluate().isNotEmpty,
         'photo affichée',
       );
-      final interrupteur = find.widgetWithText(SwitchListTile, libelleJpeg);
-      await toucher(tester, find.text(libelleJpeg));
+      final interrupteur = find.widgetWithText(
+        SwitchListTile,
+        textes.devPartirJpeg,
+      );
+      await toucher(tester, find.text(textes.devPartirJpeg));
       await attendreQue(tester, () => demandes.last.jpeg, 'JPEG demandé');
       await toucher(tester, find.text('Suivant'));
-      expect(find.text(reperePage(4)), findsOneWidget);
+      expect(find.text(reperePage(textes, 4)), findsOneWidget);
       await attendreQue(
         tester,
         () => !demandes.last.jpeg,
@@ -816,13 +822,18 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await toucher(tester, find.text('Suivant'));
       }
-      expect(find.text(titreLibre), findsWidgets);
-      final credit = '${photoDeveloppement.credit(textes)}$creditDepartJpeg';
+      expect(find.text(textes.devTitreLibre), findsWidgets);
+      final credit = textes.devCreditJpeg(
+        credit: photoDeveloppement.credit(textes),
+      );
       expect(find.text(credit), findsNothing);
-      await toucher(tester, find.text(libelleJpeg));
+      await toucher(tester, find.text(textes.devPartirJpeg));
       await attendreQue(tester, () => demandes.last.jpeg, 'JPEG demandé');
       expect(find.text(credit), findsOneWidget);
-      expect(creditDepartJpeg, contains('JPEG 8 bits'));
+      expect(
+        textes.devCreditJpeg(credit: photoDeveloppement.credit(textes)),
+        contains('JPEG 8 bits'),
+      );
     });
 
     testWidgets('recadrage : un format donne un cadre valide', (tester) async {
@@ -850,7 +861,11 @@ void main() {
       await ouvrir(tester, taille: const Size(320, 640), echelle: 2);
       for (var i = 0; i < nombrePages - 1; i++) {
         await toucher(tester, find.text('Suivant'));
-        expect(tester.takeException(), isNull, reason: reperePage(i + 1));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: reperePage(textes, i + 1),
+        );
       }
     });
 
@@ -906,7 +921,7 @@ void main() {
         await tester.pump();
       }
       expect(find.text('En grand'), findsNothing);
-      expect(find.text(reperePage(7)), findsOneWidget);
+      expect(find.text(reperePage(textes, 7)), findsOneWidget);
     });
 
     testWidgets('couleurs ouvertes sur les bleus (E11)', (tester) async {
@@ -954,8 +969,8 @@ void main() {
         'photo affichée',
       );
       expect(find.text(photoDeveloppement.credit(textes)), findsOneWidget);
-      await voir(tester, find.text(titreVerticales));
-      expect(find.text(titreVerticales), findsOneWidget);
+      await voir(tester, find.text(textes.devTitreVerticales));
+      expect(find.text(textes.devTitreVerticales), findsOneWidget);
       expect(find.text(photoVerticales.credit(textes)), findsOneWidget);
       // L'image redressée : un Transform avec perspective.
       final perspective = find.byWidgetPredicate(
@@ -971,8 +986,11 @@ void main() {
       for (var i = 0; i < nombrePages - 1; i++) {
         await toucher(tester, find.text('Suivant'));
       }
-      expect(find.text(reperePage(nombrePages - 1)), findsOneWidget);
-      expect(find.text(titreVerticales, skipOffstage: false), findsNothing);
+      expect(find.text(reperePage(textes, nombrePages - 1)), findsOneWidget);
+      expect(
+        find.text(textes.devTitreVerticales, skipOffstage: false),
+        findsNothing,
+      );
     });
   });
 }

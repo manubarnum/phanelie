@@ -21,7 +21,6 @@ const double expositionExtraits = 0.75;
 /// Extraits proposés.
 enum ExtraitRaw {
   paysage(
-    'Paysage',
     photo: PhotoIllustration(
       fichier: 'outil5-ciel-wp-4366b22a9a.jpg',
       largeur: coteExtrait,
@@ -33,7 +32,6 @@ enum ExtraitRaw {
     zoneDetails: (180, 228),
   ),
   briques(
-    'Briques',
     photo: PhotoIllustration(
       fichier: 'outil5-motifs-1-wp-246ae2cd0e.jpg',
       largeur: coteExtrait,
@@ -45,7 +43,6 @@ enum ExtraitRaw {
     zoneDetails: (96, 20),
   ),
   tissu(
-    'Tissu',
     photo: PhotoIllustration(
       fichier: 'outil5-motifs-2-wp-26069de9ae.jpg',
       largeur: coteExtrait,
@@ -57,14 +54,20 @@ enum ExtraitRaw {
     zoneDetails: (92, 128),
   );
 
-  const ExtraitRaw(this.nom, {required this.photo, required this.zoneDetails});
+  const ExtraitRaw({required this.photo, required this.zoneDetails});
 
-  final String nom;
   final PhotoIllustration photo;
 
   /// Centre (en pixels) de la zone où le dématriçage se trompe le plus.
   final (double, double) zoneDetails;
 }
+
+/// Nom affiché d'un extrait.
+String nomExtrait(Textes t, ExtraitRaw e) => switch (e) {
+  ExtraitRaw.paysage => t.rawExtraitPaysage,
+  ExtraitRaw.briques => t.rawExtraitBriques,
+  ExtraitRaw.tissu => t.rawExtraitTissu,
+};
 
 /// Scène linéaire d'un extrait, à partir de ses pixels sRGB 8 bits.
 ImageLineaire sceneExtrait(Uint8List rgba) {

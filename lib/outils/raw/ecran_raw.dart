@@ -13,7 +13,6 @@ import '../../commun/barre_outil.dart';
 import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../commun/message_reessayer.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -269,13 +268,15 @@ class _EcranRawState extends State<EcranRaw> {
   }
 
   String get _legende => switch ((_etape, _scene)) {
-    (_, null) => aideZoom,
+    (_, null) => context.textes.rawAideZoom,
     (EtapeRaw.photosites, final scene?) => legendePhotosites(
+      context.textes,
       partSatureeGris(scene, _tiers),
     ),
-    (EtapeRaw.dematricage, _) => '${legendeMethode(_methode)} $aideAvantApres',
-    (EtapeRaw.rawContreJpeg, _) => legendeRawJpeg(_correction),
-    _ => aideZoom,
+    (EtapeRaw.dematricage, _) =>
+      '${legendeMethode(context.textes, _methode)} ${context.textes.rawAideAvantApres}',
+    (EtapeRaw.rawContreJpeg, _) => legendeRawJpeg(context.textes, _correction),
+    _ => context.textes.rawAideZoom,
   };
 
   @override
@@ -309,7 +310,7 @@ class _EcranRawState extends State<EcranRaw> {
                     image: _image,
                     zoom: _zoom,
                     semantique:
-                        '${semantiqueExtrait(_etape, _extrait.nom)} '
+                        '${semantiqueExtrait(context.textes, _etape, nomExtrait(context.textes, _extrait))} '
                         '${_extrait.photo.description(context.textes)}',
                     onAvant: _etape == EtapeRaw.dematricage
                         ? (v) => _changer(() => _avant = v)
@@ -333,7 +334,7 @@ class _EcranRawState extends State<EcranRaw> {
             child: Semantics(
               header: true,
               child: Text(
-                '${i + 1}. ${titreEtape(_etape)}'.toUpperCase(),
+                '${i + 1}. ${titreEtape(context.textes, _etape)}'.toUpperCase(),
                 style: s.legende.copyWith(
                   color: c.accentTexte,
                   fontWeight: FontWeight.w700,
@@ -349,7 +350,7 @@ class _EcranRawState extends State<EcranRaw> {
               children: [
                 for (final e in ExtraitRaw.values)
                   ChoiceChip(
-                    label: Text(e.nom),
+                    label: Text(nomExtrait(context.textes, e)),
                     selected: e == _extrait,
                     onSelected: (_) => _choisirExtrait(e),
                   ),
@@ -405,20 +406,23 @@ class _EcranRawState extends State<EcranRaw> {
                   if (etroit)
                     IconButton.outlined(
                       onPressed: precedent,
-                      tooltip: 'Précédent',
+                      tooltip: context.textes.precedent,
                       icon: const Icon(Icons.arrow_back),
                     )
                   else
                     OutlinedButton.icon(
                       onPressed: precedent,
                       icon: const Icon(Icons.arrow_back),
-                      label: const Text('Précédent'),
+                      label: Text(context.textes.precedent),
                     ),
                   Expanded(
                     child: Text(
                       '${i + 1} / $n',
                       textAlign: TextAlign.center,
-                      semanticsLabel: 'Page ${i + 1} sur $n',
+                      semanticsLabel: context.textes.pageNumero(
+                        numero: '${i + 1}',
+                        total: '$n',
+                      ),
                       style: s.corps.copyWith(color: c.texteSecondaire),
                     ),
                   ),
@@ -430,14 +434,14 @@ class _EcranRawState extends State<EcranRaw> {
                         foregroundColor: c.boutonTexte,
                       ),
                       onPressed: suivant,
-                      tooltip: 'Suivant',
+                      tooltip: context.textes.suivant,
                       icon: const Icon(Icons.arrow_forward),
                     )
                   else
                     FilledButton.icon(
                       onPressed: suivant,
                       icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Suivant'),
+                      label: Text(context.textes.suivant),
                     ),
                 ],
               );
@@ -452,7 +456,10 @@ class _EcranRawState extends State<EcranRaw> {
     margin: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace8),
     child: Padding(
       padding: const EdgeInsets.all(espace16),
-      child: Text(explicationEtape(_etape), style: context.styles.corps),
+      child: Text(
+        explicationEtape(context.textes, _etape),
+        style: context.styles.corps,
+      ),
     ),
   );
 
@@ -472,12 +479,12 @@ class _EcranRawState extends State<EcranRaw> {
     final c = context.couleurs;
     return [
       CurseurGradue(
-        nom: 'Exposition',
+        nom: context.textes.reglageExposition,
         valeur: ecartIL(context.textes, _tiers),
         index: _tiers + 9,
         indexMax: 18,
-        aideMoins: 'Moins de lumière',
-        aidePlus: 'Plus de lumière',
+        aideMoins: context.textes.moinsDeLumiereAide,
+        aidePlus: context.textes.plusDeLumiereAide,
         onMoins: _tiers > -9 ? () => _changer(() => _tiers--) : null,
         onPlus: _tiers < 9 ? () => _changer(() => _tiers++) : null,
         onIndex: (v) {
@@ -489,7 +496,7 @@ class _EcranRawState extends State<EcranRaw> {
         child: Semantics(
           header: true,
           child: Text(
-            'NIVEAUX DES OMBRES',
+            context.textes.rawTitreNiveaux,
             style: s.legende.copyWith(
               color: c.texteSecondaire,
               fontWeight: FontWeight.w700,
@@ -504,7 +511,7 @@ class _EcranRawState extends State<EcranRaw> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(libelleNiveaux(b), style: s.legende),
+              Text(libelleNiveaux(context.textes, b), style: s.legende),
               const SizedBox(height: espace4),
               ExcludeSemantics(
                 child: ClipRRect(
@@ -531,7 +538,7 @@ class _EcranRawState extends State<EcranRaw> {
           espace8,
         ),
         child: Text(
-          legendeNiveaux,
+          context.textes.rawLegendeNiveaux,
           style: s.legende.copyWith(color: c.texteSecondaire),
         ),
       ),
@@ -540,9 +547,11 @@ class _EcranRawState extends State<EcranRaw> {
 
   List<Widget> _reglagesBayer() => [
     ChoixPastilles(
-      titre: 'Affichage de la mosaïque',
+      titre: context.textes.rawAffichageMosaique,
       valeurs: const [false, true],
-      nom: (v) => v ? 'Filtres colorés' : 'Valeurs brutes',
+      nom: (v) => v
+          ? context.textes.rawFiltresColores
+          : context.textes.rawValeursBrutes,
       choisie: _filtres,
       onChoix: (v) => _changer(() => _filtres = v),
     ),
@@ -554,7 +563,12 @@ class _EcranRawState extends State<EcranRaw> {
         children: [
           const SchemaBayer(),
           const SizedBox(width: espace16),
-          Flexible(child: Text(repartitionBayer, style: context.styles.corps)),
+          Flexible(
+            child: Text(
+              context.textes.rawRepartitionBayer,
+              style: context.styles.corps,
+            ),
+          ),
         ],
       ),
     ),
@@ -563,9 +577,9 @@ class _EcranRawState extends State<EcranRaw> {
 
   List<Widget> _reglagesDematricage() => [
     ChoixPastilles<Dematricage?>(
-      titre: 'Méthode de dématriçage',
+      titre: context.textes.rawMethode,
       valeurs: const [null, ...Dematricage.values],
-      nom: nomMethode,
+      nom: (m) => nomMethode(context.textes, m),
       choisie: _methode,
       onChoix: (v) => _changer(() => _methode = v),
     ),
@@ -583,24 +597,26 @@ class _EcranRawState extends State<EcranRaw> {
     final plusHaut = kelvinVoisin(_reglageK, 1);
     return [
       ChoixPastilles(
-        titre: 'Balance des blancs',
+        titre: context.textes.reglageBalanceBlancs,
         valeurs: const [false, true],
-        nom: (v) => v ? 'Balance appliquée' : 'Brut',
+        nom: (v) => v
+            ? context.textes.rawBalanceAppliquee
+            : context.textes.rawBalanceBrut,
         choisie: _balance,
         onChoix: (v) => _changer(() => _balance = v),
       ),
       const SizedBox(height: espace8),
       CurseurGradue(
-        nom: 'Réglage de l’appareil',
+        nom: context.textes.rawReglageAppareil,
         valeur: libelleKelvin(context.textes, _reglageK),
-        detail:
-            'Lumière de la scène$espaceInsecable: '
-            '${libelleKelvin(context.textes, lumiereExtraitsK)}',
+        detail: context.textes.rawLumiereScene(
+          kelvin: libelleKelvin(context.textes, lumiereExtraitsK),
+        ),
         index: indexDeKelvin(_reglageK),
         indexMax: pasTemperature,
         crans: 10,
-        aideMoins: 'Température plus basse',
-        aidePlus: 'Température plus haute',
+        aideMoins: context.textes.bbTemperatureBasse,
+        aidePlus: context.textes.bbTemperatureHaute,
         onMoins: plusBas == null ? null : () => _reglerBalance(plusBas),
         onPlus: plusHaut == null ? null : () => _reglerBalance(plusHaut),
         onIndex: (i) => _reglerBalance(kelvinDeIndex(i)),
@@ -617,7 +633,7 @@ class _EcranRawState extends State<EcranRaw> {
             MaterialPageRoute<void>(builder: (_) => const EcranBalanceBlancs()),
           ),
           icon: const Icon(Icons.wb_auto_outlined),
-          label: const Text(lienBalance),
+          label: Text(context.textes.rawLienBalance),
         ),
       ),
     ];
@@ -628,14 +644,14 @@ class _EcranRawState extends State<EcranRaw> {
 
   List<Widget> _reglagesCourbe() => [
     CurseurGradue(
-      nom: 'Courbe',
-      valeur: libelleCourbe(_dosage),
-      detail: libelleGrisMoyen(_dosage),
+      nom: context.textes.rawCourbeCurseur,
+      valeur: libelleCourbe(context.textes, _dosage),
+      detail: libelleGrisMoyen(context.textes, _dosage),
       index: (_dosage * 20).round(),
       indexMax: 20,
       crans: 5,
-      aideMoins: 'Moins de courbe',
-      aidePlus: 'Plus de courbe',
+      aideMoins: context.textes.rawMoinsDeCourbe,
+      aidePlus: context.textes.rawPlusDeCourbe,
       onMoins: _dosage > 0 ? () => _doser(_dosage - 0.05) : null,
       onPlus: _dosage < 1 ? () => _doser(_dosage + 0.05) : null,
       onIndex: (i) => _doser(i / 20),
@@ -647,7 +663,7 @@ class _EcranRawState extends State<EcranRaw> {
     Padding(
       padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace12),
       child: Text(
-        lectureCourbe,
+        context.textes.rawLectureCourbe,
         textAlign: TextAlign.center,
         style: context.styles.legende.copyWith(
           color: context.couleurs.texteSecondaire,
@@ -658,15 +674,15 @@ class _EcranRawState extends State<EcranRaw> {
 
   List<Widget> _reglagesRawJpeg() {
     return [
-      _intertitre(titreCorriger),
+      _intertitre(context.textes.rawTitreCorriger),
       CurseurGradue(
-        nom: 'Assombrir la photo',
+        nom: context.textes.rawAssombrirPhoto,
         valeur: ecartIL(context.textes, _correction),
         detail: detailCorrection(context.textes),
         index: _correction + tiersPrise,
         indexMax: tiersPrise,
-        aideMoins: 'Assombrir',
-        aidePlus: 'Éclaircir',
+        aideMoins: context.textes.assombrir,
+        aidePlus: context.textes.eclaircir,
         onMoins: _correction > -tiersPrise
             ? () => _changer(() => _correction--)
             : null,
@@ -678,9 +694,9 @@ class _EcranRawState extends State<EcranRaw> {
           }
         },
       ),
-      _intertitre(titreComparer),
+      _intertitre(context.textes.rawTitreComparer),
       ChoixPastilles(
-        titre: 'Format du fichier',
+        titre: context.textes.rawFormatFichier,
         valeurs: FormatFichier.values,
         nom: nomFormat,
         choisie: _format,
@@ -694,6 +710,7 @@ class _EcranRawState extends State<EcranRaw> {
             liveRegion: true,
             child: Text(
               resultatRawJpeg(
+                context.textes,
                 _format,
                 _correction,
                 partEcretee(scene, FormatFichier.jpeg),
@@ -702,7 +719,7 @@ class _EcranRawState extends State<EcranRaw> {
             ),
           ),
         ),
-      _intertitre(titrePourquoi),
+      _intertitre(context.textes.rawTitrePourquoi),
       _explication(),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: espace16),
@@ -713,7 +730,7 @@ class _EcranRawState extends State<EcranRaw> {
             ),
           ),
           icon: const Icon(Icons.compress),
-          label: const Text(lienCompression),
+          label: Text(context.textes.rawLienCompression),
         ),
       ),
       const SizedBox(height: espace12),

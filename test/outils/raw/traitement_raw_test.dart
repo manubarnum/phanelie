@@ -36,7 +36,7 @@ void main() {
 
   group('extraits', () {
     for (final e in ExtraitRaw.values) {
-      test('${e.nom} : 256 px, valeurs de 0 à 0,75', () {
+      test('${e.name} : 256 px, valeurs de 0 à 0,75', () {
         final s = scenes[e]!;
         expect(s.largeur, coteExtrait);
         expect(s.hauteur, coteExtrait);
@@ -47,7 +47,7 @@ void main() {
         expect(partSatureeGris(s, 0), 0);
       });
 
-      test('${e.nom} : fausses couleurs dans la zone de détails', () {
+      test('${e.name} : fausses couleurs dans la zone de détails', () {
         final s = scenes[e]!;
         final voisin = faussesCouleurs(
           s,
