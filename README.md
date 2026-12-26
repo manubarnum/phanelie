@@ -129,7 +129,7 @@ Quelques principes :
 - Ce qui change sur le web passe par un paramètre `web` ou un import conditionnel : la version Android reste la version par défaut.
 - Chaque outil et chaque fiche a un identifiant fixe (`lib/calcul/identifiants.dart`). L'ordre d'affichage est donné par une seule liste.
 - Un nouveau texte de l'interface va dans `lib/langues/app_fr.arb`, avec une note s'il est ambigu hors contexte. Flutter en tire la classe `Textes` (`flutter gen-l10n`), non versionnée. Pour les tests d'écran, `AppliTest` remplace `MaterialApp`.
-- Les nombres sont mis en forme par une seule fonction (`lib/commun/`) : espaces insécables, « f/5.6 », « 1/125 s », « ISO 1 600 ».
+- Les nombres sont mis en forme au même endroit (`lib/commun/format_nombres.dart`), selon la langue. En français : espaces insécables, « f/5.6 », « 1/125 s », « ISO 1 600 ».
 
 ## Contribuer
 

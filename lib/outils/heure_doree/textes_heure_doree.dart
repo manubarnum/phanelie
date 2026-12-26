@@ -85,7 +85,7 @@ String detailLieu(Lieu lieu) {
 /// « 49,48° N · 1,71° E » (deux décimales).
 String libelleCoordonnees(Lieu lieu) {
   String angle(double v, String positif, String negatif) =>
-      '${v.abs().toStringAsFixed(2).replaceFirst('.', ',')}°$_ins'
+      '${formaterDecimal(v.abs(), decimales: 2, fixe: true)}°$_ins'
       '${v >= 0 ? positif : negatif}';
   return '${angle(lieu.latitude, 'N', 'S')} · '
       '${angle(lieu.longitude, 'E', 'O')}';

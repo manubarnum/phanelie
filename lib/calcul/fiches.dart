@@ -13,6 +13,7 @@
 
 import 'dart:convert';
 
+import '../commun/format_nombres.dart';
 import '../commun/typographie.dart';
 import 'exposition.dart';
 import 'identifiants.dart';
@@ -328,7 +329,7 @@ String reglagesCles(FicheSujet f) {
   return typographier(
     [
       if (ouverture != null) libelleOuverture(ouverture),
-      if (focale != null) '${_nombre(focale)}\u00A0mm',
+      if (focale != null) '${formaterDecimal(focale)}\u00A0mm',
       if (vitesse != null)
         libelleVitesse(vitesse, court: vitesse < _indexPremiereDuree),
     ].join(' · '),
@@ -382,7 +383,7 @@ List<String> _erreursProfondeurChamp(Prereglage p) {
     // En macro, la profondeur de champ ne dépend pas de la focale.
     if (grossissement == null) erreurs.add('focale absente');
   } else if (!focalesMm.any((f) => (f - focale).abs() < 1e-6)) {
-    erreurs.add('focale ${_nombre(focale)} mm absente de la liste');
+    erreurs.add('focale ${formaterDecimal(focale)} mm absente de la liste');
   } else if (distanceM != null) {
     final distanceMm = distanceM * 1000;
     if (distanceMm < distanceMinimaleMm(focale)) {
@@ -393,11 +394,6 @@ List<String> _erreursProfondeurChamp(Prereglage p) {
   }
   return erreurs;
 }
-
-/// « 85 » pour 85.0, « 2,6 » pour 2.6.
-String _nombre(double v) => v == v.roundToDouble()
-    ? v.round().toString()
-    : v.toString().replaceAll('.', ',');
 
 // --- Lecture du JSON --------------------------------------------------------
 
