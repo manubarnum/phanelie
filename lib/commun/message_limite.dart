@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../langues/langues.dart';
 import '../theme/theme.dart';
+import 'mots_entiers.dart';
 
 /// Bandeau « Limite atteinte » : bordé de la couleur « limite », avec l'icône
 /// cadenas (la couleur seule ne suffit pas, surtout la nuit où elle est proche
@@ -30,9 +31,11 @@ class MessageLimite extends StatelessWidget {
             ExcludeSemantics(child: Icon(Icons.lock, color: c.etatLimite)),
             const SizedBox(width: espace12),
             Expanded(
-              child: Text(
-                context.textes.limiteAtteinte,
-                style: context.styles.corps,
+              child: MotsEntiers(
+                child: Text(
+                  context.textes.limiteAtteinte,
+                  style: context.styles.corps,
+                ),
               ),
             ),
           ],

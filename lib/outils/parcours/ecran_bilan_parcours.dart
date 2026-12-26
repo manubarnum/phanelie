@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/largeur_page.dart';
+import '../../commun/mots_entiers.dart';
 import '../../fiches/ecran_liste_fiches.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
@@ -29,7 +30,7 @@ class EcranBilanParcours extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: Text(context.textes.parcBilanTitre),
+        title: TitreBarre(context.textes.parcBilanTitre),
       ),
       body: ValueListenableBuilder<ProgressionParcours>(
         valueListenable: _depot.progression,
@@ -38,7 +39,9 @@ class EcranBilanParcours extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text(context.textes.parcBilanTitre, style: s.titreEcran),
+              child: MotsEntiers(
+                child: Text(context.textes.parcBilanTitre, style: s.titreEcran),
+              ),
             ),
             const SizedBox(height: espace8),
             Text(context.textes.parcBilanTexte, style: s.corps),
@@ -67,7 +70,9 @@ class EcranBilanParcours extends StatelessWidget {
             const SizedBox(height: espace24),
             Semantics(
               header: true,
-              child: Text(context.textes.parcAExplorer, style: s.sousTitre),
+              child: MotsEntiers(
+                child: Text(context.textes.parcAExplorer, style: s.sousTitre),
+              ),
             ),
             for (final id in fichesAExplorer)
               Align(

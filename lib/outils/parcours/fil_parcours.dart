@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
 import '../../commun/annotation_carnet.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_parcours.dart';
@@ -40,10 +41,12 @@ class FilParcours extends StatelessWidget {
             ),
             child: Semantics(
               header: true,
-              child: Text(
-                titreNiveau(context.textes, n),
-                style: s.sousTitre.copyWith(
-                  color: n == niveauEnCours ? c.accentTexte : null,
+              child: MotsEntiers(
+                child: Text(
+                  titreNiveau(context.textes, n),
+                  style: s.sousTitre.copyWith(
+                    color: n == niveauEnCours ? c.accentTexte : null,
+                  ),
                 ),
               ),
             ),
@@ -131,10 +134,12 @@ class _LigneEtape extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        etape.titre,
-                        style: s.corps.copyWith(
-                          fontWeight: suggeree ? FontWeight.w700 : null,
+                      MotsEntiers(
+                        child: Text(
+                          etape.titre,
+                          style: s.corps.copyWith(
+                            fontWeight: suggeree ? FontWeight.w700 : null,
+                          ),
                         ),
                       ),
                       Wrap(

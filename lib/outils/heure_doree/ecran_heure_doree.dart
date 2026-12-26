@@ -7,6 +7,7 @@ import '../../calcul/identifiants.dart';
 import '../../calcul/soleil.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
+import '../../commun/mots_entiers.dart';
 import '../../commun/plateforme.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -332,6 +333,7 @@ class _CarteLieuDate extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // Un nom composé passe à la ligne à ses traits d'union.
                                 Text(
                                   libelleLieu(context.textes, lieu, web: web),
                                   style: s.sousTitre,
@@ -385,7 +387,9 @@ class _CarteLieuDate extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: onDate,
                   icon: const Icon(Icons.calendar_today_outlined),
-                  label: Text(libelleJour, textAlign: TextAlign.center),
+                  label: MotsEntiers(
+                    child: Text(libelleJour, textAlign: TextAlign.center),
+                  ),
                 ),
               ),
               // Une icône plutôt qu'un lien sous la date : la carte garde
@@ -535,7 +539,10 @@ class _CarteMoment extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(header: true, child: Text(titre, style: s.sousTitre)),
+            Semantics(
+              header: true,
+              child: MotsEntiers(child: Text(titre, style: s.sousTitre)),
+            ),
             const SizedBox(height: espace4),
             ...lignes,
           ],
@@ -590,20 +597,24 @@ class _LigneCreneau extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    duree == null ? nom : '$nom · $duree',
-                    style: s.legende.copyWith(color: c.texteSecondaire),
+                  MotsEntiers(
+                    child: Text(
+                      duree == null ? nom : '$nom · $duree',
+                      style: s.legende.copyWith(color: c.texteSecondaire),
+                    ),
                   ),
-                  Text(
-                    heures ??
-                        creneauAbsent(
-                          context.textes,
-                          hauteurMidiDeg,
-                          bleue: bleue,
-                        ),
-                    style: heures == null
-                        ? s.corps.copyWith(color: c.texteSecondaire)
-                        : s.valeurReglage.copyWith(fontSize: 24),
+                  MotsEntiers(
+                    child: Text(
+                      heures ??
+                          creneauAbsent(
+                            context.textes,
+                            hauteurMidiDeg,
+                            bleue: bleue,
+                          ),
+                      style: heures == null
+                          ? s.corps.copyWith(color: c.texteSecondaire)
+                          : s.valeurReglage.copyWith(fontSize: 24),
+                    ),
                   ),
                 ],
               ),
@@ -665,9 +676,11 @@ class _LigneSoleil extends StatelessWidget {
                       spacing: espace16,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(
-                          libelleHeure(context.textes, t.toLocal()),
-                          style: s.valeurReglage,
+                        MotsEntiers(
+                          child: Text(
+                            libelleHeure(context.textes, t.toLocal()),
+                            style: s.valeurReglage,
+                          ),
                         ),
                         if (a != null)
                           Semantics(

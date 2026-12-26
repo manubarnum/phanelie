@@ -7,6 +7,7 @@ import '../../calcul/parcours.dart';
 import '../../commun/barre_outil.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/format_nombres.dart';
+import '../../commun/mots_entiers.dart';
 import '../../commun/plateforme.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -99,7 +100,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: hauteurBarre(context),
-            title: Text(repereEtape(context.textes, _etape.id)),
+            title: TitreBarre(repereEtape(context.textes, _etape.id)),
             actions: [
               IconButton(
                 icon: Icon(
@@ -180,11 +181,11 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
           const SizedBox(height: espace4),
           Semantics(
             header: true,
-            child: Text(_etape.titre, style: s.titreEcran),
+            child: MotsEntiers(child: Text(_etape.titre, style: s.titreEcran)),
           ),
           if (_etape.objectif.isNotEmpty) ...[
             const SizedBox(height: espace8),
-            Text(_etape.objectif, style: s.corps),
+            MotsEntiers(child: Text(_etape.objectif, style: s.corps)),
           ],
           if (faite)
             Padding(
@@ -265,7 +266,7 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
       for (final phrase in _etape.comprendre)
         Padding(
           padding: const EdgeInsets.only(top: espace8),
-          child: Text(phrase, style: context.styles.corps),
+          child: MotsEntiers(child: Text(phrase, style: context.styles.corps)),
         ),
       if (_etape.liens.isNotEmpty) const SizedBox(height: espace8),
       for (final lien in _etape.liens)
@@ -339,7 +340,12 @@ class _EcranEtapeParcoursState extends State<EcranEtapeParcours> {
       icone: Icons.photo_camera_outlined,
       enfants: [
         const SizedBox(height: espace8),
-        Text(mission, style: s.corps.copyWith(fontWeight: FontWeight.w600)),
+        MotsEntiers(
+          child: Text(
+            mission,
+            style: s.corps.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
         const SizedBox(height: espace4),
         Text(context.textes.parcMissionFacultative, style: s.legende),
         const SizedBox(height: espace8),
@@ -403,7 +409,9 @@ class _Bloc extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(titre, style: context.styles.sousTitre),
+                  child: MotsEntiers(
+                    child: Text(titre, style: context.styles.sousTitre),
+                  ),
                 ),
               ),
             ],

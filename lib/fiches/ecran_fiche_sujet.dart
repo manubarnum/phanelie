@@ -5,6 +5,7 @@ import '../calcul/fiches.dart';
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
 import '../commun/largeur_page.dart';
+import '../commun/mots_entiers.dart';
 import '../commun/photo_illustration.dart';
 import '../commun/plateforme.dart';
 import '../langues/langues.dart';
@@ -45,7 +46,7 @@ class EcranFicheSujet extends StatelessWidget {
         toolbarHeight: hauteurBarre(context),
         backgroundColor: c.fond,
         foregroundColor: c.textePrincipal,
-        title: Text(fiche.titre, style: context.styles.titreEcran),
+        title: TitreBarre(fiche.titre),
       ),
       body: SafeArea(
         child: ListView(
@@ -101,7 +102,7 @@ class _Titre extends StatelessWidget {
     padding: const EdgeInsets.only(top: espace24, bottom: espace8),
     child: Semantics(
       header: true,
-      child: Text(texte, style: context.styles.sousTitre),
+      child: MotsEntiers(child: Text(texte, style: context.styles.sousTitre)),
     ),
   );
 }
@@ -135,9 +136,11 @@ class _SurVotreBoitier extends StatelessWidget {
                 IconeModeSceneDessin(mode.icone),
                 const SizedBox(width: espace12),
                 Expanded(
-                  child: Text(
-                    context.textes.ficheMode(nom: mode.nom),
-                    style: s.sousTitre,
+                  child: MotsEntiers(
+                    child: Text(
+                      context.textes.ficheMode(nom: mode.nom),
+                      style: s.sousTitre,
+                    ),
                   ),
                 ),
               ],
@@ -217,10 +220,20 @@ class _TableauReglages extends StatelessWidget {
               TableRow(
                 children: [
                   _Cellule(
-                    Text(context.textes.ficheColonneReglage, style: s.legende),
+                    MotsEntiers(
+                      child: Text(
+                        context.textes.ficheColonneReglage,
+                        style: s.legende,
+                      ),
+                    ),
                   ),
                   _Cellule(
-                    Text(context.textes.ficheColonneValeur, style: s.legende),
+                    MotsEntiers(
+                      child: Text(
+                        context.textes.ficheColonneValeur,
+                        style: s.legende,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -228,9 +241,11 @@ class _TableauReglages extends StatelessWidget {
                 TableRow(
                   children: [
                     _Cellule(
-                      Text(
-                        l.libelle ?? nomTypeReglage(context.textes, l.type),
-                        style: s.corps,
+                      MotsEntiers(
+                        child: Text(
+                          l.libelle ?? nomTypeReglage(context.textes, l.type),
+                          style: s.corps,
+                        ),
                       ),
                     ),
                     _Cellule(
@@ -307,18 +322,21 @@ class _Point extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                if (point.titre.isNotEmpty)
-                  TextSpan(
-                    text: '${point.titre}${_apresTitre(point, context.textes)}',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ...misEnValeur(point.texte),
-              ],
+          MotsEntiers(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  if (point.titre.isNotEmpty)
+                    TextSpan(
+                      text:
+                          '${point.titre}${_apresTitre(point, context.textes)}',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ...misEnValeur(point.texte),
+                ],
+              ),
+              style: s.corps,
             ),
-            style: s.corps,
           ),
           if (point.chiffre case final chiffre?)
             Container(
@@ -368,7 +386,7 @@ class _CarteEssai extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(nom, style: s.sousTitre),
+            MotsEntiers(child: Text(nom, style: s.sousTitre)),
             const SizedBox(height: espace4),
             TexteMisEnValeur(essai.libelle, style: s.corps),
             const SizedBox(height: espace12),

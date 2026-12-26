@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../commun/barre_outil.dart';
 import '../commun/largeur_page.dart';
+import '../commun/mots_entiers.dart';
 import '../commun/plateforme.dart';
 import '../langues/langues.dart';
 import '../theme/theme.dart';
@@ -20,7 +21,7 @@ class EcranConfidentialite extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: hauteurBarre(context),
-        title: Text(t.confidentialiteTitreCourt),
+        title: TitreBarre(t.confidentialiteTitreCourt),
       ),
       body: SafeArea(
         top: false,
@@ -32,7 +33,9 @@ class EcranConfidentialite extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text(t.confidentialiteTitre, style: s.titreEcran),
+              child: MotsEntiers(
+                child: Text(t.confidentialiteTitre, style: s.titreEcran),
+              ),
             ),
             Text(dateConfidentialite(t, web: web), style: s.legende),
             for (final (titre, paragraphes) in sectionsConfidentialite(
@@ -43,7 +46,7 @@ class EcranConfidentialite extends StatelessWidget {
                 padding: const EdgeInsets.only(top: espace16, bottom: espace4),
                 child: Semantics(
                   header: true,
-                  child: Text(titre, style: s.sousTitre),
+                  child: MotsEntiers(child: Text(titre, style: s.sousTitre)),
                 ),
               ),
               for (final p in paragraphes)

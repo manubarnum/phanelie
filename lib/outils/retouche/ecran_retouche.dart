@@ -12,6 +12,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
@@ -163,9 +164,11 @@ class _EcranRetoucheState extends State<EcranRetouche> {
     } catch (_) {
       // L'outil reste utilisable : la retouche suivante relance un calcul.
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.textes.retNonAppliquee)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: MotsEntiers(child: Text(context.textes.retNonAppliquee)),
+          ),
+        );
       }
     } finally {
       _enCours = false;
@@ -430,14 +433,18 @@ class _EcranRetoucheState extends State<EcranRetouche> {
 
   Widget _interrupteurComparer() => SwitchListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: espace16),
-    title: Text(context.textes.retComparer, style: context.styles.corps),
+    title: MotsEntiers(
+      child: Text(context.textes.retComparer, style: context.styles.corps),
+    ),
     // Les gestes sur la photo déplacent alors le séparateur : le dire, pour
     // qu'on ne croie pas la retouche en panne.
     subtitle: _comparer
-        ? Text(
-            '${context.textes.retComparerAide} ${consigneComparer(context.textes, _mode) ?? ''}'
-                .trimRight(),
-            style: context.styles.legende,
+        ? MotsEntiers(
+            child: Text(
+              '${context.textes.retComparerAide} ${consigneComparer(context.textes, _mode) ?? ''}'
+                  .trimRight(),
+              style: context.styles.legende,
+            ),
           )
         : null,
     value: _comparer,
@@ -452,7 +459,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
       children: [
         for (final m in ModeRetouche.values)
           ChoiceChip(
-            label: Text(nomMode(context.textes, m)),
+            label: LibellePastille(nomMode(context.textes, m)),
             selected: m == _mode,
             onSelected: (_) => setState(() => _mode = m),
           ),
@@ -598,13 +605,13 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         children: [
           ChoiceChip(
             avatar: const Icon(Icons.wb_sunny_outlined),
-            label: Text(context.textes.eclaircir),
+            label: LibellePastille(context.textes.eclaircir),
             selected: _eclaircir,
             onSelected: (_) => setState(() => _eclaircir = true),
           ),
           ChoiceChip(
             avatar: const Icon(Icons.nights_stay_outlined),
-            label: Text(context.textes.assombrir),
+            label: LibellePastille(context.textes.assombrir),
             selected: !_eclaircir,
             onSelected: (_) => setState(() => _eclaircir = false),
           ),
@@ -622,7 +629,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
           children: [
             for (var i = 0; i < taillesPinceau.length; i++)
               ChoiceChip(
-                label: Text(nomTaillePinceau(context.textes, i)),
+                label: LibellePastille(nomTaillePinceau(context.textes, i)),
                 tooltip: aideTaillePinceau(context.textes, i),
                 selected: i == _taille,
                 onSelected: (_) => setState(() => _taille = i),

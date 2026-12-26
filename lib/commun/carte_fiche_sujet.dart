@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../calcul/fiches.dart';
 import '../langues/langues.dart';
 import '../theme/theme.dart';
+import 'mots_entiers.dart';
 
 /// Carte d'une fiche « Par sujet » : titre, réglages clés en Mono
 /// (« f/2.8 · 85 mm · 1/250 ») et bouton « Voir la fiche ». Toute la carte
@@ -38,7 +39,9 @@ class CarteFicheSujet extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
-                child: Text(fiche.titre, style: s.sousTitre),
+                child: MotsEntiers(
+                  child: Text(fiche.titre, style: s.sousTitre),
+                ),
               ),
               if (cles.isNotEmpty) ...[
                 const SizedBox(height: espace8),

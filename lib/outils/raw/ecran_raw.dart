@@ -14,6 +14,7 @@ import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/message_reessayer.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../theme/theme.dart';
@@ -333,12 +334,15 @@ class _EcranRawState extends State<EcranRaw> {
             padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace8),
             child: Semantics(
               header: true,
-              child: Text(
-                '${i + 1}. ${titreEtape(context.textes, _etape)}'.toUpperCase(),
-                style: s.legende.copyWith(
-                  color: c.accentTexte,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
+              child: MotsEntiers(
+                child: Text(
+                  '${i + 1}. ${titreEtape(context.textes, _etape)}'
+                      .toUpperCase(),
+                  style: s.legende.copyWith(
+                    color: c.accentTexte,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2,
+                  ),
                 ),
               ),
             ),
@@ -350,7 +354,7 @@ class _EcranRawState extends State<EcranRaw> {
               children: [
                 for (final e in ExtraitRaw.values)
                   ChoiceChip(
-                    label: Text(nomExtrait(context.textes, e)),
+                    label: LibellePastille(nomExtrait(context.textes, e)),
                     selected: e == _extrait,
                     onSelected: (_) => _choisirExtrait(e),
                   ),
@@ -362,11 +366,13 @@ class _EcranRawState extends State<EcranRaw> {
             // Page 6 : la légende guide pas à pas, TalkBack l'annonce.
             child: Semantics(
               liveRegion: _etape == EtapeRaw.rawContreJpeg,
-              child: Text(
-                _legende,
-                style: _etape == EtapeRaw.rawContreJpeg
-                    ? s.corps
-                    : s.legende.copyWith(color: c.texteSecondaire),
+              child: MotsEntiers(
+                child: Text(
+                  _legende,
+                  style: _etape == EtapeRaw.rawContreJpeg
+                      ? s.corps
+                      : s.legende.copyWith(color: c.texteSecondaire),
+                ),
               ),
             ),
           ),
@@ -456,9 +462,11 @@ class _EcranRawState extends State<EcranRaw> {
     margin: const EdgeInsets.fromLTRB(espace16, espace8, espace16, espace8),
     child: Padding(
       padding: const EdgeInsets.all(espace16),
-      child: Text(
-        explicationEtape(context.textes, _etape),
-        style: context.styles.corps,
+      child: MotsEntiers(
+        child: Text(
+          explicationEtape(context.textes, _etape),
+          style: context.styles.corps,
+        ),
       ),
     ),
   );
@@ -467,9 +475,11 @@ class _EcranRawState extends State<EcranRaw> {
     padding: const EdgeInsets.fromLTRB(espace16, espace12, espace16, espace8),
     child: Semantics(
       header: true,
-      child: Text(
-        texte,
-        style: context.styles.corps.copyWith(fontWeight: FontWeight.w700),
+      child: MotsEntiers(
+        child: Text(
+          texte,
+          style: context.styles.corps.copyWith(fontWeight: FontWeight.w700),
+        ),
       ),
     ),
   );
@@ -495,12 +505,14 @@ class _EcranRawState extends State<EcranRaw> {
         padding: const EdgeInsets.fromLTRB(espace16, espace16, espace16, 0),
         child: Semantics(
           header: true,
-          child: Text(
-            context.textes.rawTitreNiveaux,
-            style: s.legende.copyWith(
-              color: c.texteSecondaire,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2,
+          child: MotsEntiers(
+            child: Text(
+              context.textes.rawTitreNiveaux,
+              style: s.legende.copyWith(
+                color: c.texteSecondaire,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2,
+              ),
             ),
           ),
         ),
@@ -537,9 +549,11 @@ class _EcranRawState extends State<EcranRaw> {
           espace16,
           espace8,
         ),
-        child: Text(
-          context.textes.rawLegendeNiveaux,
-          style: s.legende.copyWith(color: c.texteSecondaire),
+        child: MotsEntiers(
+          child: Text(
+            context.textes.rawLegendeNiveaux,
+            style: s.legende.copyWith(color: c.texteSecondaire),
+          ),
         ),
       ),
     ];
@@ -564,9 +578,11 @@ class _EcranRawState extends State<EcranRaw> {
           const SchemaBayer(),
           const SizedBox(width: espace16),
           Flexible(
-            child: Text(
-              context.textes.rawRepartitionBayer,
-              style: context.styles.corps,
+            child: MotsEntiers(
+              child: Text(
+                context.textes.rawRepartitionBayer,
+                style: context.styles.corps,
+              ),
             ),
           ),
         ],
@@ -662,11 +678,13 @@ class _EcranRawState extends State<EcranRaw> {
     ),
     Padding(
       padding: const EdgeInsets.fromLTRB(espace16, 0, espace16, espace12),
-      child: Text(
-        context.textes.rawLectureCourbe,
-        textAlign: TextAlign.center,
-        style: context.styles.legende.copyWith(
-          color: context.couleurs.texteSecondaire,
+      child: MotsEntiers(
+        child: Text(
+          context.textes.rawLectureCourbe,
+          textAlign: TextAlign.center,
+          style: context.styles.legende.copyWith(
+            color: context.couleurs.texteSecondaire,
+          ),
         ),
       ),
     ),
@@ -708,14 +726,16 @@ class _EcranRawState extends State<EcranRaw> {
           padding: const EdgeInsets.symmetric(horizontal: espace16),
           child: Semantics(
             liveRegion: true,
-            child: Text(
-              resultatRawJpeg(
-                context.textes,
-                _format,
-                _correction,
-                partEcretee(scene, FormatFichier.jpeg),
+            child: MotsEntiers(
+              child: Text(
+                resultatRawJpeg(
+                  context.textes,
+                  _format,
+                  _correction,
+                  partEcretee(scene, FormatFichier.jpeg),
+                ),
+                style: context.styles.corps,
               ),
-              style: context.styles.corps,
             ),
           ),
         ),
@@ -898,10 +918,11 @@ class SchemaBayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const filtres = {
-      CouleurBayer.rouge: ('R', Color(0xFFB8322E)),
-      CouleurBayer.vert: ('V', Color(0xFF2E7D3E)),
-      CouleurBayer.bleu: ('B', Color(0xFF2F5CB8)),
+    final t = context.textes;
+    final filtres = {
+      CouleurBayer.rouge: (t.rawLettreRouge, const Color(0xFFB8322E)),
+      CouleurBayer.vert: (t.rawLettreVert, const Color(0xFF2E7D3E)),
+      CouleurBayer.bleu: (t.rawLettreBleu, const Color(0xFF2F5CB8)),
     };
     return ExcludeSemantics(
       child: Column(
@@ -918,12 +939,15 @@ class SchemaBayer extends StatelessWidget {
                     margin: const EdgeInsets.all(1),
                     alignment: Alignment.center,
                     color: filtres[couleurBayer(x, y)]!.$2,
-                    child: Text(
-                      filtres[couleurBayer(x, y)]!.$1,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        filtres[couleurBayer(x, y)]!.$1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

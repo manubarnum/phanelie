@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
 import '../../commun/grille_composition.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'scenes_composition.dart';
@@ -119,7 +120,7 @@ class _RecadreurState extends State<Recadreur>
           children: [
             for (final f in FormatCadre.values)
               ChoiceChip(
-                label: Text(libelleFormat(f)),
+                label: LibellePastille(libelleFormat(f)),
                 selected: f == _format,
                 tooltip: context.textes.compoFormat(format: libelleFormat(f)),
                 onSelected: (_) => _appliquer(_cadre, format: f),

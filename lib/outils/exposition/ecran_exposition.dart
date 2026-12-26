@@ -12,6 +12,7 @@ import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
 import '../../commun/jauge_il.dart';
 import '../../commun/message_limite.dart';
+import '../../commun/mots_entiers.dart';
 import '../../commun/plateforme.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -353,10 +354,14 @@ class _EcranExpositionState extends State<EcranExposition> {
               onTiers: _choisirFiltre,
             ),
             SwitchListTile(
-              title: Text(context.textes.expoPasTiers, style: s.corps),
-              subtitle: Text(
-                detailPas(context.textes, _pas),
-                style: s.legende.copyWith(color: c.texteSecondaire),
+              title: MotsEntiers(
+                child: Text(context.textes.expoPasTiers, style: s.corps),
+              ),
+              subtitle: MotsEntiers(
+                child: Text(
+                  detailPas(context.textes, _pas),
+                  style: s.legende.copyWith(color: c.texteSecondaire),
+                ),
               ),
               value: _pas == Pas.tiersIL,
               onChanged: _changerPas,
@@ -393,7 +398,7 @@ class _ChoixMode extends StatelessWidget {
         ])
           ChoiceChip(
             avatar: Icon(icone),
-            label: Text(libelle),
+            label: LibellePastille(libelle),
             selected: m == mode,
             showCheckmark: false,
             onSelected: (_) => onChoix(m),
@@ -426,12 +431,14 @@ class _ModeReflex extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Flexible(
-                child: Text(
-                  libelle,
-                  textAlign: TextAlign.center,
-                  style: s.legende.copyWith(
-                    color: c.accentTexte,
-                    fontWeight: FontWeight.w600,
+                child: MotsEntiers(
+                  child: Text(
+                    libelle,
+                    textAlign: TextAlign.center,
+                    style: s.legende.copyWith(
+                      color: c.accentTexte,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -574,7 +581,7 @@ class _ReglageFiltre extends StatelessWidget {
               children: [
                 for (final f in FiltreNd.values)
                   ChoiceChip(
-                    label: Text(nomChoixFiltreNd(context.textes, f)),
+                    label: LibellePastille(nomChoixFiltreNd(context.textes, f)),
                     selected: f == FiltreNd.libre
                         ? libre
                         : !libre && f.tiers == tiers,
@@ -626,7 +633,9 @@ class _Message extends StatelessWidget {
             children: [
               Icon(Icons.info_outline, color: c.accentTexte),
               const SizedBox(width: espace12),
-              Expanded(child: Text(texte, style: s.corps)),
+              Expanded(
+                child: MotsEntiers(child: Text(texte, style: s.corps)),
+              ),
             ],
           ),
         ),
@@ -658,10 +667,12 @@ class _PanneauLibre extends StatelessWidget {
         const SizedBox(height: espace8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: espace16),
-          child: Text(
-            libelleReference(context.textes, reference),
-            textAlign: TextAlign.center,
-            style: s.legende.copyWith(color: c.texteSecondaire),
+          child: MotsEntiers(
+            child: Text(
+              libelleReference(context.textes, reference),
+              textAlign: TextAlign.center,
+              style: s.legende.copyWith(color: c.texteSecondaire),
+            ),
           ),
         ),
         TextButton.icon(

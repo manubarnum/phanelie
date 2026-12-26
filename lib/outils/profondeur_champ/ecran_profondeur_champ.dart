@@ -14,6 +14,7 @@ import '../../commun/barre_outil.dart';
 import '../../commun/bouton_essayer_photo.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
+import '../../commun/mots_entiers.dart';
 import '../../commun/plateforme.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
@@ -219,7 +220,9 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
                 children: [
                   for (final id in pastilles)
                     ChoiceChip(
-                      label: Text(libelleCapteur(context.textes, id)),
+                      label: LibellePastille(
+                        libelleCapteur(context.textes, id),
+                      ),
                       selected: id == _capteur.id,
                       onSelected: (_) => _changerCapteur(id),
                     ),
@@ -276,10 +279,14 @@ class _EcranProfondeurChampState extends State<EcranProfondeurChamp> {
                 onDistance: _changerDistance,
               ),
             SwitchListTile(
-              title: Text(context.textes.macroMode, style: s.corps),
-              subtitle: Text(
-                context.textes.macroModeDetail,
-                style: s.legende.copyWith(color: c.texteSecondaire),
+              title: MotsEntiers(
+                child: Text(context.textes.macroMode, style: s.corps),
+              ),
+              subtitle: MotsEntiers(
+                child: Text(
+                  context.textes.macroModeDetail,
+                  style: s.legende.copyWith(color: c.texteSecondaire),
+                ),
               ),
               value: _macro,
               onChanged: (v) => _changer(() => _macro = v),
@@ -565,37 +572,45 @@ class _ResultatsMacro extends StatelessWidget {
           children: [
             Semantics(
               liveRegion: true,
+              child: MotsEntiers(
+                child: Text(
+                  libelleProfondeurMacro(
+                    context.textes,
+                    profondeurChampMacroMm(n, cercleMm, grossissement),
+                  ),
+                  textAlign: TextAlign.center,
+                  style: s.sousTitre,
+                ),
+              ),
+            ),
+            const SizedBox(height: espace8),
+            MotsEntiers(
               child: Text(
-                libelleProfondeurMacro(
+                libelleOuvertureEffectiveComplete(
                   context.textes,
-                  profondeurChampMacroMm(n, cercleMm, grossissement),
+                  ouvertureEffective(n, grossissement),
                 ),
                 textAlign: TextAlign.center,
-                style: s.sousTitre,
+                style: secondaire,
+              ),
+            ),
+            MotsEntiers(
+              child: Text(
+                libellePerteLumiere(
+                  context.textes,
+                  perteLumiereIL(grossissement),
+                ),
+                textAlign: TextAlign.center,
+                style: secondaire,
               ),
             ),
             const SizedBox(height: espace8),
-            Text(
-              libelleOuvertureEffectiveComplete(
-                context.textes,
-                ouvertureEffective(n, grossissement),
+            MotsEntiers(
+              child: Text(
+                context.textes.macroAide,
+                textAlign: TextAlign.center,
+                style: s.legende.copyWith(color: c.texteSecondaire),
               ),
-              textAlign: TextAlign.center,
-              style: secondaire,
-            ),
-            Text(
-              libellePerteLumiere(
-                context.textes,
-                perteLumiereIL(grossissement),
-              ),
-              textAlign: TextAlign.center,
-              style: secondaire,
-            ),
-            const SizedBox(height: espace8),
-            Text(
-              context.textes.macroAide,
-              textAlign: TextAlign.center,
-              style: s.legende.copyWith(color: c.texteSecondaire),
             ),
           ],
         ),

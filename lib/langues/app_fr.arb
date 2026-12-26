@@ -2690,6 +2690,18 @@
   "@rawLegendeNiveaux": {
     "description": "JPEG, bits\u00a0: codage des fichiers. Page 5\u00a0: la courbe tonale."
   },
+  "rawLettreRouge": "R",
+  "@rawLettreRouge": {
+    "description": "Une lettre par filtre, sur le motif de la matrice de Bayer\u00a0: l’initiale de la couleur rouge."
+  },
+  "rawLettreVert": "V",
+  "@rawLettreVert": {
+    "description": "Initiale de la couleur verte, même motif."
+  },
+  "rawLettreBleu": "B",
+  "@rawLettreBleu": {
+    "description": "Initiale de la couleur bleue, même motif."
+  },
   "rawRepartitionBayer": "50\u00a0% vert\n25\u00a0% rouge\n25\u00a0% bleu",
   "@rawRepartitionBayer": {
     "description": "Une couleur par ligne."

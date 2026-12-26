@@ -5,6 +5,7 @@ import '../calcul/identifiants.dart';
 import '../commun/barre_outil.dart';
 import '../commun/carte_outil.dart';
 import '../commun/logo_phanelie.dart';
+import '../commun/mots_entiers.dart';
 import '../commun/plateforme.dart';
 import '../fiches/ecran_liste_fiches.dart';
 import '../langues/langues.dart';
@@ -54,7 +55,7 @@ class EcranAccueil extends StatelessWidget {
             child: Center(child: LogoPhanelie(hauteur: 32, iconeSeule: true)),
           ),
         ),
-        title: const Text(nomAppli),
+        title: const TitreBarre(nomAppli),
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
@@ -79,7 +80,9 @@ class EcranAccueil extends StatelessWidget {
                 espace32,
               ),
               children: [
-                Text(context.textes.accroche, style: s.sousTitre),
+                MotsEntiers(
+                  child: Text(context.textes.accroche, style: s.sousTitre),
+                ),
                 const SizedBox(height: espace4),
                 Text(context.textes.presentationCourte, style: s.corps),
                 const SizedBox(height: espace16),
@@ -142,7 +145,7 @@ class _TitreRubrique extends StatelessWidget {
     padding: const EdgeInsets.only(top: espace24, bottom: espace8),
     child: Semantics(
       header: true,
-      child: Text(titre, style: context.styles.sousTitre),
+      child: MotsEntiers(child: Text(titre, style: context.styles.sousTitre)),
     ),
   );
 }

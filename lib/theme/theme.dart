@@ -47,6 +47,11 @@ final ThemeData themeNuit = _construire(CouleursPhanelie.nuit, Brightness.dark);
 ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
   final s = StylesPhanelie.pour(c);
   const tailleBouton = Size(zoneTactileMin, zoneTactileMin);
+  // Une ligne : les bouts ronds de Material. Plusieurs lignes : des coins
+  // ronds, dont le texte ne sort pas.
+  const formeBouton = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(24)),
+  );
 
   return ThemeData(
     brightness: luminosite,
@@ -118,6 +123,7 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
         backgroundColor: c.boutonFond,
         foregroundColor: c.boutonTexte,
         minimumSize: tailleBouton,
+        shape: formeBouton,
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -134,6 +140,7 @@ ThemeData _construire(CouleursPhanelie c, Brightness luminosite) {
       style: OutlinedButton.styleFrom(
         foregroundColor: c.accentTexte,
         minimumSize: tailleBouton,
+        shape: formeBouton,
         side: BorderSide(color: c.trait, width: epaisseurTrait),
       ),
     ),

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../calcul/boussole.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../natif/boussole.dart';
 import '../../theme/couleurs.dart';
@@ -266,14 +267,14 @@ class _BoussoleDirecteState extends State<BoussoleDirecte> {
                   spacing: espace8,
                   children: [
                     ChoiceChip(
-                      label: Text(t.soleilLever),
+                      label: LibellePastille(t.soleilLever),
                       selected: !surCoucher,
                       onSelected: lever == null
                           ? null
                           : (_) => widget.onChoix(false),
                     ),
                     ChoiceChip(
-                      label: Text(t.soleilCoucher),
+                      label: LibellePastille(t.soleilCoucher),
                       selected: surCoucher,
                       onSelected: coucher == null
                           ? null

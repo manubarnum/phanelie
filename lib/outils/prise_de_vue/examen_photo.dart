@@ -10,6 +10,7 @@ import '../../commun/a_savoir.dart';
 import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../natif/canal_galerie.dart';
@@ -171,7 +172,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       : nomFichierSimulation(DateTime.now());
 
   void _message(ScaffoldMessengerState messager, String texte) =>
-      messager.showSnackBar(SnackBar(content: Text(texte)));
+      messager.showSnackBar(SnackBar(content: MotsEntiers(child: Text(texte))));
 
   Future<void> _enregistrer() async {
     final textes = context.textes;
@@ -351,10 +352,13 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
         children: [
           SegmentedButton<bool>(
             segments: [
-              ButtonSegment(value: true, label: Text(context.textes.pdvPhoto)),
+              ButtonSegment(
+                value: true,
+                label: LibellePastille(context.textes.pdvPhoto),
+              ),
               ButtonSegment(
                 value: false,
-                label: Text(context.textes.pdvSimulation),
+                label: LibellePastille(context.textes.pdvSimulation),
               ),
             ],
             selected: {_avant},

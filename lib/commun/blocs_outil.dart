@@ -6,6 +6,7 @@ import '../langues/langues.dart';
 import '../theme/theme.dart';
 import 'a_savoir.dart';
 import 'barre_outil.dart';
+import 'mots_entiers.dart';
 
 /// Marges d'un bloc dans les listes de `DispositionOutil`.
 const EdgeInsets margesBloc = EdgeInsets.fromLTRB(
@@ -46,7 +47,7 @@ class TexteOutil extends StatelessWidget {
     padding: margesBloc,
     child: Semantics(
       liveRegion: annonce,
-      child: Text(texte, style: context.styles.corps),
+      child: MotsEntiers(child: Text(texte, style: context.styles.corps)),
     ),
   );
 }
@@ -60,7 +61,7 @@ class LegendeOutil extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: margesBloc,
-    child: Text(texte, style: context.styles.legende),
+    child: MotsEntiers(child: Text(texte, style: context.styles.legende)),
   );
 }
 
@@ -75,7 +76,7 @@ class TitreOutil extends StatelessWidget {
     padding: margesBloc,
     child: Semantics(
       header: true,
-      child: Text(texte, style: context.styles.sousTitre),
+      child: MotsEntiers(child: Text(texte, style: context.styles.sousTitre)),
     ),
   );
 }
@@ -108,7 +109,7 @@ class ChoixPastilles<T> extends StatelessWidget {
         children: [
           for (final v in valeurs)
             ChoiceChip(
-              label: Text(nom(v)),
+              label: LibellePastille(nom(v)),
               selected: v == choisie,
               onSelected: (_) => onChoix(v),
             ),
@@ -157,13 +158,13 @@ class CarteResultat extends StatelessWidget {
                   Semantics(
                     container: true,
                     liveRegion: true,
-                    child: Text(message, style: s.corps),
+                    child: MotsEntiers(child: Text(message, style: s.corps)),
                   ),
                   if (aide case final aide?) ...[
                     const SizedBox(height: espace4),
                     Semantics(
                       container: true,
-                      child: Text(aide, style: s.legende),
+                      child: MotsEntiers(child: Text(aide, style: s.legende)),
                     ),
                   ],
                 ],
@@ -191,17 +192,19 @@ class _Point extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: margesBloc,
-    child: Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: point.titre,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          TextSpan(text: point.texte),
-        ],
+    child: MotsEntiers(
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: point.titre,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            TextSpan(text: point.texte),
+          ],
+        ),
+        style: context.styles.corps,
       ),
-      style: context.styles.corps,
     ),
   );
 }

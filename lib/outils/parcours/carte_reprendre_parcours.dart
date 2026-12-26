@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../calcul/parcours.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'depot_progression.dart';
@@ -90,9 +91,9 @@ class _CarteReprendreParcoursState extends State<CarteReprendreParcours> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(titre, style: s.sousTitre),
+                        MotsEntiers(child: Text(titre, style: s.sousTitre)),
                         const SizedBox(height: espace4),
-                        Text(detail, style: s.corps),
+                        MotsEntiers(child: Text(detail, style: s.corps)),
                         if (valeur != null) ...[
                           const SizedBox(height: espace12),
                           LinearProgressIndicator(

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../calcul/exposition.dart';
+import '../../commun/mots_entiers.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'textes_exposition.dart';
@@ -136,21 +137,23 @@ class _Legende extends StatelessWidget {
     final c = context.couleurs;
     final s = context.styles;
     return Expanded(
-      child: Text.rich(
-        TextSpan(
-          text: '$nom\n',
-          style: s.legende.copyWith(color: c.texteSecondaire),
-          children: [
-            TextSpan(
-              text: valeur,
-              style: s.corps.copyWith(
-                color: c.textePrincipal,
-                fontWeight: FontWeight.w600,
+      child: MotsEntiers(
+        child: Text.rich(
+          TextSpan(
+            text: '$nom\n',
+            style: s.legende.copyWith(color: c.texteSecondaire),
+            children: [
+              TextSpan(
+                text: valeur,
+                style: s.corps.copyWith(
+                  color: c.textePrincipal,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
+          textAlign: TextAlign.center,
         ),
-        textAlign: TextAlign.center,
       ),
     );
   }

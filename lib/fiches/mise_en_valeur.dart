@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../commun/mots_entiers.dart';
+
 final _marques = RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*');
 
 /// « **gras** » et « *italique* » des données des fiches, mis en forme
@@ -33,6 +35,7 @@ class TexteMisEnValeur extends StatelessWidget {
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) =>
-      Text.rich(TextSpan(children: misEnValeur(texte)), style: style);
+  Widget build(BuildContext context) => MotsEntiers(
+    child: Text.rich(TextSpan(children: misEnValeur(texte)), style: style),
+  );
 }

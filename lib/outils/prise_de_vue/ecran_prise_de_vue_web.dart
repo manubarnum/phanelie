@@ -32,7 +32,10 @@ class EcranPriseDeVue extends StatelessWidget {
   Widget build(BuildContext context) {
     final nom = nomOutil(context.textes, OutilId.priseDeVue);
     return Scaffold(
-      appBar: AppBar(toolbarHeight: hauteurBarre(context), title: Text(nom)),
+      appBar: AppBar(
+        toolbarHeight: hauteurBarre(context),
+        title: TitreBarre(nom),
+      ),
       body: SafeArea(
         top: false,
         child: Center(
