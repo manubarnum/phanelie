@@ -427,11 +427,11 @@
   "@confidentialiteTitreCourt": {
     "description": "Dans la barre du haut, où le titre complet ne tient pas."
   },
-  "confidentialiteDateAndroid": "Brouillon du 20 décembre 2026",
+  "confidentialiteDateAndroid": "Brouillon du 26 décembre 2026",
   "@confidentialiteDateAndroid": {
     "description": "Date de la politique de confidentialité, version Android."
   },
-  "confidentialiteDateWeb": "Version du 23 décembre 2026",
+  "confidentialiteDateWeb": "Version du 26 décembre 2026",
   "@confidentialiteDateWeb": {
     "description": "Date de la politique de confidentialité, version pour navigateur."
   },
@@ -450,11 +450,11 @@
     "description": "Intertitre de la politique de confidentialité."
   },
   "confidentialitePositionAndroid": "Si vous l’autorisez, l’appli lit une position approximative pour calculer les heures du soleil. Ce calcul se fait sur le téléphone\u00a0: la position n’est envoyée nulle part.",
-  "confidentialiteTitreCommune": "Recherche de commune (outil Heure dorée)",
+  "confidentialiteTitreCommune": "Recherche d’un lieu (outil Heure dorée)",
   "@confidentialiteTitreCommune": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteCommuneAndroid": "Quand vous cherchez une commune, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes correspondantes. Comme pour toute connexion, le service reçoit aussi l’adresse IP du téléphone.",
+  "confidentialiteCommuneAndroid": "Quand vous cherchez une commune ou une ville, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes françaises correspondantes. Les autres villes d’Europe sont cherchées sur le téléphone. Comme pour toute connexion, le service reçoit aussi l’adresse IP du téléphone.",
   "confidentialiteTitreAppareilPhoto": "Appareil photo (outil Prise de vue)",
   "@confidentialiteTitreAppareilPhoto": {
     "description": "Intertitre de la politique de confidentialité."
@@ -478,7 +478,7 @@
   },
   "confidentialiteHebergement": "Les fichiers de l’appli sont servis par phanelie.spiphoto.fr, hébergé chez o2switch. Comme pour toute visite d’un site, le serveur reçoit l’adresse IP de votre appareil et le nom de votre navigateur.",
   "confidentialitePositionWeb": "Si vous l’autorisez, le navigateur donne votre position à l’appli, qui calcule les heures du soleil sur place et ne l’envoie nulle part. Pour la trouver, le navigateur peut interroger le service de localisation de son éditeur.",
-  "confidentialiteCommuneWeb": "Quand vous cherchez une commune, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes correspondantes. Comme pour toute connexion, le service reçoit aussi l’adresse IP de votre appareil.",
+  "confidentialiteCommuneWeb": "Quand vous cherchez une commune ou une ville, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes françaises correspondantes. Les autres villes d’Europe sont cherchées dans l’appli, sans réseau. Comme pour toute connexion, le service reçoit aussi l’adresse IP de votre appareil.",
   "confidentialiteContact": "Association Spiphoto\u00a0: {adresse}.",
   "@confidentialiteContact": {
     "description": "Fin de la politique de confidentialité.",
@@ -514,6 +514,20 @@
   "creditsTitre": "Photos d’illustration",
   "@creditsTitre": {
     "description": "Titre des crédits, dans la page «\u00a0Licences\u00a0»."
+  },
+  "creditsVilles": "Villes d’Europe de l’outil Heure dorée\u00a0: données de GeoNames ({source}), sous licence Creative Commons Attribution 4.0 ({licence}). Villes choisies, noms triés et coordonnées arrondies pour l’appli.",
+  "@creditsVilles": {
+    "description": "Page « Licences ».",
+    "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "https://www.geonames.org"
+      },
+      "licence": {
+        "type": "String",
+        "example": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    }
   },
   "creditsCc0": "Photos du répertoire Photos de WordPress.org, publiées par leurs auteurs sous licence CC0 1.0 (domaine public). Le crédit est donné par courtoisie. Elles ne sont pas couvertes par la licence MIT de l’appli.",
   "@creditsCc0": {
@@ -2342,6 +2356,16 @@
       }
     }
   },
+  "nomPays": "{pays, select, AD{Andorre} AL{Albanie} AT{Autriche} AX{Åland} BA{Bosnie-Herzégovine} BE{Belgique} BG{Bulgarie} BY{Biélorussie} CH{Suisse} CY{Chypre} CZ{Tchéquie} DE{Allemagne} DK{Danemark} EE{Estonie} ES{Espagne} FI{Finlande} FO{Îles Féroé} FR{France} GB{Royaume-Uni} GG{Guernesey} GI{Gibraltar} GR{Grèce} HR{Croatie} HU{Hongrie} IE{Irlande} IM{Île de Man} IS{Islande} IT{Italie} JE{Jersey} LI{Liechtenstein} LT{Lituanie} LU{Luxembourg} LV{Lettonie} MC{Monaco} MD{Moldavie} ME{Monténégro} MK{Macédoine du Nord} MT{Malte} NL{Pays-Bas} NO{Norvège} PL{Pologne} PT{Portugal} RO{Roumanie} RS{Serbie} RU{Russie} SE{Suède} SI{Slovénie} SK{Slovaquie} SM{Saint-Marin} TR{Turquie} UA{Ukraine} VA{Vatican} XK{Kosovo} other{}}",
+  "@nomPays": {
+    "description": "Pays d’une ville, après son nom. Code ISO à deux lettres\u00a0; XK\u00a0: Kosovo.",
+    "placeholders": {
+      "pays": {
+        "type": "String",
+        "example": "IT"
+      }
+    }
+  },
   "lieuMaPosition": "Ma position",
   "@lieuMaPosition": {
     "description": "Version web."
@@ -2354,6 +2378,34 @@
   "lieuUtiliserPositionTelephone": "Utiliser la position du téléphone",
   "@lieuUtiliserPositionTelephone": {
     "description": "Bouton."
+  },
+  "heureEcart": "{sens, select, plus{Heures données à l’heure du téléphone. Pour l’heure de ce lieu, ajoutez {duree}.} moins{Heures données à l’heure du téléphone. Pour l’heure de ce lieu, retirez {duree}.} other{}}",
+  "@heureEcart": {
+    "description": "Ville dans un autre fuseau horaire. plus\u00a0: il y est plus tard.",
+    "placeholders": {
+      "sens": {
+        "type": "String",
+        "example": "plus"
+      },
+      "duree": {
+        "type": "String",
+        "example": "1 h"
+      }
+    }
+  },
+  "heureEcartWeb": "{sens, select, plus{Heures données à l’heure de votre navigateur. Pour l’heure de ce lieu, ajoutez {duree}.} moins{Heures données à l’heure de votre navigateur. Pour l’heure de ce lieu, retirez {duree}.} other{}}",
+  "@heureEcartWeb": {
+    "description": "Comme heureEcart, version web.",
+    "placeholders": {
+      "sens": {
+        "type": "String",
+        "example": "moins"
+      },
+      "duree": {
+        "type": "String",
+        "example": "1 h"
+      }
+    }
   },
   "heureFuseau": "Heures données à l’heure du téléphone, qui n’est sans doute pas celle de ce lieu.",
   "heureFuseauWeb": "Heures données à l’heure de votre navigateur, qui n’est sans doute pas celle de ce lieu.",
@@ -2406,8 +2458,11 @@
   "positionRefuseeDefinitivement": "L’accès à la position est refusé pour Phanélie. Vous pouvez l’autoriser dans les réglages, ou choisir une commune.",
   "positionDesactivee": "La localisation du téléphone est désactivée.",
   "positionIndisponible": "Position introuvable pour le moment. Réessayez, ou choisissez une commune.",
-  "rechercheAucuneCommune": "Aucune commune trouvée.",
-  "rechercheHorsLigne": "Pas de connexion\u00a0: la recherche d’une commune a besoin du réseau. Les lieux enregistrés restent disponibles.",
+  "rechercheAucunLieu": "Aucun lieu trouvé. Hors de France, essayez la ville voisine\u00a0: à 30\u00a0km près, les heures ne changent que de quelques minutes.",
+  "@rechercheAucunLieu": {
+    "description": "La liste des villes d’Europe ne contient pas les villages."
+  },
+  "rechercheHorsLigne": "Pas de connexion\u00a0: les petites communes françaises ne peuvent pas être cherchées. Les villes d’Europe et les lieux enregistrés restent disponibles.",
   "rechercheErreur": "La recherche n’a pas abouti. Réessayez dans un instant.",
   "heureBleueAbsente": "Pas d’heure bleue complète ce jour-là",
   "heureDoreeAbsente": "Pas d’heure dorée complète ce jour-là",
@@ -2457,9 +2512,9 @@
     "description": "Titre."
   },
   "lieuRecherchePosition": "Recherche de la position…",
-  "lieuRechercherCommune": "Rechercher une commune",
-  "@lieuRechercherCommune": {
-    "description": "Commune française."
+  "lieuRechercher": "Commune ou ville d’Europe",
+  "@lieuRechercher": {
+    "description": "Nom du champ de recherche. Commune\u00a0: commune française, même petite\u00a0; ailleurs en Europe, les villes. Court\u00a0: une ligne."
   },
   "lieuEnregistres": "Lieux enregistrés",
   "@lieuEnregistres": {

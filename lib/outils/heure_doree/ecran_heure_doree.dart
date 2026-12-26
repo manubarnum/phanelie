@@ -155,16 +155,12 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
         child: ValueListenableBuilder<Lieu>(
           valueListenable: _service.courant,
           builder: (context, lieu, _) {
+            final midi = DateTime(_jour.year, _jour.month, _jour.day, 12);
             final cr = creneaux(
               _jour,
               lieu.latitude,
               lieu.longitude,
-              decalageLieu: DateTime(
-                _jour.year,
-                _jour.month,
-                _jour.day,
-                12,
-              ).timeZoneOffset,
+              decalageLieu: midi.timeZoneOffset,
             );
             return DispositionOutil(
               gauche: [
@@ -186,11 +182,15 @@ class _EcranHeureDoreeState extends State<EcranHeureDoree> {
                   lieu: lieu,
                   creneaux: cr,
                   maintenant: _estAujourdhui ? _maintenant : null,
-                  autreFuseau: autreFuseauProbable(
-                    lieu.longitude,
-                    _decalageHorsEte(),
+                  avertissement: avertissementFuseau(
+                    context.textes,
+                    ecart: ecartHeure(lieu, midi),
+                    probable: autreFuseauProbable(
+                      lieu.longitude,
+                      _decalageHorsEte(),
+                    ),
+                    web: widget.web,
                   ),
-                  web: widget.web,
                 ),
                 // Sur une colonne, la carte « Matin » suit : même écart
                 // qu'entre les autres cartes (E9).
@@ -420,16 +420,16 @@ class _CarteFrise extends StatelessWidget {
     required this.lieu,
     required this.creneaux,
     required this.maintenant,
-    required this.autreFuseau,
-    required this.web,
+    required this.avertissement,
   });
 
   final DateTime jour;
   final Lieu lieu;
   final CreneauxLumiere creneaux;
   final DateTime? maintenant;
-  final bool autreFuseau;
-  final bool web;
+
+  /// Heure du lieu différente de celle du téléphone (`avertissementFuseau`).
+  final String? avertissement;
 
   @override
   Widget build(BuildContext context) {
@@ -494,19 +494,14 @@ class _CarteFrise extends StatelessWidget {
                 ),
               ],
             ),
-            if (autreFuseau)
+            if (avertissement case final texte?)
               Padding(
                 padding: const EdgeInsets.only(top: espace8),
                 child: Row(
                   children: [
                     Icon(Icons.schedule, color: c.accentTexte),
                     const SizedBox(width: espace8),
-                    Expanded(
-                      child: Text(
-                        avertissementFuseau(context.textes, web: web),
-                        style: s.corps,
-                      ),
-                    ),
+                    Expanded(child: Text(texte, style: s.corps)),
                   ],
                 ),
               ),

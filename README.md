@@ -35,7 +35,7 @@ Elle est essayée dans Chromium. Firefox, Safari et l'iPhone restent à vérifie
 
 - Aucun compte, aucune publicité, aucune statistique d'usage collectée par l'application.
 - Dans l'application Android, seules deux fonctions utilisent le réseau :
-  - la recherche de commune de l'outil Heure dorée, par la Géoplateforme de l'IGN ;
+  - la recherche de commune de l'outil Heure dorée, par la Géoplateforme de l'IGN (les villes d'Europe sont cherchées dans l'application) ;
   - le téléchargement unique, par les services Google Play, du modèle de détourage ML Kit de l'outil Prise de vue. L'analyse se fait sur le téléphone. ML Kit peut toutefois envoyer à Google des données de diagnostic et de performances, sans les photos.
 - Autorisations demandées :
   - position **approximative** (Heure dorée) ;
@@ -146,6 +146,7 @@ Pour un bug ou une idée, ouvrez une [issue](https://github.com/manubarnum/phane
 
 - **Code** : licence [MIT](LICENSE). Une partie des outils reprend le code de l'application Spiphoto, sous la même licence.
 - **Photos d'illustration** : photos **CC0** (domaine public) du [répertoire Photos de WordPress.org](https://wordpress.org/photos/), et trois photos des fiches sous [licence Unsplash](https://unsplash.com/license). Leurs auteurs sont crédités sous chaque photo, dans la page « Licences » de l'application et dans [assets/images/LICENCE.md](assets/images/LICENCE.md). Ces photos ne sont pas couvertes par la licence MIT.
+- **Villes d'Europe** (`assets/donnees/villes.json`) : données de [GeoNames](https://www.geonames.org), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), triées et arrondies par `design/villes/villes.py`.
 - **Polices** : Fraunces, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono et Caveat, ainsi qu'une petite police de signes tirée de Noto Sans Math, sous licence SIL Open Font License ([assets/fonts/licences/](assets/fonts/licences/)).
 - **Nom, logo et identité de l'association Spiphoto** : ils ne sont pas couverts par la licence MIT, et leur usage dans un projet dérivé demande l'accord de l'association.
 - Les licences des bibliothèques utilisées sont listées dans la page « Licences » de l'application.

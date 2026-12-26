@@ -76,12 +76,13 @@ String libelleLieu(Textes t, Lieu lieu, {bool web = surLeWeb}) =>
 String libelleBoutonPosition(Textes t, {bool web = surLeWeb}) =>
     web ? t.lieuUtiliserPosition : t.lieuUtiliserPositionTelephone;
 
-/// « 76220 · Seine-Maritime » ; coordonnées pour la position du téléphone.
+/// « 76220 · Seine-Maritime », « Firenze · Italie » ; coordonnées pour la position du téléphone.
 String detailLieu(Textes t, Lieu lieu) {
   if (lieu.estPosition) return libelleCoordonnees(t, lieu);
   return [
     lieu.codePostal,
-    lieu.departement,
+    lieu.precision,
+    if (lieu.pays case final pays?) t.nomPays(pays: pays),
   ].whereType<String>().where((x) => x.isNotEmpty).join(' · ');
 }
 
@@ -94,10 +95,26 @@ String libelleCoordonnees(Textes t, Lieu lieu) {
       '${angle(lieu.longitude, t.cardinalEst, t.cardinalOuest)}';
 }
 
-/// Affiché quand le lieu est probablement dans un autre fuseau que le
-/// téléphone (`autreFuseauProbable`).
-String avertissementFuseau(Textes t, {bool web = surLeWeb}) =>
-    web ? t.heureFuseauWeb : t.heureFuseau;
+/// Affiché quand l'heure du lieu n'est pas celle du téléphone : l'[ecart]
+/// s'il est connu (`ecartHeure`), sinon ce que sa longitude laisse supposer
+/// ([probable], `autreFuseauProbable`). `null` si c'est la même heure.
+String? avertissementFuseau(
+  Textes t, {
+  required Duration? ecart,
+  required bool probable,
+  bool web = surLeWeb,
+}) {
+  if (ecart == null) {
+    if (!probable) return null;
+    return web ? t.heureFuseauWeb : t.heureFuseau;
+  }
+  if (ecart == Duration.zero) return null;
+  final sens = ecart.isNegative ? 'moins' : 'plus';
+  final duree = libelleDuree(t, ecart.abs());
+  return web
+      ? t.heureEcartWeb(sens: sens, duree: duree)
+      : t.heureEcart(sens: sens, duree: duree);
+}
 
 /// Message quand le lever ou le coucher manque (régions polaires). Sur la
 /// ligne du [lever], le dernier jour du soleil de minuit, le soleil se
@@ -140,10 +157,15 @@ String? messagePosition(Textes t, EtatPosition etat, {bool web = surLeWeb}) =>
       EtatPosition.indisponible => t.positionIndisponible,
     };
 
-/// Message d'une recherche de commune ; `null` si des communes sont
-/// trouvées.
-String? messageRecherche(Textes t, ResultatRecherche r) => switch (r.etat) {
-  EtatRecherche.trouve => r.lieux.isEmpty ? t.rechercheAucuneCommune : null,
+/// Message d'une recherche ; `null` si des communes ou des [villes] sont
+/// trouvées. Un échec du réseau est toujours dit : il manque des communes.
+String? messageRecherche(
+  Textes t,
+  ResultatRecherche r, {
+  bool villes = false,
+}) => switch (r.etat) {
+  EtatRecherche.trouve =>
+    r.lieux.isEmpty && !villes ? t.rechercheAucunLieu : null,
   EtatRecherche.horsLigne => t.rechercheHorsLigne,
   EtatRecherche.erreur => t.rechercheErreur,
 };

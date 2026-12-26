@@ -8,6 +8,8 @@
 //   le seuil de lever/coucher −0,833° la contient déjà) ;
 // - tous les instants renvoyés sont en UTC ; la conversion est faite par l'écran.
 
+import 'fuseaux.dart';
+
 import 'dart:math';
 
 /// Haut de l'heure dorée : soleil à +6° (degrés).
@@ -319,8 +321,18 @@ PointCardinal pointCardinal(double azimutDeg) {
 bool autreFuseauProbable(double longitude, Duration decalageUtc) =>
     (longitude / 15 - decalageUtc.inMinutes / 60).abs() > 1.75;
 
+/// Écart entre l'heure de [lieu] et celle du téléphone le jour affiché :
+/// positif s'il est plus tard dans ce lieu. `null` si son fuseau n'est pas
+/// connu (voir [autreFuseauProbable]). [midi] est midi ce jour-là, à l'heure
+/// du téléphone : loin d'un changement d'heure, qui a lieu la nuit.
+Duration? ecartHeure(Lieu lieu, DateTime midi, {Duration? decalageTelephone}) {
+  final fuseau = lieu.fuseauConnu;
+  if (fuseau == null) return null;
+  return fuseau.decalage(midi) - (decalageTelephone ?? midi.timeZoneOffset);
+}
+
 /// Lieu choisi ou enregistré (coordonnées en degrés, nord et est positifs) :
-/// une commune trouvée par la recherche, ou la position du téléphone
+/// une commune ou une ville trouvée par la recherche, ou la position du téléphone
 /// ([estPosition], sans nom : l'écran l'intitule).
 class Lieu {
   /// Crée un lieu.
@@ -329,7 +341,9 @@ class Lieu {
     this.latitude,
     this.longitude, {
     this.codePostal,
-    this.departement,
+    this.precision,
+    this.pays,
+    this.fuseau,
     this.estPosition = false,
   });
 
@@ -360,13 +374,18 @@ class Lieu {
       throw const FormatException('Lieu : JSON invalide');
     }
     final codePostal = json['codePostal'];
-    final departement = json['departement'];
+    // « departement » : lieux enregistrés jusqu'à la version 1.1.3.
+    final precision = json['precision'] ?? json['departement'];
+    final pays = json['pays'];
+    final fuseau = json['fuseau'];
     return Lieu(
       nom,
       latitude.toDouble(),
       longitude.toDouble(),
       codePostal: codePostal is String ? codePostal : null,
-      departement: departement is String ? departement : null,
+      precision: precision is String ? precision : null,
+      pays: pays is String ? pays : null,
+      fuseau: fuseau is String ? fuseau : null,
       estPosition: json['estPosition'] == true,
     );
   }
@@ -383,36 +402,56 @@ class Lieu {
   /// Code postal de la commune, s'il est connu.
   final String? codePostal;
 
-  /// Département de la commune (ex. « Seine-Maritime »), s'il est connu.
-  final String? departement;
+  /// Ce qui distingue le lieu d'un autre : le département d'une commune
+  /// (« Seine-Maritime »), la région ou l'autre nom d'une ville
+  /// (« Firenze »).
+  final String? precision;
+
+  /// Pays d'une ville de la liste (« IT ») ; null pour une commune française.
+  final String? pays;
+
+  /// Fuseau d'une ville de la liste (« Europe/Rome »).
+  final String? fuseau;
+
+  /// Fuseau connu avec certitude : celui de la ville, ou l'heure de Paris
+  /// pour une commune de métropole (outre-mer : codes postaux 97 et 98).
+  Fuseau? get fuseauConnu {
+    final code = codePostal;
+    if (fuseau != null) return fuseaux[fuseau];
+    if (code == null || code.startsWith(RegExp('9[78]'))) return null;
+    return fuseaux['Europe/Paris'];
+  }
 
   /// Vrai pour la position du téléphone.
   final bool estPosition;
 
   /// Forme JSON : `{ nom, latitude, longitude }`, plus `codePostal`,
-  /// `departement` et `estPosition` quand ils sont renseignés.
+  /// `precision`, `pays`, `fuseau` et `estPosition` quand ils sont renseignés.
   Map<String, dynamic> versJson() => {
     'nom': nom,
     'latitude': latitude,
     'longitude': longitude,
     'codePostal': ?codePostal,
-    'departement': ?departement,
+    'precision': ?precision,
+    'pays': ?pays,
+    'fuseau': ?fuseau,
     if (estPosition) 'estPosition': true,
   };
 
-  /// Même lieu : même nom, même code postal, même nature, coordonnées à
+  /// Même lieu : mêmes nom, code postal, pays et nature, coordonnées à
   /// 0,001° près (environ 100 m).
   @override
   bool operator ==(Object other) =>
       other is Lieu &&
       other.nom == nom &&
       other.codePostal == codePostal &&
+      other.pays == pays &&
       other.estPosition == estPosition &&
       (other.latitude - latitude).abs() < 0.001 &&
       (other.longitude - longitude).abs() < 0.001;
 
   @override
-  int get hashCode => Object.hash(nom, codePostal, estPosition);
+  int get hashCode => Object.hash(nom, codePostal, pays, estPosition);
 
   @override
   String toString() => 'Lieu($nom, $latitude, $longitude)';
@@ -425,5 +464,5 @@ const Lieu lieuParDefaut = Lieu(
   49.482734,
   1.714086,
   codePostal: '76220',
-  departement: 'Seine-Maritime',
+  precision: 'Seine-Maritime',
 );

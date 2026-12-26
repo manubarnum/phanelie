@@ -60,7 +60,7 @@ void main() {
     final r = await RechercheCommunes('Gournay').resultat;
     expect(r.etat, EtatRecherche.trouve);
     expect(r.lieux.single.nom, 'Gournay-en-Bray');
-    expect(r.lieux.single.departement, 'Seine-Maritime');
+    expect(r.lieux.single.precision, 'Seine-Maritime');
 
     final (adresse, options) = requetes.single;
     expect(

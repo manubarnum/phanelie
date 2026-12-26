@@ -9,6 +9,7 @@ void main() {
   declarerLicenceAppli();
   declarerLicencesPolices();
   declarerLicencesPhotos();
+  declarerLicenceVilles();
   runApp(const AppliPhanelie());
   // Dans un navigateur, Flutter attend que l'utilisateur active lui-même les
   // lecteurs d'écran, par un bouton caché.

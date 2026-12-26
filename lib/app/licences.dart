@@ -53,6 +53,23 @@ void declarerLicencesPolices() {
   });
 }
 
+/// Ajoute la source des villes d'Europe (outil Heure dorée) à la page
+/// « Licences » : la licence CC BY 4.0 demande de la citer.
+void declarerLicenceVilles() {
+  LicenseRegistry.addLicense(() async* {
+    final langue = LangueAppli.instance;
+    yield LicenseEntryWithLineBreaks(
+      const ['GeoNames'],
+      langue
+          .textesDe(langue.actuelle)
+          .creditsVilles(
+            source: 'https://www.geonames.org',
+            licence: 'https://creativecommons.org/licenses/by/4.0/',
+          ),
+    );
+  });
+}
+
 /// Toutes les photos d'illustration intégrées.
 List<PhotoIllustration> get photosIntegrees => [
   for (final photos in photosFiches.values) ...photos,

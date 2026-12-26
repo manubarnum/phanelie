@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
+import '../../calcul/villes.dart';
 import '../../commun/plateforme.dart';
 import '../../langues/langues.dart';
 import '../../theme/theme.dart';
@@ -27,7 +28,7 @@ Future<void> choisirLieu(
   );
 }
 
-/// Position du téléphone, recherche de commune et lieux enregistrés.
+/// Position du téléphone, recherche d'une commune ou d'une ville, et lieux enregistrés.
 class ChoixLieu extends StatefulWidget {
   const ChoixLieu({super.key, required this.service, this.web = surLeWeb});
 
@@ -90,21 +91,64 @@ class _ChoixLieuState extends State<ChoixLieu> {
 
   static const Duration _pause = Duration(milliseconds: 450);
 
-  void _nomCourt() {
+  /// Nom de deux lettres au plus : une ville de ce nom exact (« Ås »), et de
+  /// quoi trouver une commune.
+  Future<void> _nomCourt() async {
     if (!mounted) return;
+    final numero = ++_numeroRecherche;
     setState(() => _messageRecherche = context.textes.lieuNomCourt);
+    final villes = await _service.rechercherVilles(
+      _saisie.text,
+      context.textes.langue,
+    );
+    if (mounted && numero == _numeroRecherche) {
+      setState(() => _resultats = villes);
+    }
   }
 
+  /// Au-delà, les villes s'affichent sans attendre les communes : la
+  /// recherche reste utile avec un réseau lent.
+  static const Duration _patience = Duration(milliseconds: 1500);
+
+  /// Communes françaises, par le réseau, et villes d'Europe, dans l'appli.
   Future<void> _chercher(String texte) async {
     final numero = ++_numeroRecherche;
-    setState(() => _rechercheEnCours = true);
-    final r = await _service.rechercher(texte);
     // Une saisie plus récente a pris le relais.
-    if (!mounted || numero != _numeroRecherche) return;
+    bool perimee() => !mounted || numero != _numeroRecherche;
+    setState(() => _rechercheEnCours = true);
+
+    final langue = context.textes.langue;
+    final communes = _service.rechercher(texte);
+    var villes = await _service.rechercherVilles(texte, langue);
+    if (perimee()) return;
+    var villesAffichees = false;
+    final attente = Timer(_patience, () {
+      if (perimee() || villes.isEmpty) return;
+      villesAffichees = true;
+      setState(() {
+        _resultats = villes;
+        _messageRecherche = null;
+      });
+    });
+    final r = await communes;
+    attente.cancel();
+    if (perimee()) return;
+    if (r.etat != EtatRecherche.trouve) {
+      villes = await _service.rechercherVilles(texte, langue, france: true);
+      if (perimee()) return;
+    }
     setState(() {
       _rechercheEnCours = false;
-      _resultats = r.lieux;
-      _messageRecherche = messageRecherche(context.textes, r);
+      // Rien ne bouge sous le doigt : les communes arrivées en retard se
+      // placent après les villes déjà affichées.
+      _resultats = villesAffichees
+          ? [...villes, ...r.lieux]
+          : melangerLieux(texte, r.lieux, villes);
+      _messageRecherche = messageRecherche(
+        context.textes,
+        r,
+        villes: villes.isNotEmpty,
+      );
     });
   }
 
@@ -179,7 +223,7 @@ class _ChoixLieuState extends State<ChoixLieu> {
               textInputAction: TextInputAction.search,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: context.textes.lieuRechercherCommune,
+                labelText: context.textes.lieuRechercher,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _rechercheEnCours
                     ? const Padding(

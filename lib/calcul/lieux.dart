@@ -43,7 +43,7 @@ List<Lieu> lieuxDepuisGeoplateforme(String corps) {
         latitude,
         longitude,
         codePostal: codePostal is String ? codePostal : null,
-        departement: parties.length >= 2 && parties[1].isNotEmpty
+        precision: parties.length >= 2 && parties[1].isNotEmpty
             ? parties[1]
             : null,
       ),
