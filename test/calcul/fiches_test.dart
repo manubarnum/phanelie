@@ -652,7 +652,10 @@ void main() {
       final premierPlan = nuit.pourquoi.singleWhere(
         (p) => p.titre == 'Premier plan net',
       );
-      expect(premierPlan.chiffre, contains('net dès ≈\u00A04,5\u00A0m'));
+      // Une étoile est à l'infini : net dès ≈ 4,7 m (hyperfocale moins la
+      // focale), et non dès 4,5 m comme pour un point à 100 m.
+      expect(_zone(20, 6, 1e12).procheMm, closeTo(4714, 1));
+      expect(premierPlan.chiffre, contains('net dès ≈\u00A04,7\u00A0m'));
       expect(premierPlan.chiffre, contains('net dès ≈\u00A02,4\u00A0m'));
     });
 

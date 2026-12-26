@@ -68,7 +68,7 @@
             "Aperture, focal length, ISO",
             "Shutter speed, white balance, ISO"
           ],
-          "explication": "Focal length and white balance do not change the amount of light received."
+          "explication": "Focal length and white balance do not set the exposure."
         },
         {
           "enonce": "I stop down from f/8 to f/11 (−1 EV). At constant ISO, to keep the same exposure, the shutter speed goes from 1/250 to:",
@@ -138,7 +138,7 @@
           "explication": "The f-number is a divisor: the smaller it is, the wider the aperture."
         },
         {
-          "enonce": "At the same aperture and focal length, what else increases depth of field?",
+          "enonce": "At the same aperture, what else increases depth of field?",
           "choix": [
             "Moving away from the subject",
             "Moving closer to the subject",
@@ -426,7 +426,7 @@
             "the middle of the day",
             "the dead of night"
           ],
-          "explication": "Sun between +6° and −4° relative to the horizon."
+          "explication": "Around sunrise or sunset, when the sun is between 6° above and 4° below the horizon."
         },
         {
           "enonce": "Why is golden hour light so sought after?",

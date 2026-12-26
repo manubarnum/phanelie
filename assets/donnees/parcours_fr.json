@@ -68,7 +68,7 @@
             "Ouverture, focale, ISO",
             "Vitesse, balance des blancs, ISO"
           ],
-          "explication": "La focale et la balance des blancs ne changent pas la quantité de lumière reçue."
+          "explication": "La focale et la balance des blancs ne règlent pas l'exposition."
         },
         {
           "enonce": "Je ferme de f/8 à f/11 (−1 IL). À ISO constant, pour garder la même exposition, la vitesse passe de 1/250 à :",
@@ -138,7 +138,7 @@
           "explication": "Le nombre f est un diviseur : plus il est petit, plus le diaphragme est ouvert."
         },
         {
-          "enonce": "À ouverture et focale égales, qu'est-ce qui augmente aussi la profondeur de champ ?",
+          "enonce": "À ouverture égale, qu'est-ce qui augmente aussi la profondeur de champ ?",
           "choix": [
             "S'éloigner du sujet",
             "S'approcher du sujet",
@@ -426,7 +426,7 @@
             "le plein midi",
             "la nuit noire"
           ],
-          "explication": "Soleil entre +6° et −4° sur l'horizon."
+          "explication": "Autour du lever ou du coucher, quand le soleil est entre 6° au-dessus et 4° au-dessous de l'horizon."
         },
         {
           "enonce": "Pourquoi la lumière de l'heure dorée est-elle recherchée ?",
