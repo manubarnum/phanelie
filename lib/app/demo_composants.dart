@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../calcul/exposition.dart';
 import '../calcul/fiches.dart';
@@ -11,8 +10,10 @@ import '../commun/carte_fiche_sujet.dart';
 import '../commun/carte_outil.dart';
 import '../commun/curseur_gradue.dart';
 import '../commun/disposition_outil.dart';
+import '../commun/format_nombres.dart';
 import '../commun/jauge_il.dart';
 import '../commun/message_limite.dart';
+import '../fiches/donnees_fiches.dart';
 import '../theme/theme.dart';
 
 /// Page temporaire, en mode debug seulement : tous les composants partagés,
@@ -39,9 +40,7 @@ class _DemoComposantsState extends State<DemoComposants> {
   int _iso = _isoDepart;
   bool _ouvertureVerrouillee = false;
   bool _isoVerrouille = true;
-  late final Future<List<FicheSujet>> _fiches = rootBundle
-      .loadString('assets/donnees/fiches_sujets.json')
-      .then(fichesDepuisJson);
+  final Future<List<FicheSujet>> _fiches = chargerFiches(Langue.fr);
 
   /// Écart simplifié pour la démonstration (pas le calcul de l'outil) :
   /// plus de lumière = ouverture plus grande, pose plus longue, ISO plus haut.

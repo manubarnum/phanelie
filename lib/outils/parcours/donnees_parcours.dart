@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../calcul/fiches.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/parcours.dart';
+import '../../commun/format_nombres.dart';
 import '../../commun/lecture_memorisee.dart';
 import '../../fiches/donnees_fiches.dart';
 
@@ -32,7 +33,8 @@ class DonneesParcours {
   FicheSujet fiche(FicheSujetId id) => fiches.firstWhere((f) => f.id == id);
 }
 
-Future<DonneesParcours> chargerDonneesParcours() async => DonneesParcours(
-  etapes: await chargerEtapes(),
-  fiches: await chargerFiches(),
-);
+Future<DonneesParcours> chargerDonneesParcours(Langue langue) async =>
+    DonneesParcours(
+      etapes: await chargerEtapes(),
+      fiches: await chargerFiches(langue),
+    );

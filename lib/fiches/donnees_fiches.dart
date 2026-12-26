@@ -1,22 +1,16 @@
-import 'package:flutter/services.dart';
-
 import '../calcul/fiches.dart';
+import '../commun/format_nombres.dart';
+import '../commun/lecture_donnees.dart';
 import '../commun/lecture_memorisee.dart';
 
-/// Message quand les fiches n'ont pas pu être lues.
-const String fichesIllisibles = 'Les fiches n’ont pas pu être lues.';
+/// Nom des données des fiches « Par sujet » (voir `lireDonnees`).
+const String donneesFiches = 'fiches_sujets';
 
-/// Chemin des données des fiches « Par sujet ».
-const String cheminFichesSujets = 'assets/donnees/fiches_sujets.json';
+final _fiches = <Langue, LectureMemorisee<List<FicheSujet>>>{};
 
-// `cache: false` : le cache de `rootBundle` garderait une lecture en échec,
-// et « Réessayer » échouerait toujours. `LectureMemorisee` garde la bonne.
-final _fiches = LectureMemorisee(
-  () => rootBundle
-      .loadString(cheminFichesSujets, cache: false)
-      .then(fichesDepuisJson),
-);
-
-/// Les 9 fiches, lues une seule fois dans les assets (aucun réseau ; de
-/// nouveau après un échec).
-Future<List<FicheSujet>> chargerFiches() => _fiches();
+/// Les 9 fiches dans la [langue], lues une seule fois dans les assets (aucun
+/// réseau ; de nouveau après un échec).
+Future<List<FicheSujet>> chargerFiches(Langue langue) =>
+    (_fiches[langue] ??= LectureMemorisee(
+      () => lireDonnees(donneesFiches, langue, fichesDepuisJson),
+    ))();

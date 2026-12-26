@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/commun/format_nombres.dart';
 import 'package:phanelie/app/ecran_a_propos.dart';
 import 'package:phanelie/app/ecran_accueil.dart';
 import 'package:phanelie/app/ecran_confidentialite.dart';
@@ -66,6 +67,7 @@ import 'package:phanelie/theme/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../commun/aide_widgets.dart';
+import '../commun/donnees_reelles.dart';
 import '../outils/prise_de_vue/ecran_prise_de_vue_test.dart'
     show FauxAtelier, FauxService, jpeg, reel;
 
@@ -84,9 +86,7 @@ final Directory sortie = Directory(
   Platform.environment['CAPTURES'] ?? 'build/captures',
 );
 
-final List<FicheSujet> fiches = fichesDepuisJson(
-  File('assets/donnees/fiches_sujets.json').readAsStringSync(),
-);
+final List<FicheSujet> fiches = fichesReelles();
 final DonneesParcours parcours = DonneesParcours(
   etapes: etapesDepuisJson(
     File('assets/donnees/parcours.json').readAsStringSync(),
@@ -312,7 +312,7 @@ void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await Future.wait<void>([
-      chargerFiches(),
+      chargerFiches(Langue.fr),
       chargerEtapes(),
       chargerScenes(),
       chargerPhotoMesure(),

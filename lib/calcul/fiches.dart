@@ -9,12 +9,12 @@
 // - distances en mètres dans les données (`distanceM`), en mm dans les calculs.
 // - les textes peuvent contenir `*…*` et `**…**` (mise en valeur), à rendre par
 //   l'écran ;
-// - les textes sont typographiés à la lecture (`typographier`).
-
-import 'dart:convert';
+// - réglages et textes sont dans deux fichiers, réunis et typographiés à la
+//   lecture (`donnees.dart`).
 
 import '../commun/format_nombres.dart';
 import '../commun/typographie.dart';
+import 'donnees.dart';
 import 'exposition.dart';
 import 'identifiants.dart';
 import 'prereglage.dart';
@@ -222,13 +222,18 @@ const double _distanceMaxM = 100;
 const int _kelvinMin = 1900;
 const int _kelvinMax = 10000;
 
-/// Lit les fiches depuis le JSON `{ "version": 1, "fiches": [ … ] }`.
+/// Lit les fiches : [structure] `{ "version": 1, "fiches": [ … ] }` et ses
+/// [textes] dans la [langue], réunis par [reunirDonnees].
 ///
 /// Lève une [FormatException] si le JSON est mal formé, si un enum est
 /// inconnu ou si un champ requis est absent. La validité des index et des
 /// préréglages se contrôle ensuite avec [erreursFiche].
-List<FicheSujet> fichesDepuisJson(String source) {
-  final racine = _objet(jsonDecode(source), 'racine');
+List<FicheSujet> fichesDepuisJson(
+  String structure,
+  String textes, {
+  Langue langue = Langue.fr,
+}) {
+  final racine = reunirDonnees(structure, textes, langue: langue);
   return [
     for (final f in _liste(racine, 'fiches')) _fiche(_objet(f, 'fiches')),
   ];
@@ -317,7 +322,7 @@ List<String> erreursFiche(FicheSujet f) {
 ///
 /// Vitesse sans unité jusqu'à 1/4 ; au-delà, « 20 s » (« 20 » seul serait
 /// ambigu). Typographiés : « f/2.8 » ne se coupe pas en fin de ligne.
-String reglagesCles(FicheSujet f) {
+String reglagesCles(FicheSujet f, {Langue langue = Langue.fr}) {
   if (f.reglages.isEmpty) return '';
   int? ouverture, vitesse;
   double? focale;
@@ -329,10 +334,15 @@ String reglagesCles(FicheSujet f) {
   return typographier(
     [
       if (ouverture != null) libelleOuverture(ouverture),
-      if (focale != null) '${formaterDecimal(focale)}\u00A0mm',
+      if (focale != null) '${formaterDecimal(focale, langue: langue)}\u00A0mm',
       if (vitesse != null)
-        libelleVitesse(vitesse, court: vitesse < _indexPremiereDuree),
+        libelleVitesse(
+          vitesse,
+          court: vitesse < _indexPremiereDuree,
+          langue: langue,
+        ),
     ].join(' · '),
+    langue: langue,
   );
 }
 
@@ -487,14 +497,14 @@ List<dynamic> _liste(Map<String, dynamic> j, String cle) {
 
 String _texte(Map<String, dynamic> j, String cle) {
   final valeur = j[cle];
-  if (valeur is String) return typographier(valeur);
+  if (valeur is String) return valeur;
   throw FormatException('Texte requis absent : « $cle »');
 }
 
 String? _texteOpt(Map<String, dynamic> j, String cle) {
   final valeur = j[cle];
   if (valeur == null) return null;
-  if (valeur is String) return typographier(valeur);
+  if (valeur is String) return valeur;
   throw FormatException('Texte attendu pour « $cle »');
 }
 

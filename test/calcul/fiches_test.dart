@@ -2,7 +2,6 @@
 // essais, et données réelles de assets/donnees/fiches_sujets.json.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
@@ -13,7 +12,7 @@ import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/profondeur_champ.dart';
 
-const String _cheminJson = 'assets/donnees/fiches_sujets.json';
+import '../commun/donnees_reelles.dart';
 
 /// Cercle de confusion du plein format, en mm.
 const double _cercle = 0.030;
@@ -87,7 +86,7 @@ String _source(Map<String, dynamic> fiche) => jsonEncode({
 });
 
 FicheSujet _lire(Map<String, dynamic> fiche) =>
-    fichesDepuisJson(_source(fiche)).single;
+    fichesDepuisJson(_source(fiche), '{}').single;
 
 void main() {
   group('fichesDepuisJson', () {
@@ -102,7 +101,7 @@ void main() {
       expect(f.reglages.single.lignes[2].focaleEqMm, closeTo(85, 1e-9));
       expect(f.reglages.single.lignes[4].type, TypeReglage.autre);
       expect(f.reglages.single.lignes[4].libelle, 'Accessoires');
-      expect(f.pourquoi.single.chiffre, '9\u00A0cm');
+      expect(f.pourquoi.single.chiffre, '9 cm');
       expect(f.pieges.single.texte, isEmpty);
       expect(f.variantes.single.ficheLiee, FicheSujetId.paysage);
       expect(f.essais, hasLength(2));
@@ -120,25 +119,25 @@ void main() {
 
     test('identifiant de fiche inconnu → FormatException', () {
       final j = _ficheMinimale()..['id'] = 'inconnu';
-      expect(() => fichesDepuisJson(_source(j)), throwsFormatException);
+      expect(() => fichesDepuisJson(_source(j), '{}'), throwsFormatException);
     });
 
     test('outil ou type inconnu → FormatException', () {
       final j = _ficheMinimale();
       ((j['essais'] as List)[0] as Map)['outil'] = 'inconnu';
-      expect(() => fichesDepuisJson(_source(j)), throwsFormatException);
+      expect(() => fichesDepuisJson(_source(j), '{}'), throwsFormatException);
       final k = _ficheMinimale();
       ((((k['reglages'] as List)[0] as Map)['lignes'] as List)[0]
               as Map)['type'] =
           'inconnu';
-      expect(() => fichesDepuisJson(_source(k)), throwsFormatException);
+      expect(() => fichesDepuisJson(_source(k), '{}'), throwsFormatException);
     });
 
     test('champ requis absent → FormatException', () {
       for (final cle in ['titre', 'objectif', 'reglages', 'essais']) {
         final j = _ficheMinimale()..remove(cle);
         expect(
-          () => fichesDepuisJson(_source(j)),
+          () => fichesDepuisJson(_source(j), '{}'),
           throwsFormatException,
           reason: cle,
         );
@@ -147,7 +146,7 @@ void main() {
 
     test('point sans titre ni texte → FormatException', () {
       final j = _ficheMinimale()..['pieges'] = [<String, dynamic>{}];
-      expect(() => fichesDepuisJson(_source(j)), throwsFormatException);
+      expect(() => fichesDepuisJson(_source(j), '{}'), throwsFormatException);
     });
 
     test('index non entier → FormatException', () {
@@ -155,20 +154,23 @@ void main() {
       ((((j['reglages'] as List)[0] as Map)['lignes'] as List)[1]
               as Map)['ouverture'] =
           'f/2.8';
-      expect(() => fichesDepuisJson(_source(j)), throwsFormatException);
+      expect(() => fichesDepuisJson(_source(j), '{}'), throwsFormatException);
     });
 
     test('racine sans « fiches » ou JSON mal formé → FormatException', () {
-      expect(() => fichesDepuisJson('{"version": 1}'), throwsFormatException);
-      expect(() => fichesDepuisJson('[]'), throwsFormatException);
-      expect(() => fichesDepuisJson('{'), throwsFormatException);
+      expect(
+        () => fichesDepuisJson('{"version": 1}', '{}'),
+        throwsFormatException,
+      );
+      expect(() => fichesDepuisJson('[]', '{}'), throwsFormatException);
+      expect(() => fichesDepuisJson('{', '{}'), throwsFormatException);
     });
 
     test('préréglage : enum inconnu → FormatException', () {
       final j = _ficheMinimale();
       (((j['essais'] as List)[0] as Map)['prereglage'] as Map)['verrouille'] =
           'inconnu';
-      expect(() => fichesDepuisJson(_source(j)), throwsFormatException);
+      expect(() => fichesDepuisJson(_source(j), '{}'), throwsFormatException);
     });
   });
 
@@ -420,7 +422,7 @@ void main() {
     FicheSujet fiche(FicheSujetId id) => fiches.firstWhere((f) => f.id == id);
 
     setUpAll(() {
-      fiches = fichesDepuisJson(File(_cheminJson).readAsStringSync());
+      fiches = fichesReelles();
     });
 
     test('après le deux-points du titre, une minuscule, sauf un sigle '

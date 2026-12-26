@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/licences.dart';
-import 'package:phanelie/calcul/fiches.dart';
 import 'package:phanelie/calcul/identifiants.dart';
 import 'package:phanelie/commun/photo_illustration.dart';
 import 'package:phanelie/fiches/ecran_fiche_sujet.dart';
@@ -12,10 +11,9 @@ import 'package:phanelie/fiches/photos_fiches.dart';
 import 'package:phanelie/outils/raw/extraits_raw.dart';
 
 import '../commun/aide_widgets.dart';
+import '../commun/donnees_reelles.dart';
 
-final fiches = fichesDepuisJson(
-  File('assets/donnees/fiches_sujets.json').readAsStringSync(),
-);
+final fiches = fichesReelles();
 
 /// Dimensions lues dans le marqueur SOF d'un JPEG, et présence d'EXIF.
 ({int largeur, int hauteur, bool exif}) lireJpeg(String chemin) {
