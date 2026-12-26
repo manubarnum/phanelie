@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../commun/cles_preferences.dart';
+import '../commun/format_nombres.dart';
 import 'langue_appli.dart';
 
 /// Thème choisi dans « À propos ».
@@ -13,7 +14,7 @@ ThemeMode modeTheme(ChoixTheme c) => switch (c) {
   ChoixTheme.nuit => ThemeMode.dark,
 };
 
-/// Préférences générales : thème et premier lancement.
+/// Préférences générales : thème, premier lancement et messages fermés.
 class PreferencesAppli {
   PreferencesAppli._();
 
@@ -24,6 +25,9 @@ class PreferencesAppli {
 
   /// Les deux portes ont déjà été montrées ; null tant que rien n'est lu.
   final ValueNotifier<bool?> premierLancementFait = ValueNotifier(null);
+
+  /// Codes des langues où « Traduction à relire » a été fermée sur l'accueil.
+  final ValueNotifier<Set<String>> mentionsFermees = ValueNotifier(const {});
 
   bool _charge = false;
 
@@ -45,6 +49,9 @@ class PreferencesAppli {
         (c) => c.name == nom,
         orElse: () => ChoixTheme.systeme,
       );
+      mentionsFermees.value = {
+        ...?prefs.getStringList(ClesPreferences.langueMentionsFermees),
+      };
       premierLancementFait.value ??=
           prefs.getBool(ClesPreferences.accueilPremierLancementFait) ?? false;
     } catch (_) {
@@ -60,6 +67,15 @@ class PreferencesAppli {
     await prefs.setString(ClesPreferences.themeChoix, c.name);
   }
 
+  Future<void> fermerMention(Langue langue) async {
+    mentionsFermees.value = {...mentionsFermees.value, langue.name};
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      ClesPreferences.langueMentionsFermees,
+      mentionsFermees.value.toList(),
+    );
+  }
+
   Future<void> marquerPremierLancement() async {
     premierLancementFait.value = true;
     final prefs = await SharedPreferences.getInstance();
@@ -73,5 +89,6 @@ class PreferencesAppli {
     lirePreferences = SharedPreferences.getInstance;
     theme.value = ChoixTheme.systeme;
     premierLancementFait.value = null;
+    mentionsFermees.value = const {};
   }
 }

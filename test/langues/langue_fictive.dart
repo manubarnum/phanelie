@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/app/appli.dart';
+import 'package:phanelie/langues/etat_langue.dart';
 import 'package:phanelie/langues/genere/textes.dart';
 
 import '../commun/aide_widgets.dart';
@@ -92,6 +93,8 @@ class TextesFictifs extends Textes {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     final nom = _nomSymbole.firstMatch('${invocation.memberName}')![1]!;
+    // Une langue à relire : la mention et le signalement s'affichent.
+    if (nom == 'langueEtat') return EtatLangue.aRelire.code;
     final message = _arb[nom] as String;
     final valeurs = {
       for (final MapEntry(:key, :value) in invocation.namedArguments.entries)

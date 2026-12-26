@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
+import '../../app/signalement.dart';
 import '../../calcul/identifiants.dart';
 import '../../calcul/prise_de_vue.dart';
 import '../../commun/barre_outil.dart';
@@ -297,6 +298,7 @@ class _EcranPriseDeVueState extends State<EcranPriseDeVue> {
                 child: Text(context.textes.reessayer),
               ),
             ],
+            const LienSignalement(),
           ],
         ),
       ),

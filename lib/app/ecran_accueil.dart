@@ -8,12 +8,14 @@ import '../commun/logo_phanelie.dart';
 import '../commun/mots_entiers.dart';
 import '../commun/plateforme.dart';
 import '../fiches/ecran_liste_fiches.dart';
+import '../langues/etat_langue.dart';
 import '../langues/langues.dart';
 import '../langues/textes_calcul.dart';
 import '../outils/parcours/carte_reprendre_parcours.dart';
 import '../theme/theme.dart';
 import 'demo_composants.dart';
 import 'ecran_a_propos.dart';
+import 'mention_a_relire.dart';
 import 'navigation.dart';
 import 'textes_accueil.dart';
 
@@ -86,6 +88,11 @@ class EcranAccueil extends StatelessWidget {
                 const SizedBox(height: espace4),
                 Text(context.textes.presentationCourte, style: s.corps),
                 const SizedBox(height: espace16),
+                if (context.textes.etat == EtatLangue.aRelire)
+                  MentionARelire(
+                    ecran: context.textes.accueilNom,
+                    fermable: true,
+                  ),
                 const CarteReprendreParcours(),
                 for (final r in RubriqueId.values) ...[
                   _TitreRubrique(nomRubrique(context.textes, r)),

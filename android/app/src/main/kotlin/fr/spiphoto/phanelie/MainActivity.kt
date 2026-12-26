@@ -26,6 +26,8 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(Objectifs(applicationContext))
         MethodChannel(messager, LangueAppli.CANAL)
             .setMethodCallHandler(LangueAppli(applicationContext))
+        MethodChannel(messager, Courriel.CANAL)
+            .setMethodCallHandler(Courriel(this))
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

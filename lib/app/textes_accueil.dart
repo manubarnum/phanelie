@@ -45,8 +45,16 @@ String dateConfidentialite(Textes t, {bool web = surLeWeb}) =>
 typedef SectionTexte = (String, List<String>);
 
 /// Sections (titre, paragraphes).
-List<SectionTexte> sectionsConfidentialite(Textes t, {bool web = surLeWeb}) => [
+///
+/// [signalement] : l'appli a des traductions, dont les erreurs se signalent
+/// par e-mail. BROUILLON, à relire par Emmanuel avant la première.
+List<SectionTexte> sectionsConfidentialite(
+  Textes t, {
+  bool web = surLeWeb,
+  bool signalement = false,
+}) => [
   ...web ? _confidentialiteWeb(t) : _confidentialiteAndroid(t),
+  if (signalement) (t.signalerErreur, [t.confidentialiteSignalement]),
   (t.aProposContact, [t.confidentialiteContact(adresse: adresseContact)]),
 ];
 

@@ -33,6 +33,10 @@ abstract final class ClesPreferences {
   /// choix lui-même.
   static const langueChoix = 'langue.choix';
 
+  /// `List<String>` : langues dont la mention « Traduction à relire » a été
+  /// fermée sur l'accueil.
+  static const langueMentionsFermees = 'langue.mentionsFermees';
+
   /// Toutes les clés, pour vérifier qu'elles restent distinctes.
   static const toutes = [
     expositionPas,
@@ -44,5 +48,6 @@ abstract final class ClesPreferences {
     accueilPremierLancementFait,
     themeChoix,
     langueChoix,
+    langueMentionsFermees,
   ];
 }
