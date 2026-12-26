@@ -11,6 +11,8 @@ import 'package:phanelie/theme/couleurs.dart';
 import 'package:phanelie/theme/styles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../commun/aide_widgets.dart' show localeFrancaise;
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -43,7 +45,7 @@ void main() {
     await tester.pumpWidget(const AppliPhanelie());
     await tester.pumpAndSettle();
     final contexte = tester.element(find.byType(Scaffold).first);
-    expect(Localizations.localeOf(contexte), langueAppli);
+    expect(Localizations.localeOf(contexte), localeFrancaise);
     final textes = MaterialLocalizations.of(contexte);
     expect(textes.cancelButtonLabel, 'Annuler');
     expect(textes.backButtonTooltip, 'Retour');

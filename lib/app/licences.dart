@@ -17,7 +17,7 @@ import '../outils/mesure_lumiere/scenes_mesure.dart';
 import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
-import 'appli.dart' show langueAppli;
+import 'langue_appli.dart';
 import 'textes_accueil.dart' show nomAppli;
 
 const _licencesPolices = {
@@ -81,7 +81,8 @@ String _introduction(Textes t, LicencePhoto licence) => switch (licence) {
 void declarerLicencesPhotos() {
   LicenseRegistry.addLicense(() async* {
     // Flutter n'y donne pas de `BuildContext`.
-    final t = lookupTextes(langueAppli);
+    final langue = LangueAppli.instance;
+    final t = langue.textesDe(langue.actuelle);
     yield LicenseEntryWithLineBreaks(
       [t.creditsTitre],
       [

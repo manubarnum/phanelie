@@ -24,6 +24,8 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(Galerie(applicationContext))
         MethodChannel(messager, Objectifs.CANAL)
             .setMethodCallHandler(Objectifs(applicationContext))
+        MethodChannel(messager, LangueAppli.CANAL)
+            .setMethodCallHandler(LangueAppli(applicationContext))
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

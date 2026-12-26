@@ -26,6 +26,9 @@ class DonneesParcours {
   final List<EtapeParcours> etapes;
   final List<FicheSujet> fiches;
 
+  EtapeParcours etape(EtapeParcoursId id) =>
+      etapes.firstWhere((e) => e.id == id);
+
   FicheSujet fiche(FicheSujetId id) => fiches.firstWhere((f) => f.id == id);
 }
 

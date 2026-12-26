@@ -28,6 +28,11 @@ abstract final class ClesPreferences {
   /// `String` : nom d'une valeur de `ChoixTheme` (`systeme` par défaut).
   static const themeChoix = 'theme.choix';
 
+  /// `String` : code de la langue choisie (« de ») ; absente : comme le
+  /// téléphone. Lue aussi par `web/index.html`. Android 13 et plus garde ce
+  /// choix lui-même.
+  static const langueChoix = 'langue.choix';
+
   /// Toutes les clés, pour vérifier qu'elles restent distinctes.
   static const toutes = [
     expositionPas,
@@ -38,5 +43,6 @@ abstract final class ClesPreferences {
     parcoursProgression,
     accueilPremierLancementFait,
     themeChoix,
+    langueChoix,
   ];
 }

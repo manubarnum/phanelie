@@ -9,8 +9,11 @@ import 'package:phanelie/app/appli.dart';
 import 'package:phanelie/langues/genere/textes.dart';
 import 'package:phanelie/theme/theme.dart';
 
+/// Langue des tests d'écran, avec son pays : `localeDe(Langue.fr)`.
+const Locale localeFrancaise = Locale('fr', 'FR');
+
 /// Les textes français, pour les chercher à l'écran.
-final Textes textes = lookupTextes(langueAppli);
+final Textes textes = lookupTextes(localeFrancaise);
 
 /// [MaterialApp] réglée comme l'appli : les tests se font en français, quelle
 /// que soit la langue de l'ordinateur.
@@ -24,8 +27,8 @@ class AppliTest extends MaterialApp {
     super.builder,
     super.home,
   }) : super(
-         locale: langueAppli,
-         supportedLocales: const [langueAppli],
+         locale: localeFrancaise,
+         supportedLocales: const [localeFrancaise],
          localizationsDelegates: traductionsAppli,
        );
 }

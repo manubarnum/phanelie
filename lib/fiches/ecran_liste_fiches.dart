@@ -6,6 +6,7 @@ import '../commun/barre_outil.dart';
 import '../commun/carte_fiche_sujet.dart';
 import '../commun/largeur_page.dart';
 import '../commun/message_reessayer.dart';
+import '../langues/donnees_traduites.dart';
 import '../langues/langues.dart';
 import '../langues/textes_calcul.dart';
 import '../theme/theme.dart';
@@ -95,6 +96,13 @@ Future<void> ouvrirFiche(
   List<FicheSujet> fiches,
 ) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => EcranFicheSujet(fiche: fiche, fiches: fiches),
+    builder: (_) => DonneesTraduites(
+      initiales: fiches,
+      lire: chargerFiches,
+      builder: (_, fiches) => EcranFicheSujet(
+        fiche: fiches.firstWhere((f) => f.id == fiche.id),
+        fiches: fiches,
+      ),
+    ),
   ),
 );

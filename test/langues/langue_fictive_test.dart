@@ -11,27 +11,6 @@ import '../commun/ecrans.dart';
 import 'defauts_affichage.dart';
 import 'langue_fictive.dart';
 
-/// Textes sans repère, et pourquoi c'est normal.
-final _admis = [
-  // Accueil : outil de développement, absent de l'appli publiée.
-  RegExp(r'^Composants \(debug\)$'),
-  // Page « Licences » : textes de Flutter, qui a ses propres traductions, et
-  // crédits, écrits dans la langue de l'appli sans `BuildContext`.
-  RegExp(
-    r'^(Licences|Phanélie|Powered by Flutter|\d+ licences?|Photos d’illustration)$',
-  ),
-  // Repère de la comparaison : une part et un sigle, puis le texte traduit.
-  RegExp(r'^\d+ % (RAW|JPEG)$'),
-  RegExp(r'^RAW / JPEG : \['),
-  // Commune du lieu par défaut.
-  RegExp(r'^(Gournay-en-Bray|76220 · Seine-Maritime)$'),
-];
-
-bool _estAdmis(String texte) => texte
-    .replaceAll(RegExp('[\u00a0\u202f]'), ' ')
-    .split('\n')
-    .every((ligne) => _admis.any((a) => a.hasMatch(ligne)));
-
 /// Écran entier dans la hauteur, puis hauteur d'un téléphone : un tableau de
 /// réglages ou une barre fixe peut n'y manquer de place qu'en bas.
 const _hauteurs = [6000.0, 740.0];
@@ -98,7 +77,7 @@ void main() {
           if (entier && echelle == 1 && !francais) {
             defauts.addAll([
               for (final t in textesSansRepere(tester))
-                if (!_estAdmis(t)) 'sans repère : $t',
+                if (!sansRepereAdmis(t)) 'sans repère : $t',
               for (final t in insertionsSansRepere) 'inséré sans repère : $t',
             ]);
             insertionsSansRepere.clear();
