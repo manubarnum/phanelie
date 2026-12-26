@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
 import 'annotation_carnet.dart';
 
@@ -33,6 +34,7 @@ class CarteOutil extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final s = context.styles;
+    final t = context.textes;
     final absent = bientot || reserveAndroid;
     final actif = !absent && onOuvrir != null;
     return Semantics(
@@ -40,9 +42,9 @@ class CarteOutil extends StatelessWidget {
       button: true,
       enabled: actif,
       label: reserveAndroid
-          ? '$titre, dans l’appli Android'
+          ? t.carteAndroidLue(outil: titre)
           : bientot
-          ? '$titre, bientôt disponible'
+          ? t.carteBientotLue(outil: titre)
           : titre,
       hint: description,
       onTap: actif ? onOuvrir : null,
@@ -72,9 +74,9 @@ class CarteOutil extends StatelessWidget {
                           const SizedBox(height: espace4),
                           Text(description, style: s.legende),
                           if (reserveAndroid)
-                            const AnnotationCarnet('Dans l’appli Android')
+                            AnnotationCarnet(t.carteAndroid)
                           else if (bientot)
-                            const AnnotationCarnet('Bientôt'),
+                            AnnotationCarnet(t.carteBientot),
                         ],
                       ),
                     ),

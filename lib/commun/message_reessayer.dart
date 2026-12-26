@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
-
-/// Message affiché quand la photo d'un outil n'a pas pu être lue.
-const String messagePhotoIllisible = 'Photo illisible.';
 
 /// Message d'échec d'une lecture, avec un bouton « Réessayer », à la place
 /// d'un sablier qui ne s'arrêterait jamais.
@@ -36,7 +34,7 @@ class MessageReessayer extends StatelessWidget {
           const SizedBox(height: espace12),
           OutlinedButton(
             onPressed: onReessayer,
-            child: const Text('Réessayer'),
+            child: Text(context.textes.reessayer),
           ),
         ],
       ),

@@ -7,7 +7,6 @@ import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/calcul/retouche.dart';
 import 'package:phanelie/commun/avant_apres.dart';
 import 'package:phanelie/commun/format_nombres.dart';
-import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/retouche/ecran_retouche.dart';
 import 'package:phanelie/outils/retouche/image_substitution.dart';
 import 'package:phanelie/outils/retouche/textes_retouche.dart';
@@ -331,11 +330,11 @@ void main() {
             return calculer(d);
           },
         );
-        expect(find.text(messagePhotoIllisible), findsOneWidget);
+        expect(find.text(textes.photoIllisible), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsNothing);
         await tester.tap(find.text('Réessayer'));
         await attendre(tester);
-        expect(find.text(messagePhotoIllisible), findsNothing);
+        expect(find.text(textes.photoIllisible), findsNothing);
         expect(find.byType(ZoneRetouche), findsOneWidget);
       },
     );

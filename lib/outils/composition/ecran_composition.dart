@@ -143,7 +143,7 @@ class _Comparaison extends StatelessWidget {
         ),
       ),
       const SizedBox(height: espace4),
-      Text(photo.credit, style: context.styles.legende),
+      Text(photo.credit(context.textes), style: context.styles.legende),
     ],
   );
 }

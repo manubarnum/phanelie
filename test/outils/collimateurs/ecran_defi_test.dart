@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
-import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/commun/viseur_collimateurs.dart';
 import 'package:phanelie/outils/collimateurs/photos_defi.dart';
 import 'package:phanelie/outils/collimateurs/scenes_collimateurs.dart';
@@ -27,7 +26,7 @@ void verifier(
   final photo = photosDefi[n];
   final s = photo.scene;
   expect(find.text('Photo ${n + 1} sur 3'), findsOneWidget);
-  expect(find.text(photo.credit), findsOneWidget);
+  expect(find.text(photo.credit(textes)), findsOneWidget);
   expect(find.text(consigneDefi(s)), findsOneWidget);
 
   final plan = essai == null ? 0 : s.planVise[essai];
@@ -230,7 +229,7 @@ void main() {
       echelle: 2,
     );
     for (var n = 0; n < 3; n++) {
-      expect(find.text(photosDefi[n].credit), findsOneWidget);
+      expect(find.text(photosDefi[n].credit(textes)), findsOneWidget);
       expect(tester.getSize(viseur).width, greaterThanOrEqualTo(140));
       // Au plus près du doigt : les neuf restent distincts.
       for (var i = 0; i < 9; i++) {
@@ -270,8 +269,8 @@ void main() {
     await ouvrir(tester, lire: false);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(viseur, findsNothing);
-    expect(find.text(photoBranche.credit), findsOneWidget);
-    await attendre(find.text(messagePhotoIllisible));
+    expect(find.text(photoBranche.credit(textes)), findsOneWidget);
+    await attendre(find.text(textes.photoIllisible));
     await toucher(tester, 'Réessayer');
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await attendre(viseur);
@@ -281,12 +280,12 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(viseur, findsNothing);
     expect(find.text(consigneDefi(photosDefi.first.scene)), findsOneWidget);
-    expect(find.text(photosDefi.first.credit), findsOneWidget);
+    expect(find.text(photosDefi.first.credit(textes)), findsOneWidget);
 
-    await attendre(find.text(messagePhotoIllisible));
+    await attendre(find.text(textes.photoIllisible));
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await toucher(tester, 'Réessayer');
-    expect(find.text(messagePhotoIllisible), findsNothing);
+    expect(find.text(textes.photoIllisible), findsNothing);
     await attendre(viseur);
     verifier(tester, 0);
 

@@ -6,7 +6,6 @@ import 'package:phanelie/calcul/compression_jpeg.dart';
 import 'package:phanelie/calcul/image_lineaire.dart';
 import 'package:phanelie/calcul/raw.dart';
 import 'package:phanelie/commun/avant_apres.dart';
-import 'package:phanelie/commun/message_reessayer.dart';
 import 'package:phanelie/outils/compression_jpeg/ecran_compression_jpeg.dart';
 import 'package:phanelie/outils/compression_jpeg/images_compression_jpeg.dart';
 import 'package:phanelie/outils/compression_jpeg/textes_compression_jpeg.dart';
@@ -99,7 +98,7 @@ bool listEquals(Uint8List a, Uint8List b) {
 }
 
 String valeurTrait(WidgetTester tester) =>
-    find.semantics.byLabel(AvantApres.nom).evaluate().single.value;
+    find.semantics.byLabel(textes.avantApresSeparateur).evaluate().single.value;
 
 bool choisi(WidgetTester tester, String nom) =>
     tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, nom)).selected;
@@ -118,7 +117,7 @@ void main() {
     expect(choisi(tester, 'Moyenne'), isTrue);
     expect(find.text('RAW'), findsOneWidget);
     expect(find.text('JPEG'), findsOneWidget);
-    expect(find.text(photoSourceCompression.credit), findsOneWidget);
+    expect(find.text(photoSourceCompression.credit(textes)), findsOneWidget);
     expect(valeurTrait(tester), '50 % RAW');
     semantique.dispose();
   });
@@ -214,12 +213,12 @@ void main() {
           ? Future.error(const FormatException('image illisible'))
           : Future.value(images),
     );
-    expect(find.text(messagePhotoIllisible), findsOneWidget);
+    expect(find.text(textes.photoIllisible), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     // Régler sans photo ne casse rien.
     await toucher(tester, find.byTooltip('Éclaircir'));
     await toucher(tester, find.text('Réessayer'));
-    expect(find.text(messagePhotoIllisible), findsNothing);
+    expect(find.text(textes.photoIllisible), findsNothing);
     expect(lectures, 2);
     await verifierVues(tester, NiveauCompression.moyenne, 1);
   });
@@ -234,7 +233,7 @@ void main() {
       isSemantics(isImage: true, label: 'RAW / JPEG$ins: $descriptionExtrait'),
     );
     expect(
-      find.semantics.byLabel(AvantApres.nom).evaluate().single,
+      find.semantics.byLabel(textes.avantApresSeparateur).evaluate().single,
       isSemantics(
         isSlider: true,
         value: '50 % RAW',

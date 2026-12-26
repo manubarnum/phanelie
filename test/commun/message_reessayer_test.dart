@@ -15,15 +15,15 @@ void main() {
         theme: themes['jour'],
         home: Scaffold(
           body: MessageReessayer(
-            message: messagePhotoIllisible,
+            message: textes.photoIllisible,
             onReessayer: () => essais++,
           ),
         ),
       ),
     );
     expect(
-      tester.getSemantics(find.text(messagePhotoIllisible)),
-      isSemantics(label: messagePhotoIllisible, isLiveRegion: true),
+      tester.getSemantics(find.text(textes.photoIllisible)),
+      isSemantics(label: textes.photoIllisible, isLiveRegion: true),
     );
     expect(
       tester.getSemantics(find.text('Réessayer')),

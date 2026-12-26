@@ -127,7 +127,7 @@ void main() {
     verifier(tester, auto, 4, net: branche, allumes: {4});
     expect(find.text('f/5.6'), findsOneWidget);
     expect(find.text(introDecouverte), findsOneWidget);
-    expect(find.text(photoBranche.credit), findsOneWidget);
+    expect(find.text(photoBranche.credit(textes)), findsOneWidget);
     final [_, flouChat, flouFond] = taches(tester);
     expect(flouChat, closeTo(0.01355, 0.0001));
     expect(flouFond, closeTo(0.04741, 0.0001));
@@ -297,8 +297,8 @@ void main() {
       isSemantics(label: message, isLiveRegion: true),
     );
     expect(
-      tester.getSemantics(find.text(titreASavoir)),
-      isSemantics(label: titreASavoir, isHeader: true),
+      tester.getSemantics(find.text(textes.aSavoirTitre)),
+      isSemantics(label: textes.aSavoirTitre, isHeader: true),
     );
     semantique.dispose();
   });

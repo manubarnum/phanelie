@@ -347,7 +347,7 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         aspectRatio: _l / _h,
         child: _illisible
             ? MessageReessayer(
-                message: messagePhotoIllisible,
+                message: context.textes.photoIllisible,
                 onReessayer: _reessayer,
               )
             : const Center(child: CircularProgressIndicator()),
@@ -384,7 +384,10 @@ class _EcranRetoucheState extends State<EcranRetouche> {
         children: [
           Flexible(child: Center(heightFactor: 1, child: contenu)),
           const SizedBox(height: espace4),
-          Text(photoRetouche.credit, style: context.styles.legende),
+          Text(
+            photoRetouche.credit(context.textes),
+            style: context.styles.legende,
+          ),
         ],
       ),
     );

@@ -233,7 +233,7 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
                       aspectRatio: 1,
                       child: _illisible
                           ? MessageReessayer(
-                              message: messagePhotoIllisible,
+                              message: context.textes.photoIllisible,
                               onReessayer: _reessayer,
                             )
                           : const Center(child: CircularProgressIndicator()),
@@ -250,7 +250,10 @@ class _EcranCompressionJpegState extends State<EcranCompressionJpeg> {
             ),
           ),
           const SizedBox(height: espace4),
-          Text(photoSourceCompression.credit, style: context.styles.legende),
+          Text(
+            photoSourceCompression.credit(context.textes),
+            style: context.styles.legende,
+          ),
         ],
       ),
     );

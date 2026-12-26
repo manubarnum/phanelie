@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
-import 'format_nombres.dart';
-
-/// Texte par défaut du bandeau.
-const String texteLimiteAtteinte =
-    'Limite atteinte$espaceInsecable: déverrouillez un autre réglage';
 
 /// Bandeau « Limite atteinte » : bordé de la couleur « limite », avec l'icône
 /// cadenas (la couleur seule ne suffit pas, surtout la nuit où elle est proche
 /// de l'accent). Annoncé par TalkBack dès qu'il apparaît.
 class MessageLimite extends StatelessWidget {
-  const MessageLimite({super.key, this.message = texteLimiteAtteinte});
-
-  final String message;
+  const MessageLimite({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +29,12 @@ class MessageLimite extends StatelessWidget {
           children: [
             ExcludeSemantics(child: Icon(Icons.lock, color: c.etatLimite)),
             const SizedBox(width: espace12),
-            Expanded(child: Text(message, style: context.styles.corps)),
+            Expanded(
+              child: Text(
+                context.textes.limiteAtteinte,
+                style: context.styles.corps,
+              ),
+            ),
           ],
         ),
       ),

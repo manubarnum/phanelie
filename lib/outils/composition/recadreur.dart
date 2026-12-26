@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../calcul/composition.dart';
 import '../../commun/grille_composition.dart';
+import '../../langues/langues.dart';
 import '../../theme/theme.dart';
 import 'scenes_composition.dart';
 import 'textes_composition.dart';
@@ -190,7 +191,7 @@ class _RecadreurState extends State<Recadreur>
           ),
         ),
         const SizedBox(height: espace4),
-        Text(widget.scene.photo.credit, style: s.legende),
+        Text(widget.scene.photo.credit(context.textes), style: s.legende),
         const SizedBox(height: espace8),
         Semantics(
           liveRegion: true,

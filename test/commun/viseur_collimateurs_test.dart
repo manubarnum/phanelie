@@ -41,7 +41,7 @@ Future<List<int>> poser(
 
 /// Le réglage du viseur, dans l'arbre lu par TalkBack.
 SemanticsNode reglage() =>
-    find.semantics.byLabel(ViseurCollimateurs.nom).evaluate().single;
+    find.semantics.byLabel(textes.viseurNom).evaluate().single;
 
 void main() {
   final viseur = find.byType(ViseurCollimateurs);

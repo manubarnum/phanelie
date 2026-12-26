@@ -4,29 +4,31 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
-import 'format_nombres.dart';
 
 /// Dossier des photos d'illustration intégrées.
 const String dossierPhotos = 'assets/images/photos';
 
 /// Licence d'une photo intégrée.
 enum LicencePhoto {
-  cc0('CC0'),
-  unsplash('licence Unsplash'),
+  cc0,
+  unsplash,
 
   /// Photo prêtée par son auteur, pour Phanélie seulement.
-  reservee('tous droits réservés');
-
-  const LicencePhoto(this.libelle);
-
-  /// Nom affiché dans le crédit.
-  final String libelle;
+  reservee,
 }
 
 /// Crédit d'une photo intégrée, affiché dessous.
-String creditPhoto(String auteur, [LicencePhoto licence = LicencePhoto.cc0]) =>
-    'Photo$espaceInsecable: $auteur (${licence.libelle})';
+String creditPhoto(Textes t, String auteur, LicencePhoto licence) =>
+    t.creditPhoto(
+      auteur: auteur,
+      licence: switch (licence) {
+        LicencePhoto.cc0 => 'CC0',
+        LicencePhoto.unsplash => t.licenceUnsplash,
+        LicencePhoto.reservee => t.licenceReservee,
+      },
+    );
 
 /// Photo d'illustration intégrée à l'appli, avec son crédit.
 ///
@@ -64,7 +66,7 @@ class PhotoIllustration {
   double get rapport => largeur / hauteur;
 
   /// Crédit affiché sous la photo.
-  String get credit => creditPhoto(auteur, licence);
+  String credit(Textes t) => creditPhoto(t, auteur, licence);
 }
 
 /// Photo d'illustration sur toute la largeur disponible, sans dépasser
@@ -112,7 +114,7 @@ class VuePhotoIllustration extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: espace4),
-              Text(photo.credit, style: context.styles.legende),
+              Text(photo.credit(context.textes), style: context.styles.legende),
             ],
           ),
         );

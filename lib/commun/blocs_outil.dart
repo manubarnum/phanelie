@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
 import 'a_savoir.dart';
 import 'barre_outil.dart';
@@ -177,8 +178,8 @@ class CarteResultat extends StatelessWidget {
 
 /// « À savoir » : son titre, puis ses [points]. Un bloc par entrée, pour que
 /// TalkBack les lise une à une.
-List<Widget> blocsASavoir(List<PointASavoir> points) => [
-  const TitreOutil(titreASavoir),
+List<Widget> blocsASavoir(BuildContext context, List<PointASavoir> points) => [
+  TitreOutil(context.textes.aSavoirTitre),
   for (final p in points) _Point(p),
 ];
 

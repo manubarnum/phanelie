@@ -320,7 +320,7 @@ class _EcranRawState extends State<EcranRaw> {
                 ),
               ),
               const SizedBox(height: espace4),
-              Text(_extrait.photo.credit, style: s.legende),
+              Text(_extrait.photo.credit(context.textes), style: s.legende),
             ],
           ),
         ),
@@ -766,7 +766,7 @@ class VueExtrait extends StatelessWidget {
                 child: image == null
                     ? reessayer != null
                           ? MessageReessayer(
-                              message: messagePhotoIllisible,
+                              message: context.textes.photoIllisible,
                               onReessayer: reessayer,
                             )
                           : const Center(child: CircularProgressIndicator())

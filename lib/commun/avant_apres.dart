@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../langues/langues.dart';
 import '../theme/theme.dart';
-import 'format_nombres.dart';
 
 /// Comparaison avant / après : l'image « avant » à gauche du séparateur,
 /// l'image « après » à droite. Le séparateur se déplace au doigt ; l'appui long
@@ -15,17 +15,15 @@ class AvantApres extends StatefulWidget {
     required this.apres,
     required this.description,
     this.rapport = 3 / 2,
-    this.etiquetteAvant = 'Avant',
-    this.etiquetteApres = 'Après',
+    this.etiquetteAvant,
+    this.etiquetteApres,
   });
-
-  /// Nom du réglage, pour TalkBack.
-  static const String nom = 'Séparateur';
 
   final Widget avant, apres;
 
-  /// Noms des deux images, affichés sur elles et lus par TalkBack.
-  final String etiquetteAvant, etiquetteApres;
+  /// Noms des deux images, affichés sur elles et lus par TalkBack : « Avant »
+  /// et « Après » par défaut.
+  final String? etiquetteAvant, etiquetteApres;
 
   /// Ce que montre la comparaison, pour TalkBack.
   final String description;
@@ -50,23 +48,28 @@ class _AvantApresState extends State<AvantApres> {
     final c = context.couleurs;
     final position = _origine ? 1.0 : _position;
     final pourcent = (_position * 100).round();
-    final nomAvant = _enPhrase(widget.etiquetteAvant);
-    final nomApres = _enPhrase(widget.etiquetteApres);
+    final t = context.textes;
+    final etiquetteAvant = widget.etiquetteAvant ?? t.avantApresAvant;
+    final etiquetteApres = widget.etiquetteApres ?? t.avantApresApres;
+    String lue(int pourcent) => t.avantApresPosition(
+      pourcent: '$pourcent',
+      nom: _enPhrase(etiquetteAvant),
+    );
     return Semantics(
       container: true,
       image: true,
-      label:
-          '${widget.etiquetteAvant} / $nomApres$espaceInsecable: '
-          '${widget.description}',
+      label: t.avantApresLue(
+        avant: etiquetteAvant,
+        apres: _enPhrase(etiquetteApres),
+        description: widget.description,
+      ),
       child: Semantics(
         container: true,
         slider: true,
-        label: AvantApres.nom,
-        value: '$pourcent % $nomAvant',
-        increasedValue:
-            '${(_position * 100 + 10).clamp(0, 100).round()} % $nomAvant',
-        decreasedValue:
-            '${(_position * 100 - 10).clamp(0, 100).round()} % $nomAvant',
+        label: t.avantApresSeparateur,
+        value: lue(pourcent),
+        increasedValue: lue((_position * 100 + 10).clamp(0, 100).round()),
+        decreasedValue: lue((_position * 100 - 10).clamp(0, 100).round()),
         onIncrease: () => _placer(_position + 0.1),
         onDecrease: () => _placer(_position - 0.1),
         child: AspectRatio(
@@ -126,13 +129,13 @@ class _AvantApresState extends State<AvantApres> {
                           Positioned(
                             left: espace8,
                             top: espace8,
-                            child: _Etiquette(widget.etiquetteAvant),
+                            child: _Etiquette(etiquetteAvant),
                           ),
                         if (position < 0.95)
                           Positioned(
                             right: espace8,
                             top: espace8,
-                            child: _Etiquette(widget.etiquetteApres),
+                            child: _Etiquette(etiquetteApres),
                           ),
                       ],
                     ),

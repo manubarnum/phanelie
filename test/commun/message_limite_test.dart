@@ -12,7 +12,7 @@ void main() {
     ) async {
       await tester.pumpWidget(enveloppe(const MessageLimite(), theme: theme));
       final c = theme.extension<CouleursPhanelie>()!;
-      expect(find.text(texteLimiteAtteinte), findsOneWidget);
+      expect(find.text(textes.limiteAtteinte), findsOneWidget);
       final icone = tester.widget<Icon>(find.byIcon(Icons.lock));
       expect(icone.color, c.etatLimite);
       final boite = tester.widget<Container>(
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(enveloppe(const MessageLimite()));
     expect(
       tester.getSemantics(find.byType(MessageLimite)),
-      matchesSemantics(label: texteLimiteAtteinte, isLiveRegion: true),
+      matchesSemantics(label: textes.limiteAtteinte, isLiveRegion: true),
     );
     poignee.dispose();
   });

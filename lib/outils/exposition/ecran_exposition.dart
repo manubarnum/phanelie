@@ -522,8 +522,8 @@ class _LigneReglage extends StatelessWidget {
       verrouille: verrouille,
       onVerrou: onVerrouiller,
       etatVerrouille: reglage == Reglage.ouverture
-          ? 'verrouillée'
-          : 'verrouillé',
+          ? context.textes.ouvertureVerrouillee
+          : context.textes.isoVerrouille,
     );
   }
 }

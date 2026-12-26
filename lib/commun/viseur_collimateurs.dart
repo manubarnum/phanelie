@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../calcul/collimateurs.dart';
+import '../langues/langues.dart';
 import '../theme/couleurs.dart';
 import '../theme/theme.dart';
 
@@ -23,9 +24,6 @@ class ViseurCollimateurs extends StatelessWidget {
     required this.valeurPour,
     this.onCollimateur,
   });
-
-  /// Nom du réglage, pour TalkBack.
-  static const String nom = 'Viseur';
 
   final Widget child;
 
@@ -58,17 +56,17 @@ class ViseurCollimateurs extends StatelessWidget {
       image: true,
       label: libelle,
       value: choisir == null ? valeur : null,
-      child: choisir == null ? _image(null) : _reglage(choisir),
+      child: choisir == null ? _image(null) : _reglage(context, choisir),
     );
   }
 
-  Widget _reglage(ValueChanged<int> choisir) {
+  Widget _reglage(BuildContext context, ValueChanged<int> choisir) {
     final precedent = collimateur > 0;
     final suivant = collimateur < collimateurs.length - 1;
     return Semantics(
       container: true,
       slider: true,
-      label: nom,
+      label: context.textes.viseurNom,
       value: valeur,
       decreasedValue: precedent ? valeurPour(collimateur - 1) : null,
       increasedValue: suivant ? valeurPour(collimateur + 1) : null,

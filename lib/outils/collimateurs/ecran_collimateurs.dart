@@ -232,7 +232,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
                 LegendeOutil(legendeVue(_scene)),
                 // Dans la page : sous l'image fixe, il la rétrécirait trop
                 // sur un petit écran.
-                LegendeOutil(photoBranche.credit),
+                LegendeOutil(photoBranche.credit(context.textes)),
               ],
               ModeCollimateurs.mouvement => [
                 TexteOutil(introMouvement(_cycliste)),
@@ -282,7 +282,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
         distanceM: _scene.plans[_scene.planSujet].distanceM,
       ),
     ),
-    ...blocsASavoir(aSavoirDecouverte),
+    ...blocsASavoir(context, aSavoirDecouverte),
     ...blocsVoirAussi(context, voirAussiCollimateurs),
   ];
 
@@ -366,7 +366,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
           distanceM: _cycliste.departM,
         ),
       ),
-      ...blocsASavoir(aSavoirMouvement),
+      ...blocsASavoir(context, aSavoirMouvement),
     ];
   }
 
@@ -391,7 +391,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
           ),
         ),
         const SizedBox(height: espace4),
-        Text(photo.credit, style: context.styles.legende),
+        Text(photo.credit(context.textes), style: context.styles.legende),
       ],
     );
   }
@@ -452,7 +452,7 @@ class _EcranCollimateursState extends State<EcranCollimateurs> {
             aspectRatio: photo.scene.rapport,
             child: _illisibles.contains(photo)
                 ? MessageReessayer(
-                    message: messagePhotoIllisible,
+                    message: context.textes.photoIllisible,
                     onReessayer: () {
                       setState(() => _illisibles.remove(photo));
                       _lirePhotos();

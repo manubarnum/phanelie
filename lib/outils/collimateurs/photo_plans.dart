@@ -3,6 +3,7 @@
 import '../../calcul/mise_au_point.dart';
 import '../../commun/photo_illustration.dart';
 import '../../commun/typographie.dart';
+import '../../langues/langues.dart';
 
 /// Dossier des photos découpées en trois calques par
 /// `design/plans/decouper.py`, à part des photos d'illustration.
@@ -38,5 +39,5 @@ class PhotoPlans {
   ];
 
   /// Crédit affiché sous la photo.
-  String get credit => creditPhoto(auteur, licence);
+  String credit(Textes t) => creditPhoto(t, auteur, licence);
 }

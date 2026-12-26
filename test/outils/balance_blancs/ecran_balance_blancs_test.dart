@@ -317,7 +317,7 @@ void main() {
       );
       await tester.runAsync(chargerPhotoBalanceBlancs);
       expect(find.textContaining('Touchez une zone'), findsOneWidget);
-      expect(find.text(photoBalanceBlancs.credit), findsOneWidget);
+      expect(find.text(photoBalanceBlancs.credit(textes)), findsOneWidget);
       await toucherPhoto(tester, 0.2, 0.75);
       expect(
         find.textContaining('Lumière estimée$ins: environ'),

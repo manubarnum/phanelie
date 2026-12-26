@@ -346,7 +346,7 @@ void main() {
         await tester.tap(find.text('Voir la réponse'));
         await tester.pump();
         expect(find.text(manchesJeu[i].scene.explication), findsOneWidget);
-        expect(find.text(manchesJeu[i].photo.credit), findsOneWidget);
+        expect(find.text(manchesJeu[i].photo.credit(textes)), findsOneWidget);
         final suivant = find.text(
           i < manchesJeu.length - 1
               ? 'Photo suivante'

@@ -296,7 +296,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _calculGrand = false);
-      return _signaler(messagePhotoIllisible);
+      return _signaler(context.textes.photoIllisible);
     }
     final im = await _versImage(r);
     if (!mounted) return im.dispose();
@@ -406,7 +406,7 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                 aspectRatio: 3 / 2,
                 child: _illisible
                     ? MessageReessayer(
-                        message: messagePhotoIllisible,
+                        message: context.textes.photoIllisible,
                         onReessayer: _reessayer,
                       )
                     : const Center(child: CircularProgressIndicator()),
@@ -431,8 +431,8 @@ class _EcranDeveloppementState extends State<EcranDeveloppement> {
                 const SizedBox(height: espace4),
                 Text(
                   _jpeg && _page == EtapeDeveloppement.values.length
-                      ? '${photoDeveloppement.credit}$creditDepartJpeg'
-                      : photoDeveloppement.credit,
+                      ? '${photoDeveloppement.credit(context.textes)}$creditDepartJpeg'
+                      : photoDeveloppement.credit(context.textes),
                   style: context.styles.legende,
                 ),
               ],
@@ -860,7 +860,7 @@ class _Verticales extends StatelessWidget {
             ),
           ),
           const SizedBox(height: espace4),
-          Text(photoVerticales.credit, style: s.legende),
+          Text(photoVerticales.credit(context.textes), style: s.legende),
         ],
       ),
     );

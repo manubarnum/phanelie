@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../calcul/identifiants.dart';
-import '../commun/format_nombres.dart';
 import '../commun/photo_illustration.dart';
 import '../fiches/photos_fiches.dart';
 import '../langues/genere/textes.dart';
@@ -19,8 +18,7 @@ import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
 import '../theme/styles.dart';
 import 'appli.dart' show langueAppli;
-import 'textes_accueil.dart'
-    show creditPhotoOutil, introPhotosReservees, nomAppli, usagePhotoPortrait;
+import 'textes_accueil.dart' show nomAppli;
 
 const _licencesPolices = {
   policeTitres: 'assets/fonts/licences/Fraunces-OFL.txt',
@@ -70,42 +68,44 @@ List<PhotoIllustration> get photosIntegrees => [
 ];
 
 /// Texte placé au-dessus des photos d'une même licence.
-String _introduction(LicencePhoto licence) => switch (licence) {
-  LicencePhoto.cc0 =>
-    'Photos du répertoire Photos de WordPress.org, publiées par leurs '
-        'auteurs sous licence CC0 1.0 (domaine public). Le crédit est donné '
-        'par courtoisie. Elles ne sont pas couvertes par la licence MIT de '
-        'l’appli.',
-  LicencePhoto.unsplash =>
-    'Photos publiées sur Unsplash, sous licence Unsplash '
-        '(https://unsplash.com/license)$espaceInsecable: usage et '
-        'modification gratuits. Le crédit est donné par courtoisie. Elles ne '
-        'sont pas couvertes par la licence MIT de l’appli.',
-  LicencePhoto.reservee => introPhotosReservees,
+String _introduction(Textes t, LicencePhoto licence) => switch (licence) {
+  LicencePhoto.cc0 => t.creditsCc0,
+  LicencePhoto.unsplash => t.creditsUnsplash(
+    adresse: 'https://unsplash.com/license',
+  ),
+  LicencePhoto.reservee => t.creditsReserves,
 };
 
 /// Ajoute les crédits des photos, rangés par licence, à la page « Licences ».
+/// Ils s'écrivent à l'ouverture de la page, dans la langue du moment.
 void declarerLicencesPhotos() {
   LicenseRegistry.addLicense(() async* {
+    // Flutter n'y donne pas de `BuildContext`.
+    final t = lookupTextes(langueAppli);
     yield LicenseEntryWithLineBreaks(
-      ['Photos d’illustration'],
+      [t.creditsTitre],
       [
         for (final licence in LicencePhoto.values) ...[
-          _introduction(licence),
+          _introduction(t, licence),
           for (final p in photosIntegrees)
             if (p.licence == licence)
-              '${p.auteur} — ${p.page ?? usagePhotoPortrait}',
+              switch (p.page) {
+                final page? => '${p.auteur} — $page',
+                // Le portrait, seule photo sans page d'origine à citer.
+                null => t.creditFichePortrait(auteur: p.auteur),
+              },
           if (licence == LicencePhoto.cc0) ...[
             for (final p in photosDefi) '${p.auteur} — ${p.page}',
-            'Extrait de l’outil «${espaceInsecable}La compression '
-                'JPEG$espaceInsecable»$espaceInsecable: '
-                '${photoSourceCompression.auteur} — '
-                '${photoSourceCompression.page}',
+            t.creditExtrait(
+              outil: nomOutil(t, OutilId.compressionJpeg),
+              auteur: photoSourceCompression.auteur,
+              page: photoSourceCompression.page!,
+            ),
           ],
           if (licence == photoBranche.licence)
-            creditPhotoOutil(
-              photoBranche.auteur,
-              nomOutil(lookupTextes(langueAppli), OutilId.collimateurs),
+            t.creditOutil(
+              auteur: photoBranche.auteur,
+              outil: nomOutil(t, OutilId.collimateurs),
             ),
         ],
       ].join('\n\n'),

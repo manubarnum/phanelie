@@ -73,7 +73,7 @@ void main() {
       expect(find.byType(SchemaAngle), findsOneWidget);
       expect(find.byType(CadragePhoto), findsOneWidget);
       expect(find.image(AssetImage(photoCapteurs.chemin)), findsOneWidget);
-      expect(find.text(photoCapteurs.credit), findsOneWidget);
+      expect(find.text(photoCapteurs.credit(textes)), findsOneWidget);
       expect(
         find.bySemanticsLabel(
           RegExp('^Cadrage d’un 50${ins}mm sur APS-C sur la photo : Un arbre'),
