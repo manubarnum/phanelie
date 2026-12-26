@@ -58,8 +58,8 @@ String formaterEntier(int n, {Langue langue = Langue.fr}) {
   return tampon.toString();
 }
 
-/// Entier d'un réglage de l'appareil, ISO ou vitesse : « 1 600 » en
-/// français, « 1600 » ailleurs.
+/// Valeur ISO : « 1 600 » en français, « 1600 » ailleurs. Les vitesses
+/// n'ont jamais de séparateur : « 1/1600 s », comme sur les boîtiers.
 String formaterReglage(int n, {Langue langue = Langue.fr}) =>
     langue.reglagesGroupes ? formaterEntier(n, langue: langue) : '$n';
 

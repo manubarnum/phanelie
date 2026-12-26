@@ -41,7 +41,7 @@ void main() {
   test('réglages réels : « f/1.8 », milliers, virgule', () {
     expect(ouvertureReelle(1.8), 'f/1.8');
     expect(ouvertureReelle(8), 'f/8');
-    expect(dureeReelle(1 / 4000), '1/4${fine}000${ins}s');
+    expect(dureeReelle(1 / 4000), '1/4000${ins}s');
     expect(dureeReelle(0.5), '0,5${ins}s');
     expect(dureeReelle(2), '2${ins}s');
     expect(isoReel(1250), 'ISO${ins}1${fine}250');
