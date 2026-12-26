@@ -10,7 +10,6 @@ import '../../commun/a_savoir.dart';
 import '../../commun/blocs_outil.dart';
 import '../../commun/curseur_gradue.dart';
 import '../../commun/disposition_outil.dart';
-import '../../commun/format_nombres.dart';
 import '../../langues/langues.dart';
 import '../../langues/textes_calcul.dart';
 import '../../natif/canal_galerie.dart';
@@ -175,6 +174,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       messager.showSnackBar(SnackBar(content: Text(texte)));
 
   Future<void> _enregistrer() async {
+    final textes = context.textes;
     final messager = ScaffoldMessenger.of(context);
     final photo = _photoChoisie;
     final nom = _nomFichier(photo: photo);
@@ -182,10 +182,11 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
     final resultat = jpeg == null
         ? ResultatEnregistrement.echec
         : await enregistrerDansGalerie(jpeg, nom);
-    _message(messager, messageEnregistrement(resultat, photo: photo));
+    _message(messager, messageEnregistrement(textes, resultat, photo: photo));
   }
 
   Future<void> _partager() async {
+    final textes = context.textes;
     final messager = ScaffoldMessenger.of(context);
     final photo = _photoChoisie;
     final nom = _nomFichier(photo: photo);
@@ -196,7 +197,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       await partagerImage(jpeg, nom, legende: legende);
     } catch (e) {
       debugPrint('Partage de la simulation : $e');
-      _message(messager, messagePartageEchec);
+      _message(messager, textes.pdvPartageEchec);
     }
   }
 
@@ -217,7 +218,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
           images > 1 &&
           p.rayonFlou > 0 &&
           _detourage == EtatDetourage.sujet)
-        remarqueCadreRafale,
+        context.textes.pdvRemarqueCadre,
     ];
     final c = context.couleurs;
     final s = context.styles;
@@ -227,7 +228,8 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       gauche: [_choixAvantApres()],
       droite: [
         for (final r in Reglage.values) _curseur(r),
-        if (widget.origine case final origine?) _ligne(texteOrigine(origine)),
+        if (widget.origine case final origine?)
+          _ligne(texteOrigine(context.textes, origine)),
         if (_choisie.filtreNd > 0)
           _ligne(texteFiltreNd(context.textes, _choisie.filtreNd)),
         Padding(
@@ -247,10 +249,10 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
           Semantics(
             container: true,
             liveRegion: true,
-            child: _ligne(calculImage),
+            child: _ligne(context.textes.pdvCalculImage),
           ),
         _boutons(),
-        TexteOutil(rawOuJpeg),
+        TexteOutil(context.textes.pdvRawOuJpeg),
         Padding(
           // Le bouton a sa propre marge : l'icône s'aligne sur le texte.
           padding: const EdgeInsets.symmetric(horizontal: espace4),
@@ -275,8 +277,10 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
         height: MediaQuery.sizeOf(context).height * 0.45,
         child: Semantics(
           image: true,
-          label: photo ? 'Photo prise' : 'Simulation des réglages choisis',
-          hint: 'Appui long pour voir la photo',
+          label: photo
+              ? context.textes.pdvPhotoLue
+              : context.textes.pdvSimulationLue,
+          hint: context.textes.pdvAppuiLong,
           child: GestureDetector(
             onLongPressStart: (_) => setState(() => _appuiLong = true),
             onLongPressEnd: (_) => setState(() => _appuiLong = false),
@@ -295,7 +299,11 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
                 Positioned(
                   left: espace8,
                   top: espace8,
-                  child: _Badge(photo ? 'PHOTO' : 'SIMULATION'),
+                  child: _Badge(
+                    photo
+                        ? context.textes.pdvPhotoBadge
+                        : context.textes.pdvSimulationBadge,
+                  ),
                 ),
                 if (_calcul && !photo)
                   const Positioned(
@@ -318,7 +326,7 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
                       padding: const EdgeInsets.all(espace8),
                       color: c.surface,
                       child: Text(
-                        'La simulation n’a pas pu être calculée.',
+                        context.textes.pdvSimulationEchec,
                         textAlign: TextAlign.center,
                         style: context.styles.corps,
                       ),
@@ -339,16 +347,21 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       child: Column(
         children: [
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: true, label: Text('Photo')),
-              ButtonSegment(value: false, label: Text('Simulation')),
+            segments: [
+              ButtonSegment(value: true, label: Text(context.textes.pdvPhoto)),
+              ButtonSegment(
+                value: false,
+                label: Text(context.textes.pdvSimulation),
+              ),
             ],
             selected: {_avant},
             onSelectionChanged: (choix) => setState(() => _avant = choix.first),
           ),
           const SizedBox(height: espace8),
           Text(
-            'Photo prise à ${libelleReglagesPhoto(widget.reel)}',
+            context.textes.pdvPhotoPriseA(
+              reglages: libelleReglagesPhoto(context.textes, widget.reel),
+            ),
             textAlign: TextAlign.center,
             style: context.styles.legende.copyWith(color: c.texteSecondaire),
           ),
@@ -371,8 +384,8 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
       valeur: libelleReglage(context.textes, r, index),
       index: position,
       indexMax: dernier,
-      aideMoins: 'Moins de lumière$espaceInsecable: $nom',
-      aidePlus: 'Plus de lumière$espaceInsecable: $nom',
+      aideMoins: context.textes.moinsDeLumiereReglage(reglage: nom),
+      aidePlus: context.textes.plusDeLumiereReglage(reglage: nom),
       onMoins: position > 0
           ? () => _changer(_choisie.avecIndex(r, versIndex(position - 1)))
           : null,
@@ -415,17 +428,17 @@ class _ExamenPhotoState extends State<ExamenPhoto> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.save_alt),
-            label: const Text('Enregistrer'),
+            label: Text(context.textes.enregistrer),
           ),
           OutlinedButton.icon(
             onPressed: _export ? null : _partager,
             icon: const Icon(Icons.share_outlined),
-            label: const Text('Partager'),
+            label: Text(context.textes.partager),
           ),
           OutlinedButton.icon(
             onPressed: widget.onReprendre,
             icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('Reprendre'),
+            label: Text(context.textes.pdvReprendre),
           ),
         ],
       ),

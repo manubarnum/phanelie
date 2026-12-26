@@ -197,7 +197,7 @@ void main() {
     testWidgets('accès refusé : message et « Réessayer »', (tester) async {
       final service = await ouvrir(tester, etat: EtatPriseDeVue.refusee);
       expect(
-        find.text(messageEtatPriseDeVue(EtatPriseDeVue.refusee)!),
+        find.text(messageEtatPriseDeVue(textes, EtatPriseDeVue.refusee)!),
         findsOneWidget,
       );
       await tester.tap(find.text('Réessayer'));
@@ -251,13 +251,13 @@ void main() {
       bool visible() => tester
           .widget<Visibility>(
             find.ancestor(
-              of: find.text(neBougezPas),
+              of: find.text(textes.pdvNeBougezPas),
               matching: find.byType(Visibility),
             ),
           )
           .visible;
       expect(visible(), isFalse);
-      expect(find.bySemanticsLabel(neBougezPas), findsNothing);
+      expect(find.bySemanticsLabel(textes.pdvNeBougezPas), findsNothing);
       final declencheur = tester.getRect(
         find.bySemanticsLabel('Prendre la photo'),
       );
@@ -265,7 +265,7 @@ void main() {
       await tester.pump();
       expect(visible(), isTrue);
       expect(
-        tester.getSemantics(find.bySemanticsLabel(neBougezPas)),
+        tester.getSemantics(find.bySemanticsLabel(textes.pdvNeBougezPas)),
         isSemantics(isLiveRegion: true),
       );
       // Le déclencheur reste à sa place.
@@ -291,7 +291,7 @@ void main() {
       await ouvrir(tester);
       await tester.tap(find.bySemanticsLabel('Prendre la photo'));
       await tester.pump();
-      expect(find.text(messagePriseEchec), findsOneWidget);
+      expect(find.text(textes.pdvPriseEchec), findsOneWidget);
     });
   });
 
@@ -316,7 +316,7 @@ void main() {
         // Aucun sujet détouré, réglages de la photo : rien n'est simulé.
         expect(find.text('PHOTO'), findsOneWidget);
         expect(
-          find.text('Photo prise à ${libelleReglagesPhoto(reel())}'),
+          find.text('Photo prise à ${libelleReglagesPhoto(textes, reel())}'),
           findsOneWidget,
         );
         // Départ aux réglages de la photo : f/1.8, 1/125, ISO 250.
@@ -401,7 +401,9 @@ void main() {
       expect(recus.last.$1, startsWith('Phanelie_simulation_'));
       expect(recus.last.$2, simulee);
       expect(
-        find.text(messageEnregistrement(ResultatEnregistrement.enregistre)),
+        find.text(
+          messageEnregistrement(textes, ResultatEnregistrement.enregistre),
+        ),
         findsOneWidget,
       );
       // « Photo » : le JPEG du téléphone, octet pour octet.
@@ -419,7 +421,11 @@ void main() {
       expect(recus.last.$2, photo.jpeg);
       expect(
         find.text(
-          messageEnregistrement(ResultatEnregistrement.enregistre, photo: true),
+          messageEnregistrement(
+            textes,
+            ResultatEnregistrement.enregistre,
+            photo: true,
+          ),
         ),
         findsOneWidget,
       );
@@ -439,14 +445,14 @@ void main() {
       await prendre(tester);
       await tester.tap(find.byTooltip('Plus de lumière$ins: ISO'));
       await tester.pumpAndSettle();
-      expect(find.text(calculImage), findsNothing);
+      expect(find.text(textes.pdvCalculImage), findsNothing);
       await tester.ensureVisible(find.text('Enregistrer'));
       await tester.tap(find.text('Enregistrer'));
       await tester.pump();
-      expect(find.text(calculImage), findsOneWidget);
+      expect(find.text(textes.pdvCalculImage), findsOneWidget);
       calcul.complete();
       await tester.pumpAndSettle();
-      expect(find.text(calculImage), findsNothing);
+      expect(find.text(textes.pdvCalculImage), findsNothing);
     });
 
     testWidgets('détourage en échec : « Le détourage n’a pas fonctionné », '
@@ -503,7 +509,7 @@ void main() {
       await prendre(tester);
       expect(find.text('f/8'), findsOneWidget);
       expect(
-        find.text(texteOrigine(OrigineReglages.profondeur)),
+        find.text(texteOrigine(textes, OrigineReglages.profondeur)),
         findsOneWidget,
       );
     });
@@ -604,9 +610,9 @@ void main() {
         tester,
         photo: PhotoPrise(jpeg: jpeg(), reglages: reel()),
       );
-      expect(find.text(rawOuJpeg), findsNothing);
+      expect(find.text(textes.pdvRawOuJpeg), findsNothing);
       await prendre(tester);
-      expect(find.text(rawOuJpeg), findsOneWidget);
+      expect(find.text(textes.pdvRawOuJpeg), findsOneWidget);
       final lien = find.text(texteVoirAussi(textes, lienRawOuJpeg));
       await tester.ensureVisible(lien);
       await tester.tap(lien);
@@ -650,7 +656,7 @@ void main() {
     testWidgets('sans réglages : photo seule et message', (tester) async {
       await ouvrir(tester, photo: PhotoPrise(jpeg: jpeg(reglages: false)));
       await prendre(tester);
-      expect(find.text(reglagesInconnus), findsOneWidget);
+      expect(find.text(textes.pdvReglagesInconnus), findsOneWidget);
       expect(find.byType(ExamenPhoto), findsNothing);
     });
 

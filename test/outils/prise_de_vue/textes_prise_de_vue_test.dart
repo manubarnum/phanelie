@@ -43,12 +43,12 @@ void main() {
   test('réglages réels : « f/1.8 », milliers, virgule', () {
     expect(ouvertureReelle(1.8), 'f/1.8');
     expect(ouvertureReelle(8), 'f/8');
-    expect(dureeReelle(1 / 4000), '1/4000${ins}s');
-    expect(dureeReelle(0.5), '0,5${ins}s');
-    expect(dureeReelle(2), '2${ins}s');
-    expect(isoReel(1250), 'ISO${ins}1${fine}250');
+    expect(dureeReelle(textes, 1 / 4000), '1/4000${ins}s');
+    expect(dureeReelle(textes, 0.5), '0,5${ins}s');
+    expect(dureeReelle(textes, 2), '2${ins}s');
+    expect(isoReel(textes, 1250), 'ISO${ins}1${fine}250');
     expect(
-      libelleReglagesPhoto(reel),
+      libelleReglagesPhoto(textes, reel),
       'f/${gluon}1.8 · 1/50${ins}s · ISO${ins}1${fine}250',
     );
   });
@@ -241,20 +241,23 @@ void main() {
   });
 
   test('origine des réglages', () {
-    expect(texteOrigine(OrigineReglages.calculateur), contains('calculateur'));
     expect(
-      texteOrigine(OrigineReglages.profondeur),
+      texteOrigine(textes, OrigineReglages.calculateur),
+      contains('calculateur'),
+    );
+    expect(
+      texteOrigine(textes, OrigineReglages.profondeur),
       contains('profondeur de champ'),
     );
     expect(
-      texteOrigine(OrigineReglages.fiche),
+      texteOrigine(textes, OrigineReglages.fiche),
       'Réglage repris de la fiche, ISO ajusté à l’exposition de la photo.',
     );
   });
 
   test('aucun « SPIPHOTO » ni « f/1,8 » dans les textes', () {
     final tous = [
-      reglagesInconnus,
+      textes.pdvReglagesInconnus,
       ...remarquesSimulation(
         textes,
         parametres(ecart: -4, nonSimulable: true, flou: 0.01, images: 16),
@@ -263,7 +266,7 @@ void main() {
         images: 4,
         detourage: EtatDetourage.indisponible,
       ),
-      for (final o in OrigineReglages.values) texteOrigine(o),
+      for (final o in OrigineReglages.values) texteOrigine(textes, o),
     ];
     for (final t in tous) {
       expect(t, isNot(contains('SPIPHOTO')));
@@ -272,38 +275,45 @@ void main() {
   });
 
   test('états de l’appareil photo', () {
-    expect(messageEtatPriseDeVue(EtatPriseDeVue.prete), isNull);
-    expect(messageEtatPriseDeVue(EtatPriseDeVue.ouverture), isNull);
-    expect(messageEtatPriseDeVue(EtatPriseDeVue.fermee), isNull);
+    expect(messageEtatPriseDeVue(textes, EtatPriseDeVue.prete), isNull);
+    expect(messageEtatPriseDeVue(textes, EtatPriseDeVue.ouverture), isNull);
+    expect(messageEtatPriseDeVue(textes, EtatPriseDeVue.fermee), isNull);
     expect(
-      messageEtatPriseDeVue(EtatPriseDeVue.refusee),
+      messageEtatPriseDeVue(textes, EtatPriseDeVue.refusee),
       contains('Applications › Phanélie › Autorisations'),
     );
-    expect(messageEtatPriseDeVue(EtatPriseDeVue.aucuneCamera), isNotNull);
-    expect(messageEtatPriseDeVue(EtatPriseDeVue.erreur), isNotNull);
+    expect(
+      messageEtatPriseDeVue(textes, EtatPriseDeVue.aucuneCamera),
+      isNotNull,
+    );
+    expect(messageEtatPriseDeVue(textes, EtatPriseDeVue.erreur), isNotNull);
   });
 
   test('enregistrement', () {
     expect(
-      messageEnregistrement(ResultatEnregistrement.enregistre),
+      messageEnregistrement(textes, ResultatEnregistrement.enregistre),
       'Simulation enregistrée dans la galerie (Images › Phanelie).',
     );
     expect(
-      messageEnregistrement(ResultatEnregistrement.enregistre, photo: true),
+      messageEnregistrement(
+        textes,
+        ResultatEnregistrement.enregistre,
+        photo: true,
+      ),
       'Photo enregistrée dans la galerie (Images › Phanelie).',
     );
     expect(
-      messageEnregistrement(ResultatEnregistrement.enregistre),
+      messageEnregistrement(textes, ResultatEnregistrement.enregistre),
       contains('Images › Phanelie'),
     );
     expect(
-      messageEnregistrement(ResultatEnregistrement.ancienAndroid),
+      messageEnregistrement(textes, ResultatEnregistrement.ancienAndroid),
       contains('Android 10'),
     );
     expect(
-      messageEnregistrement(ResultatEnregistrement.echec),
+      messageEnregistrement(textes, ResultatEnregistrement.echec),
       contains('Réessayez'),
     );
-    expect(remarqueCadreRafale, contains('\u00A0:'));
+    expect(textes.pdvRemarqueCadre, contains('\u00A0:'));
   });
 }
