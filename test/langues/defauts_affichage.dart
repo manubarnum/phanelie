@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/editeur.dart';
 import 'package:phanelie/langues/genere/textes.dart';
 import 'package:phanelie/langues/langues_proposees.dart';
 
@@ -118,6 +119,10 @@ final _admis = [
   RegExp(r'^RAW / JPEG : \['),
   // Nom d'une fenêtre pour TalkBack : texte de Flutter.
   RegExp(r'^(Alerte|Benachrichtigung)$'),
+  // Fin de la politique de confidentialité : un nom propre et une adresse.
+  RegExp(
+    '^${RegExp.escape(nomEditeur)} : ${RegExp.escape(adresseContact)}\\.\$',
+  ),
   // Commune du lieu par défaut.
   RegExp(r'^(Gournay-en-Bray|76220 · Seine-Maritime)$'),
 ];

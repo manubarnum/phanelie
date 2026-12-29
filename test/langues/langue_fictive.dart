@@ -82,6 +82,10 @@ final Map<String, dynamic> _arb = jsonDecode(
 
 final _nomSymbole = RegExp(r'"(.*?)=?"');
 
+/// Variables qui reçoivent un nom propre, jamais traduit : photographe, éditeur
+/// et hébergeur de l'appli.
+const _nomsPropres = {'auteur', 'editeur', 'hebergeur'};
+
 /// Textes sans repère insérés dans un texte de l'appli : des oublis.
 final Set<String> insertionsSansRepere = {};
 
@@ -101,8 +105,7 @@ class TextesFictifs extends Textes {
         _nomSymbole.firstMatch('$key')![1]!: '$value',
     };
     for (final MapEntry(key: variable, value: v) in valeurs.entries) {
-      // Les noms des photographes ne se traduisent pas.
-      if (variable != 'auteur' && sembleAffiche(horsReperes(v))) {
+      if (!_nomsPropres.contains(variable) && sembleAffiche(horsReperes(v))) {
         insertionsSansRepere.add('$nom : $v');
       }
     }
