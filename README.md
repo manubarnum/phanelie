@@ -2,7 +2,7 @@
 
 Application Android gratuite pour **apprendre à se servir de son reflex** : exposition, netteté, lumière, couleur, composition, puis développement des photos. Chaque notion se manipule plutôt qu'elle ne se lit : curseurs, simulations, avant / après, petits défis.
 
-Phanélie est développée bénévolement pour l'association photo [Spiphoto](https://www.spiphoto.fr), sous licence [MIT](LICENSE). Elle est **sans compte et sans publicité**, et l'application Android fonctionne **hors ligne**.
+Phanélie est un projet personnel d'Emmanuel Enkirche, développé bénévolement et offert à l'association photo [Spiphoto](https://www.spiphoto.fr), sous licence [MIT](LICENSE). L'application est **sans compte et sans publicité**, et sa version Android fonctionne **hors ligne**.
 
 > **État** : en développement. L'application n'est pas encore publiée sur le Play Store. Une version de test est disponible dans les [releases](https://github.com/manubarnum/phanelie/releases). La version web est à l'essai.
 
@@ -142,6 +142,10 @@ Quelques principes :
 - Fins de ligne LF (imposées par `.gitattributes`). Chemins avec `/`.
 
 Pour un bug ou une idée, ouvrez une [issue](https://github.com/manubarnum/phanelie/issues).
+
+## Soutenir
+
+Les soutiens versés via [Buy Me a Coffee](https://buymeacoffee.com/manubarnum) vont à l'auteur, pas à l'association.
 
 ## Licences et crédits
 
