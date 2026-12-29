@@ -427,11 +427,11 @@
   "@confidentialiteTitreCourt": {
     "description": "Dans la barre du haut, où le titre complet ne tient pas."
   },
-  "confidentialiteDateAndroid": "Version du 26 décembre 2026",
+  "confidentialiteDateAndroid": "Version du 29 décembre 2026",
   "@confidentialiteDateAndroid": {
     "description": "Date de la politique de confidentialité, version Android."
   },
-  "confidentialiteDateWeb": "Version du 26 décembre 2026",
+  "confidentialiteDateWeb": "Version du 29 décembre 2026",
   "@confidentialiteDateWeb": {
     "description": "Date de la politique de confidentialité, version pour navigateur."
   },
