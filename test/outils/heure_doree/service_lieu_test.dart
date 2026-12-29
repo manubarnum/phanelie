@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phanelie/app/editeur.dart' show domaineWeb;
 import 'package:phanelie/app/textes_accueil.dart' show versionAppli;
 import 'package:phanelie/calcul/lieux.dart';
 import 'package:phanelie/calcul/soleil.dart';
@@ -216,6 +217,6 @@ void main() {
       multiLine: true,
     ).firstMatch(pubspec)!.group(1);
     expect(versionAppli, version);
-    expect(userAgentPhanelie, 'Phanelie/$version (phanelie.spiphoto.fr)');
+    expect(userAgentPhanelie, 'Phanelie/$version ($domaineWeb)');
   });
 }

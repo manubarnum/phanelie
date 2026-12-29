@@ -5,14 +5,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../app/editeur.dart' show domaineWeb;
 import '../../app/textes_accueil.dart' show versionAppli;
 import '../../calcul/lieux.dart';
 import '../../calcul/soleil.dart';
 import 'geoplateforme.dart';
 
 /// `User-Agent` des requêtes de l'appli.
-const String userAgentPhanelie =
-    'Phanelie/$versionAppli (phanelie.spiphoto.fr)';
+const String userAgentPhanelie = 'Phanelie/$versionAppli ($domaineWeb)';
 
 /// Une recherche en cours, lancée à la création.
 class RechercheCommunes {

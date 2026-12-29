@@ -480,16 +480,32 @@
   "@confidentialiteTitreHebergement": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteHebergement": "Les fichiers de l’appli sont servis par phanelie.spiphoto.fr, hébergé chez o2switch. Comme pour toute visite d’un site, le serveur reçoit l’adresse IP de votre appareil et le nom de votre navigateur.",
+  "confidentialiteHebergement": "Les fichiers de l’appli sont servis par {domaine}, hébergé chez {hebergeur}. Comme pour toute visite d’un site, le serveur reçoit l’adresse IP de votre appareil et le nom de votre navigateur.",
+  "@confidentialiteHebergement": {
+    "placeholders": {
+      "domaine": {
+        "type": "String",
+        "example": "phanelie.exemple.fr"
+      },
+      "hebergeur": {
+        "type": "String",
+        "example": "o2switch"
+      }
+    }
+  },
   "confidentialitePositionWeb": "Si vous l’autorisez, le navigateur donne votre position à l’appli, qui calcule les heures du soleil sur place et ne l’envoie nulle part. Pour la trouver, le navigateur peut interroger le service de localisation de son éditeur.",
   "confidentialiteCommuneWeb": "Quand vous cherchez une commune ou une ville, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes françaises correspondantes. Les autres villes d’Europe sont cherchées dans l’appli, sans réseau. Comme pour toute connexion, le service reçoit aussi l’adresse IP de votre appareil.",
-  "confidentialiteContact": "Association Spiphoto\u00a0: {adresse}.",
+  "confidentialiteContact": "{editeur}\u00a0: {adresse}.",
   "@confidentialiteContact": {
     "description": "Fin de la politique de confidentialité.",
     "placeholders": {
+      "editeur": {
+        "type": "String",
+        "example": "Association Spiphoto"
+      },
       "adresse": {
         "type": "String",
-        "example": "contact@spiphoto.fr"
+        "example": "contact@exemple.fr"
       }
     }
   },
