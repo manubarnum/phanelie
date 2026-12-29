@@ -221,7 +221,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(EcranAPropos), findsOneWidget);
       expect(find.text(adresseContact), findsOneWidget);
-      expect(find.textContaining('association Spiphoto'), findsOneWidget);
+      expect(find.text(textes.aProposAssociation), findsOneWidget);
 
       await tester.tap(find.text(libelleTheme(textes, ChoixTheme.nuit)));
       await tester.pumpAndSettle();
@@ -319,9 +319,11 @@ void main() {
       for (final attendu in [
         'Version du 26 décembre 2026',
         'aucun cookie',
-        'o2switch',
+        hebergeurWeb,
+        domaineWeb,
         'Géoplateforme de l’IGN',
         'adresse IP',
+        nomEditeur,
         adresseContact,
       ]) {
         expect(texte, contains(attendu));

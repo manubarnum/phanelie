@@ -143,6 +143,17 @@ Quelques principes :
 
 Pour un bug ou une idée, ouvrez une [issue](https://github.com/manubarnum/phanelie/issues).
 
+## Reprendre l'application
+
+Le code est libre : vous pouvez publier votre propre version, pour votre club ou pour vous.
+
+1. **Éditeur** : dans `lib/app/editeur.dart`, mettez votre nom, votre adresse de contact, votre dépôt, votre domaine et votre hébergeur.
+2. **Présentation** : dans `lib/langues/app_fr.arb` et `app_en.arb`, adaptez `aProposAssociation`, `aProposAssociationWeb` et `licencesMention`, en citant toujours l'auteur d'origine.
+3. **Identifiant Android** : dans `android/app/build.gradle.kts`, changez `applicationId`. Deux applications ne peuvent pas partager le même sur le Play Store.
+4. **Confidentialité** : relisez toute la politique. Elle vous engage, et doit décrire ce que fait votre version.
+5. **Photos** : remplacez les deux photos d'Emmanuel Enkirche, « tous droits réservés » (voir [assets/images/LICENCE.md](assets/images/LICENCE.md)).
+6. **Licence** : gardez le fichier [LICENSE](LICENSE) et sa ligne de copyright, comme le demande la licence MIT.
+
 ## Soutenir
 
 Les soutiens versés via [Buy Me a Coffee](https://buymeacoffee.com/manubarnum) vont à l'auteur, pas à l'association.

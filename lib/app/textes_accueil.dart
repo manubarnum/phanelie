@@ -5,6 +5,9 @@ import '../calcul/identifiants.dart';
 import '../commun/plateforme.dart';
 import '../langues/etat_langue.dart';
 import '../langues/langues.dart';
+import 'editeur.dart';
+
+export 'editeur.dart';
 
 /// Version de l'appli, la seule du code : affichée dans « À propos » et
 /// envoyée dans le `User-Agent` de l'outil Heure dorée. Doit suivre
@@ -16,9 +19,6 @@ String versionAffichee({bool web = surLeWeb}) =>
     web ? '$versionAppli (web)' : versionAppli;
 
 const String nomAppli = 'Phanélie';
-
-const String adresseContact = 'contact@spiphoto.fr';
-const String adresseDepot = 'https://github.com/manubarnum/phanelie';
 
 /// Une ligne de description par outil (carte de l'accueil).
 String descriptionOutil(Textes t, OutilId id) => switch (id) {
@@ -58,7 +58,10 @@ List<SectionTexte> sectionsConfidentialite(
   if (t.signalable) (t.langueNom, [t.confidentialiteTraduction]),
   ...web ? _confidentialiteWeb(t) : _confidentialiteAndroid(t),
   if (signalement) (t.signalerErreur, [t.confidentialiteSignalement]),
-  (t.aProposContact, [t.confidentialiteContact(adresse: adresseContact)]),
+  (
+    t.aProposContact,
+    [t.confidentialiteContact(editeur: nomEditeur, adresse: adresseContact)],
+  ),
 ];
 
 List<SectionTexte> _confidentialiteAndroid(Textes t) => [
@@ -76,7 +79,15 @@ List<SectionTexte> _confidentialiteAndroid(Textes t) => [
 List<SectionTexte> _confidentialiteWeb(Textes t) => [
   (t.confidentialiteTitreBref, [t.confidentialiteBrefWeb]),
   (t.confidentialiteTitreStockageWeb, [t.confidentialiteStockageWeb]),
-  (t.confidentialiteTitreHebergement, [t.confidentialiteHebergement]),
+  (
+    t.confidentialiteTitreHebergement,
+    [
+      t.confidentialiteHebergement(
+        domaine: domaineWeb,
+        hebergeur: hebergeurWeb,
+      ),
+    ],
+  ),
   (t.confidentialiteTitrePosition, [t.confidentialitePositionWeb]),
   (t.confidentialiteTitreCommune, [t.confidentialiteCommuneWeb]),
 ];
