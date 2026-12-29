@@ -27,11 +27,11 @@
     }
   },
   "aProposPresentation": "Phanélie aide à comprendre et à maîtriser son appareil photo\u00a0: chaque notion s’explore avec un outil interactif.",
-  "aProposAssociation": "Elle est développée bénévolement pour l’association Spiphoto. Elle est gratuite, sans publicité et sans compte, et fonctionne hors ligne, sauf la recherche de commune.",
+  "aProposAssociation": "C’est un projet personnel d’Emmanuel Enkirche, développé bénévolement et offert à l’association Spiphoto. L’appli est gratuite, sans publicité et sans compte, et fonctionne hors ligne, sauf la recherche de commune.",
   "@aProposAssociation": {
     "description": "« Elle » : l’appli Phanélie. Version Android."
   },
-  "aProposAssociationWeb": "Elle est développée bénévolement pour l’association Spiphoto. Elle est gratuite, sans publicité et sans compte. Cette version s’utilise dans le navigateur\u00a0; l’appli Android y ajoute la Prise de vue, la boussole et le fonctionnement hors ligne.",
+  "aProposAssociationWeb": "C’est un projet personnel d’Emmanuel Enkirche, développé bénévolement et offert à l’association Spiphoto. L’appli est gratuite, sans publicité et sans compte. Cette version s’utilise dans le navigateur\u00a0; l’appli Android y ajoute la Prise de vue, la boussole et le fonctionnement hors ligne.",
   "@aProposAssociationWeb": {
     "description": "« Elle » : l’appli Phanélie. Version pour navigateur. « Prise de vue » est le nom d’un outil."
   },
@@ -99,7 +99,7 @@
   "@licencesTitre": {
     "description": "Bouton vers les licences des logiciels, des polices et des photos."
   },
-  "licencesMention": "Licence MIT\u00a0— Association Spiphoto",
+  "licencesMention": "Licence MIT\u00a0— Emmanuel Enkirche",
   "@licencesMention": {
     "description": "Sous le nom de l’appli, en tête de la page des licences."
   },
