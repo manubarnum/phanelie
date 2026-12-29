@@ -5,7 +5,7 @@
 
 /// Personne ou association qui publie l'appli et répond des données
 /// personnelles. Affichée dans la politique de confidentialité.
-const String nomEditeur = 'Emmanuel Enkirche';
+const String nomEditeur = 'Association Spiphoto';
 
 /// Adresse e-mail affichée dans l'appli, qui reçoit aussi les erreurs de
 /// traduction signalées.

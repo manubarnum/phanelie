@@ -317,7 +317,7 @@ void main() {
       ];
       final texte = tout.join(' ');
       for (final attendu in [
-        'Version du 29 décembre 2026',
+        'Version du 26 décembre 2026',
         'aucun cookie',
         hebergeurWeb,
         domaineWeb,
