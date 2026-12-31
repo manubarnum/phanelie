@@ -11,6 +11,7 @@ import 'package:phanelie/calcul/mesure_lumiere.dart';
 import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/profondeur_champ.dart';
+import 'package:phanelie/calcul/scenes_3d.dart';
 
 import '../commun/donnees_reelles.dart';
 
@@ -115,6 +116,16 @@ void main() {
     test('modeScene absent → null', () {
       final f = _lire(_ficheMinimale()..remove('modeScene'));
       expect(f.modeScene, isNull);
+    });
+
+    test('défi photo : absent → null, scène inconnue → FormatException', () {
+      expect(_lire(_ficheMinimale()).defi, isNull);
+      expect(
+        _lire(_ficheMinimale()..['defi'] = 'natureMorte').defi,
+        SceneId.natureMorte,
+      );
+      final j = _ficheMinimale()..['defi'] = 'inconnu';
+      expect(() => fichesDepuisJson(_source(j), '{}'), throwsFormatException);
     });
 
     test('identifiant de fiche inconnu → FormatException', () {
@@ -482,6 +493,13 @@ void main() {
       for (final f in fiches) {
         expect(f.modeScene != null, avecMode.contains(f.id), reason: f.titre);
       }
+    });
+
+    test('défi photo : la nature morte seulement', () {
+      expect(
+        {for (final f in fiches) f.id: ?f.defi},
+        {FicheSujetId.natureMorte: SceneId.natureMorte},
+      );
     });
 
     test('2 jeux de réglages pour Filé et pose longue, 1 ailleurs', () {

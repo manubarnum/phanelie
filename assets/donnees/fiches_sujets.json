@@ -717,6 +717,7 @@
     },
     {
       "id": "natureMorte",
+      "defi": "natureMorte",
       "reglages": [
         {
           "lignes": [
