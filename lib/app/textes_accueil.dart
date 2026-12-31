@@ -12,9 +12,9 @@ export 'editeur.dart';
 /// Version de l'appli, la seule du code : affichée dans « À propos » et
 /// envoyée dans le `User-Agent` de l'outil Heure dorée. Doit suivre
 /// `version:` de pubspec.yaml, sans le numéro de compilation (testé).
-const String versionAppli = '1.2.0';
+const String versionAppli = '1.3.0';
 
-/// Version montrée à l'utilisateur : « 1.2.0 », ou « 1.2.0 (web) ».
+/// Version montrée à l'utilisateur : « 1.3.0 », ou « 1.3.0 (web) ».
 String versionAffichee({bool web = surLeWeb}) =>
     web ? '$versionAppli (web)' : versionAppli;
 

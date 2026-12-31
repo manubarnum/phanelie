@@ -18,6 +18,8 @@ Phanélie est un projet personnel d'Emmanuel Enkirche, développé bénévolemen
 
 **Par sujet** : dix fiches (portrait, paysage, sport et action, animaux, macro, nuit et étoiles, architecture, photo de rue, filé et pose longue, nature morte et objets). Chacune donne les réglages de départ et les pièges à éviter, et ouvre les outils avec ces réglages.
 
+**Défi photo** : dans la fiche « Nature morte et objets », une scène en image de synthèse à photographier. On choisit la mise au point et l'ouverture, on déclenche, et l'application explique ce que montre la photo. Une loupe permet de vérifier la netteté. Deux défis : détacher un citron du fond, puis garder nets le citron et une tasse.
+
 **Premiers pas** : un parcours guidé pour débutant, en étapes et en petits quiz, avec une version pour reflex et une pour téléphone.
 
 L'interface est en français et en anglais (traduction à relire), avec un thème jour et un thème nuit. Elle est pensée pour l'accessibilité : TalkBack, taille de texte du système, zones tactiles d'au moins 48 dp, et aucun état signalé par la seule couleur.
@@ -90,7 +92,7 @@ flutter build apk --release --split-per-abi  # un APK par architecture, plus lé
 
 - Sans `android/key.properties` (autre poste, collaborateur), la compilation de la version de publication s'arrête avec un message : elle n'est jamais signée avec la clé de débogage. Pour essayer l'appli, `flutter run` et `flutter build apk --debug` n'ont pas besoin de la clé.
 - Ne commitez jamais `key.properties` ni la clé.
-- Avant chaque nouvelle version, changez `version` dans `pubspec.yaml` (`1.2.0+7` → `1.2.1+8`) et `versionAppli` dans `lib/app/textes_accueil.dart` (`1.2.1`) : un test vérifie qu'elles s'accordent. Le numéro placé après le `+` doit toujours augmenter : Android refuse une mise à jour dont ce numéro est plus petit, et le Play Store un numéro déjà utilisé.
+- Avant chaque nouvelle version, changez `version` dans `pubspec.yaml` (`1.3.0+8` → `1.3.1+9`) et `versionAppli` dans `lib/app/textes_accueil.dart` (`1.3.1`) : un test vérifie qu'elles s'accordent. Le numéro placé après le `+` doit toujours augmenter : Android refuse une mise à jour dont ce numéro est plus petit, et le Play Store un numéro déjà utilisé.
 
 Avant chaque commit :
 
@@ -107,7 +109,7 @@ lib/
   app/        application, accueil, « À propos », licences, confidentialité
   theme/      couleurs, polices, thèmes jour et nuit
   calcul/     logique en Dart pur, sans Flutter, entièrement testée
-  outils/     un dossier par outil : écrans et widgets propres
+  outils/     un dossier par outil : écrans et widgets propres (et `scenes_3d/`, le défi photo)
   fiches/     fiches par sujet (données + écran générique)
   commun/     composants partagés (jauge d'IL, curseurs, photos…)
   langues/    textes de l'interface, un fichier par langue (`app_fr.arb`, `app_en.arb`)
@@ -115,10 +117,11 @@ lib/
 assets/
   donnees/    tables, fiches et parcours en JSON ; textes à part (`_fr.json`)
   fonts/      polices intégrées et leurs licences
-  images/     logo et photos d'illustration (crédits dans images/LICENCE.md)
+  images/     logo, photos d'illustration et images de synthèse (crédits dans images/LICENCE.md)
 design/
   icone/      sources de l'icône et script de génération (Linux, bash + Chromium)
   polices/    script de la police de signes (Python, fonttools)
+  scenes/     script des images du défi photo (Python, Blender 4.5) et sources
 web/          page, icônes et démarrage de la version web
 test/         un fichier de test par fichier de calcul, plus les tests d'écran
 ```
