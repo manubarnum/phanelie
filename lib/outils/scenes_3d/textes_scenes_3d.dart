@@ -9,6 +9,12 @@ String introductionScene(Textes t, SceneId scene) => switch (scene) {
   SceneId.natureMorte => t.sceneIntroNatureMorte,
 };
 
+/// L'image décrite à TalkBack, sans ce qui dépend des réglages : voir
+/// [etatScene].
+String descriptionScene(Textes t, SceneId scene) => switch (scene) {
+  SceneId.natureMorte => t.sceneDescNatureMorte,
+};
+
 /// « Détachez le citron du fond ».
 String titreDefi(Textes t, DefiScene defi) => switch (defi) {
   DefiScene.detacher => t.sceneDefiDetacher,

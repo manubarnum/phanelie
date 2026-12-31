@@ -4774,6 +4774,10 @@
     "description": "Titre, dans une fiche, d’une scène à photographier. Pas le mode «\u00a0Défi\u00a0» des outils."
   },
   "sceneIntroNatureMorte": "Une tasse et un citron sur une table de jardin. À vous de choisir ce qui sera net.",
+  "sceneDescNatureMorte": "Une table de jardin en bois. Dessus, une tasse à gauche, un citron au milieu et un citron vert à droite. Derrière, un jardin et son allée.",
+  "@sceneDescNatureMorte": {
+    "description": "Image décrite à TalkBack, qui lit ensuite ce qui est net et ce qui est flou."
+  },
   "sceneFairePhoto": "Faire la photo",
   "@sceneFairePhoto": {
     "description": "Bouton qui ouvre la scène à photographier."
