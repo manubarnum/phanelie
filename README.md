@@ -16,7 +16,7 @@ Phanélie est un projet personnel d'Emmanuel Enkirche, développé bénévolemen
 | **Sur le terrain** | Heure dorée et heure bleue · Cadrage et composition · Collimateurs et mise au point · Mesure de la lumière · Prise de vue |
 | **Post-production** | Du capteur à l'image (RAW) · La compression JPEG · Développer un RAW · Retouches élémentaires |
 
-**Par sujet** : neuf fiches (portrait, paysage, sport et action, animaux, macro, nuit et étoiles, architecture, photo de rue, filé et pose longue). Chacune donne les réglages de départ et les pièges à éviter, et ouvre les outils avec ces réglages.
+**Par sujet** : dix fiches (portrait, paysage, sport et action, animaux, macro, nuit et étoiles, architecture, photo de rue, filé et pose longue, nature morte et objets). Chacune donne les réglages de départ et les pièges à éviter, et ouvre les outils avec ces réglages.
 
 **Premiers pas** : un parcours guidé pour débutant, en étapes et en petits quiz, avec une version pour reflex et une pour téléphone.
 
@@ -161,7 +161,7 @@ Les soutiens versés via [Buy Me a Coffee](https://buymeacoffee.com/manubarnum) 
 ## Licences et crédits
 
 - **Code** : licence [MIT](LICENSE). Une partie des outils reprend le code de l'application Spiphoto, sous la même licence.
-- **Photos d'illustration** : photos **CC0** (domaine public) du [répertoire Photos de WordPress.org](https://wordpress.org/photos/), et trois photos des fiches sous [licence Unsplash](https://unsplash.com/license). Leurs auteurs sont crédités sous chaque photo, dans la page « Licences » de l'application et dans [assets/images/LICENCE.md](assets/images/LICENCE.md). Ces photos ne sont pas couvertes par la licence MIT.
+- **Photos d'illustration** : photos **CC0** (domaine public) du [répertoire Photos de WordPress.org](https://wordpress.org/photos/), et quatre photos des fiches sous [licence Unsplash](https://unsplash.com/license). Leurs auteurs sont crédités sous chaque photo, dans la page « Licences » de l'application et dans [assets/images/LICENCE.md](assets/images/LICENCE.md). Ces photos ne sont pas couvertes par la licence MIT.
 - **Villes d'Europe** (`assets/donnees/villes.json`) : données de [GeoNames](https://www.geonames.org), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), triées et arrondies par `design/villes/villes.py`.
 - **Polices** : Fraunces, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono et Caveat, ainsi qu'une petite police de signes tirée de Noto Sans Math, sous licence SIL Open Font License ([assets/fonts/licences/](assets/fonts/licences/)).
 - **Nom, logo et identité de l'association Spiphoto** : ils ne sont pas couverts par la licence MIT, et leur usage dans un projet dérivé demande l'accord de l'association.

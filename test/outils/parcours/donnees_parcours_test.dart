@@ -19,7 +19,7 @@ void main() {
       );
       final donnees = await chargerDonneesParcours(Langue.fr);
       expect(donnees.etapes, hasLength(12));
-      expect(donnees.fiches, hasLength(9));
+      expect(donnees.fiches, hasLength(10));
     },
   );
 }

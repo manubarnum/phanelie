@@ -92,7 +92,9 @@ void main() {
     poignee.dispose();
   });
 
-  testWidgets('les 9 fiches, texte agrandi ×2 sur petit écran', (tester) async {
+  testWidgets('les 10 fiches, texte agrandi ×2 sur petit écran', (
+    tester,
+  ) async {
     petitEcran(tester);
     for (final f in fiches) {
       await tester.pumpWidget(

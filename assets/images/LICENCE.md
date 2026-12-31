@@ -1,6 +1,6 @@
 # Photos intégrées à Phanélie
 
-Chaque photo porte sa licence. Sauf les trois photos Unsplash et les deux photos d'Emmanuel Enkirche (le portrait et le chat), décrites plus bas, elles viennent du répertoire Photos de WordPress.org, où leurs auteurs les ont publiées sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
+Chaque photo porte sa licence. Sauf les quatre photos Unsplash et les deux photos d'Emmanuel Enkirche (le portrait et le chat), décrites plus bas, elles viennent du répertoire Photos de WordPress.org, où leurs auteurs les ont publiées sous licence **CC0 1.0** (domaine public, https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Le crédit n'est pas obligatoire ; il est donné par courtoisie, dans l'appli (sous chaque photo et dans la page « Licences ») et ci-dessous.
 
 Ces photos ne sont pas couvertes par la licence MIT du dépôt. Elles sont réduites à 1 440 px au plus grand côté et dépourvues de métadonnées ; celles des outils 3, 4 et 10, le contre-jour de l'outil 9, la neige et l'animal noir de l'outil 12 sont recadrés en 3:2 ; celles de l'outil 5 sont des extraits carrés de 256 px.
 
@@ -69,12 +69,13 @@ Photo prêtée par son auteur, **tous droits réservés**, dans les mêmes condi
 
 ## Photos Unsplash (`photos/`)
 
-Trois photos des fiches, publiées sur Unsplash sous **licence Unsplash** (https://unsplash.com/license) : usage et modification gratuits. Le crédit est donné par courtoisie, comme pour les autres. Elles ne sont pas couvertes par la licence MIT du dépôt.
+Quatre photos des fiches, publiées sur Unsplash sous **licence Unsplash** (https://unsplash.com/license) : usage et modification gratuits. Le crédit est donné par courtoisie, comme pour les autres. Elles ne sont pas couvertes par la licence MIT du dépôt.
 
-Téléchargées le 24/12/2026, puis modifiées : elles sont réduites à 1 440 × 960 px et dépourvues de métadonnées ; celle de la voiture (`fiche-file`) est recadrée en 3:2, et la plaque d'immatriculation y est floutée.
+Téléchargées le 24/12/2026, sauf celle des tasses (`fiche-nature-morte`), ajoutée le 31/12/2026, puis modifiées : elles sont réduites à 1 440 × 960 px et dépourvues de métadonnées ; celle de la voiture (`fiche-file`) est recadrée en 3:2, et la plaque d'immatriculation y est floutée.
 
 | Usage | Fichier (`photos/`) | Auteur | Page d'origine |
 |---|---|---|---|
 | fiche-file | fiche-file-unsplash-EN_oH27Zu-w.jpg | Marcel Strauß | https://unsplash.com/photos/panning-photography-of-vehicle-EN_oH27Zu-w |
+| fiche-nature-morte | fiche-nature-morte-unsplash-f6UNiOH7uBo.jpg | Sixteen Miles Out | https://unsplash.com/photos/two-coffee-cups-sitting-on-top-of-a-wooden-table-f6UNiOH7uBo |
 | fiche-nuit | fiche-nuit-unsplash-KtlTvi8leYQ.jpg | Casey Horner | https://unsplash.com/photos/starry-night-KtlTvi8leYQ |
 | fiche-sport | fiche-sport-unsplash-4ShE4r_WHgM.jpg | Guy Kawasaki | https://unsplash.com/photos/silhouette-photography-of-man-surfing-on-body-of-water-4ShE4r_WHgM |

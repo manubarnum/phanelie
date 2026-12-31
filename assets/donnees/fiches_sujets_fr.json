@@ -1224,6 +1224,146 @@
           "libelle": "Créneau pour les traînées de phares et les manèges."
         }
       ]
+    },
+    "natureMorte": {
+      "titre": "Nature morte et objets",
+      "objectif": "Des objets immobiles mis en valeur par la lumière, nets là où on le décide, sur un fond qui ne distrait pas.",
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "A / Av (priorité ouverture)"
+            },
+            {
+              "valeur": "f/8",
+              "plage": "f/2.8 (un objet détaché du fond) – f/16 (plusieurs objets nets)"
+            },
+            {
+              "valeur": "50 mm éq.",
+              "plage": "50 – 100 mm"
+            },
+            {
+              "valeur": "résultat de la mesure ; trépied sous 1/60"
+            },
+            {
+              "valeur": "100",
+              "plage": "jusqu'à 1 600 à main levée"
+            },
+            {
+              "valeur": "AF ponctuel, un collimateur, sur l'objet principal",
+              "plage": "manuelle, écran zoomé, sur trépied"
+            },
+            {
+              "valeur": "évaluative / matricielle"
+            },
+            {
+              "valeur": "≈ 65 cm",
+              "plage": "40 cm – 1 m"
+            },
+            {
+              "valeur": "lumière d'une fenêtre, sur le côté",
+              "plage": "carton blanc en face, pour éclaircir les ombres",
+              "libelle": "Éclairage"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Rien ne bouge",
+          "texte": ": c'est le sujet idéal pour apprendre. On change un seul réglage, on compare, on recommence."
+        },
+        {
+          "titre": "L'ouverture décide",
+          "texte": ": de près, la zone nette est mince.",
+          "chiffre": "50 mm, plein format, à 65 cm : ≈ 2,6 cm de netteté à f/2.8, ≈ 7,5 cm à f/8, ≈ 15 cm à f/16."
+        },
+        {
+          "titre": "50 mm ou plus",
+          "texte": ": les objets gardent leurs proportions ; au grand-angle, de près, ils se déforment."
+        },
+        {
+          "titre": "Lumière de côté",
+          "texte": ": elle dessine les volumes et les matières. De face, l'objet paraît plat."
+        },
+        {
+          "titre": "ISO 100 et trépied",
+          "texte": ": l'objet ne bouge pas, la vitesse peut donc être lente sans rien perdre."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Trop ouvert de près",
+          "texte": ": l'avant de l'objet est net, l'arrière est flou → fermer à f/8, ou plus."
+        },
+        {
+          "titre": "Le mauvais objet est net",
+          "texte": ": choisir soi-même le collimateur."
+        },
+        {
+          "titre": "Objet blanc ou fond blanc",
+          "texte": ": il sort gris → correction +2/3 à +1 2/3 IL. Fond noir : −2/3 à −1 1/3 IL."
+        },
+        {
+          "titre": "Lumières mélangées",
+          "texte": ": fenêtre et lampe donnent deux couleurs → éteindre la lampe."
+        },
+        {
+          "titre": "Flash intégré",
+          "texte": ": ombre dure et reflets → s'en passer, et poser l'appareil."
+        },
+        {
+          "titre": "Fond chargé ou horizon de table penché",
+          "texte": ": ranger, éloigner le fond, vérifier le niveau."
+        },
+        {
+          "titre": "Fermer à f/22",
+          "texte": ": la diffraction rend l'image moins nette, pas plus."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Cuisine",
+          "texte": ": f/2.8 – f/4, vue de trois quarts, lumière venant de derrière ou de côté."
+        },
+        {
+          "titre": "Vue de dessus",
+          "texte": ": appareil parallèle à la table ; tout est à peu près à la même distance, f/5.6 suffit."
+        },
+        {
+          "titre": "Objet à vendre",
+          "texte": ": f/11, fond uni et clair, une vue de chaque face, les défauts visibles."
+        },
+        {
+          "titre": "Verre et métal",
+          "texte": ": ils reflètent la pièce → grande source douce (fenêtre voilée), changer d'angle."
+        },
+        {
+          "titre": "Objectif du kit (18-55 mm)",
+          "texte": ": à 35 mm (≈ 55 mm éq.), f/8 ; pour flouter le fond, l'éloigner de l'objet."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": module ×2 si possible, toucher l'objet pour faire le point ; presque tout est net, le fond doit donc être simple."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "50 mm, f/2.8, 65 cm → ≈ 2,6 cm de netteté ; puis f/16 : ≈ 15 cm."
+        },
+        {
+          "libelle": "f/2.8, 1/1000, ISO 100, mode Équivalence, ISO verrouillé → fermer à f/16 : la vitesse descend à 1/30, d'où le trépied."
+        },
+        {
+          "libelle": "Choisir soi-même ce qui est net."
+        },
+        {
+          "libelle": "Scène « ampoule », réglage « soleil » : tout vire à l'orange."
+        },
+        {
+          "libelle": "Placer l'objet sur un point fort."
+        }
+      ]
     }
   }
 }
