@@ -28,12 +28,12 @@ void main() {
 
   for (final scene in SceneId.values) {
     test('${scene.name} : une image de 1 440 × 960 px par réglage, moins de '
-        '2,5 Mo en tout, sans métadonnées', () async {
+        '3,3 Mo en tout, sans métadonnées', () async {
       final chemins = [
-        for (final point in SujetScene.values)
+        for (final point in PointScene.values)
           for (final o in ouverturesScene) cheminScene(scene, point, o),
       ];
-      expect(chemins, hasLength(24));
+      expect(chemins, hasLength(32));
       expect(
         Directory(dossierScene(scene)).listSync().map((f) => f.path),
         unorderedEquals(chemins),
@@ -45,7 +45,7 @@ void main() {
         expect(dimensionsWebp(octets), (1440, 960), reason: chemin);
         total += octets.length;
       }
-      expect(total, lessThan(2.5e6));
+      expect(total, lessThan(3.3e6));
     });
   }
 

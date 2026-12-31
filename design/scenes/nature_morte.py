@@ -1,6 +1,7 @@
-"""Calcule les 24 images du défi photo « Nature morte » : trois mises au point
-(citron, tasse, jardin) et huit ouvertures, de f/1.4 à f/16. Blender (moteur
-Cycles) y calcule le vrai flou optique ; l'appli affiche l'image du réglage.
+"""Calcule les 32 images du défi photo « Nature morte » : quatre mises au
+point (citron, entre les deux, tasse, jardin) et huit ouvertures, de f/1.4 à
+f/16. Blender (moteur Cycles) y calcule le vrai flou optique ; l'appli affiche
+l'image du réglage.
 
 À lancer à la main. Fichiers utilisés, auteurs et licence : SOURCES.md. Ni eux
 ni les images intermédiaires n'entrent dans le dépôt : <dossier> est ailleurs.
@@ -362,6 +363,8 @@ def calculer(dossier, options):
     import bpy
 
     appareil, distances = monter_scene(dossier)
+    # Là où le citron et la tasse sont aussi flous l'un que l'autre.
+    distances["entre"] = 2 / (1 / distances["citron"] + 1 / distances["tasse"])
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = options.echantillons
@@ -466,7 +469,7 @@ def main():
     lecteur.add_argument("--vue", default="16k", help="définition du jardin")
     lecteur.add_argument("--largeur", type=int, default=1440, help="en px")
     lecteur.add_argument("--echantillons", type=int, default=110, help="par pixel")
-    lecteur.add_argument("--point", choices=["citron", "tasse", "jardin"], help="ce point seulement")
+    lecteur.add_argument("--point", choices=["citron", "entre", "tasse", "jardin"], help="ce point seulement")
     lecteur.add_argument("--ouverture", type=int, choices=OUVERTURES, help="cet index seulement")
     options = lecteur.parse_args(arguments)
     # Chemin absolu : Blender résout les siens à sa façon.

@@ -14,12 +14,14 @@ const Size tailleZoneLoupe = Size(300, 200);
 /// Agrandissement de la zone, par rapport à la photo affichée.
 const double agrandissementLoupe = 2.2;
 
-/// Milieu d'un sujet, en pixels de l'image.
-Offset centreSujet(SceneId scene, SujetScene sujet) => switch (scene) {
-  SceneId.natureMorte => switch (sujet) {
-    SujetScene.citron => const Offset(855, 625),
-    SujetScene.tasse => const Offset(495, 545),
-    SujetScene.jardin => const Offset(1000, 240),
+/// Ce que montre la loupe pour chaque mise au point, en pixels de l'image. Entre
+/// les deux, elle prend le bord de la tasse et celui du citron.
+Offset centrePoint(SceneId scene, PointScene point) => switch (scene) {
+  SceneId.natureMorte => switch (point) {
+    PointScene.citron => const Offset(855, 625),
+    PointScene.entre => const Offset(675, 585),
+    PointScene.tasse => const Offset(495, 545),
+    PointScene.jardin => const Offset(1000, 240),
   },
 };
 

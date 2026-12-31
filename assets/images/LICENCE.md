@@ -82,7 +82,7 @@ Téléchargées le 24/12/2026, sauf celle des tasses (`fiche-nature-morte`), ajo
 
 ## Image de synthèse calculée avec Blender (`scenes/nature-morte/`)
 
-La scène du défi photo de la fiche « Nature morte et objets », en 24 images : trois mises au point et huit ouvertures. Ce n'est pas une photo : elle est calculée par `design/scenes/nature_morte.py`. Les objets et la photo à 360° du jardin viennent de Poly Haven, où leurs auteurs les ont publiés sous licence **CC0 1.0** (https://polyhaven.com/license). Le crédit est donné par courtoisie.
+La scène du défi photo de la fiche « Nature morte et objets », en 32 images : quatre mises au point et huit ouvertures. Ce n'est pas une photo : elle est calculée par `design/scenes/nature_morte.py`. Les objets et la photo à 360° du jardin viennent de Poly Haven, où leurs auteurs les ont publiés sous licence **CC0 1.0** (https://polyhaven.com/license). Le crédit est donné par courtoisie.
 
 | Usage | Auteurs | Page d'origine |
 |---|---|---|

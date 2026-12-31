@@ -19,8 +19,18 @@ import 'mise_au_point.dart';
 /// fiches : ne pas le changer.
 enum SceneId { natureMorte }
 
-/// Sujets sur lesquels faire le point. Le nom est celui des images.
+/// Ce qui peut être net ou flou.
 enum SujetScene { citron, tasse, jardin }
+
+/// Où faire le point, du plus près au plus loin. Le nom est celui des images.
+enum PointScene {
+  citron,
+
+  /// Entre le citron et la tasse, là où ils sont aussi flous l'un que l'autre.
+  entre,
+  tasse,
+  jardin,
+}
 
 /// Ce qui est demandé : détacher le citron du fond, ou garder le citron et la
 /// tasse nets.
@@ -37,7 +47,7 @@ const List<int> ouverturesScene = [0, 3, 6, 9, 12, 15, 18, 21];
 
 /// Réglages à l'ouverture de chaque défi : le point au loin, à f/5.6. Aucun
 /// défi n'y est réussi.
-const SujetScene pointDepartScene = SujetScene.jardin;
+const PointScene pointDepartScene = PointScene.jardin;
 const int ouvertureDepartScene = 12;
 
 /// Tache du jardin à partir de laquelle le citron se détache du fond.
@@ -50,17 +60,30 @@ double distanceMm(SujetScene s) => switch (s) {
   SujetScene.jardin => double.infinity,
 };
 
+/// Distance de mise au point.
+double distancePointMm(PointScene p) => switch (p) {
+  PointScene.citron => distanceMm(SujetScene.citron),
+  PointScene.entre => _distanceEntreMm,
+  PointScene.tasse => distanceMm(SujetScene.tasse),
+  PointScene.jardin => distanceMm(SujetScene.jardin),
+};
+
+/// 678,9 mm : le flou dépend de l'inverse des distances, d'où leur moyenne
+/// harmonique. Un peu plus près du citron que de la tasse.
+final double _distanceEntreMm =
+    2 / (1 / distanceMm(SujetScene.citron) + 1 / distanceMm(SujetScene.tasse));
+
 /// Vitesse choisie par l'appareil en priorité à l'ouverture, à ISO 100 :
 /// 1/4000 s à f/1.4, 1/125 s à f/8, 1/30 s à f/16. Les deux tables avancent
 /// ensemble, d'où le même index.
 int vitessePour(int ouverture) => ouverture;
 
 /// Tache de flou d'un [plan] quand le point est fait sur [point].
-double tacheScene(SujetScene point, int ouverture, SujetScene plan) {
-  if (point == plan) return 0;
+double tacheScene(PointScene point, int ouverture, SujetScene plan) {
   final n = nombreOuvertureExact(ouverture);
-  final pointMm = distanceMm(point);
+  final pointMm = distancePointMm(point);
   final planMm = distanceMm(plan);
+  if (pointMm == planMm) return 0;
   // `tacheFlouMm` refuse un point à l'infini ; sa limite est f² / (N d).
   if (pointMm.isInfinite) {
     return focaleSceneMm * focaleSceneMm / (n * planMm) / _largeurCapteurMm;
@@ -76,12 +99,12 @@ double tacheScene(SujetScene point, int ouverture, SujetScene plan) {
 
 /// Vrai si un [plan] paraît net : sa tache ne dépasse pas le cercle de
 /// confusion du plein format.
-bool netScene(SujetScene point, int ouverture, SujetScene plan) =>
+bool netScene(PointScene point, int ouverture, SujetScene plan) =>
     tacheScene(point, ouverture, plan) <=
     cercleConfusionMm(1) / _largeurCapteurMm;
 
 /// Nom de l'image calculée pour ces réglages : « citron-06.webp ».
-String fichierScene(SujetScene point, int ouverture) {
+String fichierScene(PointScene point, int ouverture) {
   if (!ouverturesScene.contains(ouverture)) {
     throw ArgumentError.value(ouverture, 'ouverture', 'aucune image');
   }
@@ -92,6 +115,12 @@ String fichierScene(SujetScene point, int ouverture) {
 enum RetourDefi {
   /// Point sur le jardin : le citron est flou.
   detacherPointAuLoin,
+
+  /// Point entre les deux, citron pas tout à fait net.
+  detacherPointEntre,
+
+  /// Point entre les deux, citron net : le fond se reconnaît.
+  detacherEntreCitronNet,
 
   /// Point sur la tasse, citron flou.
   detacherPointSurTasse,
@@ -110,13 +139,23 @@ enum RetourDefi {
   /// Un seul des deux est net.
   deuxNetsUnSeul,
 
-  deuxNetsReussi;
+  /// Point entre les deux, trop ouvert : aucun n'est tout à fait net.
+  deuxNetsEntreTropOuvert,
 
-  bool get reussi => this == detacherReussi || this == deuxNetsReussi;
+  /// Point sur l'un des deux, à f/16.
+  deuxNetsReussi,
+
+  /// Point entre les deux, dès f/8.
+  deuxNetsEntreReussi;
+
+  bool get reussi =>
+      this == detacherReussi ||
+      this == deuxNetsReussi ||
+      this == deuxNetsEntreReussi;
 }
 
 /// Juge une photo prise pour le [defi], point fait sur [point].
-RetourDefi juger(DefiScene defi, SujetScene point, int ouverture) {
+RetourDefi juger(DefiScene defi, PointScene point, int ouverture) {
   final citronNet = netScene(point, ouverture, SujetScene.citron);
   switch (defi) {
     case DefiScene.detacher:
@@ -125,17 +164,24 @@ RetourDefi juger(DefiScene defi, SujetScene point, int ouverture) {
         return RetourDefi.detacherReussi;
       }
       return switch (point) {
-        SujetScene.citron => RetourDefi.detacherFondTropNet,
-        SujetScene.tasse when citronNet => RetourDefi.detacherTasseEtCitronNets,
-        SujetScene.tasse => RetourDefi.detacherPointSurTasse,
-        SujetScene.jardin => RetourDefi.detacherPointAuLoin,
+        PointScene.citron => RetourDefi.detacherFondTropNet,
+        PointScene.entre when citronNet => RetourDefi.detacherEntreCitronNet,
+        PointScene.entre => RetourDefi.detacherPointEntre,
+        PointScene.tasse when citronNet => RetourDefi.detacherTasseEtCitronNets,
+        PointScene.tasse => RetourDefi.detacherPointSurTasse,
+        PointScene.jardin => RetourDefi.detacherPointAuLoin,
       };
     case DefiScene.deuxNets:
-      if (citronNet && netScene(point, ouverture, SujetScene.tasse)) {
-        return RetourDefi.deuxNetsReussi;
-      }
-      return point == SujetScene.jardin
-          ? RetourDefi.deuxNetsPointAuLoin
-          : RetourDefi.deuxNetsUnSeul;
+      final deuxNets =
+          citronNet && netScene(point, ouverture, SujetScene.tasse);
+      return switch (point) {
+        PointScene.citron || PointScene.tasse =>
+          deuxNets ? RetourDefi.deuxNetsReussi : RetourDefi.deuxNetsUnSeul,
+        PointScene.entre =>
+          deuxNets
+              ? RetourDefi.deuxNetsEntreReussi
+              : RetourDefi.deuxNetsEntreTropOuvert,
+        PointScene.jardin => RetourDefi.deuxNetsPointAuLoin,
+      };
   }
 }

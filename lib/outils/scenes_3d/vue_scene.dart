@@ -25,7 +25,7 @@ class VueScene extends StatelessWidget {
   });
 
   final SceneId scene;
-  final SujetScene point;
+  final PointScene point;
   final int ouverture;
 
   /// Milieu de la loupe, en pixels de l'image ; `null` : pas de loupe.
@@ -38,10 +38,10 @@ class VueScene extends StatelessWidget {
     final etat = etatScene(t, point, ouverture);
     final centre = loupe;
     if (centre == null) return etat;
-    final sujet = SujetScene.values
-        .where((s) => centreSujet(scene, s) == centre)
+    final vise = PointScene.values
+        .where((s) => centrePoint(scene, s) == centre)
         .firstOrNull;
-    return '$etat ${sujet == null ? t.sceneLoupe : actionLoupe(t, sujet)}';
+    return '$etat ${vise == null ? t.sceneLoupe : actionLoupe(t, vise)}';
   }
 
   @override
@@ -55,9 +55,9 @@ class VueScene extends StatelessWidget {
         label: descriptionScene(t, scene),
         value: _valeur(t),
         customSemanticsActions: {
-          for (final s in SujetScene.values)
+          for (final s in PointScene.values)
             CustomSemanticsAction(label: actionLoupe(t, s)): () =>
-                onLoupe(centreSujet(scene, s)),
+                onLoupe(centrePoint(scene, s)),
         },
         child: ExcludeSemantics(
           child: LayoutBuilder(
@@ -161,7 +161,7 @@ class ApercuScene extends StatelessWidget {
 
   final SceneId scene;
 
-  static const SujetScene _point = SujetScene.citron;
+  static const PointScene _point = PointScene.citron;
   static const int _ouverture = 15;
   static const double _hauteurMax = 320;
 

@@ -9,7 +9,7 @@ String dossierScene(SceneId scene) => switch (scene) {
 };
 
 /// L'image d'une scène, point fait sur [point] à cette [ouverture].
-String cheminScene(SceneId scene, SujetScene point, int ouverture) =>
+String cheminScene(SceneId scene, PointScene point, int ouverture) =>
     '${dossierScene(scene)}${fichierScene(point, ouverture)}';
 
 /// Un objet ou un décor de Poly Haven, sous licence CC0.

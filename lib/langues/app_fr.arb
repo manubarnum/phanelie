@@ -4792,11 +4792,11 @@
     "description": "Bouton qui passe à l’autre défi photo\u00a0: il n’y en a que deux."
   },
   "sceneImageSynthese": "Image de synthèse. 50\u00a0mm, plein format, ISO\u00a0100.",
-  "scenePointSur": "Point sur",
-  "@scenePointSur": {
-    "description": "Au-dessus des choix «\u00a0Le citron\u00a0», «\u00a0La tasse\u00a0», «\u00a0Le jardin\u00a0»."
-  },
   "sceneCitron": "Le citron",
+  "sceneEntre": "Entre les deux",
+  "@sceneEntre": {
+    "description": "Mise au point entre le citron et la tasse."
+  },
   "sceneTasse": "La tasse",
   "sceneJardin": "Le jardin",
   "sceneModeA": "Mode A (Av)\u00a0: priorité à l’ouverture",
@@ -4812,7 +4812,7 @@
   "@sceneDeclencher": {
     "description": "Bouton\u00a0: prend la photo."
   },
-  "sceneDepart": "Choisissez le point et l’ouverture, puis déclenchez.",
+  "sceneDepart": "Choisissez la mise au point et l’ouverture, puis déclenchez.",
   "sceneLoupe": "Loupe",
   "@sceneLoupe": {
     "description": "Bouton."
@@ -4820,6 +4820,10 @@
   "sceneLoupeCitron": "Loupe sur le citron",
   "@sceneLoupeCitron": {
     "description": "Action de TalkBack."
+  },
+  "sceneLoupeEntre": "Loupe entre les deux",
+  "@sceneLoupeEntre": {
+    "description": "Action de TalkBack\u00a0: entre le citron et la tasse."
   },
   "sceneLoupeTasse": "Loupe sur la tasse",
   "@sceneLoupeTasse": {
@@ -4831,6 +4835,10 @@
   },
   "sceneEtatCitron": "Le citron est net, la tasse et le jardin sont flous.",
   "@sceneEtatCitron": {
+    "description": "Lu par TalkBack."
+  },
+  "sceneEtatEntre": "Le point est entre le citron et la tasse, qui ne sont pas tout à fait nets. Le jardin est flou.",
+  "@sceneEtatEntre": {
     "description": "Lu par TalkBack."
   },
   "sceneEtatTasse": "La tasse est nette, le citron et le jardin sont flous.",
@@ -4846,13 +4854,17 @@
     "description": "Lu par TalkBack."
   },
   "sceneDetacherAuLoin": "Le citron est flou\u00a0: le point est sur le jardin, au loin.",
+  "sceneDetacherEntre": "Presque\u00a0: le point est derrière le citron, qui n’est pas tout à fait net. Faites le point sur lui.",
+  "sceneDetacherEntreNet": "Le citron est net, mais le jardin se reconnaît. Faites le point sur le citron et ouvrez davantage.",
   "sceneDetacherTasse": "Presque\u00a0: le point est sur la tasse. Le citron, devant, reste flou.",
   "sceneDetacherTasseNette": "Le citron est net, mais le point est sur la tasse et le jardin se reconnaît. Faites le point sur le citron et ouvrez davantage.",
   "sceneDetacherFondNet": "Le citron est net, mais on reconnaît encore trop le jardin. Ouvrez davantage\u00a0: un nombre plus petit.",
   "sceneDetacherReussi": "Réussi\u00a0! Le citron est net et le jardin se fond en taches. Une grande ouverture réduit la zone nette\u00a0: l’œil va droit au sujet.",
-  "sceneDeuxNetsAuLoin": "Le citron et la tasse sont flous\u00a0: faites le point sur l’un des deux.",
-  "sceneDeuxNetsUnSeul": "Un seul des deux est vraiment net. Fermez davantage\u00a0: un nombre plus grand. Touchez l’autre objet sur la photo pour le voir à la loupe.",
-  "sceneDeuxNetsReussi": "Réussi\u00a0! Le citron et la tasse sont nets tous les deux. L’appareil a ralenti la vitesse à 1/30\u00a0s\u00a0: prenez un trépied, ou posez l’appareil.",
+  "sceneDeuxNetsAuLoin": "Le citron et la tasse sont flous\u00a0: le point est sur le jardin. Faites-le plus près.",
+  "sceneDeuxNetsUnSeul": "Un seul des deux est vraiment net. Fermez davantage\u00a0: un nombre plus grand. Ou placez le point entre les deux. Touchez l’autre objet sur la photo pour le voir à la loupe.",
+  "sceneDeuxNetsEntre": "Le point est bien placé, mais la zone nette est trop courte\u00a0: aucun des deux n’est tout à fait net. Fermez davantage\u00a0: un nombre plus grand.",
+  "sceneDeuxNetsReussi": "Réussi\u00a0! Le citron et la tasse sont nets tous les deux, mais la vitesse tombe à 1/30\u00a0s\u00a0: prenez un trépied, ou posez l’appareil. Essayez aussi le point entre les deux\u00a0: f/8 suffit.",
+  "sceneDeuxNetsEntreReussi": "Réussi\u00a0! Le citron et la tasse sont nets tous les deux. Entre eux, le point étend la zone nette vers l’un et vers l’autre\u00a0: f/8 suffit, à 1/125\u00a0s.",
   "sceneDiffraction": "À f/16, une vraie photo est un peu moins nette partout, à cause de la diffraction\u00a0: elle n’est pas simulée ici.",
   "sceneCreditsTitre": "Image de synthèse",
   "@sceneCreditsTitre": {

@@ -36,7 +36,7 @@ class EcranScene extends StatefulWidget {
 
 class _EcranSceneState extends State<EcranScene> {
   DefiScene _defi = DefiScene.values.first;
-  SujetScene _point = pointDepartScene;
+  PointScene _point = pointDepartScene;
   int _ouverture = ouvertureDepartScene;
 
   /// Vrai une fois la photo prise ; changer un réglage l'efface.
@@ -47,7 +47,7 @@ class _EcranSceneState extends State<EcranScene> {
   Offset? _loupe;
 
   /// Réglages de l'image affichée : la dernière lue. `null` avant la première.
-  ({SujetScene point, int ouverture})? _affichee;
+  ({PointScene point, int ouverture})? _affichee;
 
   bool _illisible = false;
 
@@ -59,13 +59,13 @@ class _EcranSceneState extends State<EcranScene> {
     if (_affichee == null) _lireImage();
   }
 
-  void _regler({SujetScene? point, int? ouverture}) {
+  void _regler({PointScene? point, int? ouverture}) {
     setState(() {
       _point = point ?? _point;
       _ouverture = ouverture ?? _ouverture;
       _prise = false;
       if (point != null && _loupe != null) {
-        _loupe = centreSujet(widget.scene, point);
+        _loupe = centrePoint(widget.scene, point);
       }
     });
     _lireImage();
@@ -105,7 +105,7 @@ class _EcranSceneState extends State<EcranScene> {
   }
 
   /// Lit l'image des réglages choisis, puis d'avance ses seules voisines : les
-  /// 24 ensemble ne tiendraient pas dans le cache d'images de Flutter.
+  /// 32 ensemble ne tiendraient pas dans le cache d'images de Flutter.
   Future<void> _lireImage() async {
     final point = _point;
     final ouverture = _ouverture;
@@ -128,7 +128,7 @@ class _EcranSceneState extends State<EcranScene> {
       for (final j in [i - 1, i + 1])
         if (j >= 0 && j < ouverturesScene.length)
           cheminScene(widget.scene, point, ouverturesScene[j]),
-      for (final s in SujetScene.values)
+      for (final s in PointScene.values)
         if (s != point) cheminScene(widget.scene, s, ouverture),
     ]);
   }
@@ -205,11 +205,11 @@ class _EcranSceneState extends State<EcranScene> {
     final t = context.textes;
     return [
       // Le groupe de pastilles porte déjà ce nom pour TalkBack.
-      ExcludeSemantics(child: LegendeOutil(t.scenePointSur)),
+      ExcludeSemantics(child: LegendeOutil(t.miseAuPoint)),
       ChoixPastilles(
-        titre: t.scenePointSur,
-        valeurs: SujetScene.values,
-        nom: (s) => nomSujet(t, s),
+        titre: t.miseAuPoint,
+        valeurs: PointScene.values,
+        nom: (s) => nomPoint(t, s),
         choisie: _point,
         onChoix: (s) => _regler(point: s),
       ),
@@ -259,7 +259,7 @@ class _EcranSceneState extends State<EcranScene> {
               selected: _loupe != null,
               onSelected: (ouverte) => setState(
                 () =>
-                    _loupe = ouverte ? centreSujet(widget.scene, _point) : null,
+                    _loupe = ouverte ? centrePoint(widget.scene, _point) : null,
               ),
             ),
             OutlinedButton(

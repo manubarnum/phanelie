@@ -21,44 +21,50 @@ String titreDefi(Textes t, DefiScene defi) => switch (defi) {
   DefiScene.deuxNets => t.sceneDefiDeuxNets,
 };
 
-/// « Le citron », sous « Point sur ».
-String nomSujet(Textes t, SujetScene s) => switch (s) {
-  SujetScene.citron => t.sceneCitron,
-  SujetScene.tasse => t.sceneTasse,
-  SujetScene.jardin => t.sceneJardin,
+/// « Le citron », sous « Mise au point ».
+String nomPoint(Textes t, PointScene p) => switch (p) {
+  PointScene.citron => t.sceneCitron,
+  PointScene.entre => t.sceneEntre,
+  PointScene.tasse => t.sceneTasse,
+  PointScene.jardin => t.sceneJardin,
 };
 
 /// Action de TalkBack : « Loupe sur le citron ».
-String actionLoupe(Textes t, SujetScene s) => switch (s) {
-  SujetScene.citron => t.sceneLoupeCitron,
-  SujetScene.tasse => t.sceneLoupeTasse,
-  SujetScene.jardin => t.sceneLoupeJardin,
+String actionLoupe(Textes t, PointScene p) => switch (p) {
+  PointScene.citron => t.sceneLoupeCitron,
+  PointScene.entre => t.sceneLoupeEntre,
+  PointScene.tasse => t.sceneLoupeTasse,
+  PointScene.jardin => t.sceneLoupeJardin,
 };
 
 /// L'image décrite à TalkBack : ce qui est net, ce qui est flou.
-String etatScene(Textes t, SujetScene point, int ouverture) {
-  // Le citron et la tasse ne sont nets ensemble qu'à f/16.
+String etatScene(Textes t, PointScene point, int ouverture) {
   if (netScene(point, ouverture, SujetScene.citron) &&
       netScene(point, ouverture, SujetScene.tasse)) {
     return t.sceneEtatCitronTasse;
   }
   return switch (point) {
-    SujetScene.citron => t.sceneEtatCitron,
-    SujetScene.tasse => t.sceneEtatTasse,
-    SujetScene.jardin => t.sceneEtatJardin,
+    PointScene.citron => t.sceneEtatCitron,
+    PointScene.entre => t.sceneEtatEntre,
+    PointScene.tasse => t.sceneEtatTasse,
+    PointScene.jardin => t.sceneEtatJardin,
   };
 }
 
 /// Ce que montre la photo, et quoi changer.
 String texteRetour(Textes t, RetourDefi r) => typographier(switch (r) {
   RetourDefi.detacherPointAuLoin => t.sceneDetacherAuLoin,
+  RetourDefi.detacherPointEntre => t.sceneDetacherEntre,
+  RetourDefi.detacherEntreCitronNet => t.sceneDetacherEntreNet,
   RetourDefi.detacherPointSurTasse => t.sceneDetacherTasse,
   RetourDefi.detacherTasseEtCitronNets => t.sceneDetacherTasseNette,
   RetourDefi.detacherFondTropNet => t.sceneDetacherFondNet,
   RetourDefi.detacherReussi => t.sceneDetacherReussi,
   RetourDefi.deuxNetsPointAuLoin => t.sceneDeuxNetsAuLoin,
   RetourDefi.deuxNetsUnSeul => t.sceneDeuxNetsUnSeul,
+  RetourDefi.deuxNetsEntreTropOuvert => t.sceneDeuxNetsEntre,
   RetourDefi.deuxNetsReussi => t.sceneDeuxNetsReussi,
+  RetourDefi.deuxNetsEntreReussi => t.sceneDeuxNetsEntreReussi,
 }, langue: t.langue);
 
 /// Aide : ce que l'image ne montre pas.

@@ -22,6 +22,10 @@ void main() {
       texteRetour(textes, RetourDefi.deuxNetsReussi),
       contains('1/30${ins}s$ins:'),
     );
+    expect(
+      texteRetour(textes, RetourDefi.deuxNetsEntreReussi),
+      endsWith('f/${gluon}8 suffit, à 1/125${ins}s.'),
+    );
     expect(aideDiffraction(textes), startsWith('À f/${gluon}16, '));
   });
 
@@ -29,11 +33,12 @@ void main() {
     // Ce que dit chaque texte : citron, tasse, jardin nets ou non.
     final dits = {
       textes.sceneEtatCitron: (true, false, false),
+      textes.sceneEtatEntre: (false, false, false),
       textes.sceneEtatTasse: (false, true, false),
       textes.sceneEtatJardin: (false, false, true),
       textes.sceneEtatCitronTasse: (true, true, false),
     };
-    for (final point in SujetScene.values) {
+    for (final point in PointScene.values) {
       for (final o in ouverturesScene) {
         expect(dits[etatScene(textes, point, o)], (
           netScene(point, o, SujetScene.citron),

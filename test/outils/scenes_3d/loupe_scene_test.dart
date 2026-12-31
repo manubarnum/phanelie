@@ -5,14 +5,14 @@ import 'package:phanelie/outils/scenes_3d/loupe_scene.dart';
 void main() {
   final image = Offset.zero & tailleImageScene;
 
-  test('un sujet choisi est au milieu de la loupe, qui ne le cache pas', () {
+  test('un point choisi est au milieu de la loupe, qui ne le cache pas', () {
     for (final scene in SceneId.values) {
-      for (final sujet in SujetScene.values) {
-        final centre = centreSujet(scene, sujet);
+      for (final point in PointScene.values) {
+        final centre = centrePoint(scene, point);
         final zone = zoneLoupe(centre);
-        expect(zone.center, centre, reason: sujet.name);
+        expect(zone.center, centre, reason: point.name);
         expect(zone.size, tailleZoneLoupe);
-        expect(placeLoupe(zone).overlaps(zone), isFalse, reason: sujet.name);
+        expect(placeLoupe(zone).overlaps(zone), isFalse, reason: point.name);
       }
     }
   });

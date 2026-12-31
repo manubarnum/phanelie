@@ -32,7 +32,7 @@ Future<void> lire(WidgetTester tester) async {
 /// Attend que la photo affichée soit celle des réglages.
 Future<void> attendre(
   WidgetTester tester,
-  SujetScene point,
+  PointScene point,
   int ouverture,
 ) async {
   for (var i = 0; i < 50; i++) {
@@ -84,8 +84,8 @@ Future<void> toucher(WidgetTester tester, String texte) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> regler(WidgetTester tester, SujetScene point, int o) async {
-  await toucher(tester, nomSujet(textes, point));
+Future<void> regler(WidgetTester tester, PointScene point, int o) async {
+  await toucher(tester, nomPoint(textes, point));
   if (find.byType(CurseurGradue).evaluate().isEmpty) {
     await tester.scrollUntilVisible(
       find.byType(CurseurGradue),
@@ -99,14 +99,14 @@ Future<void> regler(WidgetTester tester, SujetScene point, int o) async {
 }
 
 /// Réglages à l'écran, photo non prise.
-void verifierReglages(SujetScene point, int o) {
-  for (final s in SujetScene.values) {
+void verifierReglages(PointScene point, int o) {
+  for (final s in PointScene.values) {
     expect(
       find.byWidgetPredicate(
         (w) =>
             w is ChoiceChip &&
             w.selected == (s == point) &&
-            (w.label as dynamic).texte == nomSujet(textes, s),
+            (w.label as dynamic).texte == nomPoint(textes, s),
       ),
       findsOneWidget,
     );
@@ -123,11 +123,11 @@ void main() {
     tester,
   ) async {
     await ouvrir(tester);
-    await attendre(tester, SujetScene.jardin, 12);
+    await attendre(tester, PointScene.jardin, 12);
     expect(find.text(textes.sceneDefiPhoto), findsOneWidget);
     expect(find.text(textes.sceneDefiDetacher), findsOneWidget);
     expect(find.text(textes.sceneImageSynthese), findsOneWidget);
-    verifierReglages(SujetScene.jardin, 12);
+    verifierReglages(PointScene.jardin, 12);
     expect(tester.widget<VueScene>(vue).loupe, isNull);
   });
 
@@ -137,7 +137,7 @@ void main() {
     await ouvrir(tester);
     for (final defi in DefiScene.values) {
       expect(find.text(titreDefi(textes, defi)), findsOneWidget);
-      for (final point in SujetScene.values) {
+      for (final point in PointScene.values) {
         for (final o in ouverturesScene) {
           await regler(tester, point, o);
           verifierReglages(point, o);
@@ -164,7 +164,7 @@ void main() {
     tester,
   ) async {
     await ouvrir(tester);
-    await attendre(tester, SujetScene.jardin, 12);
+    await attendre(tester, PointScene.jardin, 12);
     await toucher(tester, textes.sceneDeclencher);
     await tester.tap(vue);
     await tester.pump();
@@ -172,10 +172,10 @@ void main() {
     expect(find.byType(CarteResultat), findsOneWidget);
     await tester.tap(find.byTooltip(textes.ouvrirDiaphragme));
     await tester.pump();
-    verifierReglages(SujetScene.jardin, 9);
+    verifierReglages(PointScene.jardin, 9);
     await toucher(tester, textes.sceneDeclencher);
     await toucher(tester, textes.sceneTasse);
-    verifierReglages(SujetScene.tasse, 9);
+    verifierReglages(PointScene.tasse, 9);
   });
 
   testWidgets('réinitialiser garde le défi en cours ; en changer ramène aussi '
@@ -183,7 +183,7 @@ void main() {
     await ouvrir(tester);
     await toucher(tester, textes.sceneAutreDefi);
     for (final action in ['réinitialiser', 'autre défi']) {
-      await regler(tester, SujetScene.citron, 3);
+      await regler(tester, PointScene.citron, 3);
       await toucher(tester, textes.sceneLoupe);
       await toucher(tester, textes.sceneDeclencher);
       if (action == 'réinitialiser') {
@@ -194,8 +194,8 @@ void main() {
         await toucher(tester, textes.sceneAutreDefi);
         expect(find.text(textes.sceneDefiDetacher), findsOneWidget);
       }
-      verifierReglages(SujetScene.jardin, 12);
-      await attendre(tester, SujetScene.jardin, 12);
+      verifierReglages(PointScene.jardin, 12);
+      await attendre(tester, PointScene.jardin, 12);
       expect(tester.widget<VueScene>(vue).loupe, isNull, reason: action);
     }
   });
@@ -205,12 +205,12 @@ void main() {
   ) async {
     Offset? loupe() => tester.widget<VueScene>(vue).loupe;
     await ouvrir(tester);
-    await attendre(tester, SujetScene.jardin, 12);
-    for (final s in SujetScene.values) {
-      await toucher(tester, nomSujet(textes, s));
+    await attendre(tester, PointScene.jardin, 12);
+    for (final s in PointScene.values) {
+      await toucher(tester, nomPoint(textes, s));
       expect(loupe(), isNull, reason: 'fermée, elle le reste');
       await toucher(tester, textes.sceneLoupe);
-      expect(loupe(), centreSujet(scene, s));
+      expect(loupe(), centrePoint(scene, s));
       await toucher(tester, textes.sceneLoupe);
       expect(loupe(), isNull);
     }
@@ -225,9 +225,9 @@ void main() {
     await toucher(tester, textes.sceneTasse);
     await tester.tap(find.byTooltip(textes.fermerDiaphragme));
     await tester.pump();
-    expect(loupe(), centreSujet(scene, SujetScene.tasse));
+    expect(loupe(), centrePoint(scene, PointScene.tasse));
     // La photo et la loupe montrent la même image.
-    await attendre(tester, SujetScene.tasse, 15);
+    await attendre(tester, PointScene.tasse, 15);
     final images = tester.widgetList<Image>(
       find.descendant(of: vue, matching: find.byType(Image)),
     );
@@ -235,7 +235,7 @@ void main() {
     for (final image in images) {
       expect(
         (image.image as AssetImage).assetName,
-        cheminScene(scene, SujetScene.tasse, 15),
+        cheminScene(scene, PointScene.tasse, 15),
       );
       expect(image.gaplessPlayback, isTrue);
     }
@@ -245,14 +245,14 @@ void main() {
     tester,
   ) async {
     await ouvrir(tester);
-    await attendre(tester, SujetScene.jardin, 12);
+    await attendre(tester, PointScene.jardin, 12);
     imageCache
       ..clear()
       ..clearLiveImages();
-    await regler(tester, SujetScene.citron, 0);
-    expect(tester.widget<VueScene>(vue).point, SujetScene.jardin);
+    await regler(tester, PointScene.citron, 0);
+    expect(tester.widget<VueScene>(vue).point, PointScene.jardin);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    await attendre(tester, SujetScene.citron, 0);
+    await attendre(tester, PointScene.citron, 0);
   });
 
   testWidgets('le retour est amené à l’écran', (tester) async {
@@ -272,7 +272,7 @@ void main() {
     await toucher(tester, textes.sceneAutreDefi);
     await tester.drag(find.byType(Scrollable).last, const Offset(0, 2000));
     await tester.pumpAndSettle();
-    await regler(tester, SujetScene.citron, 21);
+    await regler(tester, PointScene.citron, 21);
     await toucher(tester, textes.sceneDeclencher);
     final carte = tester.getRect(find.byType(CarteResultat));
     final bas = tester.getRect(vue).bottom;
@@ -280,51 +280,54 @@ void main() {
     expect(carte.top, inInclusiveRange(bas - 1, bas + 20));
   });
 
-  testWidgets('TalkBack : image décrite, trois actions « Loupe sur… », retour '
-      'annoncé', (tester) async {
-    final poignee = tester.ensureSemantics();
-    await ouvrir(tester);
-    await attendre(tester, SujetScene.jardin, 12);
-    SemanticsData image() => tester
-        .getSemantics(find.bySemanticsLabel(descriptionScene(textes, scene)))
-        .getSemanticsData();
-    expect(image().flagsCollection.isImage, isTrue);
-    expect(image().value, etatScene(textes, SujetScene.jardin, 12));
-    // Toucher la photo n'est pas une action : elle dépend de l'endroit.
-    expect(image().hasAction(SemanticsAction.tap), isFalse);
-    final actions = {
-      for (final id in image().customSemanticsActionIds!)
-        CustomSemanticsAction.getAction(id)!.label: id,
-    };
-    expect(actions.keys, [
-      for (final s in SujetScene.values) actionLoupe(textes, s),
-    ]);
-    for (final s in SujetScene.values) {
-      final noeud = tester.getSemantics(
-        find.bySemanticsLabel(descriptionScene(textes, scene)),
+  testWidgets(
+    'TalkBack : image décrite, une action de loupe par mise au point, retour '
+    'annoncé',
+    (tester) async {
+      final poignee = tester.ensureSemantics();
+      await ouvrir(tester);
+      await attendre(tester, PointScene.jardin, 12);
+      SemanticsData image() => tester
+          .getSemantics(find.bySemanticsLabel(descriptionScene(textes, scene)))
+          .getSemanticsData();
+      expect(image().flagsCollection.isImage, isTrue);
+      expect(image().value, etatScene(textes, PointScene.jardin, 12));
+      // Toucher la photo n'est pas une action : elle dépend de l'endroit.
+      expect(image().hasAction(SemanticsAction.tap), isFalse);
+      final actions = {
+        for (final id in image().customSemanticsActionIds!)
+          CustomSemanticsAction.getAction(id)!.label: id,
+      };
+      expect(actions.keys, [
+        for (final s in PointScene.values) actionLoupe(textes, s),
+      ]);
+      for (final s in PointScene.values) {
+        final noeud = tester.getSemantics(
+          find.bySemanticsLabel(descriptionScene(textes, scene)),
+        );
+        noeud.owner!.performAction(
+          noeud.id,
+          SemanticsAction.customAction,
+          actions[actionLoupe(textes, s)],
+        );
+        await tester.pump();
+        expect(tester.widget<VueScene>(vue).loupe, centrePoint(scene, s));
+        expect(image().value, endsWith(actionLoupe(textes, s)));
+      }
+      expect(
+        find.bySemanticsLabel(RegExp('^${textes.sceneVousReglez}\\s')),
+        findsOneWidget,
       );
-      noeud.owner!.performAction(
-        noeud.id,
-        SemanticsAction.customAction,
-        actions[actionLoupe(textes, s)],
+      await toucher(tester, textes.sceneDeclencher);
+      expect(
+        tester.getSemantics(
+          find.text(texteRetour(textes, RetourDefi.detacherPointAuLoin)),
+        ),
+        isSemantics(isLiveRegion: true),
       );
-      await tester.pump();
-      expect(tester.widget<VueScene>(vue).loupe, centreSujet(scene, s));
-      expect(image().value, endsWith(actionLoupe(textes, s)));
-    }
-    expect(
-      find.bySemanticsLabel(RegExp('^${textes.sceneVousReglez}\\s')),
-      findsOneWidget,
-    );
-    await toucher(tester, textes.sceneDeclencher);
-    expect(
-      tester.getSemantics(
-        find.text(texteRetour(textes, RetourDefi.detacherPointAuLoin)),
-      ),
-      isSemantics(isLiveRegion: true),
-    );
-    poignee.dispose();
-  });
+      poignee.dispose();
+    },
+  );
 
   for (final MapEntry(key: nom, value: theme) in themes.entries) {
     for (final langue in [Langue.fr, Langue.en]) {
@@ -343,7 +346,7 @@ void main() {
             taille: taille,
             echelle: echelle,
           );
-          await attendre(tester, SujetScene.jardin, 12);
+          await attendre(tester, PointScene.jardin, 12);
           expect(tester.takeException(), isNull);
           final t = tester.element(vue).textes;
           await toucher(tester, t.sceneDeclencher);
@@ -367,7 +370,7 @@ void main() {
       ..clearLiveImages();
     // La liste des assets n'est pas dans les fichiers du projet.
     await tester.runAsync(() => AssetManifest.loadFromAssetBundle(rootBundle));
-    premiereLectureEnEchec(cheminScene(scene, SujetScene.jardin, 12));
+    premiereLectureEnEchec(cheminScene(scene, PointScene.jardin, 12));
     await ouvrir(tester);
     for (
       var i = 0;
@@ -379,7 +382,7 @@ void main() {
     expect(find.text(textes.photoIllisible), findsOneWidget);
     expect(vue, findsNothing);
     await tester.tap(find.text(textes.reessayer));
-    await attendre(tester, SujetScene.jardin, 12);
+    await attendre(tester, PointScene.jardin, 12);
     expect(find.text(textes.photoIllisible), findsNothing);
   });
 }

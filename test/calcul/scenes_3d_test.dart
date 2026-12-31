@@ -2,18 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phanelie/calcul/exposition.dart';
 import 'package:phanelie/calcul/scenes_3d.dart';
 
-const citron = SujetScene.citron;
-const tasse = SujetScene.tasse;
-const jardin = SujetScene.jardin;
+const citron = PointScene.citron;
+const entre = PointScene.entre;
+const tasse = PointScene.tasse;
+const jardin = PointScene.jardin;
 
-/// Les 24 photos possibles.
+/// Les 32 photos possibles.
 final photos = [
-  for (final point in SujetScene.values)
+  for (final point in PointScene.values)
     for (final o in ouverturesScene) (point, o),
 ];
 
 /// Les photos qui donnent ce retour.
-Set<(SujetScene, int)> photosPour(DefiScene defi, RetourDefi retour) => {
+Set<(PointScene, int)> photosPour(DefiScene defi, RetourDefi retour) => {
   for (final (point, o) in photos)
     if (juger(defi, point, o) == retour) (point, o),
 };
@@ -46,6 +47,9 @@ void main() {
       (citron, 6, [0.0, 0.442, 4.142]),
       (citron, 9, [0.0, 0.313, 2.929]),
       (citron, 21, [0.0, 0.078, 0.732]),
+      (entre, 0, [0.440, 0.440, 7.807]),
+      (entre, 12, [0.110, 0.110, 1.952]),
+      (entre, 15, [0.078, 0.078, 1.380]),
       (tasse, 18, [0.110, 0.0, 0.917]),
       (tasse, 21, [0.077, 0.0, 0.648]),
       (jardin, 0, [7.640, 6.825, 0.0]),
@@ -66,7 +70,7 @@ void main() {
 
     test('point à l’infini : limite du calcul pour un point très éloigné', () {
       // Le jardin à 10 km au lieu de l'infini : mêmes taches.
-      for (final plan in [citron, tasse]) {
+      for (final plan in [SujetScene.citron, SujetScene.tasse]) {
         final d = distanceMm(plan);
         const loin = 1e7;
         final n = nombreOuvertureExact(12);
@@ -80,15 +84,26 @@ void main() {
       }
     });
 
-    test('ce qui est net : le sujet visé, et son voisin à f/16 seulement', () {
+    test('point entre les deux : même flou sur le citron et la tasse', () {
+      expect(distancePointMm(entre), closeTo(678.9, 0.05));
+      for (final o in ouverturesScene) {
+        expect(
+          tacheScene(entre, o, SujetScene.citron),
+          closeTo(tacheScene(entre, o, SujetScene.tasse), 1e-9),
+        );
+      }
+    });
+
+    test('ce qui est net : le sujet visé, et son voisin à f/16 seulement ; '
+        'point entre les deux, l’un et l’autre dès f/8', () {
       for (final (point, o) in photos) {
         for (final plan in SujetScene.values) {
-          final voisin = point != jardin && plan != jardin && o == 21;
-          expect(
-            netScene(point, o, plan),
-            plan == point || voisin,
-            reason: '${point.name}, index $o, ${plan.name}',
-          );
+          final proche = plan != SujetScene.jardin;
+          expect(netScene(point, o, plan), switch (point) {
+            PointScene.entre => proche && o >= 15,
+            PointScene.jardin => !proche,
+            _ => plan.name == point.name || proche && o == 21,
+          }, reason: '${point.name}, index $o, ${plan.name}');
         }
       }
     });
@@ -110,10 +125,27 @@ void main() {
       });
     });
 
+    test('citron et tasse nets : point entre les deux, dès f/8', () {
+      expect(ouvertures[15], 8.0);
+      expect(photosPour(DefiScene.deuxNets, RetourDefi.deuxNetsEntreReussi), {
+        (entre, 15),
+        (entre, 18),
+        (entre, 21),
+      });
+    });
+
     test('retours du premier défi', () {
       const defi = DefiScene.detacher;
       expect(photosPour(defi, RetourDefi.detacherPointAuLoin), {
         for (final o in ouverturesScene) (jardin, o),
+      });
+      expect(photosPour(defi, RetourDefi.detacherPointEntre), {
+        for (final o in ouverturesScene)
+          if (o < 15) (entre, o),
+      });
+      expect(photosPour(defi, RetourDefi.detacherEntreCitronNet), {
+        for (final o in ouverturesScene)
+          if (o >= 15) (entre, o),
       });
       expect(photosPour(defi, RetourDefi.detacherPointSurTasse), {
         for (final o in ouverturesScene)
@@ -133,6 +165,10 @@ void main() {
       expect(photosPour(defi, RetourDefi.deuxNetsPointAuLoin), {
         for (final o in ouverturesScene) (jardin, o),
       });
+      expect(photosPour(defi, RetourDefi.deuxNetsEntreTropOuvert), {
+        for (final o in ouverturesScene)
+          if (o < 15) (entre, o),
+      });
       expect(photosPour(defi, RetourDefi.deuxNetsUnSeul), {
         for (final point in [citron, tasse])
           for (final o in ouverturesScene)
@@ -147,9 +183,11 @@ void main() {
       ];
       expect(parDefi[0].intersection(parDefi[1]), isEmpty);
       expect(parDefi[0].union(parDefi[1]), RetourDefi.values.toSet());
-      for (final retours in parDefi) {
-        expect(retours.where((r) => r.reussi), hasLength(1));
-      }
+      // Le second défi se réussit de deux façons.
+      expect(
+        [for (final r in parDefi) r.where((r) => r.reussi).length],
+        [1, 2],
+      );
     });
 
     test('au départ, aucun défi n’est réussi', () {
@@ -164,8 +202,9 @@ void main() {
 
   test('images : un nom par photo, aucun pour une ouverture absente', () {
     expect(fichierScene(citron, 6), 'citron-06.webp');
+    expect(fichierScene(entre, 15), 'entre-15.webp');
     expect(fichierScene(jardin, 21), 'jardin-21.webp');
-    expect({for (final (p, o) in photos) fichierScene(p, o)}, hasLength(24));
+    expect({for (final (p, o) in photos) fichierScene(p, o)}, hasLength(32));
     expect(() => fichierScene(citron, 7), throwsArgumentError);
   });
 }
