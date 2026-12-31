@@ -79,3 +79,15 @@ Téléchargées le 24/12/2026, sauf celle des tasses (`fiche-nature-morte`), ajo
 | fiche-nature-morte | fiche-nature-morte-unsplash-f6UNiOH7uBo.jpg | Sixteen Miles Out | https://unsplash.com/photos/two-coffee-cups-sitting-on-top-of-a-wooden-table-f6UNiOH7uBo |
 | fiche-nuit | fiche-nuit-unsplash-KtlTvi8leYQ.jpg | Casey Horner | https://unsplash.com/photos/starry-night-KtlTvi8leYQ |
 | fiche-sport | fiche-sport-unsplash-4ShE4r_WHgM.jpg | Guy Kawasaki | https://unsplash.com/photos/silhouette-photography-of-man-surfing-on-body-of-water-4ShE4r_WHgM |
+
+## Image de synthèse calculée avec Blender (`scenes/nature-morte/`)
+
+La scène du défi photo de la fiche « Nature morte et objets », en 32 images : quatre mises au point et huit ouvertures. Ce n'est pas une photo : elle est calculée par `design/scenes/nature_morte.py`. Les objets et la photo à 360° du jardin viennent de Poly Haven, où leurs auteurs les ont publiés sous licence **CC0 1.0** (https://polyhaven.com/license). Le crédit est donné par courtoisie.
+
+| Usage | Auteurs | Page d'origine |
+|---|---|---|
+| jardin et lumière | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/symmetrical_garden_02 |
+| table | Ulan Cabanilla | https://polyhaven.com/a/wooden_picnic_table |
+| citron | Kuutti Siitonen | https://polyhaven.com/a/lemon |
+| tasse et soucoupe | James Ray Cock, Rico Cilliers, Jurita Burger | https://polyhaven.com/a/tea_set_01 |
+| citron vert | Oliver Harries | https://polyhaven.com/a/food_lime_01 |

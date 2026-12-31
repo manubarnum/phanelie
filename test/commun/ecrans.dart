@@ -29,6 +29,7 @@ import 'package:phanelie/calcul/mise_au_point.dart';
 import 'package:phanelie/calcul/prereglage.dart';
 import 'package:phanelie/calcul/prise_de_vue.dart';
 import 'package:phanelie/calcul/raw.dart';
+import 'package:phanelie/calcul/scenes_3d.dart';
 import 'package:phanelie/commun/calcul_lourd.dart';
 import 'package:phanelie/fiches/donnees_fiches.dart';
 import 'package:phanelie/fiches/ecran_fiche_sujet.dart';
@@ -53,6 +54,7 @@ import 'package:phanelie/outils/parcours/ecran_etape_parcours.dart';
 import 'package:phanelie/outils/parcours/ecran_parcours.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 import 'package:phanelie/outils/profondeur_champ/preferences_profondeur_champ.dart';
+import 'package:phanelie/outils/scenes_3d/ecran_scene.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'aide_widgets.dart';
@@ -140,6 +142,7 @@ Map<String, Widget Function()> ecrans(
       OutilId.developpement,
       prereglage: Prereglage(etapeDeveloppement: e),
     )!,
+  for (final s in SceneId.values) 'scene-${s.name}': () => EcranScene(scene: s),
   'signalement': () => const FenetreSignalement(ecran: 'ƒ/8'),
   for (final web in [false, true])
     'outil-heureDoree${web ? '-web' : ''}': () => EcranHeureDoree(
@@ -217,5 +220,6 @@ void reinitialiser() {
   LicenseRegistry.reset();
   declarerLicenceAppli();
   declarerLicencesPhotos();
+  declarerCreditsScenes();
   declarerLicenceVilles();
 }

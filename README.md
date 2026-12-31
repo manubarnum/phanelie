@@ -162,6 +162,7 @@ Les soutiens versés via [Buy Me a Coffee](https://buymeacoffee.com/manubarnum) 
 
 - **Code** : licence [MIT](LICENSE). Une partie des outils reprend le code de l'application Spiphoto, sous la même licence.
 - **Photos d'illustration** : photos **CC0** (domaine public) du [répertoire Photos de WordPress.org](https://wordpress.org/photos/), et quatre photos des fiches sous [licence Unsplash](https://unsplash.com/license). Leurs auteurs sont crédités sous chaque photo, dans la page « Licences » de l'application et dans [assets/images/LICENCE.md](assets/images/LICENCE.md). Ces photos ne sont pas couvertes par la licence MIT.
+- **Image de synthèse** du défi photo : calculée avec Blender par [design/scenes/](design/scenes/), avec des objets et un décor **CC0** de [Poly Haven](https://polyhaven.com), dont les auteurs sont crédités aux mêmes endroits.
 - **Villes d'Europe** (`assets/donnees/villes.json`) : données de [GeoNames](https://www.geonames.org), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), triées et arrondies par `design/villes/villes.py`.
 - **Polices** : Fraunces, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono et Caveat, ainsi qu'une petite police de signes tirée de Noto Sans Math, sous licence SIL Open Font License ([assets/fonts/licences/](assets/fonts/licences/)).
 - **Nom, logo et identité de l'association Spiphoto** : ils ne sont pas couverts par la licence MIT, et leur usage dans un projet dérivé demande l'accord de l'association.

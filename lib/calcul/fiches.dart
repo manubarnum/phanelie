@@ -19,6 +19,7 @@ import 'exposition.dart';
 import 'identifiants.dart';
 import 'prereglage.dart';
 import 'profondeur_champ.dart';
+import 'scenes_3d.dart';
 
 /// Icône du mode scène, dessinée dans le style de la charte.
 enum IconeModeScene { tete, montagne, coureur, fleur, personnageEtoile }
@@ -175,6 +176,7 @@ class FicheSujet {
     required this.variantes,
     required this.essais,
     this.modeScene,
+    this.defi,
   });
 
   /// Identifiant fixe de la fiche.
@@ -203,6 +205,9 @@ class FicheSujet {
 
   /// Section « Essayer ».
   final List<Essai> essais;
+
+  /// Scène du « Défi photo », si la fiche en a un.
+  final SceneId? defi;
 }
 
 /// Index de 0,3 s : à partir de là, les vitesses s'écrivent en secondes.
@@ -409,6 +414,7 @@ List<String> _erreursProfondeurChamp(Prereglage p) {
 
 FicheSujet _fiche(Map<String, dynamic> j) {
   final modeScene = j['modeScene'];
+  final defi = j['defi'];
   return FicheSujet(
     id: _valeurEnum(FicheSujetId.values, j['id'], 'id'),
     titre: _texte(j, 'titre'),
@@ -423,6 +429,7 @@ FicheSujet _fiche(Map<String, dynamic> j) {
     pieges: _points(j, 'pieges'),
     variantes: _points(j, 'variantes'),
     essais: [for (final e in _liste(j, 'essais')) _essai(_objet(e, 'essais'))],
+    defi: defi == null ? null : _valeurEnum(SceneId.values, defi, 'defi'),
   );
 }
 

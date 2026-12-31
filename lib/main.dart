@@ -9,6 +9,7 @@ void main() {
   declarerLicenceAppli();
   declarerLicencesPolices();
   declarerLicencesPhotos();
+  declarerCreditsScenes();
   declarerLicenceVilles();
   runApp(const AppliPhanelie());
   // Dans un navigateur, Flutter attend que l'utilisateur active lui-même les

@@ -112,7 +112,7 @@ final _admis = [
   // Page « Licences » : textes de Flutter, qui a ses propres traductions,
   // source des villes, et crédits, écrits dans la langue de l'appli sans `BuildContext`.
   RegExp(
-    r'^(Licences|Phanélie|GeoNames|Powered by Flutter|\d+ licences?|Photos d’illustration)$',
+    r'^(Licences|Phanélie|GeoNames|Powered by Flutter|\d+ licences?|Photos d’illustration|Image de synthèse)$',
   ),
   // Repère de la comparaison : une part et un sigle, puis le texte traduit.
   RegExp(r'^\d+ % (RAW|JPEG)$'),
