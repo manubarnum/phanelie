@@ -4768,5 +4768,94 @@
         "example": "Paysage"
       }
     }
+  },
+  "sceneDefiPhoto": "Défi photo",
+  "@sceneDefiPhoto": {
+    "description": "Titre, dans une fiche, d’une scène à photographier. Pas le mode «\u00a0Défi\u00a0» des outils."
+  },
+  "sceneIntroNatureMorte": "Une tasse et un citron sur une table de jardin. À vous de choisir ce qui sera net.",
+  "sceneFairePhoto": "Faire la photo",
+  "@sceneFairePhoto": {
+    "description": "Bouton qui ouvre la scène à photographier."
+  },
+  "sceneDefiDetacher": "Détachez le citron du fond",
+  "@sceneDefiDetacher": {
+    "description": "Défi photo\u00a0: le citron net, devant un fond flou."
+  },
+  "sceneDefiDeuxNets": "Gardez le citron et la tasse nets",
+  "sceneAutreDefi": "Autre défi",
+  "@sceneAutreDefi": {
+    "description": "Bouton qui passe à l’autre défi photo\u00a0: il n’y en a que deux."
+  },
+  "sceneImageSynthese": "Image de synthèse. 50\u00a0mm, plein format, ISO\u00a0100.",
+  "scenePointSur": "Point sur",
+  "@scenePointSur": {
+    "description": "Au-dessus des choix «\u00a0Le citron\u00a0», «\u00a0La tasse\u00a0», «\u00a0Le jardin\u00a0»."
+  },
+  "sceneCitron": "Le citron",
+  "sceneTasse": "La tasse",
+  "sceneJardin": "Le jardin",
+  "sceneModeA": "Mode A (Av)\u00a0: priorité à l’ouverture",
+  "sceneVousReglez": "Vous réglez",
+  "@sceneVousReglez": {
+    "description": "Au-dessus de l’ouverture choisie."
+  },
+  "sceneAppareilRegle": "L’appareil règle",
+  "@sceneAppareilRegle": {
+    "description": "Au-dessus de la vitesse, que l’appareil choisit."
+  },
+  "sceneDeclencher": "Déclencher",
+  "@sceneDeclencher": {
+    "description": "Bouton\u00a0: prend la photo."
+  },
+  "sceneDepart": "Choisissez le point et l’ouverture, puis déclenchez.",
+  "sceneLoupe": "Loupe",
+  "@sceneLoupe": {
+    "description": "Bouton."
+  },
+  "sceneLoupeCitron": "Loupe sur le citron",
+  "@sceneLoupeCitron": {
+    "description": "Action de TalkBack."
+  },
+  "sceneLoupeTasse": "Loupe sur la tasse",
+  "@sceneLoupeTasse": {
+    "description": "Action de TalkBack."
+  },
+  "sceneLoupeJardin": "Loupe sur le jardin",
+  "@sceneLoupeJardin": {
+    "description": "Action de TalkBack."
+  },
+  "sceneEtatCitron": "Le citron est net, la tasse et le jardin sont flous.",
+  "@sceneEtatCitron": {
+    "description": "Lu par TalkBack."
+  },
+  "sceneEtatTasse": "La tasse est nette, le citron et le jardin sont flous.",
+  "@sceneEtatTasse": {
+    "description": "Lu par TalkBack."
+  },
+  "sceneEtatJardin": "Le jardin est net, le citron et la tasse sont flous.",
+  "@sceneEtatJardin": {
+    "description": "Lu par TalkBack."
+  },
+  "sceneEtatCitronTasse": "Le citron et la tasse sont nets, le jardin est flou.",
+  "@sceneEtatCitronTasse": {
+    "description": "Lu par TalkBack."
+  },
+  "sceneDetacherAuLoin": "Le citron est flou\u00a0: le point est sur le jardin, au loin.",
+  "sceneDetacherTasse": "Presque\u00a0: le point est sur la tasse. Le citron, devant, reste flou.",
+  "sceneDetacherTasseNette": "Le citron est net, mais le point est sur la tasse et le jardin se reconnaît. Faites le point sur le citron et ouvrez davantage.",
+  "sceneDetacherFondNet": "Le citron est net, mais on reconnaît encore trop le jardin. Ouvrez davantage\u00a0: un nombre plus petit.",
+  "sceneDetacherReussi": "Réussi\u00a0! Le citron est net et le jardin se fond en taches. Une grande ouverture réduit la zone nette\u00a0: l’œil va droit au sujet.",
+  "sceneDeuxNetsAuLoin": "Le citron et la tasse sont flous\u00a0: faites le point sur l’un des deux.",
+  "sceneDeuxNetsUnSeul": "Un seul des deux est vraiment net. Fermez davantage\u00a0: un nombre plus grand. Touchez l’autre objet sur la photo pour le voir à la loupe.",
+  "sceneDeuxNetsReussi": "Réussi\u00a0! Le citron et la tasse sont nets tous les deux. L’appareil a ralenti la vitesse à 1/30\u00a0s\u00a0: prenez un trépied, ou posez l’appareil.",
+  "sceneDiffraction": "À f/16, une vraie photo est un peu moins nette partout, à cause de la diffraction\u00a0: elle n’est pas simulée ici.",
+  "sceneCreditsTitre": "Image de synthèse",
+  "@sceneCreditsTitre": {
+    "description": "Titre, dans la page «\u00a0Licences\u00a0»."
+  },
+  "sceneCredits": "Image de synthèse calculée avec Blender, pour le défi photo de la fiche «\u00a0Nature morte et objets\u00a0». Les objets et la photo à 360° du jardin viennent de Poly Haven, où leurs auteurs les ont publiés sous licence CC0 1.0 (domaine public). Le crédit est donné par courtoisie.",
+  "@sceneCredits": {
+    "description": "Page «\u00a0Licences\u00a0», au-dessus des auteurs."
   }
 }

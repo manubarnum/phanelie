@@ -16,6 +16,7 @@ import '../outils/developpement/photos_developpement.dart';
 import '../outils/mesure_lumiere/scenes_mesure.dart';
 import '../outils/raw/extraits_raw.dart';
 import '../outils/retouche/photo_retouche.dart';
+import '../outils/scenes_3d/images_scenes_3d.dart';
 import '../theme/styles.dart';
 import 'langue_appli.dart';
 import 'textes_accueil.dart' show nomAppli;
@@ -126,6 +127,22 @@ void declarerLicencesPhotos() {
               outil: nomOutil(t, OutilId.collimateurs),
             ),
         ],
+      ].join('\n\n'),
+    );
+  });
+}
+
+/// Ajoute les auteurs des objets des défis photo à la page « Licences » : ce
+/// sont des images de synthèse, à part des photos.
+void declarerCreditsScenes() {
+  LicenseRegistry.addLicense(() async* {
+    final langue = LangueAppli.instance;
+    final t = langue.textesDe(langue.actuelle);
+    yield LicenseEntryWithLineBreaks(
+      [t.sceneCreditsTitre],
+      [
+        t.sceneCredits,
+        for (final c in creditsScenes) '${c.auteur} — ${c.page}',
       ].join('\n\n'),
     );
   });
