@@ -92,6 +92,23 @@ void main() {
     poignee.dispose();
   });
 
+  testWidgets('étiquette « Défi photo », en toutes lettres, sur les seules '
+      'fiches qui en ont un', (tester) async {
+    final poignee = tester.ensureSemantics();
+    expect(fiches.where((f) => f.defi != null), isNotEmpty);
+    for (final f in fiches) {
+      await tester.pumpWidget(
+        enveloppe(CarteFicheSujet(fiche: f, onEssayer: () {})),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Défi photo')),
+        f.defi == null ? findsNothing : findsOneWidget,
+        reason: f.titre,
+      );
+    }
+    poignee.dispose();
+  });
+
   testWidgets('les 10 fiches, texte agrandi ×2 sur petit écran', (
     tester,
   ) async {

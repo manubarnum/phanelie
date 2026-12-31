@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/navigation.dart';
 import '../app/signalement.dart';
 import '../calcul/fiches.dart';
+import '../calcul/scenes_3d.dart';
 import '../commun/barre_outil.dart';
 import '../commun/format_nombres.dart';
 import '../commun/largeur_page.dart';
@@ -12,6 +13,9 @@ import '../commun/plateforme.dart';
 import '../langues/etat_langue.dart';
 import '../langues/langues.dart';
 import '../langues/textes_calcul.dart';
+import '../outils/scenes_3d/ecran_scene.dart';
+import '../outils/scenes_3d/textes_scenes_3d.dart';
+import '../outils/scenes_3d/vue_scene.dart';
 import '../theme/theme.dart';
 import 'ecran_liste_fiches.dart';
 import 'icone_mode_scene.dart';
@@ -86,6 +90,10 @@ class EcranFicheSujet extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: espace12),
                   child: _CarteEssai(e),
                 ),
+            ],
+            if (fiche.defi case final scene?) ...[
+              _Titre(context.textes.sceneDefiPhoto),
+              _CarteDefi(scene),
             ],
             if (context.textes.signalable) LienSignalement(ecran: fiche.titre),
           ],
@@ -422,4 +430,40 @@ class _CarteEssai extends StatelessWidget {
 
   void _ouvrir(BuildContext context) =>
       ouvrirOutil(context, essai.outil, prereglage: essai.prereglage);
+}
+
+/// Le défi photo : la scène, ce qu'elle donne à choisir, et le bouton qui
+/// l'ouvre.
+class _CarteDefi extends StatelessWidget {
+  const _CarteDefi(this.scene);
+
+  final SceneId scene;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(espace16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ApercuScene(scene),
+          const SizedBox(height: espace12),
+          MotsEntiers(
+            child: Text(
+              introductionScene(context.textes, scene),
+              style: context.styles.corps,
+            ),
+          ),
+          const SizedBox(height: espace12),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton(
+              onPressed: () => ouvrirScene(context, scene),
+              child: Text(context.textes.sceneFairePhoto),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

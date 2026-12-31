@@ -6,8 +6,9 @@ import '../theme/theme.dart';
 import 'mots_entiers.dart';
 
 /// Carte d'une fiche « Par sujet » : titre, réglages clés en Mono
-/// (« f/2.8 · 85 mm · 1/250 ») et bouton « Voir la fiche ». Toute la carte
-/// ouvre la fiche, comme les cartes d'outils de l'accueil.
+/// (« f/2.8 · 85 mm · 1/250 »), étiquette « Défi photo » s'il y en a un, et
+/// bouton « Voir la fiche ». Toute la carte ouvre la fiche, comme les cartes
+/// d'outils de l'accueil.
 class CarteFicheSujet extends StatelessWidget {
   const CarteFicheSujet({
     super.key,
@@ -62,6 +63,10 @@ class CarteFicheSujet extends StatelessWidget {
                   ),
                 ),
               ],
+              if (fiche.defi != null) ...[
+                const SizedBox(height: espace8),
+                const _EtiquetteDefi(),
+              ],
               const SizedBox(height: espace12),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
@@ -80,6 +85,41 @@ class CarteFicheSujet extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// « Défi photo » : la fiche a une scène à photographier.
+class _EtiquetteDefi extends StatelessWidget {
+  const _EtiquetteDefi();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: espace8,
+        vertical: espace4,
+      ),
+      decoration: BoxDecoration(
+        border: Border.all(color: c.accentTexte, width: epaisseurTrait),
+        borderRadius: BorderRadius.circular(rayonCarte),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.photo_camera_outlined, size: 18, color: c.accentTexte),
+          const SizedBox(width: espace8),
+          Flexible(
+            child: MotsEntiers(
+              child: Text(
+                context.textes.sceneDefiPhoto,
+                style: context.styles.legende.copyWith(color: c.accentTexte),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

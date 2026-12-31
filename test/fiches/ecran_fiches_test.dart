@@ -16,6 +16,8 @@ import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
 import 'package:phanelie/outils/mesure_lumiere/ecran_mesure_lumiere.dart';
 import 'package:phanelie/outils/prise_de_vue/ecran_prise_de_vue.dart';
 import 'package:phanelie/outils/profondeur_champ/ecran_profondeur_champ.dart';
+import 'package:phanelie/outils/scenes_3d/ecran_scene.dart';
+import 'package:phanelie/outils/scenes_3d/vue_scene.dart';
 import 'package:phanelie/theme/styles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -410,7 +412,7 @@ void main() {
           greaterThanOrEqualTo(60),
           reason: f.id.name,
         );
-        // Toute la fiche, jusqu'au dernier essai.
+        // Toute la fiche, jusqu'au dernier essai ou au défi photo.
         final liste = find.byType(Scrollable).first;
         final position = tester.state<ScrollableState>(liste).position;
         for (var i = 0; i < 300; i++) {
@@ -420,8 +422,36 @@ void main() {
           expect(tester.takeException(), isNull, reason: f.id.name);
         }
         expect(position.pixels, position.maxScrollExtent, reason: f.id.name);
-        expect(find.text('Essayer'), findsWidgets, reason: f.id.name);
+        expect(
+          find.text(f.defi == null ? 'Essayer' : 'Faire la photo'),
+          findsWidgets,
+          reason: f.id.name,
+        );
       }
+    });
+
+    testWidgets('défi photo : après les essais, il ouvre la scène ; les '
+        'autres fiches n’en ont pas', (tester) async {
+      grandEcran(tester);
+      tester.view.physicalSize = const Size(800, 6000);
+      expect(fiches.where((f) => f.defi != null), isNotEmpty);
+      for (final f in fiches) {
+        await afficherFiche(tester, f);
+        final trouve = f.defi == null ? findsNothing : findsOneWidget;
+        expect(find.text('Défi photo'), trouve, reason: f.id.name);
+        expect(find.byType(ApercuScene), trouve, reason: f.id.name);
+        expect(find.text('Faire la photo'), trouve, reason: f.id.name);
+      }
+      final f = fiches.firstWhere((f) => f.defi != null);
+      await afficherFiche(tester, f);
+      final titre = tester.getTopLeft(find.text('Défi photo')).dy;
+      expect(tester.getTopLeft(find.text('Essayer').last).dy, lessThan(titre));
+      // Présentée comme une image de synthèse, ici aussi.
+      expect(find.text(textes.sceneImageSynthese), findsOneWidget);
+      await tester.tap(find.text('Faire la photo'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.widget<EcranScene>(find.byType(EcranScene)).scene, f.defi);
     });
 
     testWidgets('liste, texte ×2 : barre à la taille du titre', (tester) async {
