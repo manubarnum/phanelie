@@ -14,7 +14,7 @@ void main() {
     () async {
       premiereLectureEnEchec(cheminTextes(donneesFiches, Langue.fr));
       await expectLater(chargerFiches(Langue.fr), throwsA(isA<FlutterError>()));
-      expect(await chargerFiches(Langue.fr), hasLength(9));
+      expect(await chargerFiches(Langue.fr), hasLength(10));
     },
   );
 }

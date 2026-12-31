@@ -10,6 +10,7 @@ import 'package:phanelie/fiches/ecran_liste_fiches.dart';
 import 'package:phanelie/outils/balance_blancs/ecran_balance_blancs.dart';
 import 'package:phanelie/outils/capteurs/ecran_capteurs.dart';
 import 'package:phanelie/outils/collimateurs/ecran_collimateurs.dart';
+import 'package:phanelie/outils/composition/ecran_composition.dart';
 import 'package:phanelie/outils/exposition/ecran_exposition.dart';
 import 'package:phanelie/outils/heure_doree/ecran_heure_doree.dart';
 import 'package:phanelie/outils/mesure_lumiere/ecran_mesure_lumiere.dart';
@@ -393,7 +394,7 @@ void main() {
         }
         expect(find.textContaining('F/'), findsNothing, reason: f.id.name);
       }
-      expect(vus, 9);
+      expect(vus, 10);
     });
 
     testWidgets('texte système agrandi, petit écran : aucun débordement', (
@@ -516,7 +517,7 @@ void main() {
 
   group('Navigation', () {
     test(
-      'chaque essai des 9 fiches mène au bon écran, avec son préréglage',
+      'chaque essai des 10 fiches mène au bon écran, avec son préréglage',
       () {
         var essais = 0;
         for (final f in fiches) {
@@ -550,14 +551,14 @@ void main() {
                       ? isNull
                       : OrigineReglages.fiche,
                 );
-              case EcranHeureDoree():
+              case EcranHeureDoree() || EcranComposition():
                 expect(e.prereglage, isNull);
               default:
                 fail('${f.id} : écran inattendu pour ${e.outil}');
             }
           }
         }
-        expect(essais, 44);
+        expect(essais, 49);
       },
     );
 

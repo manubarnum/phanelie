@@ -714,6 +714,79 @@
           "outil": "heureDoree"
         }
       ]
+    },
+    {
+      "id": "natureMorte",
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "type": "mode"
+            },
+            {
+              "type": "ouverture",
+              "ouverture": 15
+            },
+            {
+              "type": "focale",
+              "focaleEqMm": 50
+            },
+            {
+              "type": "vitesse"
+            },
+            {
+              "type": "iso",
+              "iso": 0
+            },
+            {
+              "type": "miseAuPoint"
+            },
+            {
+              "type": "mesure"
+            },
+            {
+              "type": "distance",
+              "distanceM": 0.65
+            },
+            {
+              "type": "autre"
+            }
+          ]
+        }
+      ],
+      "essais": [
+        {
+          "outil": "profondeurChamp",
+          "prereglage": {
+            "focaleEqMm": 50,
+            "ouverture": 6,
+            "distanceM": 0.65
+          }
+        },
+        {
+          "outil": "exposition",
+          "prereglage": {
+            "ouverture": 6,
+            "vitesse": 6,
+            "iso": 0,
+            "mode": "equivalence",
+            "verrouille": "iso"
+          }
+        },
+        {
+          "outil": "collimateurs"
+        },
+        {
+          "outil": "balanceBlancs",
+          "prereglage": {
+            "sceneK": 3200,
+            "reglageK": 5500
+          }
+        },
+        {
+          "outil": "composition"
+        }
+      ]
     }
   ]
 }

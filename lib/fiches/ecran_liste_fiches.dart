@@ -13,7 +13,7 @@ import '../theme/theme.dart';
 import 'donnees_fiches.dart';
 import 'ecran_fiche_sujet.dart';
 
-/// Rubrique « Par sujet » : les 9 fiches, dans l'ordre des données.
+/// Rubrique « Par sujet » : les 10 fiches, dans l'ordre des données.
 class EcranListeFiches extends StatefulWidget {
   const EcranListeFiches({super.key, this.fiches, this.lire});
 

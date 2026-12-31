@@ -50,6 +50,7 @@ const List<FicheSujetId> fichesAExplorer = [
   FicheSujetId.nuitEtoiles,
   FicheSujetId.architecture,
   FicheSujetId.photoDeRue,
+  FicheSujetId.natureMorte,
 ];
 
 /// « Question 2 sur 3 ».

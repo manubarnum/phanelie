@@ -1224,6 +1224,146 @@
           "libelle": "Times for headlight trails and carnival rides."
         }
       ]
+    },
+    "natureMorte": {
+      "titre": "Still life and objects",
+      "objectif": "Motionless objects shown off by the light, sharp where you decide, against a background that does not distract.",
+      "reglages": [
+        {
+          "lignes": [
+            {
+              "valeur": "A / Av (aperture priority)"
+            },
+            {
+              "valeur": "f/8",
+              "plage": "f/2.8 (one object standing out from the background) – f/16 (several objects in focus)"
+            },
+            {
+              "valeur": "50 mm equiv.",
+              "plage": "50 – 100 mm"
+            },
+            {
+              "valeur": "set by the metering; tripod below 1/60"
+            },
+            {
+              "valeur": "100",
+              "plage": "up to 1600 handheld"
+            },
+            {
+              "valeur": "single-servo AF, one AF point, on the main object",
+              "plage": "manual, zoomed-in screen, on a tripod"
+            },
+            {
+              "valeur": "evaluative / matrix"
+            },
+            {
+              "valeur": "≈ 65 cm",
+              "plage": "40 cm – 1 m"
+            },
+            {
+              "valeur": "light from a window, from the side",
+              "plage": "white card opposite, to lighten the shadows",
+              "libelle": "Lighting"
+            }
+          ]
+        }
+      ],
+      "pourquoi": [
+        {
+          "titre": "Nothing moves",
+          "texte": ": it is the ideal subject for learning. Change one setting, compare, start again."
+        },
+        {
+          "titre": "Aperture decides",
+          "texte": ": up close, the area in focus is thin.",
+          "chiffre": "50 mm, full frame, at 65 cm: ≈ 2.6 cm in focus at f/2.8, ≈ 7.5 cm at f/8, ≈ 15 cm at f/16."
+        },
+        {
+          "titre": "50 mm or longer",
+          "texte": ": objects keep their proportions; with a wide-angle lens, up close, they look distorted."
+        },
+        {
+          "titre": "Side light",
+          "texte": ": it reveals shapes and textures. Lit from the front, the object looks flat."
+        },
+        {
+          "titre": "ISO 100 and tripod",
+          "texte": ": the object does not move, so the shutter speed can be slow at no cost."
+        }
+      ],
+      "pieges": [
+        {
+          "titre": "Aperture too wide up close",
+          "texte": ": the front of the object is sharp, the back is blurred → stop down to f/8 or more."
+        },
+        {
+          "titre": "The wrong object is sharp",
+          "texte": ": choose the AF point yourself."
+        },
+        {
+          "titre": "White object or white background",
+          "texte": ": it comes out gray → compensation +2/3 to +1 2/3 EV. Black background: −2/3 to −1 1/3 EV."
+        },
+        {
+          "titre": "Mixed lighting",
+          "texte": ": window and lamp give two colors → turn the lamp off."
+        },
+        {
+          "titre": "Built-in flash",
+          "texte": ": hard shadow and reflections → do without it, and rest the camera on something."
+        },
+        {
+          "titre": "Busy background or tilted table edge",
+          "texte": ": tidy up, move the background away, check the level."
+        },
+        {
+          "titre": "Stopping down to f/22",
+          "texte": ": diffraction makes the image less sharp, not more."
+        }
+      ],
+      "variantes": [
+        {
+          "titre": "Food",
+          "texte": ": f/2.8 – f/4, three-quarter view, light coming from behind or from the side."
+        },
+        {
+          "titre": "Top view",
+          "texte": ": camera parallel to the table; everything is at about the same distance, f/5.6 is enough."
+        },
+        {
+          "titre": "Item for sale",
+          "texte": ": f/11, plain light background, one view of each side, flaws visible."
+        },
+        {
+          "titre": "Glass and metal",
+          "texte": ": they reflect the room → large soft source (window with a sheer curtain), change the angle."
+        },
+        {
+          "titre": "Kit lens (18-55 mm)",
+          "texte": ": at 35 mm (≈ 55 mm equiv.), f/8; to blur the background, move it away from the object."
+        },
+        {
+          "titre": "Smartphone",
+          "texte": ": ×2 module if possible, tap the object to focus; almost everything is sharp, so keep the background simple."
+        }
+      ],
+      "essais": [
+        {
+          "libelle": "50 mm, f/2.8, 65 cm → ≈ 2.6 cm in focus; then f/16: ≈ 15 cm."
+        },
+        {
+          "libelle": "f/2.8, 1/1000, ISO 100, Equivalence mode, ISO locked → stop down to f/16: the shutter speed drops to 1/30, hence the tripod."
+        },
+        {
+          "libelle": "Choose for yourself what is sharp."
+        },
+        {
+          "libelle": "“Incandescent” scene, “direct sunlight” setting: everything turns orange."
+        },
+        {
+          "libelle": "Place the object on a rule-of-thirds point."
+        }
+      ]
     }
   }
 }

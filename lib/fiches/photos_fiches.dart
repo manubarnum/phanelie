@@ -109,6 +109,19 @@ const Map<FicheSujetId, List<PhotoIllustration>> photosFiches = {
       description: _cascade,
     ),
   ],
+  FicheSujetId.natureMorte: [
+    PhotoIllustration(
+      fichier: 'fiche-nature-morte-unsplash-f6UNiOH7uBo.jpg',
+      largeur: 1440,
+      hauteur: 960,
+      auteur: 'Sixteen Miles Out',
+      page:
+          'https://unsplash.com/photos/two-coffee-cups-sitting-on-top-of-a-'
+          'wooden-table-f6UNiOH7uBo',
+      description: _tasses,
+      licence: LicencePhoto.unsplash,
+    ),
+  ],
 };
 
 // Descriptions des photos, dans la langue de l’appli.
@@ -132,3 +145,5 @@ String _rue(Textes t) => t.photoRue;
 String _voiture(Textes t) => t.photoVoiture;
 
 String _cascade(Textes t) => t.photoCascade;
+
+String _tasses(Textes t) => t.photoTasses;

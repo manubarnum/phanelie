@@ -466,9 +466,9 @@ void main() {
       }
     });
 
-    test('9 fiches dans l\'ordre de FicheSujetId', () {
+    test('10 fiches dans l\'ordre de FicheSujetId', () {
       expect(fiches.map((f) => f.id).toList(), FicheSujetId.values);
-      expect(fiches, hasLength(9));
+      expect(fiches, hasLength(10));
     });
 
     test('« Sur votre boîtier » sur 5 fiches seulement', () {
@@ -494,7 +494,7 @@ void main() {
       }
     });
 
-    test('44 essais (6 + 5 + 5 + 6 + 3 + 5 + 5 + 5 + 4)', () {
+    test('49 essais (6 + 5 + 5 + 6 + 3 + 5 + 5 + 5 + 4 + 5)', () {
       expect(fiches.map((f) => f.essais.length).toList(), [
         6,
         5,
@@ -505,8 +505,9 @@ void main() {
         5,
         5,
         4,
+        5,
       ]);
-      expect(fiches.fold<int>(0, (n, f) => n + f.essais.length), 44);
+      expect(fiches.fold<int>(0, (n, f) => n + f.essais.length), 49);
     });
 
     test('essais Collimateurs et Mesure de la lumière : mode et photo de la '
@@ -520,6 +521,7 @@ void main() {
         (FicheSujetId.animaux, OutilId.collimateurs): null,
         (FicheSujetId.animaux, OutilId.mesureLumiere): SceneMesureId.animalNoir,
         (FicheSujetId.photoDeRue, OutilId.mesureLumiere): null,
+        (FicheSujetId.natureMorte, OutilId.collimateurs): null,
       };
       final essais = {
         for (final f in fiches)
@@ -585,6 +587,7 @@ void main() {
         FicheSujetId.architecture: (15, 15, 15, Reglage.ouverture),
         FicheSujetId.photoDeRue: (15, 12, 6, Reglage.vitesse),
         FicheSujetId.filePoseLongue: (18, 15, 0, Reglage.iso),
+        FicheSujetId.natureMorte: (6, 6, 0, Reglage.iso),
       };
       for (final f in fiches) {
         final p = f.essais
@@ -621,6 +624,7 @@ void main() {
         FicheSujetId.nuitEtoiles: (20, 6, 100),
         FicheSujetId.architecture: (24, 15, 100),
         FicheSujetId.photoDeRue: (35, 15, 3),
+        FicheSujetId.natureMorte: (50, 6, 0.65),
       };
       for (final f in fiches) {
         final essais = f.essais
@@ -880,6 +884,13 @@ void main() {
       expect(r?.ouverture, 18);
       expect(r?.iso, 0);
     });
+
+    test('10 Nature morte : f/2.8 → f/16, ISO verrouillé → 1/30', () {
+      final r = compenser(_expo(6, 6, 0), Reglage.ouverture, 21, Reglage.iso);
+      expect(r?.vitesse, 21);
+      expect(vitesses[21], '1/30');
+      expect(r?.iso, 0);
+    });
   });
 
   // N = 2^((index + 3) / 6) ; H = f² / (N × 0,030) + f ; plein format.
@@ -953,6 +964,13 @@ void main() {
       final z = _zone(35, 15, 3000);
       expect(z.procheMm, closeTo(1898, 1));
       expect(z.lointaineMm, closeTo(7158, 1));
+    });
+
+    test('10 Nature morte : 50 mm, 65 cm → ≈ 2,6 cm à f/2.8, ≈ 7,5 cm à f/8, '
+        '≈ 15 cm à f/16', () {
+      expect(_zone(50, 6, 650).totaleMm, closeTo(26.5, 0.1));
+      expect(_zone(50, 15, 650).totaleMm, closeTo(75.1, 0.1));
+      expect(_zone(50, 21, 650).totaleMm, closeTo(151.8, 0.1));
     });
   });
 }

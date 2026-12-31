@@ -31,6 +31,7 @@ enum FicheSujetId {
   architecture,
   photoDeRue,
   filePoseLongue,
+  natureMorte,
 }
 
 /// Une entrée de la liste [outils].
