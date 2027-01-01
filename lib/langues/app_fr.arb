@@ -427,19 +427,32 @@
   "@confidentialiteTitreCourt": {
     "description": "Dans la barre du haut, où le titre complet ne tient pas."
   },
-  "confidentialiteDateAndroid": "Version du 26 décembre 2026",
+  "confidentialiteDateAndroid": "Version du 1er janvier 2027",
   "@confidentialiteDateAndroid": {
     "description": "Date de la politique de confidentialité, version Android."
   },
-  "confidentialiteDateWeb": "Version du 26 décembre 2026",
+  "confidentialiteDateWeb": "Version du 1er janvier 2027",
   "@confidentialiteDateWeb": {
     "description": "Date de la politique de confidentialité, version pour navigateur."
+  },
+  "confidentialiteIntroAndroid": "Cette politique concerne l’appli Android Phanélie\u00a0– révéler l’image, développée et publiée par {editeur}, qui l’offre à l’association Spiphoto.",
+  "@confidentialiteIntroAndroid": {
+    "description": "Politique de confidentialité, version Android, sous la date.",
+    "placeholders": {
+      "editeur": {
+        "type": "String",
+        "example": "Camille Martin"
+      }
+    }
   },
   "confidentialiteTitreBref": "En bref",
   "@confidentialiteTitreBref": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteBrefAndroid": "Phanélie n’envoie rien à l’association\u00a0: ni compte, ni publicité, ni mesure d’audience. Vos réglages et votre progression restent sur votre téléphone. Une seule information est envoyée par l’appli\u00a0: le nom de la commune que vous cherchez, à un service public français.",
+  "confidentialiteBrefRien": "Phanélie n’envoie rien à son développeur ni à l’association\u00a0: ni compte, ni publicité, ni mesure d’audience.",
+  "confidentialiteBrefStockage": "Vos réglages, vos lieux enregistrés et votre progression restent sur votre téléphone.",
+  "confidentialiteBrefPhotos": "Vos photos et votre position ne quittent pas votre téléphone, sauf si vous partagez vous-même une photo.",
+  "confidentialiteBrefCommune": "Une seule information est envoyée par l’appli\u00a0: le nom de la commune que vous cherchez, à un service public français.",
   "confidentialiteTraduction": "Cette politique est traduite du français. En cas de différence, la version française fait foi.",
   "@confidentialiteTraduction": {
     "description": "Politique de confidentialité, premier paragraphe. Affiché seulement dans une traduction."
@@ -448,7 +461,7 @@
   "@confidentialiteTitreStockageAndroid": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteStockageAndroid": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème, langue), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs. Elles sont effacées quand vous désinstallez l’appli ou effacez ses données.",
+  "confidentialiteStockageAndroid": "L’appli enregistre seulement vos préférences (pas d’exposition, format de capteur, thème, langue), vos lieux enregistrés pour l’heure dorée, votre progression dans le parcours et le meilleur score du Défi de la balance des blancs.",
   "confidentialiteTitrePosition": "Position (outil Heure dorée)",
   "@confidentialiteTitrePosition": {
     "description": "Intertitre de la politique de confidentialité."
@@ -469,7 +482,21 @@
   "@confidentialiteTitreAutorisations": {
     "description": "Intertitre de la politique de confidentialité."
   },
-  "confidentialiteAutorisations": "Position approximative (Heure dorée), appareil photo (Prise de vue) et accès à Internet (recherche de commune, modèle ML Kit). La position et l’appareil photo peuvent être refusés\u00a0: seul l’outil concerné est limité. L’accès à Internet, accordé à l’installation, ne sert qu’à la recherche de commune et au modèle ML Kit.",
+  "confidentialiteAutorisationPosition": "Position approximative\u00a0: outil Heure dorée.",
+  "confidentialiteAutorisationAppareilPhoto": "Appareil photo\u00a0: outil Prise de vue.",
+  "confidentialiteAutorisationInternet": "Accès à Internet, accordé à l’installation\u00a0: recherche d’une commune et modèle ML Kit.",
+  "confidentialiteAutorisationsRefus": "La position et l’appareil photo peuvent être refusés\u00a0: seul l’outil concerné est limité.",
+  "confidentialiteTitreSecurite": "Sécurité",
+  "@confidentialiteTitreSecurite": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteSecurite": "Les données enregistrées restent dans l’espace réservé à l’appli, que les autres applis ne peuvent pas lire. Elles ne sont pas copiées dans la sauvegarde automatique d’Android. La recherche d’une commune passe par une connexion chiffrée (HTTPS).",
+  "confidentialiteTitreConservation": "Conservation et suppression",
+  "@confidentialiteTitreConservation": {
+    "description": "Intertitre de la politique de confidentialité."
+  },
+  "confidentialiteConservationTelephone": "Sur le téléphone\u00a0: les données sont effacées quand vous désinstallez l’appli ou effacez ses données dans les réglages d’Android.",
+  "confidentialiteConservationEmails": "E-mails reçus\u00a0: ils sont effacés une fois la traduction corrigée. Vous pouvez aussi demander à tout moment à consulter ou à faire effacer les vôtres, à l’adresse ci-dessous.",
   "confidentialiteBrefWeb": "La version web de Phanélie ne collecte aucune donnée personnelle. Il n’y a ni compte, ni publicité, ni mesure d’audience, et l’appli ne dépose aucun cookie. Vos réglages et votre progression restent dans votre navigateur.",
   "confidentialiteTitreStockageWeb": "Ce qui reste dans votre navigateur",
   "@confidentialiteTitreStockageWeb": {
@@ -495,13 +522,13 @@
   },
   "confidentialitePositionWeb": "Si vous l’autorisez, le navigateur donne votre position à l’appli, qui calcule les heures du soleil sur place et ne l’envoie nulle part. Pour la trouver, le navigateur peut interroger le service de localisation de son éditeur.",
   "confidentialiteCommuneWeb": "Quand vous cherchez une commune ou une ville, le nom tapé est envoyé au service de géocodage de la Géoplateforme de l’IGN (data.geopf.fr), qui renvoie les communes françaises correspondantes. Les autres villes d’Europe sont cherchées dans l’appli, sans réseau. Comme pour toute connexion, le service reçoit aussi l’adresse IP de votre appareil.",
-  "confidentialiteContact": "{editeur}\u00a0: {adresse}.",
+  "confidentialiteContact": "{editeur}, développeur de Phanélie, par l’adresse de l’association Spiphoto\u00a0: {adresse}.",
   "@confidentialiteContact": {
     "description": "Fin de la politique de confidentialité.",
     "placeholders": {
       "editeur": {
         "type": "String",
-        "example": "Association Spiphoto"
+        "example": "Camille Martin"
       },
       "adresse": {
         "type": "String",
@@ -3442,7 +3469,7 @@
   "@signalerSansApplication": {
     "description": "Après « Écrire l’e-mail », si le téléphone n’a pas d’application d’e-mail."
   },
-  "confidentialiteSignalement": "Quand vous signalez une erreur de traduction, l’appli prépare un e-mail avec la langue, le nom de l’écran et la version de l’appli. Elle ne l’envoie pas\u00a0: vous le relisez, vous le complétez et vous l’envoyez vous-même. L’association reçoit alors votre adresse e-mail et votre message\u00a0; elle ne s’en sert que pour corriger la traduction, puis les efface.",
+  "confidentialiteSignalement": "L’appli prépare un e-mail avec la langue, le nom de l’écran et la version de l’appli. Elle ne l’envoie pas\u00a0: vous le relisez, vous le complétez et vous l’envoyez vous-même. L’association reçoit alors votre adresse e-mail et votre message\u00a0; elle ne s’en sert que pour corriger la traduction.",
   "annuler": "Annuler",
   "@annuler": {
     "description": "Bouton\u00a0: défaire la dernière retouche."

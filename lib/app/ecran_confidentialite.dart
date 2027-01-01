@@ -39,6 +39,11 @@ class EcranConfidentialite extends StatelessWidget {
               ),
             ),
             Text(dateConfidentialite(t, web: web), style: s.legende),
+            if (!web)
+              Padding(
+                padding: const EdgeInsets.only(top: espace8),
+                child: SelectableText(introConfidentialite(t), style: s.corps),
+              ),
             for (final (titre, paragraphes) in sectionsConfidentialite(
               t,
               web: web,

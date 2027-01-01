@@ -37,14 +37,20 @@ String descriptionOutil(Textes t, OutilId id) => switch (id) {
   OutilId.retouche => t.descriptionRetouche,
 };
 
-// Politique de confidentialité : version web relue le 23/12/2026, sauf la
-// recherche d'un lieu et la langue, ajoutées le 26/12/2026. Version Android : BROUILLON.
-// À relire par Emmanuel avant publication.
+// Politique de confidentialité. La version Android reprend la page
+// `/confidentialite` du site (1er janvier 2027) : un changement de l'une se
+// reporte dans l'autre.
 
 String dateConfidentialite(Textes t, {bool web = surLeWeb}) =>
     web ? t.confidentialiteDateWeb : t.confidentialiteDateAndroid;
 
+/// Ce que couvre la politique, et qui publie l'appli : version Android.
+String introConfidentialite(Textes t) =>
+    t.confidentialiteIntroAndroid(editeur: nomEditeur);
+
 typedef SectionTexte = (String, List<String>);
+
+String _puce(String texte) => '•\u00a0$texte';
 
 /// Sections (titre, paragraphes).
 ///
@@ -58,6 +64,9 @@ List<SectionTexte> sectionsConfidentialite(
   if (t.signalable) (t.langueNom, [t.confidentialiteTraduction]),
   ...web ? _confidentialiteWeb(t) : _confidentialiteAndroid(t),
   if (signalement) (t.signalerErreur, [t.confidentialiteSignalement]),
+  if (!web) ..._finAndroid(t, signalement: signalement),
+  if (web && signalement)
+    (t.confidentialiteTitreConservation, [t.confidentialiteConservationEmails]),
   (
     t.aProposContact,
     [t.confidentialiteContact(editeur: nomEditeur, adresse: adresseContact)],
@@ -65,7 +74,15 @@ List<SectionTexte> sectionsConfidentialite(
 ];
 
 List<SectionTexte> _confidentialiteAndroid(Textes t) => [
-  (t.confidentialiteTitreBref, [t.confidentialiteBrefAndroid]),
+  (
+    t.confidentialiteTitreBref,
+    [
+      _puce(t.confidentialiteBrefRien),
+      _puce(t.confidentialiteBrefStockage),
+      _puce(t.confidentialiteBrefPhotos),
+      _puce(t.confidentialiteBrefCommune),
+    ],
+  ),
   (t.confidentialiteTitreStockageAndroid, [t.confidentialiteStockageAndroid]),
   (t.confidentialiteTitrePosition, [t.confidentialitePositionAndroid]),
   (t.confidentialiteTitreCommune, [t.confidentialiteCommuneAndroid]),
@@ -73,7 +90,27 @@ List<SectionTexte> _confidentialiteAndroid(Textes t) => [
     t.confidentialiteTitreAppareilPhoto,
     [t.confidentialiteAppareilPhoto, t.confidentialiteAppareilPhotoDetourage],
   ),
-  (t.confidentialiteTitreAutorisations, [t.confidentialiteAutorisations]),
+];
+
+/// Après le signalement, comme sur le site.
+List<SectionTexte> _finAndroid(Textes t, {required bool signalement}) => [
+  (
+    t.confidentialiteTitreAutorisations,
+    [
+      _puce(t.confidentialiteAutorisationPosition),
+      _puce(t.confidentialiteAutorisationAppareilPhoto),
+      _puce(t.confidentialiteAutorisationInternet),
+      t.confidentialiteAutorisationsRefus,
+    ],
+  ),
+  (t.confidentialiteTitreSecurite, [t.confidentialiteSecurite]),
+  (
+    t.confidentialiteTitreConservation,
+    [
+      _puce(t.confidentialiteConservationTelephone),
+      if (signalement) _puce(t.confidentialiteConservationEmails),
+    ],
+  ),
 ];
 
 List<SectionTexte> _confidentialiteWeb(Textes t) => [

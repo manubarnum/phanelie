@@ -317,7 +317,7 @@ void main() {
       ];
       final texte = tout.join(' ');
       for (final attendu in [
-        'Version du 26 décembre 2026',
+        'Version du 1er janvier 2027',
         'aucun cookie',
         hebergeurWeb,
         domaineWeb,
@@ -361,6 +361,26 @@ void main() {
           .readAsStringSync();
       expect(manifeste, contains('android:allowBackup="false"'));
       expect(manifeste, contains('android:fullBackupContent="false"'));
+    });
+
+    test('confidentialité : e-mails reçus, seulement avec le signalement', () {
+      for (final web in [false, true]) {
+        for (final signalement in [false, true]) {
+          final texte = [
+            for (final (_, ps) in sectionsConfidentialite(
+              textes,
+              web: web,
+              signalement: signalement,
+            ))
+              ...ps,
+          ].join(' ');
+          expect(
+            texte.contains(textes.confidentialiteConservationEmails),
+            signalement,
+            reason: 'web : $web',
+          );
+        }
+      }
     });
   });
 
