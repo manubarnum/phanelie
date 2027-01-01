@@ -1,11 +1,11 @@
 // Qui publie l'appli, et où : le seul fichier à changer, avec les phrases
-// `aProposAssociation…` et `licencesMention` de lib/langues/, pour publier sa
-// propre version. La marche à suivre est dans le README (« Reprendre
-// l'application »).
+// `aProposAssociation…`, `licencesMention`, `confidentialiteIntroAndroid` et
+// `confidentialiteContact` de lib/langues/, pour publier sa propre
+// version. La marche à suivre est dans le README (« Reprendre l'application »).
 
 /// Personne ou association qui publie l'appli et répond des données
 /// personnelles. Affichée dans la politique de confidentialité.
-const String nomEditeur = 'Association Spiphoto';
+const String nomEditeur = 'Emmanuel Enkirche';
 
 /// Adresse e-mail affichée dans l'appli, qui reçoit aussi les erreurs de
 /// traduction signalées.

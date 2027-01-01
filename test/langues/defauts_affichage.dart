@@ -119,10 +119,9 @@ final _admis = [
   RegExp(r'^RAW / JPEG : \['),
   // Nom d'une fenêtre pour TalkBack : texte de Flutter.
   RegExp(r'^(Alerte|Benachrichtigung)$'),
-  // Fin de la politique de confidentialité : un nom propre et une adresse.
-  RegExp(
-    '^${RegExp.escape(nomEditeur)} : ${RegExp.escape(adresseContact)}\\.\$',
-  ),
+  // Fin de la politique de confidentialité : un nom propre, puis le texte
+  // traduit.
+  RegExp('^${RegExp.escape(nomEditeur)}, \\['),
   // Commune du lieu par défaut.
   RegExp(r'^(Gournay-en-Bray|76220 · Seine-Maritime)$'),
 ];
